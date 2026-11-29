@@ -1158,7 +1158,24 @@ bod 6. **Petr ověří na telefonu.**
 **Oprava trhání (Petr 2026-11-29, „při klikání na všechny návyky se animace trhaly“):** start vlny a dopad jiskry do
 odznaku běží na vlákně UI (`Gamification-UI.md` bod 7). Zmrazení skrytých záložek (`freezeOnBlur`) změřeno – ubere
 překreslení skryté Home (45–137 ms na ťuk) – ale **neprovedeno**: mění, kdy Home vidí změnu dne (oslava „den hotový“
-by se spustila při návratu). Návrh čeká na Petra.
+by se spustila při návratu). **Petr 2026-11-29: vrátíme se po vyřešení zobrazení XP – předložit podrobně.**
+
+**Návrh Z-1: zmrazení skrytých záložek (`freezeOnBlur`) – čeká na Petra**
+- *Co:* `app/(tabs)/_layout.tsx` → `screenOptions={{ freezeOnBlur: true }}` (react-native-screens / react-freeze).
+  Skrytá záložka zůstane připojená (R-32 platí), jen se nepřekresluje; změny dožene ve chvíli, kdy se na ni vrátíš.
+- *Proč:* změřeno 2026-11-29 (simulátor, vývojový režim, `React.Profiler`): ťuk na návyk v Návycích překreslí
+  celý strom 110–163 ms, z toho skrytá Home 45–137 ms (sama stránka, ne sekce), a po události XP ještě jednou
+  ~50–70 ms. Se zmrazením 41–46 ms a ~24 ms. Platí pro každou akci v jakékoli záložce (Deník, Cíle, Návyky).
+- *Riziko (proč neprovedeno hned):* místa, která porovnávají „minulé a nynější vykreslení“, by změnu uviděla
+  až po návratu – a mohla by ji oslavit podruhé:
+  1. Home `finishedTheDay(prevDay, …) && focused` (`Home.md` pravidlo 3) – den dokončený v Návycích by po
+     návratu na Home spustil oslavu znovu. Oprava: oslavu podmínit tím, že změna proběhla při zobrazené Home
+     (předchozí hodnotu přepsat při odchodu/návratu bez oslavy).
+  2. Další „před/po“ efekty v záložkách (RollingNumber, prstence, slunce Home, milníky) – projít všechny a
+     rozhodnout, zda mají po návratu dojet animací (žádoucí) nebo skočit.
+  3. Posluchače událostí v záložkách běží dál (výzva → fronta oken je v kořeni) – ověřeno, beze změny.
+- *Postup:* soupis „před/po“ míst ve všech pěti záložkách → úprava → měření před/po → Maestro průchod
+  záložkami (oslava dne jen jednou, čísla po návratu správně) → Petr na telefonu.
 
 ---
 
