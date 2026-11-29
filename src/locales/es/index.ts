@@ -1128,6 +1128,7 @@ const es: Partial<TranslationKeys> = {
       measureHint: 'Anota una medición: peso, saldo, tiempo',
     },
     composer: {
+      start: 'Inicio',
       now: 'Ahora',
       title: 'Nueva meta',
       create: 'Crear meta',

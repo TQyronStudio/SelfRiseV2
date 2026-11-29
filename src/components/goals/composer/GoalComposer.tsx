@@ -462,7 +462,8 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
               {measure && (
                 <View style={styles.flex}>
                   <AppText variant="caption" tone="muted" style={styles.fieldLabel} numberOfLines={1}>
-                    {t('goals.composer.now')}
+                    {/* Editing: it is the START, not today's value (that is a reading). */}
+                    {editing ? t('goals.composer.start') : t('goals.composer.now')}
                   </AppText>
                   <TextInput
                     ref={startRef}
@@ -476,7 +477,7 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
                     maxLength={18}
                     placeholder="85"
                     placeholderTextColor={c.textFaint}
-                    accessibilityLabel={t('goals.composer.now')}
+                    accessibilityLabel={editing ? t('goals.composer.start') : t('goals.composer.now')}
                     style={[typeStyle('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
                   />
                 </View>

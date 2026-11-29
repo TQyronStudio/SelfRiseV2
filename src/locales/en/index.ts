@@ -1126,6 +1126,7 @@ const en: TranslationKeys = {
       measureHint: 'Log a reading — weight, balance, time',
     },
     composer: {
+      start: 'Start',
       now: 'Now',
       title: 'New goal',
       create: 'Create goal',

@@ -158,6 +158,17 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       // E16: a measure goal's new start re-decides it the same way.
       if (currentGoal.kind !== 'measure') updatedGoal.startValue = 0;
       updatedGoal.kind = currentGoal.kind;
+      // A new start moves the value too (review of E16): with no readings the
+      // goal IS at its start; with readings the replay from the new start says.
+      if (
+        currentGoal.kind === 'measure' &&
+        updates.startValue !== undefined &&
+        updates.startValue !== currentGoal.startValue &&
+        updates.currentValue === undefined
+      ) {
+        const replayed = replayGoalValues(updatedGoal, oldestFirst(await this.getProgressByGoalId(id)));
+        updatedGoal.currentValue = replayed.length > 0 ? replayed[replayed.length - 1]!.value : updatedGoal.startValue;
+      }
       const targetChanged =
         ((updates.targetValue !== undefined && updates.targetValue !== currentGoal.targetValue) ||
           (currentGoal.kind === 'measure' &&
@@ -474,7 +485,15 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       );
 
       // Update goal's current value
-      const updatedGoal = updateGoalValue(goal, input.value, input.progressType);
+      // The value after ALL entries, replayed by date (review of E16): a reading
+      // logged for yesterday must not overwrite today's — the same replay as the
+      // recalculation and the detail's chart. The value just before this entry
+      // (in date order) judges a reading "closer to the target".
+      const replayed = replayGoalValues(goal, oldestFirst(await this.getProgressByGoalId(goal.id)));
+      const at = replayed.findIndex(r => (r.entry as GoalProgress).id === newProgress.id);
+      const valueBeforeThis = at > 0 ? replayed[at - 1]!.value : goalStartValue(goal);
+      const replayedValue = replayed.length > 0 ? replayed[replayed.length - 1]!.value : goalStartValue(goal);
+      const updatedGoal = updateGoalValue(goal, replayedValue, 'set');
       // Either direction (a measure goal may go down, 84.6 → 78 kg) — E16.
       const newCompletionPercentage = fractionOf(goal, updatedGoal.currentValue) * 100;
 
@@ -503,7 +522,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       } else if (
         goal.kind === 'measure' &&
         input.progressType === 'set' &&
-        readingEarnsXp(goal.targetValue, previousCurrentValue, input.value)
+        readingEarnsXp(goal.targetValue, valueBeforeThis, input.value)
       ) {
         // E16 (Petr 2026-11-29): a reading closer to the target earns what a
         // log earns (same daily cap; it counts for the monthly challenge). A
@@ -803,7 +822,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       // The value after all entries, from the goal's start — the same replay the
       // detail's chart uses (by date, then by when written; E16: a measure goal
       // starts at its start value).
-      const replayed = replayGoalValues(goal, progress);
+      const replayed = replayGoalValues(goal, oldestFirst(progress));
       const currentValue = replayed.length > 0 ? replayed[replayed.length - 1]!.value : goalStartValue(goal);
 
       const isCompleted = goalReached(goal, currentValue);
@@ -1080,12 +1099,16 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       const totalGoalsCreated = allGoals.length;
       const completedGoals = allGoals.filter(g => g.status === GoalStatus.COMPLETED);
       const totalGoalsCompleted = completedGoals.length;
-      // Paid the big reward (O-8, by effort, E16); before E16 the target decided.
-      const bigGoalsCompleted = completedGoals.filter(g =>
-        typeof g.completionXp === 'number'
-          ? g.completionXp >= XP_REWARDS.GOALS.BIG_GOAL_COMPLETION
-          : g.targetValue >= BIG_GOAL_TARGET
-      ).length;
+      // Big by EFFORT (O-8, E16) — never by the paid amount, which a multiplier
+      // inflates (a normal goal under 2× was paid 500). Before E16 the target decided.
+      const entriesOf = (goalId: string) => allProgress.filter(p => p.goalId === goalId).length;
+      const bigGoalsCompleted = completedGoals.filter(g => {
+        if (typeof g.completionXp !== 'number') return g.targetValue >= BIG_GOAL_TARGET;
+        const start = goalDate(g.startDate);
+        const done = goalDate(g.completedDate);
+        const days = start && done ? daysBetween(start, done) : 0;
+        return goalCompletionXPByEffort(days, entriesOf(g.id)) === XP_REWARDS.GOALS.BIG_GOAL_COMPLETION;
+      }).length;
 
       const averageGoalValue = totalGoalsCreated > 0
         ? allGoals.reduce((sum, g) => sum + g.targetValue, 0) / totalGoalsCreated
@@ -1226,4 +1249,14 @@ export function rowToGoal(row: any): Goal {
     startValue: typeof row.start_value === 'number' ? row.start_value : 0,
     completionXp: typeof row.completion_xp === 'number' ? row.completion_xp : null,
   };
+}
+
+/**
+ * getProgressByGoalId lists newest first (date DESC, created_at DESC, rowid
+ * DESC). The replay sorts by date and time but keeps the given order on a tie
+ * (two entries written in the same millisecond) — so it must get them oldest
+ * first, the order they were inserted.
+ */
+function oldestFirst<T>(entries: T[]): T[] {
+  return [...entries].reverse();
 }

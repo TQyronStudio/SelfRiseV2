@@ -248,7 +248,8 @@ export interface ReplayEntry {
 /**
  * The goal's value after its entries, from its start — oldest first (by date,
  * then by when written): add / subtract (never below 0) / set (never below 0).
- * The storage's recalculation and the detail's chart both use it.
+ * The storage's recalculation and the detail's chart both use it. Entries with
+ * the same date and time keep the order given: pass them oldest first.
  */
 export function replayGoalValues(
   goal: { kind?: string; startValue?: number },

@@ -872,6 +872,7 @@ export interface TranslationKeys {
       measureHint: string;
     };
     composer: {
+      start: string;
       now: string;
       title: string;
       create: string;

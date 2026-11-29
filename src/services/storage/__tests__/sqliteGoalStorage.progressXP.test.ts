@@ -479,3 +479,39 @@ describe('measure goals (E16)', () => {
     expect((await storage.getById(id))!.currentValue).toBe(84.6);
   });
 });
+
+describe('E16 review fixes', () => {
+  const yesterday = () => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  async function weight(start: number, target: number): Promise<string> {
+    const g = await storage.create({ title: 'W', unit: 'kg', targetValue: target, category: GoalCategory.HEALTH, kind: 'measure', startValue: start });
+    return g.id;
+  }
+
+  test('a reading for yesterday does not overwrite today’s value', async () => {
+    const id = await weight(84.6, 78);
+    await addProgress(id, 80, 'set'); // today
+    await storage.addProgress({ goalId: id, value: 82, progressType: 'set', date: yesterday(), note: '' } as any);
+    expect((await storage.getById(id))!.currentValue).toBe(80);
+  });
+
+  test('a new start with no readings moves the value to it', async () => {
+    const id = await weight(84.6, 78);
+    await storage.update(id, { startValue: 86 });
+    const goal = (await storage.getById(id))!;
+    expect(goal.startValue).toBe(86);
+    expect(goal.currentValue).toBe(86);
+  });
+
+  test('a normal goal paid 500 under 2× is not a big goal in the stats', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount * 2 }));
+    const id = await createGoal(100);
+    await addProgress(id, 100); // completed in a day with one entry → 250 × 2 stored
+    expect((await storage.getById(id))!.completionXp).toBe(500);
+    const stats = await storage.getAchievementStats();
+    expect(stats.bigGoalsCompleted).toBe(0);
+  });
+});

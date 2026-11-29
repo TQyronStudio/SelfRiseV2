@@ -1128,6 +1128,7 @@ const de: Partial<TranslationKeys> = {
       measureHint: 'Messwert eintragen – Gewicht, Kontostand, Zeit',
     },
     composer: {
+      start: 'Start',
       now: 'Jetzt',
       title: 'Neues Ziel',
       create: 'Ziel erstellen',

@@ -509,6 +509,14 @@ dluh 1 000 000 → 0). Druh se po vzniku nemění; přičítací cíl má start 
 - **Trofeje za velké cíle** („milion“, největší cíl) a cíl pro výzvy berou `goalSpan` – dluh 1 000 000 → 0
   se počítá.
 - Milníky 25/50/75 % platí oběma směry (např. 81,3 kg = 50 % cesty z 84,6 na 78).
+- **Hodnota po zápisu = přehrání všech zápisů podle data** (revize E16): i v `addProgress`, nejen při
+  přepočtu – zpětná hodnota („včera“) nepřepíše dnešní; „blíž k cíli“ se posuzuje proti hodnotě těsně před
+  tímto zápisem. Přehrání dostává zápisy **od nejstaršího** (`oldestFirst`) – dva zápisy ve stejné
+  milisekundě si tak drží pořadí vložení.
+- Změna **startu** u „Měřit“ hodnotu přepočítá (bez zápisů = nový start) a znovu rozhodne „splněno“.
+  V okně úpravy se pole jmenuje „Start“ (ne „Nyní“ – dnešní hodnota je zápis).
+- Statistika „velkých cílů“ rozhoduje **podle úsilí** (dny + zápisy), ne podle vyplacené částky – násobič
+  ji nafukuje (běžný cíl pod 2× = 500).
 
 **Vzhled „Měřit“ (E16c):**
 - **Okno tvorby:** volba druhu (jen u nového cíle – po vzniku pevný), u „Měřit“ pole „Nyní“ (start) + cíl
