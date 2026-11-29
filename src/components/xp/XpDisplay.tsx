@@ -35,6 +35,7 @@ import React, {
 } from 'react';
 import {
   Animated as RNAnimated,
+  Easing as RNEasing,
   AccessibilityInfo,
   AppState,
   DeviceEventEmitter,
@@ -136,6 +137,10 @@ const BADGE_RING_R = 21;
 const [GOLD, GOLD_DEEP] = fixed.gold;
 /** "+N XP" holds a beat at its place before it cracks into sparks. */
 const POP_MS = 420;
+/** Losses this close together show as one "−N XP" under the badge. */
+const LOSS_MERGE_MS = 1200;
+/** How far right of the badge's edge the "−N XP" note sits (its centre). */
+const LOSS_NOTE_GAP = 44;
 /** Quiet time after the last gain before the shown amount is checked against storage. */
 const RECONCILE_MS = 2500;
 
@@ -190,6 +195,12 @@ interface XpDisplay {
   bodyScale: RNAnimated.Value;
   impactAngle: SharedValue<number>;
   impactFlash: SharedValue<number>;
+  /**
+   * XP taken back (E7 follow-up, Petr 2026-11-29): the lost piece of the ring
+   * stays a moment in a quiet grey — from `ring` to `ghost` — then drains away.
+   */
+  ghost: SharedValue<number>;
+  ghostOpacity: SharedValue<number>;
   levelUpKey: number;
   /** The XP the badge shows (sparks landed) — the level panel reads it. */
   shownXp: number;
@@ -277,6 +288,8 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   const pulse = useSharedValue(0);
   const impactAngle = useSharedValue(0);
   const impactFlash = useSharedValue(0);
+  const ghost = useSharedValue(0);
+  const ghostOpacity = useSharedValue(0);
   const badge = useRef<((done: (center: Point) => void) => void) | null>(null);
   const badgeVisible = useRef(false);
   const frameRef = useRef<View>(null);
@@ -300,18 +313,76 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
 
   /** Shows the ledger's displayed amount at once (no flight). */
   const showDirect = useCallback(
-    (bump: boolean) => {
+    (bump: boolean, duration = 320) => {
       const shown = displayedXP(ledger.current);
       const before = levelOf(ringXp.current);
       ringXp.current = shown;
       setShownXp(shown);
-      ring.value = withTiming(ringOf(shown), { duration: 320 });
+      ring.value = withTiming(ringOf(shown), { duration, easing: Easing.inOut(Easing.cubic) });
       const after = levelOf(shown);
       setLevel(after);
       if (after > before && ready.current) setLevelUpKey(k => k + 1);
       if (bump) pulse.value = withSequence(withTiming(1, { duration: 60 }), withSpring(0));
     },
     [ring, pulse]
+  );
+
+  // --- Losses: XP taken back (an undone check, an Undo, a deleted entry) ---------------
+  // Petr 2026-11-29: you must SEE that XP went — or checking on and off looks free —
+  // yet without punishing a correction: no red, no sparks flying back. The ring
+  // drains (its lost piece lingers in grey, then follows), the badge dips, and a
+  // quiet "−N XP" drifts off where it was taken and under the badge.
+  const showLoss = useCallback(() => {
+    const fromXp = ringXp.current;
+    const toXp = displayedXP(ledger.current);
+    const sameLevel = levelOf(fromXp) === levelOf(toXp);
+    if (!reducedMotion && sameLevel && ready.current) {
+      ghost.value = ringOf(fromXp);
+      ghostOpacity.value = 1;
+      ghost.value = withDelay(260, withTiming(ringOf(toXp), { duration: 700, easing: Easing.inOut(Easing.cubic) }));
+      ghostOpacity.value = withDelay(520, withTiming(0, { duration: 520 }));
+      RNAnimated.sequence([
+        RNAnimated.timing(bodyScale, { toValue: 0.92, duration: 140, easing: RNEasing.out(RNEasing.quad), useNativeDriver: true }),
+        RNAnimated.spring(bodyScale, { toValue: 1, damping: 12, stiffness: 220, useNativeDriver: true }),
+      ]).start();
+    }
+    showDirect(false, reducedMotion ? 0 : 600);
+  }, [reducedMotion, ghost, ghostOpacity, bodyScale, showDirect]);
+
+  /** The badge's "−N XP": losses within a moment add up in one note. */
+  const badgeLoss = useRef<{ id: number; amount: number; at: number } | null>(null);
+  const notifyLoss = useCallback(
+    (amount: number, origin: XpOriginPoint | null) => {
+      if (!ready.current) return;
+      const frame = frameRef.current;
+      const place = (ox: number, oy: number) => {
+        if (origin) {
+          const popId = nextId.current++;
+          setPops(prev => [...prev, { id: popId, at: { x: origin.x - ox, y: origin.y - oy }, amount }]);
+          later(() => setPops(prev => prev.filter(p => p.id !== popId)), POP_MS + 900);
+        }
+        const measure = badge.current;
+        if (!badgeVisible.current || !measure) return;
+        measure(center => {
+          const now = Date.now();
+          const last = badgeLoss.current;
+          const total = last && now - last.at < LOSS_MERGE_MS ? last.amount + amount : amount;
+          if (last) setPops(prev => prev.filter(p => p.id !== last.id));
+          const popId = nextId.current++;
+          badgeLoss.current = { id: popId, amount: total, at: now };
+          setPops(prev => [
+            ...prev,
+            // Beside the badge, in the top row's free room (where its notes slide out) —
+            // under it the note would run over the page's date line.
+            { id: popId, at: { x: center.x - ox + BADGE / 2 + LOSS_NOTE_GAP, y: center.y - oy }, amount: total },
+          ]);
+          later(() => setPops(prev => prev.filter(p => p.id !== popId)), POP_MS + 900);
+        });
+      };
+      if (frame) frame.measureInWindow((ox, oy) => place(ox, oy));
+      else place(0, 0);
+    },
+    [later]
   );
 
   // --- Sync with storage (start, foreground, idle) --------------------------------
@@ -488,7 +559,9 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
         // Sparks in the air carry ring values baked at launch: moving the ring now
         // would be overwritten by them. Book the loss and settle when they land.
         if (launched.current.size > 0) ringXp.current += event.amount;
-        else showDirect(false);
+        else showLoss();
+        // Seen either way: "−N XP" where it was taken back and under the badge.
+        notifyLoss(event.amount, origin);
       } else if (origin) {
         // The part that flies now starts at the control (the held part, later, at the centre).
         for (const f of ledger.current.flights) {
@@ -503,7 +576,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       sub.remove();
       levelSub.remove();
     };
-  }, [pump, reconcile, showDirect]);
+  }, [pump, reconcile, showLoss, notifyLoss]);
 
   // --- Held XP: released when its window closes, or after 2 s without one ----------------
   const head = queuedTypes[0] ?? null;
@@ -626,12 +699,14 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       bodyScale,
       impactAngle,
       impactFlash,
+      ghost,
+      ghostOpacity,
       levelUpKey,
       shownXp,
       registerBadge,
       setBadgeVisible,
     }),
-    [level, ring, pulse, bodyX, bodyY, bodyScale, impactAngle, impactFlash, levelUpKey, shownXp, registerBadge, setBadgeVisible]
+    [level, ring, pulse, bodyX, bodyY, bodyScale, impactAngle, impactFlash, ghost, ghostOpacity, levelUpKey, shownXp, registerBadge, setBadgeVisible]
   );
 
   return (
@@ -972,6 +1047,8 @@ export function LevelBadge({
     bodyScale,
     impactAngle,
     impactFlash,
+    ghost,
+    ghostOpacity,
     levelUpKey,
     registerBadge,
   } = useXpDisplay();
@@ -1071,6 +1148,17 @@ export function LevelBadge({
               </Circle>
               <Circle cx={center} cy={center} r={BADGE / 2 - 2} color={c.surface} />
               <Circle cx={center} cy={center} r={BADGE_RING_R} style="stroke" strokeWidth={4} color={c.track} />
+              {/* XP taken back: the lost piece lingers in grey, then drains into the ring's end. */}
+              <Path
+                path={ringPath}
+                style="stroke"
+                strokeWidth={4}
+                strokeCap="round"
+                start={ring}
+                end={ghost}
+                color={c.textFaint}
+                opacity={ghostOpacity}
+              />
               <Path path={ringPath} style="stroke" strokeWidth={4} strokeCap="round" start={0} end={ring}>
                 <SkiaLinearGradient
                   start={vec(center - BADGE_RING_R, 0)}

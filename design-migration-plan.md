@@ -1152,6 +1152,9 @@ vrácení u „Messen“, milníky u směru dolů; XP pravidla u „Hochzählen�
 dá 35 XP jako zápis (v denním stropu 3 transakcí, započte se do měsíční výzvy), hodnota dál od cíle nedá
 nic a nic nebere; (2) trofeje za velké cíle („milion“, největší cíl) se u „Messen“ řídí `|cíl − start|`;
 (3) šablona „Zhubnout“ = „Messen“ (dnešní váha → cílová).
+**Doplněk po E16 (Petr 2026-11-29):** odebrané XP je vidět – tiché „−N XP“ u místa ztráty i u odznaku, kroužek
+odteče se šedým duchem, odznak se přikrčí (návyk odškrtnut zpět, zápis cíle vrácen). Pravidlo: `Gamification-UI.md`
+bod 6. **Petr ověří na telefonu.**
 
 ---
 

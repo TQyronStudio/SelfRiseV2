@@ -31,6 +31,7 @@ import {
 } from '@/src/types/goal';
 import { loggedAmount, LogMode, logNoteParts } from '@/src/screens/goals/goalsPageLogic';
 import { readingEarnsXp } from '@/src/utils/goalCalculations';
+import { registerXpOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 
 const goalStorage = getGoalStorageImpl();
 const SHOWN_CELEBRATIONS_KEY = 'goal_completion_celebrations_shown';
@@ -38,7 +39,8 @@ const SHOWN_CELEBRATIONS_KEY = 'goal_completion_celebrations_shown';
 export interface GoalLogToast {
   key: number;
   message: string;
-  undo: (() => void) | null;
+  /** `at` = where the Undo button is: the XP it takes back shows "−N XP" there. */
+  undo: ((at?: { x: number; y: number }) => void) | null;
 }
 
 export function useGoalActions() {
@@ -65,8 +67,10 @@ export function useGoalActions() {
     }
   };
 
-  const undo = (progressId: string) => {
+  const undo = (progressId: string, goalId: string, at?: { x: number; y: number }) => {
     setToast(null);
+    // The XP taken back leaves visibly from the Undo button (XpDisplay's loss).
+    if (at) registerXpOrigin({ source: 'goal_progress', sourceId: goalId }, at);
     // In the log queue: a log still running must not write the goal's value
     // over the delete's recalculation.
     queue.current = queue.current.then(async () => {
@@ -109,7 +113,7 @@ export function useGoalActions() {
         ...(noXp ? [t('goals.log.noXpLeft')] : []),
       ];
       const id = logged.id;
-      setToast({ key: Date.now(), message: parts.join(' · '), undo: () => undo(id) });
+      setToast({ key: Date.now(), message: parts.join(' · '), undo: at => undo(id, goal.id, at) });
     });
   };
 

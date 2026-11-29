@@ -547,7 +547,20 @@ středu. Nic nezůstane přidržené navždy.
 
 **5. Když odznak není vidět, nic neletí – lety počkají.** Odznak je jen na pěti záložkách, ne během úvodu a ne pod
 otevřeným sheetem nebo detailem (`useOverlayCovered`). Tím se splní i „XP z úvodu se rozletí po jeho zavření“.
-Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne. Odebrané XP: nic neletí, kroužek ubude.
+Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne.
+
+**6. Odebrané XP je vidět, ale tiše (2026-11-29, Petr: „abych viděl, že jsem přišel o XP a nemohu farmit“).**
+Zisk je oslava, ztráta jen pravdivá zpráva – žádné jiskry, žádná červená, žádný zvuk ani vibrace navíc:
+- u místa ztráty (bod původu jako u zisku – zaškrtávátko návyku, tlačítko „Undo“ u cíle) se vznese tlumené
+  „−N XP“ (`XpPop` se záporem: šedé, stoupá a mizí);
+- zároveň druhé „−N XP“ vpravo od odznaku (`LOSS_NOTE_GAP` – pod odznakem by přejelo datum stránky); ztráty
+  do 1,2 s od sebe (`LOSS_MERGE_MS`) se sečtou do jedné poznámky, ne do hromady;
+- kroužek **odteče**: zlatý oblouk se hned stáhne (600 ms, `Easing.inOut(cubic)`), odebraný kus zůstane jako šedý
+  „duch“ (`ghost`, `c.textFaint`), který po 260 ms doteče za ním (700 ms) a vybledne; odznak se jednou lehce
+  přikrčí (0,92 → pružina).
+- Pokles úrovně: duch se nekreslí (kroužek začíná znovu), jen přikrčení a přerolování čísla.
+- Snížený pohyb: kroužek se srovná hned, bez ducha a přikrčení; „−N XP“ zůstane (je to informace, ne pohyb).
+- Ztráta během letu jisker: kroužek se jen zaúčtuje (`ringXp`, viz NEBEZPEČNÉ ZÓNY), „−N XP“ se ukáže hned.
 
 **Vzhled:** „+N XP“ u místa zisku (`achievements.card.xpReward`, záporné `gamification.xp.amountLost`), po 420 ms
 se rozpadne v 5–12 jisker (podle částky) po obloucích do kroužku; každý zásah = záblesk v místě dopadu, puls,

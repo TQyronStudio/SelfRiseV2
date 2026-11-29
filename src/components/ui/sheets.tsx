@@ -350,11 +350,15 @@ export function UndoToast({
   /** The undo button's label (from the screen's approved texts). */
   undoLabel: string;
   bottomInset: number;
-  /** Null for a message without undo (e.g. a milestone). */
-  onUndo: (() => void) | null;
+  /**
+   * Null for a message without undo (e.g. a milestone). Gets where the button
+   * is (window coordinates): XP the undo takes back shows "−N XP" right there.
+   */
+  onUndo: ((at?: { x: number; y: number }) => void) | null;
   onGone: () => void;
 }) {
   const { c } = useDesign();
+  const undoRef = useRef<View>(null);
   const gone = useRef(onGone);
   gone.current = onGone;
   // Native driver, not a layout animation (kolo 27): it arrives in the same second
@@ -411,18 +415,26 @@ export function UndoToast({
             {message}
           </AppText>
           {onUndo && (
-            <PressableScale
-              onPress={onUndo}
-              accessibilityLabel={undoLabel}
-              style={styles.undo}
-            >
-              <AppText
-                variant="label"
-                style={{ color: c.canvas, fontFamily: fonts.bold }}
+            <View ref={undoRef} collapsable={false}>
+              <PressableScale
+                onPress={() => {
+                  const node = undoRef.current;
+                  if (!node) return onUndo();
+                  node.measureInWindow((x, y, w, h) =>
+                    onUndo({ x: x + w / 2, y: y + h / 2 })
+                  );
+                }}
+                accessibilityLabel={undoLabel}
+                style={styles.undo}
               >
-                {undoLabel}
-              </AppText>
-            </PressableScale>
+                <AppText
+                  variant="label"
+                  style={{ color: c.canvas, fontFamily: fonts.bold }}
+                >
+                  {undoLabel}
+                </AppText>
+              </PressableScale>
+            </View>
           )}
         </View>
       </View>
