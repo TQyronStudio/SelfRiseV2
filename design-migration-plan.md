@@ -1155,6 +1155,10 @@ nic a nic nebere; (2) trofeje za velké cíle („milion“, největší cíl) s
 **Doplněk po E16 (Petr 2026-11-29):** odebrané XP je vidět – tiché „−N XP“ u místa ztráty i u odznaku, kroužek
 odteče se šedým duchem, odznak se přikrčí (návyk odškrtnut zpět, zápis cíle vrácen). Pravidlo: `Gamification-UI.md`
 bod 6. **Petr ověří na telefonu.**
+**Oprava trhání (Petr 2026-11-29, „při klikání na všechny návyky se animace trhaly“):** start vlny a dopad jiskry do
+odznaku běží na vlákně UI (`Gamification-UI.md` bod 7). Zmrazení skrytých záložek (`freezeOnBlur`) změřeno – ubere
+překreslení skryté Home (45–137 ms na ťuk) – ale **neprovedeno**: mění, kdy Home vidí změnu dne (oslava „den hotový“
+by se spustila při návratu). Návrh čeká na Petra.
 
 ---
 

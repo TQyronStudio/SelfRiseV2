@@ -35,7 +35,6 @@ import React, {
 } from 'react';
 import {
   Animated as RNAnimated,
-  Easing as RNEasing,
   AccessibilityInfo,
   AppState,
   DeviceEventEmitter,
@@ -179,6 +178,8 @@ interface Wave {
   to: Point;
   hits: SparkHit[];
   seed: number;
+  /** ms before the first spark leaves (the "+N XP" shows first) — waited out on the UI thread. */
+  delay: number;
 }
 interface Pop {
   id: number;
@@ -190,9 +191,14 @@ interface XpDisplay {
   level: number;
   ring: SharedValue<number>;
   pulse: SharedValue<number>;
-  bodyX: RNAnimated.Value;
-  bodyY: RNAnimated.Value;
-  bodyScale: RNAnimated.Value;
+  /**
+   * The badge's knock and bounce. Shared values, so a hit moves the badge on the UI
+   * thread in the same frame as the spark — never late when JS is busy (Petr
+   * 2026-11-29: animations stuttered while checking many habits in a row).
+   */
+  bodyX: SharedValue<number>;
+  bodyY: SharedValue<number>;
+  bodyScale: SharedValue<number>;
   impactAngle: SharedValue<number>;
   impactFlash: SharedValue<number>;
   /**
@@ -307,9 +313,9 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const bodyX = useRef(new RNAnimated.Value(0)).current;
-  const bodyY = useRef(new RNAnimated.Value(0)).current;
-  const bodyScale = useRef(new RNAnimated.Value(1)).current;
+  const bodyX = useSharedValue(0);
+  const bodyY = useSharedValue(0);
+  const bodyScale = useSharedValue(1);
 
   /** Shows the ledger's displayed amount at once (no flight). */
   const showDirect = useCallback(
@@ -341,10 +347,10 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       ghostOpacity.value = 1;
       ghost.value = withDelay(260, withTiming(ringOf(toXp), { duration: 700, easing: Easing.inOut(Easing.cubic) }));
       ghostOpacity.value = withDelay(520, withTiming(0, { duration: 520 }));
-      RNAnimated.sequence([
-        RNAnimated.timing(bodyScale, { toValue: 0.92, duration: 140, easing: RNEasing.out(RNEasing.quad), useNativeDriver: true }),
-        RNAnimated.spring(bodyScale, { toValue: 1, damping: 12, stiffness: 220, useNativeDriver: true }),
-      ]).start();
+      bodyScale.value = withSequence(
+        withTiming(0.92, { duration: 140, easing: Easing.out(Easing.quad) }),
+        withSpring(1, { damping: 12, stiffness: 220 })
+      );
     }
     showDirect(false, reducedMotion ? 0 : 600);
   }, [reducedMotion, ghost, ghostOpacity, bodyScale, showDirect]);
@@ -409,31 +415,26 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   }, [sync]);
 
   // --- Landing -----------------------------------------------------------------------
-  const credit = useCallback(
-    (levelUp: boolean, angle: number) => {
-      const knock = (node: RNAnimated.Value, to: number) =>
-        RNAnimated.sequence([
-          RNAnimated.timing(node, { toValue: to, duration: 30, useNativeDriver: true }),
-          RNAnimated.timing(node, { toValue: 0, duration: 230, useNativeDriver: true }),
-        ]).start();
-      knock(bodyX, -Math.cos(angle) * 3);
-      knock(bodyY, -Math.sin(angle) * 3);
-      RNAnimated.sequence([
-        RNAnimated.timing(bodyScale, { toValue: 1.18, duration: 50, useNativeDriver: true }),
-        RNAnimated.spring(bodyScale, { toValue: 1, damping: 11, stiffness: 260, useNativeDriver: true }),
-      ]).start();
-      if (levelUp) {
-        setLevel(l => l + 1);
-        setLevelUpKey(k => k + 1);
-        feel('levelUp');
-      }
-    },
-    [bodyX, bodyY, bodyScale]
-  );
+  /** A spark that closes the ring: the new level is React state (JS), the rest of the hit is not. */
+  const creditLevelUp = useCallback(() => {
+    setLevel(l => l + 1);
+    setLevelUpKey(k => k + 1);
+    feel('levelUp');
+  }, []);
 
   const onHit = useCallback(
     (angle: number, ringTo: number, levelUp: boolean) => {
       'worklet';
+      // The whole hit runs on the UI thread, in the spark's own frame: knock away
+      // from the impact, a bounce, the flash and the ring. Only a level-up reaches JS.
+      const knock = (to: number) =>
+        withSequence(withTiming(to, { duration: 30 }), withTiming(0, { duration: 230 }));
+      bodyX.value = knock(-Math.cos(angle) * 3);
+      bodyY.value = knock(-Math.sin(angle) * 3);
+      bodyScale.value = withSequence(
+        withTiming(1.18, { duration: 50 }),
+        withSpring(1, { damping: 11, stiffness: 260 })
+      );
       impactAngle.value = angle;
       impactFlash.value = withSequence(
         withTiming(1, { duration: 30 }),
@@ -447,14 +448,14 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
             withDelay(240, withTiming(ringTo, { duration: 380, easing: Easing.out(Easing.cubic) }))
           )
         : withTiming(ringTo, { duration: 180, easing: Easing.out(Easing.cubic) });
-      scheduleOnRN(credit, levelUp, angle);
+      if (levelUp) scheduleOnRN(creditLevelUp);
     },
-    [impactAngle, impactFlash, pulse, ring, credit]
+    [impactAngle, impactFlash, pulse, ring, bodyX, bodyY, bodyScale, creditLevelUp]
   );
 
   // --- Launching ----------------------------------------------------------------------
   const launchWave = useCallback(
-    (flight: Flight, to: Point, from: Point) => {
+    (flight: Flight, to: Point, from: Point, delay = 0) => {
       const count = sparkCount(flight.amount);
       const share = Math.floor(flight.amount / count);
       const hits: SparkHit[] = [];
@@ -465,7 +466,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
         hits.push({ value, ringTo: ringOf(ringXp.current), levelUp: levelOf(ringXp.current) > before });
       }
       const id = nextId.current++;
-      setWaves(prev => [...prev, { id, flightId: flight.id, from, to, hits, seed: id * 7.31 }]);
+      setWaves(prev => [...prev, { id, flightId: flight.id, from, to, hits, seed: id * 7.31, delay }]);
       later(() => {
         setWaves(prev => prev.filter(w => w.id !== id));
         ledger.current = landFlight(ledger.current, flight.id);
@@ -474,7 +475,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
         // The last spark is home: ring and level follow the books exactly (a gain
         // taken back while sparks were flying is settled here, not mid-flight).
         if (launched.current.size === 0) showDirect(false);
-      }, (count - 1) * SPARK_STAGGER + SPARK_DURATION + 120);
+      }, delay + (count - 1) * SPARK_STAGGER + SPARK_DURATION + 120);
     },
     [later, showDirect]
   );
@@ -506,7 +507,9 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
             const popId = nextId.current++;
             setPops(prev => [...prev, { id: popId, at: from, amount: f.amount }]);
             later(() => setPops(prev => prev.filter(p => p.id !== popId)), POP_MS + 400);
-            later(() => launchWave(f, toLayer(target), from), POP_MS);
+            // The wave is mounted now and waits on the UI thread: a JS timer here
+            // would start the sparks late whenever JS is busy with the check itself.
+            launchWave(f, toLayer(target), from, POP_MS);
           } else {
             launchWave(f, toLayer(target), from);
           }
@@ -747,8 +750,8 @@ function SparkWave({ wave, onHit }: { wave: Wave; onHit: HitFn }) {
   const total = (wave.hits.length - 1) * SPARK_STAGGER + SPARK_DURATION;
   const clock = useSharedValue(0);
   useEffect(() => {
-    clock.value = withTiming(1, { duration: total, easing: Easing.linear });
-  }, [clock, total]);
+    clock.value = withDelay(wave.delay, withTiming(1, { duration: total, easing: Easing.linear }));
+  }, [clock, total, wave.delay]);
 
   const paths = useMemo(
     () =>
@@ -1067,6 +1070,9 @@ export function LevelBadge({
     return p;
   }, [center]);
   const impactTransform = useDerivedValue(() => [{ rotate: impactAngle.value }]);
+  const bodyStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: bodyX.value }, { translateY: bodyY.value }, { scale: bodyScale.value }],
+  }));
 
   const flash = useSharedValue(0);
   useEffect(() => {
@@ -1136,12 +1142,7 @@ export function LevelBadge({
           pressScale={0.92}
           style={styles.badgeHit}
         >
-          <RNAnimated.View
-            style={[
-              styles.badgeBody,
-              { transform: [{ translateX: bodyX }, { translateY: bodyY }, { scale: bodyScale }] },
-            ]}
-          >
+          <Animated.View style={[styles.badgeBody, bodyStyle]}>
             <Canvas style={styles.badgeCanvas} pointerEvents="none">
               <Circle cx={center} cy={center} r={glowR} opacity={glowOpacity}>
                 <RadialGradient c={vec(center, center)} r={glowR} colors={[GOLD, withAlpha(GOLD, 0)]} />
@@ -1193,7 +1194,7 @@ export function LevelBadge({
             <View style={styles.badgeNumber} pointerEvents="none">
               <RollingNumber text={`${level}`} variant="bodyStrong" style={{ fontFamily: fonts.bold, color: c.text }} />
             </View>
-          </RNAnimated.View>
+          </Animated.View>
         </PressableScale>
         {mark && (
           <RNAnimated.View pointerEvents="none" style={[styles.markPin, markFade]}>

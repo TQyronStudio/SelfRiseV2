@@ -562,6 +562,24 @@ Zisk je oslava, ztráta jen pravdivá zpráva – žádné jiskry, žádná čer
 - Snížený pohyb: kroužek se srovná hned, bez ducha a přikrčení; „−N XP“ zůstane (je to informace, ne pohyb).
 - Ztráta během letu jisker: kroužek se jen zaúčtuje (`ringXp`, viz NEBEZPEČNÉ ZÓNY), „−N XP“ se ukáže hned.
 
+**7. Co se hýbe během letu, běží na vlákně UI – nikdy na časovači nebo zpětném volání v JS (2026-11-29).**
+Petr: „při klikání na všechny návyky se animace začaly trhat“. Změřeno (simulátor, vývojový režim): každé odškrtnutí
+zablokuje JS 2–4× na 150–580 ms (překreslení všech připojených záložek – skrytá Home 45–137 ms, uložení, XP, kontrola
+trofejí, výzva). Co tehdy čekalo na JS, přišlo pozdě: start vlny po „+N XP“ (`setTimeout`) a náraz do odznaku
+(`scheduleOnRN` → RN Animated). Teď:
+- vlna se připojí hned s „+N XP“ a na start čeká na vlákně UI (`Wave.delay`, `withDelay` v `SparkWave`; jiskra je
+  v čase 0 skrytá);
+- dopad jiskry (odskok `bodyX/bodyY`, zhoupnutí `bodyScale`, záblesk, puls, kroužek) je celý ve workletu `onHit`;
+  do JS jde jen nová úroveň (`creditLevelUp` – stav Reactu a vibrace);
+- přikrčení při ztrátě je také sdílená hodnota.
+```typescript
+// ✅ CORRECT: bodyScale.value = withSequence(withTiming(1.18, …), withSpring(1, …))  // ve workletu onHit
+// ❌ WRONG:  scheduleOnRN(credit) → RNAnimated.timing(bodyScale, …).start()       // čeká na volné JS
+```
+**Proč:** lety jisker vždy běžely na vlákně UI, ale „okraje“ animace ne – a právě ty se při rychlém klikání
+trhaly. Práce v JS při odškrtnutí se tím nezmenší (to je samostatné téma – viz NEBEZPEČNÉ ZÓNY), jen ji animace
+přestane cítit.
+
 **Vzhled:** „+N XP“ u místa zisku (`achievements.card.xpReward`, záporné `gamification.xp.amountLost`), po 420 ms
 se rozpadne v 5–12 jisker (podle částky) po obloucích do kroužku; každý zásah = záblesk v místě dopadu, puls,
 odskok. Nová úroveň = kroužek se uzavře, záblesk, číslo se přeroluje, štítek `gamification.badge.levelUpTag`
@@ -608,6 +626,11 @@ do appky a když běžící násobič skončí.
 - `registerBadge` / `setBadgeVisible` musí mít stálou identitu (nejnovější `pump` přes ref) – jinak úklid efektu
   odznak odregistruje (změna velikosti okna na tabletu / split screen) a lety čekají navždy.
 - Časovače z doby před `sync()` (návrat z pozadí) se ignorují (`generation`) – nesmí sahat na novou knihu.
+- Přidat do letu kus, který se spouští z JS (`setTimeout`, `scheduleOnRN` → RN Animated, `setState` v půli letu) →
+  při rychlém odškrtávání se trhá (bod 7). JS je v té chvíli zablokované stovky ms.
+- Měřit plynulost jen na simulátoru Macu bez zátěže nic neprokáže; zaseknutí JS se dá změřit dočasným hlídačem
+  (`setInterval` 16 ms, log zpoždění) a `React.Profiler`. Vývojový režim je navíc pomalejší než ostrý build (logy
+  ostrý build odstraňuje – `babel.config.js`).
 
 ## Smart XP Notification (the summary bar) — ODPOJENO v E7 (historie, soubory zaniknou v E26)
 
