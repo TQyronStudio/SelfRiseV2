@@ -1148,6 +1148,7 @@ const es: Partial<TranslationKeys> = {
       reached: 'alcanzado el {{date}}',
     },
     errors: {
+      entryDeleteFailed: 'La entrada no se eliminó. Sigue en el historial de la meta.',
       saveFailed: 'La meta no se guardó. Inténtalo de nuevo.',
       logFailed: 'El progreso no se guardó. La meta sigue como estaba.',
       undoFailed: 'No se pudo deshacer la entrada. Sigue en el historial de la meta.',

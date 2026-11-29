@@ -7,11 +7,11 @@
  *   3. active goals — GoalCard: value, track (notches, plan tick), pace in words,
  *      one-tap amounts + "Other"; logging shows an Undo note instead of a dialog;
  *   4. completed goals — quiet rows.
- * The data actions (log, undo, delete) are the screen's (GoalsScreen): it keeps
- * the storage's rules and the completion window. This page draws and holds the
- * sheets and the undo note.
+ * The data actions (log, undo, delete) are useGoalActions' — shared with the
+ * goal detail: the storage's rules, the queue, the completion window, the note.
+ * This page draws, holds its sheets and shows the note it is given.
  */
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Animated as RNAnimated, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,7 +19,8 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { onHabitColor, radius, space } from '@/src/design/tokens';
 import { goalLook } from '@/src/constants/goalLook';
-import { AddGoalProgressInput, Goal, GoalStatus, LoggedGoalProgress } from '@/src/types/goal';
+import { AddGoalProgressInput, Goal, GoalStatus } from '@/src/types/goal';
+import type { GoalLogToast } from '@/src/hooks/useGoalActions';
 import { DateString } from '@/src/types/common';
 import { goalDate } from '@/src/utils/goalCalculations';
 import { parseDate } from '@/src/utils/date';
@@ -41,9 +42,7 @@ import {
 import {
   deadlineLayout,
   formatGoalNumber,
-  loggedAmount,
   LogMode,
-  logNoteParts,
   overviewOf,
 } from '@/src/screens/goals/goalsPageLogic';
 import { GoalCard, GoalCardActions } from './GoalCard';
@@ -58,19 +57,14 @@ export interface GoalsPageProps {
   bottomInset: number;
   /** A goal just created or edited: its card glows as it arrives. */
   freshId: string | null;
-  /** Logs; resolves with what the storage did, or null when it was not saved. */
-  onLog: (goal: Goal, input: AddGoalProgressInput) => Promise<LoggedGoalProgress | null>;
-  /** Takes a just-logged entry back (the storage's delete path). */
-  onUndo: (progressId: string) => void;
+  /** Logs (useGoalActions: queued, completion window, the note with Undo). */
+  onLog: (goal: Goal, input: AddGoalProgressInput, mode: LogMode) => void;
+  /** The note after a log, with its Undo (null = none). */
+  toast: GoalLogToast | null;
+  onToastGone: () => void;
   onOpenDetail: (goal: Goal) => void;
   onEdit: (goal: Goal) => void;
   onDelete: (goal: Goal) => void;
-}
-
-interface Toast {
-  key: number;
-  message: string;
-  undo: (() => void) | null;
 }
 
 export function GoalsPage(props: GoalsPageProps) {
@@ -87,7 +81,8 @@ function GoalsContent({
   bottomInset,
   freshId,
   onLog,
-  onUndo,
+  toast,
+  onToastGone,
   onOpenDetail,
   onEdit,
   onDelete,
@@ -104,45 +99,17 @@ function GoalsContent({
 
   const [logFor, setLogFor] = useState<Goal | null>(null);
   const [actionsFor, setActionsFor] = useState<Goal | null>(null);
-  const [toast, setToast] = useState<Toast | null>(null);
-
-  // One log at a time, in the order tapped: two fast taps are two entries.
-  const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const log = (goal: Goal, input: AddGoalProgressInput, mode: LogMode) => {
-    queue.current = queue.current.then(async () => {
-      const logged = await latest.current.onLog(goal, input);
-      if (!logged) return;
-      // Only what the storage reports it did (E14c, D-4): the milestone this
-      // log paid, or that the goal's XP for today is used up.
-      const { noXp, milestone } = logNoteParts(mode, logged);
-      const parts = [
-        t('goals.log.logged', { amount: loggedAmount(mode, input.value, goal.unit, locale) }),
-        ...(milestone !== null ? [t('goals.log.milestone', { percent: milestone })] : []),
-        ...(noXp ? [t('goals.log.noXpLeft')] : []),
-      ];
-      setToast({
-        key: Date.now(),
-        message: parts.join(' · '),
-        undo: () => {
-          setToast(null);
-          // In the same queue: a log still running must not write the goal's
-          // value over the delete's recalculation.
-          queue.current = queue.current.then(() => latest.current.onUndo(logged.id));
-        },
-      });
-    });
-  };
 
   // Stable actions for the memoised cards (P42): a log on one goal re-renders
   // that one card, not all of them.
-  const latest = useRef({ onLog, onUndo, onOpenDetail, log });
-  latest.current = { onLog, onUndo, onOpenDetail, log };
+  const latest = useRef({ onLog, onOpenDetail });
+  latest.current = { onLog, onOpenDetail };
   const cardActions = useMemo<GoalCardActions>(
     () => ({
       open: goal => latest.current.onOpenDetail(goal),
       more: goal => setActionsFor(goal),
       quick: (goal, amount) =>
-        latest.current.log(
+        latest.current.onLog(
           goal,
           { goalId: goal.id, value: amount, note: '', date: today, progressType: 'add' },
           'add'
@@ -270,7 +237,7 @@ function GoalsContent({
           goal={logFor}
           bottomInset={bottomInset}
           onClosed={() => setLogFor(null)}
-          onSave={(input, mode) => log(logFor, input, mode)}
+          onSave={(input, mode) => onLog(logFor, input, mode)}
         />
       )}
 
@@ -292,7 +259,7 @@ function GoalsContent({
           undoLabel={t('goals.log.undo')}
           bottomInset={bottomInset}
           onUndo={toast.undo}
-          onGone={() => setToast(null)}
+          onGone={onToastGone}
         />
       )}
     </View>

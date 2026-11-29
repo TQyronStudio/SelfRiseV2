@@ -1148,6 +1148,7 @@ const de: Partial<TranslationKeys> = {
       reached: 'erreicht am {{date}}',
     },
     errors: {
+      entryDeleteFailed: 'Der Eintrag wurde nicht gelöscht. Er ist noch im Verlauf des Ziels.',
       saveFailed: 'Das Ziel wurde nicht gespeichert. Versuch es noch einmal.',
       logFailed: 'Der Fortschritt wurde nicht gespeichert. Das Ziel bleibt, wie es war.',
       undoFailed: 'Der Eintrag ließ sich nicht rückgängig machen. Er bleibt im Verlauf des Ziels.',

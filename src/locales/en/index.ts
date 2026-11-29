@@ -1146,6 +1146,7 @@ const en: TranslationKeys = {
       reached: 'reached {{date}}',
     },
     errors: {
+      entryDeleteFailed: 'The entry wasn’t deleted. It’s still in the goal’s history.',
       saveFailed: 'The goal wasn’t saved. Try again.',
       logFailed: 'The progress wasn’t saved. The goal stays as it was.',
       undoFailed: 'The entry couldn’t be undone. It stays in the goal’s history.',

@@ -892,6 +892,7 @@ export interface TranslationKeys {
       reached: string;
     };
     errors: {
+      entryDeleteFailed: string;
       saveFailed: string;
       logFailed: string;
       undoFailed: string;
