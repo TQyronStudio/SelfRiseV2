@@ -3,7 +3,6 @@
 
 import { MonthlyChallengeLifecycleManager } from './monthlyChallengeLifecycleManager';
 import { GamificationService } from './gamificationService';
-import { UserActivityTracker } from './userActivityTracker';
 import { StarRatingService } from './starRatingService';
 import { MonthlyProgressTracker } from './monthlyProgressTracker';
 import { MonthlyProgressIntegration } from './monthlyProgressIntegration';
@@ -347,19 +346,13 @@ export class AppInitializationService {
    * Initialize UserActivityTracker
    */
   private static async initializeUserActivityTracker(): Promise<void> {
-    this.log('Initializing UserActivityTracker');
-    
-    // Validate UserActivityTracker by attempting baseline calculation
-    try {
-      await UserActivityTracker.calculateMonthlyBaseline({
-        userId: 'initialization_test',
-        cacheResults: false
-      });
-      this.log('UserActivityTracker initialized successfully');
-    } catch (error) {
-      this.log('UserActivityTracker initialization failed:', error);
-      throw error;
-    }
+    // Nothing to set up: the tracker only reads the stores, when a monthly challenge
+    // is generated (MonthlyChallengeService / the lifecycle manager — with its own
+    // cache). It used to "validate" itself here by computing a whole month's baseline
+    // (30 days × several queries) and throwing the result away — at every start,
+    // racing the user's first taps. On a phone that outran its 3 s limit, then ran a
+    // second time on retry while the first was still going (Petr 2026-11-29).
+    this.log('UserActivityTracker ready (its baseline is computed when a challenge needs it)');
   }
   
   /**
