@@ -54,8 +54,10 @@ import {
 } from '@/src/components/ui';
 import { formatGoalNumber } from '@/src/screens/goals/goalsPageLogic';
 import {
+  axisLabels,
   chartDomain,
   entryAmount,
+  projectionEnd,
   goalSeries,
   milestoneRows,
   SeriesPoint,
@@ -65,6 +67,17 @@ import { GoalLogSheet } from '../page/GoalLogSheet';
 import { GoalComposer } from '../composer/GoalComposer';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/** "3 Mar", or "3 Mar 2027" when it is not this year's. */
+function shortDate(date: DateString, today: DateString, locale: string): string {
+  const d = parseDate(date);
+  const sameYear = d.getFullYear() === parseDate(today).getFullYear();
+  return d.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? null : { year: 'numeric' }),
+  });
+}
 
 interface GoalDetailPageProps {
   goalId: string;
@@ -78,10 +91,12 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   const { t } = useI18n();
   const locale = t('common.locale');
   const today = useToday();
-  const { goals, getGoalProgress } = useGoalsData();
+  const { goals, progress } = useGoalsData();
   const goalActions = useGoalActions();
   const goal = goals.find(g => g.id === goalId);
-  const entries = goal ? getGoalProgress(goal.id) : [];
+  // One array per change of the context's progress (not per render): the chart's
+  // series and paths stay memoised while a finger slides along it.
+  const entries = useMemo(() => progress.filter(p => p.goalId === goalId), [progress, goalId]);
 
   const [logging, setLogging] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -105,8 +120,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   const done = pace.state === 'done';
   const unit = goal.unit.trim();
   const withUnit = (n: number) => `${formatGoalNumber(n, locale)}${unit ? ` ${unit}` : ''}`;
-  const short = (date: DateString) =>
-    parseDate(date).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const short = (date: DateString) => shortDate(date, today, locale);
 
   const facts: { icon: IoniconName; text: string }[] = [];
   if (pace.daysLeft !== null) facts.push({ icon: 'calendar-outline', text: t('goals.pace.daysLeft', { count: pace.daysLeft }) });
@@ -335,6 +349,8 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
 // ---------------------------------------------------------------------------
 
 const CHART_H = 160;
+/** Room for one date label under the chart. */
+const AXIS_LABEL_W = 56;
 const PAD_X = 6;
 const PAD_Y = 14;
 
@@ -391,8 +407,10 @@ function PlanChart({
     }
     const projection = Skia.Path.Make();
     if (pace.projected) {
+      // Cut at the chart's edge when the finish lies beyond it.
+      const tip = projectionEnd(current.value, goal.targetValue, today, pace.projected, domain.end);
       projection.moveTo(x(today), y(current.value));
-      projection.lineTo(x(pace.projected), y(goal.targetValue));
+      projection.lineTo(x(tip.date), y(tip.value));
     }
     const target = Skia.Path.Make();
     target.moveTo(PAD_X, y(goal.targetValue));
@@ -420,9 +438,16 @@ function PlanChart({
     setPick(i);
   };
   const picked: SeriesPoint | null = pick === null ? null : (series[pick] ?? null);
-  const short = (date: DateString) =>
-    parseDate(date).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
-  const ticks: DateString[] = [domain.start, today, ...(deadline && deadline !== today ? [deadline] : [])];
+  const short = (date: DateString) => shortDate(date, today, locale);
+  // One label per date, at its own place, never on top of another (today wins).
+  const ticks = width > 0
+    ? axisLabels(
+        [domain.start, today, ...(deadline ? [deadline] : [])].map(d => ({ date: d, x: x(d) })),
+        today,
+        width,
+        AXIS_LABEL_W
+      )
+    : [];
 
   return (
     <Surface style={styles.block}>
@@ -500,24 +525,17 @@ function PlanChart({
         )}
       </View>
       <View style={[styles.axis, { borderColor: c.border }]}>
-        {width > 0 &&
-          ticks.map((d, i) => (
-            <AppText
-              key={`${d}-${i}`}
-              variant="micro"
-              tone={d === today ? 'primary' : 'faint'}
-              style={[
-                styles.axisLabel,
-                i === 0
-                  ? { left: 0 }
-                  : i === ticks.length - 1 && d !== today
-                    ? { right: 0 }
-                    : { left: Math.min(width - 60, Math.max(40, x(d) - 24)) },
-              ]}
-            >
-              {d === today ? t('common.dates.today') : short(d)}
-            </AppText>
-          ))}
+        {ticks.map(tick => (
+          <AppText
+            key={tick.date}
+            variant="micro"
+            tone={tick.date === today ? 'primary' : 'faint'}
+            numberOfLines={1}
+            style={[styles.axisLabel, { left: tick.left, width: AXIS_LABEL_W }]}
+          >
+            {tick.date === today ? t('common.dates.today') : short(tick.date)}
+          </AppText>
+        ))}
       </View>
       <View style={styles.legend}>
         <View style={styles.legendItem}>
@@ -528,7 +546,7 @@ function PlanChart({
         </View>
         {deadline && (
           <View style={styles.legendItem}>
-            <View style={[styles.legendDash, { borderColor: c.textMuted }]} />
+            <LegendMark kind="dash" color={c.textMuted} />
             <AppText variant="caption" tone="muted" style={styles.legendText}>
               {t('goals.detail.plan')}
             </AppText>
@@ -536,7 +554,7 @@ function PlanChart({
         )}
         {pace.projected && (
           <View style={styles.legendItem}>
-            <View style={[styles.legendDots, { borderColor: color }]} />
+            <LegendMark kind="dots" color={color} />
             <AppText variant="caption" tone="muted" style={styles.legendText}>
               {t('goals.detail.finish', { date: short(pace.projected) })}
             </AppText>
@@ -544,6 +562,24 @@ function PlanChart({
         )}
       </View>
     </Surface>
+  );
+}
+
+/**
+ * A dashed or dotted legend mark from small pieces — iOS does not draw a dashed
+ * border on one side only (the marks came out invisible or solid).
+ */
+function LegendMark({ kind, color }: { kind: 'dash' | 'dots'; color: string }) {
+  const pieces = kind === 'dash' ? 3 : 4;
+  return (
+    <View style={styles.legendMark}>
+      {Array.from({ length: pieces }, (_, i) => (
+        <View
+          key={i}
+          style={[kind === 'dash' ? styles.legendDashPiece : styles.legendDotPiece, { backgroundColor: color }]}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -634,13 +670,14 @@ const styles = StyleSheet.create({
   chart: { height: CHART_H },
   targetLabel: { position: 'absolute', right: 0 },
   axis: { height: 22, borderTopWidth: StyleSheet.hairlineWidth },
-  axisLabel: { position: 'absolute', top: 4 },
+  axisLabel: { position: 'absolute', top: 4, textAlign: 'center' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.sm },
   legendItem: { flexDirection: 'row', alignItems: 'center' },
   legendText: { marginLeft: 6 },
   legendLine: { width: 16, height: 2.5, borderRadius: radius.xs },
-  legendDash: { width: 16, borderTopWidth: 1.5, borderStyle: 'dashed' },
-  legendDots: { width: 16, borderTopWidth: 2, borderStyle: 'dotted' },
+  legendMark: { width: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  legendDashPiece: { width: 4, height: 1.5, borderRadius: radius.xs },
+  legendDotPiece: { width: 2, height: 2, borderRadius: radius.pill },
   milestones: { marginTop: space.md },
   milestoneRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
   milestoneMark: {

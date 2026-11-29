@@ -1,6 +1,14 @@
 import { GoalStatus } from '@/src/types/goal';
 import { paceOf } from '@/src/utils/goalCalculations';
-import { chartDomain, entriesInOrder, entryAmount, goalSeries, milestoneRows } from '../goalDetailLogic';
+import {
+  axisLabels,
+  chartDomain,
+  entriesInOrder,
+  entryAmount,
+  goalSeries,
+  milestoneRows,
+  projectionEnd,
+} from '../goalDetailLogic';
 
 const goal = (over: Record<string, unknown> = {}) =>
   ({
@@ -78,5 +86,48 @@ describe('entryAmount', () => {
     expect(entryAmount(entry('a', '2026-11-10', 5, 'add', 1)).sign).toBe('+');
     expect(entryAmount(entry('a', '2026-11-10', 5, 'subtract', 1)).sign).toBe('−');
     expect(entryAmount(entry('a', '2026-11-10', 5, 'set', 1)).sign).toBe('=');
+  });
+});
+
+describe('the chart does not run away with a far finish', () => {
+  it('reaches a finish close after the deadline, cuts a far one', () => {
+    const g = goal({ targetValue: 100, startDate: '2026-11-01', targetDate: '2026-12-31' });
+    const s = goalSeries(g, [entry('a', '2026-11-02', 1, 'add', 1)]);
+    const pace = { ...paceOf(g, '2026-11-29'), projected: '2030-01-01' as never };
+    const d = chartDomain(g, s, pace, '2026-11-29');
+    // 60 days to the deadline → at most half again (30 days) beyond it
+    expect(d.end).toBe('2027-01-30');
+    const near = { ...pace, projected: '2027-01-10' as never };
+    expect(chartDomain(g, s, near, '2026-11-29').end).toBe('2027-01-10');
+  });
+  it('the dotted line ends at the edge, at the value it reaches there', () => {
+    const tip = projectionEnd(20, 100, '2026-12-01', '2027-03-01', '2027-01-15');
+    expect(tip.date).toBe('2027-01-15');
+    expect(tip.value).toBeGreaterThan(20);
+    expect(tip.value).toBeLessThan(100);
+    expect(projectionEnd(20, 100, '2026-12-01', '2027-01-01', '2027-01-15')).toEqual({ date: '2027-01-01', value: 100 });
+  });
+});
+
+describe('axisLabels', () => {
+  it('one label per date: a goal started today has a single "today"', () => {
+    const labels = axisLabels(
+      [{ date: '2026-11-29', x: 6 }, { date: '2026-11-29', x: 6 }, { date: '2027-02-28', x: 300 }],
+      '2026-11-29',
+      320,
+      56
+    );
+    expect(labels.map(l => l.date)).toEqual(['2026-11-29', '2027-02-28']);
+    expect(labels[1]!.left).toBe(320 - 56);
+  });
+  it('a passed deadline sits at its own place; clashing labels give way to today', () => {
+    const labels = axisLabels(
+      [{ date: '2026-09-01', x: 6 }, { date: '2026-11-29', x: 300 }, { date: '2026-11-20', x: 280 }],
+      '2026-11-29',
+      320,
+      56
+    );
+    expect(labels.map(l => l.date)).toEqual(['2026-09-01', '2026-11-29']);
+    expect(labels[0]!.left).toBe(0);
   });
 });

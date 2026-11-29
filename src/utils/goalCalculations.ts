@@ -85,6 +85,9 @@ export interface PaceGoal {
 /** Within this many days of the plan line a goal reads "on pace". */
 export const PACE_TOLERANCE_DAYS = 3;
 
+/** A projected finish beyond ~10 years is no forecast: none is shown. */
+export const MAX_PROJECTION_DAYS = 3650;
+
 /**
  * A goal's date as a local `YYYY-MM-DD`. Old goals may still carry the Czech
  * `DD.MM.YYYY` form (the storage reads both); anything else is no date.
@@ -153,9 +156,12 @@ export function paceOf(goal: PaceGoal, today: DateString): Pace {
   if (goal.status === GoalStatus.COMPLETED || fraction >= 1) {
     return { state: 'done', ...quiet, yourPerWeek, projected: null };
   }
+  // A finish further than MAX_PROJECTION_DAYS says nothing (and a huge target with
+  // a tiny pace overflowed the date into "NaN-NaN-NaN") — then there is none.
+  const daysToFinish = perDay > 0 ? Math.ceil(remaining / perDay) : Infinity;
   const projected =
-    perDay > 0
-      ? (addDays(today, Math.ceil(remaining / perDay)) as DateString)
+    daysToFinish <= MAX_PROJECTION_DAYS
+      ? (addDays(today, daysToFinish) as DateString)
       : null;
   const deadline = goalDate(goal.targetDate);
   if (!deadline) {

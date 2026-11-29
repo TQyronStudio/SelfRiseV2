@@ -104,6 +104,14 @@ describe('paceOf', () => {
   });
 });
 
+describe('projected finish', () => {
+  it('none when it lies beyond ten years (a huge target, a tiny pace) — never an invalid date', () => {
+    const p = paceOf(goal({ targetValue: 1e12, currentValue: 1, targetDate: undefined }), TODAY);
+    expect(p.projected).toBeNull();
+    expect(paceOf(goal({ targetValue: 100000, currentValue: 10 }), TODAY).projected).toBeNull();
+  });
+});
+
 describe('fractionOf', () => {
   it('may pass 100 %, never below 0', () => {
     expect(fractionOf(goal({ currentValue: 150 }))).toBe(1.5);

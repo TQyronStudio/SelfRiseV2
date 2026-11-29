@@ -5,6 +5,7 @@
  * only reads it.
  */
 import { DateString } from '@/src/types/common';
+import { addDays, daysBetween } from '@/src/utils/date';
 import { Goal, GoalProgress } from '@/src/types/goal';
 import { goalDate, Pace, fractionOf } from '@/src/utils/goalCalculations';
 import { GOAL_MILESTONES } from './goalsPageLogic';
@@ -67,7 +68,16 @@ export interface ChartDomain {
   top: number;
 }
 
-/** From the start to the latest of: deadline, projected finish, today, completion. */
+/** How far past the deadline (or today) the chart may reach for the projected finish. */
+const PROJECTION_ROOM = 0.5;
+const PROJECTION_ROOM_MIN_DAYS = 14;
+
+/**
+ * From the start to the latest of deadline, today and completion — and on to the
+ * projected finish only while it stays close (half the span again, at least two
+ * weeks). A far finish would shrink the plan and your line to a dot; the dotted
+ * line is then cut at the edge instead.
+ */
 export function chartDomain(
   goal: Goal,
   series: SeriesPoint[],
@@ -75,11 +85,53 @@ export function chartDomain(
   today: DateString
 ): ChartDomain {
   const start = series[0]?.date ?? today;
-  const candidates = [goalDate(goal.targetDate), pace.projected, today, goalDate(goal.completedDate)]
-    .filter((d): d is DateString => !!d);
-  const end = candidates.reduce((a, b) => (b > a ? b : a), today);
+  const base = [goalDate(goal.targetDate), today, goalDate(goal.completedDate)]
+    .filter((d): d is DateString => !!d)
+    .reduce((a, b) => (b > a ? b : a), today);
+  const room = Math.max(PROJECTION_ROOM_MIN_DAYS, Math.ceil(daysBetween(start, base) * PROJECTION_ROOM));
+  const limit = addDays(base, room) as DateString;
+  const end = pace.projected && pace.projected > base ? (pace.projected < limit ? pace.projected : limit) : base;
   const highest = Math.max(goal.targetValue, ...series.map(p => p.value));
-  return { start, end: end > start ? end : today, top: highest * 1.08 || 1 };
+  return { start, end: end > start ? end : (addDays(start, 1) as DateString), top: highest * 1.08 || 1 };
+}
+
+/**
+ * The dotted line to the projected finish, cut where the chart ends: the value it
+ * reaches on `end` (straight from today's value to the target on `projected`).
+ */
+export function projectionEnd(
+  current: number,
+  target: number,
+  today: DateString,
+  projected: DateString,
+  end: DateString
+): { date: DateString; value: number } {
+  if (projected <= end) return { date: projected, value: target };
+  const share = daysBetween(today, end) / Math.max(1, daysBetween(today, projected));
+  return { date: end, value: current + (target - current) * Math.max(0, share) };
+}
+
+/**
+ * Date labels under the chart: one per date, placed at its own x (clamped to the
+ * chart), never on top of each other — today wins a clash, then the earlier date.
+ */
+export function axisLabels(
+  items: { date: DateString; x: number }[],
+  today: DateString,
+  width: number,
+  labelWidth: number
+): { date: DateString; left: number }[] {
+  const unique = items.filter((it, i) => items.findIndex(o => o.date === it.date) === i);
+  const placed = unique.map(it => ({
+    date: it.date,
+    left: Math.min(Math.max(0, it.x - labelWidth / 2), Math.max(0, width - labelWidth)),
+  }));
+  const order = [...placed].sort((a, b) => (a.date === today ? -1 : b.date === today ? 1 : a.date < b.date ? -1 : 1));
+  const kept: { date: DateString; left: number }[] = [];
+  for (const label of order) {
+    if (kept.every(k => Math.abs(k.left - label.left) >= labelWidth + 4)) kept.push(label);
+  }
+  return kept.sort((a, b) => a.left - b.left);
 }
 
 /** "+5 km", "−2 km", "= 40 km" — an entry as its history row names it. */

@@ -38,13 +38,35 @@ export function goalFormErrors(data: {
 }
 
 /**
- * A typed number: "1 000,5" / "1000.5" → 1000.5; empty or nonsense → NaN.
- * (The old form used parseInt and silently cut 10.5 km to 10.)
+ * A typed number, read the way people write it (the old form used parseInt and
+ * silently cut 10.5 km to 10):
+ *   "10.5" / "10,5" → 10.5;  "1 000 000" → 1000000;
+ *   "1.000,5" / "1,000.5" → 1000.5 (both marks: the last one is the decimal);
+ *   "10,000" / "10.000" → 10000 (one mark followed by exactly three digits, or
+ *   the same mark more than once, groups thousands).
+ * Empty or anything else → NaN.
  */
 export function parseGoalNumber(text: string): number {
-  const cleaned = text.replace(/[\s  ]/g, '').replace(',', '.');
-  if (!cleaned || !/^\d*\.?\d*$/.test(cleaned) || cleaned === '.') return NaN;
-  return Number(cleaned);
+  let s = text.replace(/[\s\u00a0\u202f']/g, '');
+  if (!s || !/^[\d.,]+$/.test(s)) return NaN;
+  const lastDot = s.lastIndexOf('.');
+  const lastComma = s.lastIndexOf(',');
+  if (lastDot !== -1 && lastComma !== -1) {
+    const decimal = lastDot > lastComma ? '.' : ',';
+    const group = decimal === '.' ? ',' : '.';
+    s = s.split(group).join('').replace(decimal, '.');
+  } else {
+    const mark = lastDot !== -1 ? '.' : lastComma !== -1 ? ',' : null;
+    if (mark) {
+      const parts = s.split(mark);
+      const grouped =
+        parts.length > 2 ||
+        (parts.length === 2 && parts[1]!.length === 3 && /^[1-9]\d{0,2}$/.test(parts[0]!));
+      s = grouped ? parts.join('') : parts.join('.');
+    }
+  }
+  if (!/^\d*\.?\d*$/.test(s) || s === '.' || s === '') return NaN;
+  return Number(s);
 }
 
 // ---------------------------------------------------------------------------

@@ -85,7 +85,9 @@ vrací klíče textů:
 1. Název: 2–100 znaků po trim.
 2. Cílová hodnota: > 0 a ≤ `MAX_GOAL_VALUE` (`src/constants/goals.ts`, 1 bilion – jen pojistka proti
    nesmyslu; sdílí ji i zápis pokroku a cíl z úvodu). **Desetinná čísla platí** (`parseGoalNumber`
-   čte „10,5“ i „1 000 000“) – starý formulář je přes `parseInt` tiše ořezával (10,5 km → 10).
+   čte „10,5“, „1 000 000“, „10,000“ / „10.000“ = 10 000, „1.000,5“ / „1,000.5“ = 1000,5; jedna značka
+   + právě tři číslice = tisíce, ne s nulou na začátku – „0.125“ zůstává 0,125) – starý formulář je přes
+   `parseInt` tiše ořezával (10,5 km → 10).
 3. Jednotka: 1–20 znaků po trim. Popis: ≤ 300 znaků.
 4. Hodnota cíle smí přes 100 % (rozhodnutí Petra 2026-07-19); dolní mez 0 drží datová vrstva.
 5. Předvolby termínu: `presetDeadline` – měsíce drží den v měsíci, 31. připadne na poslední den
@@ -338,6 +340,13 @@ podle data, v rámci dne podle vzniku; přičíst / odečíst (ne pod 0) / nasta
 - Den dosažení milníku = první bod průběhu, který ho dosáhl (data výplaty v `goal_milestones` čtecí
   funkci nemají).
 - Smazaný cíl (nebo ještě nenačtený) = jen tlačítko zpět.
+- **Graf se nenechá natáhnout** (revize E15, 2026-11-29): `chartDomain` sahá k odhadu dojezdu jen do
+  +50 % rozpětí za termínem / dneškem (nejméně 14 dní); dál se tečkovaná čára utne na okraji
+  (`projectionEnd`). `paceOf` odhad dál než `MAX_PROJECTION_DAYS` (10 let) nevrací – obří cíl s malým
+  tempem dřív přetekl na „NaN-NaN-NaN“ a rozbil graf. Data mimo letošní rok nesou rok („27. 2. 2027“).
+- **Popisky osy** `axisLabels`: jeden na datum, na svém místě, nikdy přes sebe (přednost má „Dnes“) – nový
+  cíl dřív ukázal dvě „Dnes“ a termín po datu seděl na špatném okraji.
+- Legenda: čárkovaná a tečkovaná značka jsou z dílků (iOS nekreslí přerušovaný okraj jen na jedné straně).
 
 ## Goal Analytics & Statistics
 

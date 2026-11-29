@@ -509,7 +509,8 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
                     accessibilityLabel={presetLabel(key)}
                     onPress={() => {
                       setPreset(key);
-                      if (key === 'pick' && !picked) setPicked(presetDeadline('m3', today));
+                      // The calendar opens on the date shown now, not a different preset's.
+                      if (key === 'pick' && !picked) setPicked(deadline ?? presetDeadline('m3', today));
                     }}
                     style={[
                       styles.preset,
@@ -545,7 +546,11 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
                     day: 'numeric',
                     month: 'long',
                     year: 'numeric',
-                  })} · ${t('goals.composer.inDays', { count: Math.max(0, daysBetween(today, deadline)) })}`}
+                  })} · ${
+                    deadline < today
+                      ? t('goals.pace.overdue')
+                      : t('goals.composer.inDays', { count: daysBetween(today, deadline) })
+                  }`}
                 </AppText>
               </View>
             )}

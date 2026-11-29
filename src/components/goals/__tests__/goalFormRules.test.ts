@@ -41,6 +41,16 @@ describe('parseGoalNumber', () => {
     expect(parseGoalNumber('')).toBeNaN();
     expect(parseGoalNumber('abc')).toBeNaN();
   });
+  it('reads thousands the way people write them, in both conventions', () => {
+    expect(parseGoalNumber('10,000')).toBe(10000);
+    expect(parseGoalNumber('10.000')).toBe(10000);
+    expect(parseGoalNumber('1,000,000')).toBe(1000000);
+    expect(parseGoalNumber('1.000,5')).toBe(1000.5);
+    expect(parseGoalNumber('1,000.5')).toBe(1000.5);
+    expect(parseGoalNumber('84,6')).toBe(84.6);
+    expect(parseGoalNumber('0.125')).toBe(0.125);
+    expect(parseGoalNumber('1,2,3.4,5')).toBeNaN();
+  });
 });
 
 describe('deadline presets', () => {
