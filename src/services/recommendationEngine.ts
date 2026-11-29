@@ -1,3 +1,4 @@
+import { fractionOf } from '../utils/goalCalculations';
 import { Habit, HabitCompletion } from '../types/habit';
 import { Goal, GoalStatus } from '../types/goal';
 import { Gratitude } from '../types/gratitude';
@@ -301,7 +302,8 @@ export class RecommendationEngine {
     for (const goal of goals) {
       if (goal.status === GoalStatus.COMPLETED) continue;
 
-      const progressPercentage = (goal.currentValue / goal.targetValue) * 100;
+      // Either direction (a measure goal may go down, E16).
+      const progressPercentage = fractionOf(goal) * 100;
 
       // Basic progress recommendation for low progress goals
       // Show only if more than 10% of allocated time has passed AND progress < 10%

@@ -1,4 +1,5 @@
 // User Activity Tracker Service - Monthly baseline analysis for personalized challenges
+import { goalSpan } from '../utils/goalCalculations';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DateString } from '../types/common';
 import { AchievementCategory, XPSourceType } from '../types/gamification';
@@ -579,7 +580,8 @@ export class UserActivityTracker {
       const activeGoals = goals.filter(g => g.status === 'active');
       if (activeGoals.length === 0) return 100; // Default target value
       
-      const totalValue = activeGoals.reduce((sum, goal) => sum + goal.targetValue, 0);
+      // The goal's size either way, |target − start| (E16).
+      const totalValue = activeGoals.reduce((sum, goal) => sum + goalSpan(goal), 0);
       return Math.round(totalValue / activeGoals.length);
       
     } catch (error) {

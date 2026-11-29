@@ -36,3 +36,14 @@ describe('goalCompletionXP()', () => {
     expect(detail).not.toContain('GOALS.GOAL_COMPLETION');
   });
 });
+
+describe('goalCompletionXPByEffort (O-8, E16)', () => {
+  const { goalCompletionXPByEffort, BIG_GOAL_MIN_DAYS, BIG_GOAL_MIN_ENTRIES } = jest.requireActual('../gamification');
+  it('30 days and 10 entries pay the big reward — the size of the number does not', () => {
+    expect(BIG_GOAL_MIN_DAYS).toBe(30);
+    expect(BIG_GOAL_MIN_ENTRIES).toBe(10);
+    expect(goalCompletionXPByEffort(30, 10)).toBe(XP_REWARDS.GOALS.BIG_GOAL_COMPLETION);
+    expect(goalCompletionXPByEffort(29, 50)).toBe(XP_REWARDS.GOALS.GOAL_COMPLETION);
+    expect(goalCompletionXPByEffort(400, 9)).toBe(XP_REWARDS.GOALS.GOAL_COMPLETION);
+  });
+});

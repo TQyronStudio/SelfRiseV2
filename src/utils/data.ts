@@ -3,6 +3,7 @@ import { BaseEntity, DateString, DayOfWeek, HabitColor, HabitIcon } from '../typ
 import { Habit, HabitCompletion, CreateHabitInput } from '../types/habit';
 import { Gratitude, CreateGratitudeInput } from '../types/gratitude';
 import { Goal, CreateGoalInput, GoalStatus } from '../types/goal';
+import { goalReached } from './goalCalculations';
 import { User, AuthProvider, UserSubscriptionStatus } from '../types/user';
 
 // UUID generation utility
@@ -220,8 +221,8 @@ export const updateGoalValue = (goal: Goal, value: number, progressType: 'add' |
     currentValue: newValue,
   });
 
-  // Auto-complete goal if target reached
-  if (newValue >= goal.targetValue && goal.status === GoalStatus.ACTIVE) {
+  // Auto-complete goal if target reached (either direction for a measure goal, E16)
+  if (goalReached(goal, newValue) && goal.status === GoalStatus.ACTIVE) {
     console.log(`🏆 Goal completion detected: ${goal.title}`);
     console.log(`   Progress: ${newValue}/${goal.targetValue} (${Math.round((newValue/goal.targetValue)*100)}%)`);
     console.log(`   Status change: ${goal.status} → ${GoalStatus.COMPLETED}`);
@@ -235,7 +236,7 @@ export const updateGoalValue = (goal: Goal, value: number, progressType: 'add' |
   // Auto-UN-complete when progress drops back below target (N-5.2) — the
   // completion XP reversal lives in the storage addProgress, keyed off this
   // status change (mirrors recalculateGoalValue after entry deletion)
-  if (newValue < goal.targetValue && goal.status === GoalStatus.COMPLETED) {
+  if (!goalReached(goal, newValue) && goal.status === GoalStatus.COMPLETED) {
     console.log(`📉 Goal dropped below target: ${goal.title} (${newValue}/${goal.targetValue})`);
     updatedGoal.status = GoalStatus.ACTIVE;
     delete updatedGoal.completedDate;

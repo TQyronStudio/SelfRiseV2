@@ -209,12 +209,12 @@ describe('Goal completion XP and reversal (N-5.2)', () => {
     expect(goal.status).toBe(GoalStatus.COMPLETED);
   });
 
-  test('big goal (target ≥ 10 000) awards 350 XP', async () => {
+  test('a big number alone is no longer a big goal (O-8, E16): 10 000 done in a day pays 250', async () => {
     const id = await createGoal(10000);
     await addProgress(id, 10000);
 
     const calls = xpCalls(addXPMock, XPSourceType.GOAL_COMPLETION);
-    expect(calls[0]![0]).toBe(350);
+    expect(calls[0]![0]).toBe(250);
   });
 
   test('subtracting below target un-completes the goal and reverses the 250 XP [N-5.2]', async () => {
@@ -366,5 +366,116 @@ describe('addProgress reports its real XP and the milestones it paid', () => {
     await addProgress(id, 30);
     const second = await addProgress(id, 5);
     expect(second.milestonesPaid).toEqual([]);
+  });
+});
+
+// ────────────────────────────────────────────────────────────────────────────
+// E16 (Petr 2026-11-29): the completion bonus by effort, given back exactly;
+// measure goals in either direction.
+// ────────────────────────────────────────────────────────────────────────────
+describe('completion bonus by effort (O-8)', () => {
+  const startDaysAgo = (id: string, days: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return getDatabase().runAsync('UPDATE goals SET start_date = ? WHERE id = ?', [iso, id]);
+  };
+
+  test('30+ days and 10+ entries pay the big reward, and it is stored', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount }));
+    const id = await createGoal(100);
+    await startDaysAgo(id, 40);
+    for (let i = 0; i < 9; i++) await addProgress(id, 1);
+    await addProgress(id, 91); // the 10th entry completes it
+    const calls = xpCalls(addXPMock, XPSourceType.GOAL_COMPLETION);
+    expect(calls.map(c => c[0])).toEqual([350]);
+    expect((await storage.getById(id))!.completionXp).toBe(350);
+  });
+
+  test('too few days or entries pay the normal reward', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount }));
+    const id = await createGoal(100);
+    await startDaysAgo(id, 40);
+    await addProgress(id, 100); // 1 entry
+    expect(xpCalls(addXPMock, XPSourceType.GOAL_COMPLETION).map(c => c[0])).toEqual([250]);
+  });
+
+  test('undoing a completion gives back exactly what was paid — even after entries are gone', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount * 2 })); // a 2× multiplier
+    const id = await createGoal(100);
+    await startDaysAgo(id, 40);
+    const entries = [];
+    for (let i = 0; i < 9; i++) entries.push(await addProgress(id, 1));
+    const last = await addProgress(id, 91); // completes: paid 350 × 2 = 700
+    expect((await storage.getById(id))!.completionXp).toBe(700);
+    subtractXPMock.mockClear();
+    // Fewer entries now: a recount would say 250 — the reversal must not.
+    await storage.deleteProgress(entries[0]!.id);
+    await storage.deleteProgress(last.id); // back under the target
+    const reversal = xpCalls(subtractXPMock, XPSourceType.GOAL_COMPLETION);
+    expect(reversal).toHaveLength(1);
+    expect(reversal[0]![0]).toBe(700);
+    expect(reversal[0]![1].metadata).toEqual({ exactAmount: true });
+    const goal = (await storage.getById(id))!;
+    expect(goal.status).toBe(GoalStatus.ACTIVE);
+    expect(goal.completionXp).toBeNull();
+    expect(goal.completedDate).toBeUndefined();
+  });
+});
+
+describe('measure goals (E16)', () => {
+  async function weightGoal(start: number, target: number): Promise<string> {
+    const goal = await storage.create({
+      title: 'Lose weight',
+      unit: 'kg',
+      targetValue: target,
+      category: GoalCategory.HEALTH,
+      kind: 'measure',
+      startValue: start,
+    });
+    return goal.id;
+  }
+  const reading = (id: string, value: number) => addProgress(id, value, 'set');
+
+  test('a reading closer to the target earns a log’s XP; further away earns nothing', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount }));
+    const id = await weightGoal(84.6, 78);
+    const closer = await reading(id, 84.0);
+    expect(closer.xpAwarded).toBe(35);
+    const further = await reading(id, 84.4);
+    expect(further.xpAwarded).toBe(0);
+    expect(xpCalls(subtractXPMock, XPSourceType.GOAL_PROGRESS)).toHaveLength(0);
+  });
+
+  test('milestones and completion going down (84.6 → 78 kg)', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount }));
+    const id = await weightGoal(84.6, 78);
+    const half = await reading(id, 81.3); // 50 % of the way
+    expect(half.milestonesPaid).toEqual([25, 50]);
+    await reading(id, 78);
+    const goal = (await storage.getById(id))!;
+    expect(goal.status).toBe(GoalStatus.COMPLETED);
+    expect(goal.currentValue).toBe(78);
+  });
+
+  test('a reading back above the target un-completes it; a debt can go to 0', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount }));
+    const id = await weightGoal(84.6, 78);
+    await reading(id, 77.5);
+    await reading(id, 79);
+    expect((await storage.getById(id))!.status).toBe(GoalStatus.ACTIVE);
+    const debt = await weightGoal(1000, 0);
+    await reading(debt, 0);
+    expect((await storage.getById(debt))!.status).toBe(GoalStatus.COMPLETED);
+  });
+
+  test('deleting a reading replays from the start value', async () => {
+    const id = await weightGoal(84.6, 78);
+    const a = await reading(id, 83);
+    await reading(id, 82);
+    await storage.deleteProgress((await storage.getProgressByGoalId(id))[0]!.id); // the newest (82)
+    expect((await storage.getById(id))!.currentValue).toBe(83);
+    await storage.deleteProgress(a.id);
+    expect((await storage.getById(id))!.currentValue).toBe(84.6);
   });
 });

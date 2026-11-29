@@ -390,3 +390,25 @@ export function goalCompletionXP(targetValue: number): number {
     ? XP_REWARDS.GOALS.BIG_GOAL_COMPLETION
     : XP_REWARDS.GOALS.GOAL_COMPLETION;
 }
+
+// ========================================
+// GOAL COMPLETION XP BY EFFORT (O-8, E16 — Petr 2026-11-16 / 2026-11-29)
+// ========================================
+
+/** A goal worked on at least this many days (start → completion) … */
+export const BIG_GOAL_MIN_DAYS = 30;
+/** … with at least this many progress entries pays the big reward. */
+export const BIG_GOAL_MIN_ENTRIES = 10;
+
+/**
+ * XP for completing a goal since E16: by EFFORT, not by the size of the number
+ * (a goal of 10 000 crowns is not ten times the work of 1 000). The storage pays
+ * it and stores what was paid (goals.completion_xp); a reversal gives back
+ * exactly that. goalCompletionXP(target) stays only for goals completed before
+ * E16 (completion_xp NULL).
+ */
+export function goalCompletionXPByEffort(daysWorked: number, entries: number): number {
+  return daysWorked >= BIG_GOAL_MIN_DAYS && entries >= BIG_GOAL_MIN_ENTRIES
+    ? XP_REWARDS.GOALS.BIG_GOAL_COMPLETION
+    : XP_REWARDS.GOALS.GOAL_COMPLETION;
+}

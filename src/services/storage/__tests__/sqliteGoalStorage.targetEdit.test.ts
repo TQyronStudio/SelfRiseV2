@@ -10,7 +10,7 @@ import { GoalCategory, GoalStatus } from '../../../types/goal';
 import { getDatabase } from '../../database/init';
 import { today } from '../../../utils/date';
 import { GamificationService } from '../../gamificationService';
-import { goalCompletionXP } from '../../../constants/gamification';
+import { goalCompletionXPByEffort } from '../../../constants/gamification';
 import { XPSourceType } from '../../../types/gamification';
 
 jest.mock('../../gamificationService', () => ({
@@ -65,12 +65,13 @@ describe('a new target re-decides completion', () => {
     expect(goal?.status).toBe(GoalStatus.ACTIVE);
     expect(goal?.completedDate).toBeUndefined();
     expect(completionCalls(subtractXP)).toHaveLength(1);
-    // Takes back what was paid — for the OLD target.
-    expect(subtractXP.mock.calls[0][0]).toBe(goalCompletionXP(10));
+    // Takes back exactly what was paid (stored at completion, E16).
+    expect(subtractXP.mock.calls[0][0]).toBe(goalCompletionXPByEffort(0, 1));
+    expect(subtractXP.mock.calls[0][1].metadata).toEqual({ exactAmount: true });
     expect(addXP).not.toHaveBeenCalled();
   });
 
-  test('lowering the target under the progress completes the goal and pays for the new target', async () => {
+  test('lowering the target under the progress completes the goal and pays by effort', async () => {
     const id = await goalAt(100, 60);
     expect((await storage.getById(id))?.status).toBe(GoalStatus.ACTIVE);
 
@@ -81,7 +82,8 @@ describe('a new target re-decides completion', () => {
     expect(goal?.status).toBe(GoalStatus.COMPLETED);
     expect(goal?.completedDate).toBeDefined();
     expect(completionCalls(addXP)).toHaveLength(1);
-    expect(addXP.mock.calls[0][0]).toBe(goalCompletionXP(50));
+    expect(addXP.mock.calls[0][0]).toBe(goalCompletionXPByEffort(0, 1));
+    expect(goal?.completionXp).toBe(goalCompletionXPByEffort(0, 1));
     expect(subtractXP).not.toHaveBeenCalled();
   });
 
@@ -100,27 +102,24 @@ describe('a new target re-decides completion', () => {
     expect(subtractXP).not.toHaveBeenCalled();
   });
 
-  test('a completed goal crossing the big-goal line pays or takes back the difference', async () => {
-    const id = await goalAt(10000, 10000); // completed big goal: BIG paid
-    await storage.update(id, { targetValue: 5 }); // still completed, now small
-    expect(subtractXP.mock.calls.map(c => c[0])).toEqual([
-      goalCompletionXP(10000) - goalCompletionXP(5),
-    ]);
-    await storage.update(id, { targetValue: 10000 }); // big again
-    expect(addXP.mock.calls.map(c => c[0])).toEqual([
-      goalCompletionXP(10000) - goalCompletionXP(5),
-    ]);
+  test('a completed goal keeps what it was paid when its target is edited (O-8, E16)', async () => {
+    const id = await goalAt(10000, 10000); // completed: paid by effort, stored
+    await storage.update(id, { targetValue: 5 }); // still completed
+    await storage.update(id, { targetValue: 10000 }); // still completed
+    expect(completionCalls(addXP)).toHaveLength(0);
+    expect(completionCalls(subtractXP)).toHaveLength(0);
   });
 
   test('editing the target up and down earns nothing (reviewer cycle)', async () => {
-    const id = await goalAt(10000, 10000); // paid BIG
+    const id = await goalAt(10000, 10000); // paid P (stored)
     for (const target of [20000, 10000, 5, 20000]) {
       await storage.update(id, { targetValue: target });
     }
     const paid = addXP.mock.calls.reduce((sum, c) => sum + c[0], 0);
     const taken = subtractXP.mock.calls.reduce((sum, c) => sum + c[0], 0);
-    // Ends uncompleted: everything the goal ever paid (BIG) is back.
-    expect(paid - taken).toBe(-goalCompletionXP(10000));
+    // Ends uncompleted: everything the goal ever paid is back (P before the cycle).
+    expect(paid - taken).toBe(-goalCompletionXPByEffort(0, 1));
+    expect((await storage.getById(id))!.completionXp).toBeNull();
   });
 });
 

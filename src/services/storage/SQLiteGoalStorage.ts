@@ -7,16 +7,25 @@ import { Goal, GoalProgress, CreateGoalInput, GoalStatus, AddGoalProgressInput, 
 import { EntityStorage, StorageError, STORAGE_ERROR_CODES, STORAGE_KEYS } from './base';
 import { createGoal, updateEntityTimestamp, updateGoalValue, createBaseEntity } from '../../utils/data';
 import { DateString } from '../../types/common';
-import { today, formatDateToString } from '../../utils/date';
+import { today, formatDateToString, daysBetween } from '../../utils/date';
 import { GamificationService } from '../gamificationService';
 import { XPSourceType } from '../../types/gamification';
 import {
   BIG_GOAL_TARGET,
   goalCompletionXP,
+  goalCompletionXPByEffort,
   XP_REWARDS,
 } from '../../constants/gamification';
 import { getDatabase } from '../database/init';
-import { calculateTimelineStatus } from '../../utils/goalCalculations';
+import {
+  calculateTimelineStatus,
+  fractionOf,
+  goalDate,
+  goalReached,
+  goalStartValue,
+  readingEarnsXp,
+  replayGoalValues,
+} from '../../utils/goalCalculations';
 
 export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
@@ -146,27 +155,23 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       // above the current value left the goal COMPLETED (and its XP paid); lowering
       // it under the current value never completed it. Only an edit of the target
       // with no explicit status — the internal writers pass the status themselves.
+      // E16: a measure goal's new start re-decides it the same way.
+      if (currentGoal.kind !== 'measure') updatedGoal.startValue = 0;
+      updatedGoal.kind = currentGoal.kind;
       const targetChanged =
-        updates.targetValue !== undefined &&
-        updates.targetValue !== currentGoal.targetValue &&
+        ((updates.targetValue !== undefined && updates.targetValue !== currentGoal.targetValue) ||
+          (currentGoal.kind === 'measure' &&
+            updates.startValue !== undefined &&
+            updates.startValue !== currentGoal.startValue)) &&
         updates.status === undefined &&
         (currentGoal.status === GoalStatus.ACTIVE ||
           currentGoal.status === GoalStatus.COMPLETED);
       const wasCompleted = currentGoal.status === GoalStatus.COMPLETED;
-      const nowReached =
-        targetChanged && updatedGoal.currentValue >= updatedGoal.targetValue;
+      const nowReached = targetChanged && goalReached(updatedGoal, updatedGoal.currentValue);
       const justCompleted = targetChanged && nowReached && !wasCompleted;
       const justUncompleted = targetChanged && !nowReached && wasCompleted;
-      // Stays completed across the big-goal line: the paid reward follows the
-      // target, so a completed goal has always been paid exactly
-      // goalCompletionXP(its current target) — what every later reversal takes
-      // back. Without this, editing the target up and down earned the
-      // difference over and over.
-      const rewardDelta =
-        targetChanged && nowReached && wasCompleted
-          ? goalCompletionXP(updatedGoal.targetValue) -
-            goalCompletionXP(currentGoal.targetValue)
-          : 0;
+      // Since E16 (O-8) the completion bonus follows the effort, not the target:
+      // a completed goal keeps what it was paid when the target is edited.
       if (justCompleted) {
         updatedGoal.status = GoalStatus.COMPLETED;
         updatedGoal.completedDate = today();
@@ -227,32 +232,13 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         ]
       );
 
-      // Completion XP follows the new status: paid for the NEW target, taken back
-      // as much as was paid for the OLD one.
+      // Completion XP follows the new status: paid by effort and stored; taken
+      // back exactly as paid.
       if (justCompleted) {
-        await GamificationService.addXP(goalCompletionXP(updatedGoal.targetValue), {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `🎉 Goal completed: ${updatedGoal.title}`,
-          sourceId: id
-        });
+        updatedGoal.completionXp = await this.payCompletion(updatedGoal, updatedGoal.completedDate ?? today());
       } else if (justUncompleted) {
-        await GamificationService.subtractXP(goalCompletionXP(currentGoal.targetValue), {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `📉 Goal target raised above progress: ${updatedGoal.title}`,
-          sourceId: id
-        });
-      } else if (rewardDelta > 0) {
-        await GamificationService.addXP(rewardDelta, {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `🎉 Completed goal became a big goal: ${updatedGoal.title}`,
-          sourceId: id
-        });
-      } else if (rewardDelta < 0) {
-        await GamificationService.subtractXP(-rewardDelta, {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `📉 Completed goal is no longer a big goal: ${updatedGoal.title}`,
-          sourceId: id
-        });
+        await this.reverseCompletion(currentGoal);
+        updatedGoal.completionXp = null;
       }
 
       console.log(`✅ SQLite update: Goal updated (${id})`);
@@ -446,7 +432,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
       // Store previous values for milestone detection
       const previousCurrentValue = goal.currentValue;
-      const previousCompletionPercentage = goal.targetValue > 0 ? (previousCurrentValue / goal.targetValue) * 100 : 0;
+      const previousCompletionPercentage = fractionOf(goal, previousCurrentValue) * 100;
 
       // Create progress entry
       const baseEntity = createBaseEntity();
@@ -489,7 +475,8 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
       // Update goal's current value
       const updatedGoal = updateGoalValue(goal, input.value, input.progressType);
-      const newCompletionPercentage = goal.targetValue > 0 ? (updatedGoal.currentValue / goal.targetValue) * 100 : 0;
+      // Either direction (a measure goal may go down, 84.6 → 78 kg) — E16.
+      const newCompletionPercentage = fractionOf(goal, updatedGoal.currentValue) * 100;
 
       await this.update(input.goalId, {
         currentValue: updatedGoal.currentValue,
@@ -513,13 +500,26 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
           sourceId: input.goalId
         });
         console.log(`🎯 Goal positive progress: ${goal.title} (+${input.value}, +${XP_REWARDS.GOALS.PROGRESS_ENTRY} XP)`);
+      } else if (
+        goal.kind === 'measure' &&
+        input.progressType === 'set' &&
+        readingEarnsXp(goal.targetValue, previousCurrentValue, input.value)
+      ) {
+        // E16 (Petr 2026-11-29): a reading closer to the target earns what a
+        // log earns (same daily cap; it counts for the monthly challenge). A
+        // reading further away earns nothing and takes nothing.
+        xpResult = await GamificationService.addXP(XP_REWARDS.GOALS.PROGRESS_ENTRY, {
+          source: XPSourceType.GOAL_PROGRESS,
+          description: `Goal reading closer: ${goal.title} (${input.value})`,
+          sourceId: input.goalId
+        });
       }
       // 🚨 Remember what this entry REALLY got (2026-11-25, replaces the
       // accepted edge N-5.9): 0 over the daily cap, 70 under a 2× multiplier,
       // −35 for a subtraction, 0 for "set". Its delete gives back exactly that —
       // with one-tap logging + Undo, "4th tap of the day + Undo" took 35 XP
       // that never came. NULL = the amount is unknown (old path, old entries).
-      const xpAwarded = awardedXP(input.progressType, input.value, xpResult);
+      const xpAwarded = awardedXP(xpResult);
       await db.runAsync('UPDATE goal_progress SET xp_awarded = ? WHERE id = ?', [
         xpAwarded,
         newProgress.id,
@@ -606,21 +606,10 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       console.log(`   New: ${newCompletionPercentage}% (${updatedGoal.currentValue}/${goal.targetValue})`);
       console.log(`   Status: ${goal.status} → ${updatedGoal.status}`);
 
-      const completionXPAmount = goalCompletionXP(goal.targetValue);
       if (justCompleted) {
-        await GamificationService.addXP(completionXPAmount, {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `🎉 Goal completed: ${goal.title}`,
-          sourceId: goal.id
-        });
-        console.log(`🏆 Goal completed: ${goal.title} (+${completionXPAmount} XP${goal.targetValue >= BIG_GOAL_TARGET ? ' BIG GOAL' : ''})`);
+        await this.payCompletion(goal, updatedGoal.completedDate ?? today());
       } else if (justUncompleted) {
-        await GamificationService.subtractXP(completionXPAmount, {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `📉 Goal dropped below completion: ${goal.title}`,
-          sourceId: goal.id
-        });
-        console.log(`📉 Goal completion reversed: ${goal.title} (-${completionXPAmount} XP)`);
+        await this.reverseCompletion(goal);
       }
 
       return { ...newProgress, xpAwarded, milestonesPaid };
@@ -811,27 +800,16 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
       const progress = await this.getProgressByGoalId(goalId);
 
-      // Recalculate current value from all progress entries
-      let currentValue = 0;
-      for (const entry of progress.reverse()) {
-        switch (entry.progressType) {
-          case 'add':
-            currentValue += entry.value;
-            break;
-          case 'subtract':
-            currentValue = Math.max(0, currentValue - entry.value);
-            break;
-          case 'set':
-            currentValue = Math.max(0, entry.value);
-            break;
-        }
-      }
+      // The value after all entries, from the goal's start — the same replay the
+      // detail's chart uses (by date, then by when written; E16: a measure goal
+      // starts at its start value).
+      const replayed = replayGoalValues(goal, progress);
+      const currentValue = replayed.length > 0 ? replayed[replayed.length - 1]!.value : goalStartValue(goal);
 
-      // Update goal status if needed
-      const isCompleted = currentValue >= goal.targetValue;
+      const isCompleted = goalReached(goal, currentValue);
       const wasCompleted = goal.status === GoalStatus.COMPLETED;
       const shouldBeCompleted = isCompleted && goal.status === GoalStatus.ACTIVE;
-      const shouldBeActive = !isCompleted && goal.status === GoalStatus.COMPLETED;
+      const shouldBeActive = !isCompleted && wasCompleted;
 
       let status = goal.status;
       if (shouldBeCompleted) {
@@ -840,28 +818,18 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         status = GoalStatus.ACTIVE;
       }
 
-      // Handle XP for goal completion status changes
-      const completionXP = goalCompletionXP(goal.targetValue);
+      const completedDate = isCompleted ? (goal.completedDate ?? today()) : undefined;
       if (shouldBeCompleted) {
-        await GamificationService.addXP(completionXP, {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `🎉 Goal completed: ${goal.title}`,
-          sourceId: goal.id
-        });
-        console.log(`🏆 Goal completed during recalculation: ${goal.title} (+${completionXP} XP)`);
-      } else if (shouldBeActive && wasCompleted) {
-        await GamificationService.subtractXP(completionXP, {
-          source: XPSourceType.GOAL_COMPLETION,
-          description: `📉 Goal dropped below completion: ${goal.title}`,
-          sourceId: goal.id
-        });
-        console.log(`📉 Goal completion reversed: ${goal.title} (-${completionXP} XP)`);
+        await this.payCompletion(goal, completedDate ?? today());
+      } else if (shouldBeActive) {
+        await this.reverseCompletion(goal);
       }
 
       await this.update(goalId, {
         currentValue,
         status,
-        completedDate: isCompleted && !goal.completedDate ? today() : goal.completedDate || undefined
+        // An undone completion has no completion day any more.
+        completedDate,
       });
     } catch (error) {
       console.error(`❌ SQLite recalculateGoalValue error (${goalId}):`, error);
@@ -871,6 +839,65 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         STORAGE_KEYS.GOALS
       );
     }
+  }
+
+  /**
+   * Pays a goal's completion bonus by EFFORT (O-8, E16): the big reward for a
+   * goal worked on ≥ 30 days with ≥ 10 entries, else the normal one — and
+   * stores what was really granted (multiplier included) in completion_xp, so a
+   * reversal gives back exactly that, any day. Returns the stored amount.
+   */
+  private async payCompletion(goal: Goal, completedOn: DateString): Promise<number> {
+    const db = getDatabase();
+    const countRow = await db.getFirstAsync<{ count: number }>(
+      'SELECT COUNT(*) as count FROM goal_progress WHERE goal_id = ?',
+      [goal.id]
+    );
+    const days = goalDate(goal.startDate) ? daysBetween(goalDate(goal.startDate)!, completedOn) : 0;
+    const amount = goalCompletionXPByEffort(days, countRow?.count ?? 0);
+    const result = await GamificationService.addXP(amount, {
+      source: XPSourceType.GOAL_COMPLETION,
+      description: `🎉 Goal completed: ${goal.title}`,
+      sourceId: goal.id
+    });
+    const paid =
+      result && result.success === false
+        ? 0
+        : typeof result?.xpGained === 'number'
+          ? Math.round(result.xpGained)
+          : amount;
+    await db.runAsync('UPDATE goals SET completion_xp = ? WHERE id = ?', [paid, goal.id]);
+    console.log(`🏆 Goal completed: ${goal.title} (+${paid} XP, ${days} days, ${countRow?.count ?? 0} entries)`);
+    return paid;
+  }
+
+  /**
+   * Takes a completion back: exactly what was paid (completion_xp). A goal
+   * completed before E16 has none stored — the old rule (by target) decides.
+   */
+  private async reverseCompletion(goal: Goal): Promise<void> {
+    const db = getDatabase();
+    const row = await db.getFirstAsync<{ completion_xp: number | null }>(
+      'SELECT completion_xp FROM goals WHERE id = ?',
+      [goal.id]
+    );
+    const stored = typeof row?.completion_xp === 'number' ? row.completion_xp : null;
+    if (stored === null) {
+      await GamificationService.subtractXP(goalCompletionXP(goal.targetValue), {
+        source: XPSourceType.GOAL_COMPLETION,
+        description: `📉 Goal dropped below completion: ${goal.title}`,
+        sourceId: goal.id
+      });
+    } else if (stored > 0) {
+      await GamificationService.subtractXP(stored, {
+        source: XPSourceType.GOAL_COMPLETION,
+        description: `📉 Goal dropped below completion: ${goal.title}`,
+        sourceId: goal.id,
+        metadata: { exactAmount: true },
+      });
+    }
+    await db.runAsync('UPDATE goals SET completion_xp = NULL WHERE id = ?', [goal.id]);
+    console.log(`📉 Goal completion reversed: ${goal.title} (-${stored ?? goalCompletionXP(goal.targetValue)} XP)`);
   }
 
   // ========================================
@@ -974,7 +1001,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
       const uniqueProgressDays = new Set(sortedProgress.map(p => p.date)).size;
       const averageDaily = uniqueProgressDays > 0 ? totalProgress / uniqueProgressDays : 0;
-      const completionPercentage = goal.targetValue > 0 ? (goal.currentValue / goal.targetValue) * 100 : 0;
+      const completionPercentage = fractionOf(goal) * 100;
 
       let estimatedCompletionDate: DateString | undefined;
       let isOnTrack = false;
@@ -1053,7 +1080,12 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       const totalGoalsCreated = allGoals.length;
       const completedGoals = allGoals.filter(g => g.status === GoalStatus.COMPLETED);
       const totalGoalsCompleted = completedGoals.length;
-      const bigGoalsCompleted = completedGoals.filter(g => g.targetValue >= BIG_GOAL_TARGET).length;
+      // Paid the big reward (O-8, by effort, E16); before E16 the target decided.
+      const bigGoalsCompleted = completedGoals.filter(g =>
+        typeof g.completionXp === 'number'
+          ? g.completionXp >= XP_REWARDS.GOALS.BIG_GOAL_COMPLETION
+          : g.targetValue >= BIG_GOAL_TARGET
+      ).length;
 
       const averageGoalValue = totalGoalsCreated > 0
         ? allGoals.reduce((sum, g) => sum + g.targetValue, 0) / totalGoalsCreated
@@ -1134,8 +1166,10 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
     try {
       const db = getDatabase();
 
+      // The biggest goal by its size either way, |target − start| (E16): a debt
+      // 1 000 000 → 0 is a big goal although its target is 0.
       const row = await db.getFirstAsync<any>(
-        'SELECT MAX(target_value) as max_value FROM goals'
+        `SELECT MAX(CASE WHEN kind = 'measure' THEN ABS(target_value - start_value) ELSE target_value END) as max_value FROM goals`
       );
 
       return row?.max_value || 0;
@@ -1150,18 +1184,16 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
 export const sqliteGoalStorage = new SQLiteGoalStorage();
 
 /**
- * The XP a new progress entry really got, from the XP call's result: the
- * granted amount (multiplier included), 0 when refused (the daily cap) or for
- * "set" (it earns nothing), negative for a subtraction. Null when the amount
- * cannot be known — its delete then keeps the old reversal.
+ * The XP a new progress entry really got, from its XP call's result: the
+ * granted amount (multiplier included), negative for a subtraction, 0 when
+ * refused (the daily cap) or when no XP was due (no call: "set" on a count
+ * goal, a reading further from the target). Null when the amount cannot be
+ * known — its delete then keeps the old reversal.
  */
 export function awardedXP(
-  progressType: 'add' | 'subtract' | 'set',
-  value: number,
   result: { success?: boolean; xpGained?: number } | undefined
 ): number | null {
-  if (progressType === 'set' || !(value > 0)) return 0;
-  if (!result) return null;
+  if (!result) return 0;
   if (result.success === false) return 0;
   return typeof result.xpGained === 'number' ? Math.round(result.xpGained) : null;
 }

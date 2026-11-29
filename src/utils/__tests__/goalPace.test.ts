@@ -97,7 +97,7 @@ describe('paceOf', () => {
 
   it('works downwards (84.6 → 78 kg, ready for the measure kind)', () => {
     const p = paceOf(
-      goal({ startValue: 84.6, currentValue: 81.3, targetValue: 78 }),
+      goal({ kind: 'measure', startValue: 84.6, currentValue: 81.3, targetValue: 78 }),
       TODAY
     );
     expect(p.state).toBe('onPace');
@@ -143,5 +143,31 @@ describe('quickAmounts', () => {
     for (const target of [1, 7, 30, 31, 200, 201, 2000, 2001, 9999, 10 ** 12]) {
       for (const a of quickAmounts(target)) expect(a).toBeLessThanOrEqual(target);
     }
+  });
+});
+
+describe('kinds (E16)', () => {
+  const { goalReached, goalSpan, readingEarnsXp, goalStartValue } = jest.requireActual('../goalCalculations');
+  it('a count goal starts at 0 whatever its start says; a measure goal at its start', () => {
+    expect(goalStartValue({ kind: 'count', startValue: 9 })).toBe(0);
+    expect(goalStartValue({ kind: 'measure', startValue: 84.6 })).toBe(84.6);
+  });
+  it('reached in either direction', () => {
+    const down = { kind: 'measure', startValue: 84.6, targetValue: 78 };
+    expect(goalReached(down, 78)).toBe(true);
+    expect(goalReached(down, 77)).toBe(true);
+    expect(goalReached(down, 78.1)).toBe(false);
+    expect(goalReached({ kind: 'count', targetValue: 12 }, 12)).toBe(true);
+    expect(goalReached({ kind: 'count', targetValue: 12 }, 11)).toBe(false);
+    expect(goalReached({ kind: 'measure', startValue: 1000, targetValue: 0 }, 0)).toBe(true);
+  });
+  it('a goal’s size either way, for the trophies', () => {
+    expect(goalSpan({ kind: 'measure', startValue: 1_000_000, targetValue: 0 })).toBe(1_000_000);
+    expect(goalSpan({ kind: 'count', targetValue: 12 })).toBe(12);
+  });
+  it('a reading earns XP only when closer to the target', () => {
+    expect(readingEarnsXp(78, 84.6, 84)).toBe(true);
+    expect(readingEarnsXp(78, 84, 84.4)).toBe(false);
+    expect(readingEarnsXp(78, 84, 84)).toBe(false);
   });
 });

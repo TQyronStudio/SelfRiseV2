@@ -467,16 +467,48 @@ XP_REWARDS = {
   GOAL_MILESTONE_25: 50,      // 25% completion milestone
   GOAL_MILESTONE_50: 75,      // 50% completion milestone
   GOAL_MILESTONE_75: 100,     // 75% completion milestone
-  GOAL_COMPLETION: 250,       // Goal completion (original amount restored)
-  GOAL_COMPLETION_BIG: 350,   // Large goal completion (target ≥ 10 000) — oprava N-5.7, kód je konzistentní na 10 000
+  GOAL_COMPLETION: 250,       // Goal completion
+  GOAL_COMPLETION_BIG: 350,   // Completion of a goal worked on ≥ 30 days with ≥ 10 entries (O-8, E16)
 };
 ```
 
-**Jedno pravidlo pro 250 / 350 XP (2026-11-23):** `goalCompletionXP(targetValue)` a `BIG_GOAL_TARGET`
-v `src/constants/gamification.ts`. Čte ho `SQLiteGoalStorage` (vyplacení i odečtení při návratu do
-ACTIVE) **i** `GoalCompletionModal` (zobrazená odměna). Okno dřív ukazovalo vždy 250, i když velký cíl
-připsal 350. Nikde jinde nepsat vlastní `>= 10000` ani pevné `GOALS.GOAL_COMPLETION` – hlídá to
-`src/constants/__tests__/goalCompletionXP.test.ts`. (Zobrazená částka je před případným násobičem.)
+### 🚨 Bonus za dokončení podle ÚSILÍ, vrácený přesně (O-8, E16 – Petr 2026-11-16 / 2026-11-29)
+
+✅ CORRECT: `goalCompletionXPByEffort(dníOdZačátkuDoDokončení, početZápisů)` v `src/constants/gamification.ts`
+(`BIG_GOAL_MIN_DAYS` 30, `BIG_GOAL_MIN_ENTRIES` 10). Úložiště ho vyplatí v **jednom** místě
+(`SQLiteGoalStorage.payCompletion` – volá ho zápis, přepočet i úprava cíle) a **skutečně připsanou částku**
+(včetně násobiče) uloží do `goals.completion_xp`. Zrušení dokončení (`reverseCompletion`) vrátí přesně
+ji (`subtractXP` s `metadata.exactAmount`) a sloupec vynuluje – i jiný den, i když se mezitím změnil
+počet zápisů. Okno „Cíl splněn“ ukazuje `goal.completionXp`; detail u 100 % ukazuje vyplacené, nebo co
+by dokončení dnes dalším zápisem vyneslo.
+❌ WRONG: odměnu podle velikosti čísla (dřív `target ≥ 10 000` – 10 000 Kč není desetkrát víc práce než
+1 000 Kč) nebo vrácení přepočtem (počet zápisů se mezi dokončením a zrušením mění).
+**Proč:** jinak by šlo XP vyrábět i ztrácet úpravami a mazáním.
+
+- Cíl dokončený **před E16** má `completion_xp` NULL → vrácení postaru `goalCompletionXP(targetValue)`.
+- Úprava cílové hodnoty u dokončeného cíle **nemění** vyplacený bonus (dřív se doplácel rozdíl 350 − 250).
+- Statistika „velkých cílů“ = vyplacený velký bonus (staré cíle podle cílové hodnoty).
+- Hlídají `sqliteGoalStorage.progressXP.test.ts` („completion bonus by effort“), `…targetEdit.test.ts`,
+  `src/constants/__tests__/goalCompletionXP.test.ts`.
+
+### 🚨 Druh cíle: „Přičítat“ × „Měřit“ (E16)
+
+`Goal.kind`: `count` (přičítá se od 0 – knihy, peníze, hodiny; všechny cíle z doby před E16) nebo
+`measure` (zapisuje se **naměřená hodnota** od `startValue` k cíli **v obou směrech** – váha 84,6 → 78 kg,
+dluh 1 000 000 → 0). Druh se po vzniku nemění; přičítací cíl má start vždy 0.
+
+✅ CORRECT: pokrok, dosažení a velikost cíle jen přes pravidla v `src/utils/goalCalculations.ts`:
+`goalStartValue`, `fractionOf`, `goalReached` (oba směry), `goalSpan` (|cíl − start|), `replayGoalValues`
+(přehrání zápisů od startu – úložiště i graf detailu). ❌ WRONG: `currentValue >= targetValue` nebo
+`currentValue / targetValue` kdekoli – u měření dolů je to obráceně.
+
+- **Zápis u „Měřit“ = `progressType: 'set'`** (naměřená hodnota, smí být 0).
+- **XP za naměřenou hodnotu** (Petr 2026-11-29): hodnota **blíž k cíli** než předchozí (`readingEarnsXp`)
+  = 35 XP jako zápis (stejný denní strop 3 transakcí, počítá se do měsíční výzvy); dál od cíle = nic,
+  nic se nebere. Uloží se do `xp_awarded`, smazání vrátí přesně.
+- **Trofeje za velké cíle** („milion“, největší cíl) a cíl pro výzvy berou `goalSpan` – dluh 1 000 000 → 0
+  se počítá.
+- Milníky 25/50/75 % platí oběma směry (např. 81,3 kg = 50 % cesty z 84,6 na 78).
 
 ### 🎉 Goal Completion Celebration System
 
@@ -522,13 +554,11 @@ if (shouldBeActive && wasCompleted) {
 COMPLETED i s vyplaceným XP, snížený target pod progress cíl nikdy nedokončil. Teď — **jen když
 se mění `targetValue` a úprava nenese vlastní `status`** (vnitřní zapisovače ho posílají samy),
 a jen u ACTIVE/COMPLETED:
-- target zvýšen nad progress → ACTIVE, `completedDate` smazáno, odečte se XP za **starý** target
-  (tolik, kolik bylo vyplaceno),
-- target snížen pod progress → COMPLETED, `completedDate` = dnes, vyplatí se XP za **nový** target;
+- target zvýšen nad progress → ACTIVE, `completedDate` smazáno, vrátí se přesně vyplacený bonus,
+- target snížen pod progress → COMPLETED, `completedDate` = dnes, vyplatí se bonus podle úsilí;
   `GoalsScreen` pak ukáže okno dokončení (stejný `celebrateCompletion` jako u progressu).
-- zůstává COMPLETED, ale target přejde hranici velkého cíle (10 000) → doplatí / odečte se **rozdíl**
-  350 − 250. Invariant: splněný cíl má vždy vyplaceno přesně `goalCompletionXP(aktuální target)` – to,
-  co pak každá reverze odečte. Bez toho šlo úpravami targetu nahoru a dolů opakovaně vydělat rozdíl.
+- zůstává COMPLETED → vyplacený bonus se nemění (od E16 je podle úsilí, ne podle cíle).
+- u „Měřit“ totéž rozhodne i změna **startovní hodnoty**.
 - Jinak se stav nemění → žádné XP. Hlídá `src/services/storage/__tests__/sqliteGoalStorage.targetEdit.test.ts`.
 
 #### Datum zápisu pokroku (2026-11-24)

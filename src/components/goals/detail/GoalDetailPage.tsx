@@ -34,10 +34,10 @@ import { useToday } from '@/src/hooks/useToday';
 import { fonts, onHabitColor, radius, space } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { goalLook } from '@/src/constants/goalLook';
-import { goalCompletionXP, XP_REWARDS } from '@/src/constants/gamification';
-import { Goal, GoalProgress } from '@/src/types/goal';
+import { goalCompletionXP, goalCompletionXPByEffort, XP_REWARDS } from '@/src/constants/gamification';
+import { Goal, GoalProgress, GoalStatus } from '@/src/types/goal';
 import { DateString } from '@/src/types/common';
-import { daysBetween, parseDate } from '@/src/utils/date';
+import { daysBetween, parseDate, today as todayString } from '@/src/utils/date';
 import { fractionOf, goalDate, paceOf } from '@/src/utils/goalCalculations';
 import { contentColumn } from '@/src/utils/layout';
 import {
@@ -593,9 +593,18 @@ function Milestones({ goal, entries, color }: { goal: Goal; entries: GoalProgres
   const locale = t('common.locale');
   const unit = goal.unit.trim();
   const rows = useMemo(() => milestoneRows(goal, goalSeries(goal, entries)), [goal, entries]);
+  // 100 %: what was really paid; not done yet — what finishing with the next
+  // entry today would pay (by effort, O-8). Before E16 the target decided.
+  const finishXp =
+    goal.status === GoalStatus.COMPLETED
+      ? (goal.completionXp ?? goalCompletionXP(goal.targetValue))
+      : goalCompletionXPByEffort(
+          Math.max(0, daysBetween(goalDate(goal.startDate) ?? todayString(), todayString())),
+          entries.length + 1
+        );
   const xpOf = (percent: number) =>
     percent === 100
-      ? goalCompletionXP(goal.targetValue)
+      ? finishXp
       : percent === 25
         ? XP_REWARDS.GOALS.MILESTONE_25_PERCENT
         : percent === 50

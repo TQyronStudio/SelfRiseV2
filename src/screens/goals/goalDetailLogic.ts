@@ -7,7 +7,7 @@
 import { DateString } from '@/src/types/common';
 import { addDays, daysBetween } from '@/src/utils/date';
 import { Goal, GoalProgress } from '@/src/types/goal';
-import { goalDate, Pace, fractionOf } from '@/src/utils/goalCalculations';
+import { fractionOf, goalDate, goalStartValue, Pace, replayGoalValues } from '@/src/utils/goalCalculations';
 import { GOAL_MILESTONES } from './goalsPageLogic';
 
 export interface SeriesPoint {
@@ -15,30 +15,17 @@ export interface SeriesPoint {
   value: number;
 }
 
-const createdMs = (p: GoalProgress) => new Date(p.createdAt).getTime();
-
-/** Entries oldest first: by date, then by when they were written (as the storage replays them). */
-export function entriesInOrder(entries: GoalProgress[]): GoalProgress[] {
-  return [...entries].sort((a, b) =>
-    a.date === b.date ? createdMs(a) - createdMs(b) : a.date < b.date ? -1 : 1
-  );
-}
-
 /**
- * The goal's value after each entry, from its start: add / subtract (never
- * below 0) / set — the same replay as the storage's recalculateGoalValue.
+ * The goal's value after each entry, from its start (0, or a measure goal's
+ * start value) — the storage's own replay (goalCalculations.replayGoalValues),
+ * so the chart can never disagree with the stored value.
  */
 export function goalSeries(goal: Goal, entries: GoalProgress[]): SeriesPoint[] {
   const start = goalDate(goal.startDate) ?? goalDate(entries[0]?.date) ?? ('1970-01-01' as DateString);
-  const points: SeriesPoint[] = [{ date: start, value: 0 }];
-  let value = 0;
-  for (const e of entriesInOrder(entries)) {
-    if (e.progressType === 'set') value = e.value;
-    else if (e.progressType === 'subtract') value = Math.max(0, value - e.value);
-    else value = value + e.value;
-    points.push({ date: e.date, value });
-  }
-  return points;
+  return [
+    { date: start, value: goalStartValue(goal) },
+    ...replayGoalValues(goal, entries).map(({ entry, value }) => ({ date: entry.date as DateString, value })),
+  ];
 }
 
 export interface MilestoneRow {
@@ -55,7 +42,7 @@ export function milestoneRows(goal: Goal, series: SeriesPoint[]): MilestoneRow[]
     const hit = series.find(p => fractionOf(goal, p.value) * 100 >= percent);
     return {
       percent,
-      at: (goal.targetValue * percent) / 100,
+      at: goalStartValue(goal) + ((goal.targetValue - goalStartValue(goal)) * percent) / 100,
       reachedOn: hit ? hit.date : null,
     };
   });
@@ -91,7 +78,7 @@ export function chartDomain(
   const room = Math.max(PROJECTION_ROOM_MIN_DAYS, Math.ceil(daysBetween(start, base) * PROJECTION_ROOM));
   const limit = addDays(base, room) as DateString;
   const end = pace.projected && pace.projected > base ? (pace.projected < limit ? pace.projected : limit) : base;
-  const highest = Math.max(goal.targetValue, ...series.map(p => p.value));
+  const highest = Math.max(goal.targetValue, goalStartValue(goal), ...series.map(p => p.value));
   return { start, end: end > start ? end : (addDays(start, 1) as DateString), top: highest * 1.08 || 1 };
 }
 

@@ -265,7 +265,13 @@ const ModalRenderer: React.FC<ModalRendererProps> = ({ currentModal, onClose }) 
     // --- Goal completion ---
     case 'goal_completion':
       return (
-        <GoalDoneWindow key={id} goal={props.goal} xp={goalCompletionXP(props.goal.targetValue)} onClose={onClose} />
+        <GoalDoneWindow
+          key={id}
+          goal={props.goal}
+          // What the storage really paid (O-8, by effort, E16); before E16 the target decided.
+          xp={props.goal.completionXp ?? goalCompletionXP(props.goal.targetValue)}
+          onClose={onClose}
+        />
       );
 
     // --- Monthly challenge ---

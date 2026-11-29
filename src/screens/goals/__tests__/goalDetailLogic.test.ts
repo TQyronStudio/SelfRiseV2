@@ -3,7 +3,6 @@ import { paceOf } from '@/src/utils/goalCalculations';
 import {
   axisLabels,
   chartDomain,
-  entriesInOrder,
   entryAmount,
   goalSeries,
   milestoneRows,
@@ -47,9 +46,17 @@ describe('goalSeries — the storage’s replay', () => {
       entry('early', '2026-11-02', 5, 'add', 1),
     ]);
     expect(s[s.length - 1]!.value).toBe(10);
-    expect(entriesInOrder([entry('x', '2026-11-03', 1, 'add', 9), entry('y', '2026-11-02', 1, 'add', 1)]).map(
-      (e: { id: string }) => e.id
-    )).toEqual(['y', 'x']);
+  });
+});
+
+describe('a measure goal (E16)', () => {
+  it('starts at its start value and goes down with its readings', () => {
+    const g = goal({ kind: 'measure', startValue: 84.6, targetValue: 78 });
+    const s = goalSeries(g, [entry('a', '2026-11-05', 81.3, 'set', 1), entry('b', '2026-11-09', 79, 'set', 2)]);
+    expect(s.map(p => p.value)).toEqual([84.6, 81.3, 79]);
+    const rows = milestoneRows(g, s);
+    expect(rows.map(r => r.reachedOn)).toEqual(['2026-11-05', '2026-11-05', '2026-11-09', null]); // 79 kg = 85 % of the way
+    expect(rows[1]!.at).toBeCloseTo(81.3);
   });
 });
 

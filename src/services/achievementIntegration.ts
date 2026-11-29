@@ -1,6 +1,7 @@
 // Achievement Integration Layer
 // Connects AchievementService with existing storage services for real data
 
+import { goalSpan } from '../utils/goalCalculations';
 import { DateString } from '../types/common';
 import { XPSourceType } from '../types/gamification';
 import { today, formatDateToString, subtractDays } from '../utils/date';
@@ -349,7 +350,8 @@ export class AchievementIntegration {
       let millionPlusCompletedCount = 0;
       
       for (const goal of goals) {
-        if (goal.status === 'completed' && goal.targetValue && goal.targetValue >= 1000000) {
+        // The goal's size either way, |target − start| (E16): a debt 1 000 000 → 0 counts.
+        if (goal.status === 'completed' && goalSpan(goal) >= 1000000) {
           // Check if completion falls within timeframe
           if (!timeframe || timeframe === 'all_time') {
             millionPlusCompletedCount++;
@@ -399,8 +401,10 @@ export class AchievementIntegration {
         : goals;
       
       for (const goal of goalsToCheck) {
-        if (goal.targetValue > maxTargetValue) {
-          maxTargetValue = goal.targetValue;
+        // The goal's size either way, |target − start| (E16).
+        const size = goalSpan(goal);
+        if (size > maxTargetValue) {
+          maxTargetValue = size;
         }
       }
       

@@ -76,6 +76,8 @@ export function calculateTimelineStatus(
 export interface PaceGoal {
   currentValue: number;
   targetValue: number;
+  /** 'measure' reads startValue; a count goal always starts at 0 (E16). */
+  kind?: string;
   startValue?: number;
   startDate: DateString;
   targetDate?: DateString | undefined;
@@ -107,7 +109,7 @@ export function goalDate(value: string | undefined): DateString | null {
  * Works in either direction (84.6 → 78 kg) and never goes below 0.
  */
 export function fractionOf(goal: PaceGoal, value = goal.currentValue): number {
-  const start = goal.startValue ?? 0;
+  const start = goalStartValue(goal);
   const span = goal.targetValue - start;
   if (span === 0) return 1;
   return Math.max(0, (value - start) / span);
@@ -146,7 +148,7 @@ export function paceOf(goal: PaceGoal, today: DateString): Pace {
   const fraction = fractionOf(goal);
   const start = goalDate(goal.startDate) ?? today;
   const elapsed = Math.max(1, daysBetween(start, today));
-  const span = Math.abs(goal.targetValue - (goal.startValue ?? 0));
+  const span = Math.abs(goal.targetValue - goalStartValue(goal));
   const doneAmount = Math.min(1, fraction) * span;
   const perDay = doneAmount / elapsed;
   const remaining = Math.max(0, span - doneAmount);
@@ -202,4 +204,65 @@ export function quickAmounts(targetValue: number): number[] {
   if (target <= 2000) return [10, 50];
   const scale = 10 ** Math.max(1, Math.floor(Math.log10(target)) - 3);
   return [5 * scale, 10 * scale, 25 * scale];
+}
+
+// ---------------------------------------------------------------------------
+// Kinds (E16, R-16): count adds up from 0; measure logs readings from a start
+// value towards a target in either direction. ONE set of rules for the storage
+// and the screens.
+// ---------------------------------------------------------------------------
+
+/** The goal's value before any entry: 0 for a count goal, the start for a measure goal. */
+export function goalStartValue(goal: { kind?: string; startValue?: number }): number {
+  return goal.kind === 'measure' ? (goal.startValue ?? 0) : 0;
+}
+
+/** Has this value reached the target (either direction)? */
+export function goalReached(
+  goal: { kind?: string; startValue?: number; targetValue: number },
+  value: number
+): boolean {
+  const start = goalStartValue(goal);
+  const span = goal.targetValue - start;
+  if (span === 0) return true;
+  return (value - start) / span >= 1;
+}
+
+/** How big the goal is, whichever way it goes: |target − start| (trophies "a million"). */
+export function goalSpan(goal: { kind?: string; startValue?: number; targetValue: number }): number {
+  return Math.abs(goal.targetValue - goalStartValue(goal));
+}
+
+/** A measure goal's reading earns XP when it is closer to the target than the value before. */
+export function readingEarnsXp(targetValue: number, previous: number, reading: number): boolean {
+  return Math.abs(targetValue - reading) < Math.abs(targetValue - previous);
+}
+
+export interface ReplayEntry {
+  value: number;
+  date: string;
+  progressType: 'add' | 'subtract' | 'set';
+  createdAt: Date | string | number;
+}
+
+/**
+ * The goal's value after its entries, from its start — oldest first (by date,
+ * then by when written): add / subtract (never below 0) / set (never below 0).
+ * The storage's recalculation and the detail's chart both use it.
+ */
+export function replayGoalValues(
+  goal: { kind?: string; startValue?: number },
+  entries: ReplayEntry[]
+): { entry: ReplayEntry; value: number }[] {
+  const ms = (e: ReplayEntry) => new Date(e.createdAt).getTime();
+  const ordered = [...entries].sort((a, b) =>
+    a.date === b.date ? ms(a) - ms(b) : a.date < b.date ? -1 : 1
+  );
+  let value = goalStartValue(goal);
+  return ordered.map(entry => {
+    if (entry.progressType === 'set') value = Math.max(0, entry.value);
+    else if (entry.progressType === 'subtract') value = Math.max(0, value - entry.value);
+    else value = value + entry.value;
+    return { entry, value };
+  });
 }
