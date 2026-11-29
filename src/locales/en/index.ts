@@ -1119,7 +1119,14 @@ const en: TranslationKeys = {
   
   // Goals screen
   goals: {
+    kind: {
+      count: 'Count up',
+      countHint: 'Add as you go — books, money, hours',
+      measure: 'Measure',
+      measureHint: 'Log a reading — weight, balance, time',
+    },
     composer: {
+      now: 'Now',
       title: 'New goal',
       create: 'Create goal',
       previewTitle: 'Your new goal',
@@ -1171,6 +1178,9 @@ const en: TranslationKeys = {
       other: 'Other',
     },
     log: {
+      logReading: 'Log a reading',
+      reading: 'Today’s reading',
+      readingRequired: 'Enter today’s reading.',
       otherDate: 'Other date',
       undo: 'Undo',
       logged: '{{amount}} logged',
@@ -1249,6 +1259,8 @@ const en: TranslationKeys = {
         targetDate: 'YYYY-MM-DD',
       },
       errors: {
+        startRequired: 'Enter where you are now — it has to differ from the target.',
+        targetRequiredMeasure: 'Enter the value you want to reach (0 is fine).',
         titleRequired: 'Goal title is required',
         titleTooShort: 'Goal title must be at least 2 characters',
         titleTooLong: 'Goal title must be less than 100 characters',

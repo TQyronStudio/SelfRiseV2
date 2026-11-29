@@ -886,6 +886,7 @@ Jedno okno tvorby i úpravy s živým náhledem, nápady ze šablon uvnitř, ter
 ## E16 – Cíle: druh „Messen“ (změna dat)
 
 Volba druhu cíle v okně tvorby („Hochzählen“ = přičítá se, „Messen“ = zapisuje se naměřená hodnota) s počáteční hodnotou a rychlý zápis „dnešní hodnoty“ u měřeného cíle.
+*✅ V locales 2026-11-29 (A celé).*
 *Texty jsou jen pro obrazovky; plán migrace dat se píše Petrovi zvlášť (karta E16).*
 
 ### A. Nové texty

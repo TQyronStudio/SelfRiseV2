@@ -159,3 +159,24 @@ describe('logNoteParts', () => {
     expect(logNoteParts('add', { xpAwarded: 35 }).milestone).toBeNull();
   });
 });
+
+describe('a reading (E16)', () => {
+  const { readingError, readingStep } = jest.requireActual('../goalsPageLogic');
+  it('0 is a reading; empty is not', () => {
+    expect(readingError('0', 0)).toBeNull();
+    expect(readingError('', NaN)).toBe('readingRequired');
+    expect(readingError('1e13', 1e13)).toBe('valueTooLarge');
+  });
+  it('the ± step follows the goal’s size', () => {
+    expect(readingStep(6.6)).toBe(0.1);
+    expect(readingStep(250)).toBe(1);
+    expect(readingStep(1_000_000)).toBe(1000);
+  });
+});
+
+describe('the note after a reading (E16)', () => {
+  it('"no XP today" only when XP was due: a closer reading over the cap, never a reading further away', () => {
+    expect(logNoteParts('set', { xpAwarded: 0, milestonesPaid: [] }, true).noXp).toBe(true);
+    expect(logNoteParts('set', { xpAwarded: 0, milestonesPaid: [] }, false).noXp).toBe(false);
+  });
+});

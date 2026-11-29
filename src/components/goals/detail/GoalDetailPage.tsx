@@ -38,7 +38,7 @@ import { goalCompletionXP, goalCompletionXPByEffort, XP_REWARDS } from '@/src/co
 import { Goal, GoalProgress, GoalStatus } from '@/src/types/goal';
 import { DateString } from '@/src/types/common';
 import { daysBetween, parseDate, today as todayString } from '@/src/utils/date';
-import { fractionOf, goalDate, paceOf } from '@/src/utils/goalCalculations';
+import { fractionOf, goalDate, goalStartValue, paceOf, replayGoalValues } from '@/src/utils/goalCalculations';
 import { contentColumn } from '@/src/utils/layout';
 import {
   AppText,
@@ -120,6 +120,9 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   const done = pace.state === 'done';
   const unit = goal.unit.trim();
   const withUnit = (n: number) => `${formatGoalNumber(n, locale)}${unit ? ` ${unit}` : ''}`;
+  /** "−0.6 kg" / "+0.4 kg" — a reading's change from the one before (none when equal). */
+  const changeText = (delta: number) =>
+    Math.abs(delta) < 1e-9 ? null : `${delta < 0 ? '−' : '+'}${withUnit(Math.abs(delta))}`;
   const short = (date: DateString) => shortDate(date, today, locale);
 
   const facts: { icon: IoniconName; text: string }[] = [];
@@ -129,6 +132,17 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   if (!done) facts.push({ icon: 'speedometer-outline', text: t('goals.detail.yourPerWeek', { amount: withUnit(pace.yourPerWeek) }) });
   if (pace.projected) facts.push({ icon: 'flag', text: t('goals.detail.finish', { date: short(pace.projected) }) });
 
+  // A measure goal (E16): its readings, each with the change from the one before.
+  const measure = goal.kind === 'measure';
+  const before = new Map<string, number>();
+  if (measure) {
+    let previous = goalStartValue(goal);
+    for (const { entry, value } of replayGoalValues(goal, entries)) {
+      before.set((entry as GoalProgress).id, previous);
+      previous = value;
+    }
+  }
+  const logLabel = measure ? t('goals.log.logReading') : t('goals.progress.addProgress');
   const history = [...entries].sort((a, b) =>
     a.date === b.date
       ? new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -174,7 +188,9 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
                 ) : null}
               </View>
               <AppText variant="caption" tone="muted">
-                {`${t('goals.detailsCard.target')}: ${withUnit(goal.targetValue)}`}
+                {measure
+                  ? `${formatGoalNumber(goal.startValue, locale)} → ${withUnit(goal.targetValue)}`
+                  : `${t('goals.detailsCard.target')}: ${withUnit(goal.targetValue)}`}
               </AppText>
               <View style={styles.paceRow}>
                 <PaceChip pace={pace} />
@@ -203,7 +219,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
             <PressableScale
               onPress={() => setLogging(true)}
               feel="tap"
-              accessibilityLabel={t('goals.progress.addProgress')}
+              accessibilityLabel={logLabel}
               style={styles.logButton}
             >
               <LinearGradient
@@ -214,7 +230,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
               />
               <Ionicons name="add" size={18} color={c.onPrimary} style={styles.buttonIcon} />
               <AppText variant="bodyStrong" tone="onPrimary">
-                {t('goals.progress.addProgress')}
+                {logLabel}
               </AppText>
             </PressableScale>
           )}
@@ -253,9 +269,13 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
                   >
                     <View style={[styles.historyDot, { backgroundColor: color }]} />
                     <View style={styles.historyText}>
-                      <AppText variant="bodyStrong">{`${sign === '=' ? '= ' : sign}${withUnit(value)}`}</AppText>
+                      <AppText variant="bodyStrong">
+                        {measure ? withUnit(value) : `${sign === '=' ? '= ' : sign}${withUnit(value)}`}
+                      </AppText>
                       <AppText variant="caption" tone="muted" numberOfLines={2}>
-                        {[when, entry.note?.trim()].filter(Boolean).join(' · ')}
+                        {[when, measure ? changeText(value - (before.get(entry.id) ?? value)) : null, entry.note?.trim()]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </AppText>
                     </View>
                     {/* The entry's real XP (stored since 2026-11-25); older entries show none — never a guess. */}
@@ -380,7 +400,8 @@ function PlanChart({
   const span = Math.max(1, daysBetween(domain.start, domain.end));
   const plotW = Math.max(1, width - PAD_X * 2);
   const x = (d: DateString) => PAD_X + (Math.max(0, daysBetween(domain.start, d)) / span) * plotW;
-  const y = (v: number) => PAD_Y + (1 - v / domain.top) * (CHART_H - PAD_Y * 2);
+  const y = (v: number) =>
+    PAD_Y + (1 - (v - domain.bottom) / Math.max(1e-9, domain.top - domain.bottom)) * (CHART_H - PAD_Y * 2);
   const current = series[series.length - 1]!;
 
   const draw = useSharedValue(0);
@@ -402,7 +423,8 @@ function PlanChart({
     you.lineTo(x(today), y(current.value));
     const plan = Skia.Path.Make();
     if (deadline) {
-      plan.moveTo(x(domain.start), y(0));
+      // From the goal's start value (0, or a measure goal's first reading).
+      plan.moveTo(x(domain.start), y(goalStartValue(goal)));
       plan.lineTo(x(deadline), y(goal.targetValue));
     }
     const projection = Skia.Path.Make();
@@ -418,7 +440,7 @@ function PlanChart({
     return { you, plan, projection, target };
     // x / y follow the width, the domain and the series.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [series, width, goal, pace.projected, today, deadline, domain.start, domain.end, domain.top]);
+  }, [series, width, goal, pace.projected, today, deadline, domain.start, domain.end, domain.top, domain.bottom]);
 
   const indexAt = (px: number) => {
     let best = 0;

@@ -1121,7 +1121,14 @@ const es: Partial<TranslationKeys> = {
 
   // Goals screen
   goals: {
+    kind: {
+      count: 'Sumar',
+      countHint: 'Suma poco a poco: libros, dinero, horas',
+      measure: 'Medir',
+      measureHint: 'Anota una medición: peso, saldo, tiempo',
+    },
     composer: {
+      now: 'Ahora',
       title: 'Nueva meta',
       create: 'Crear meta',
       previewTitle: 'Tu nueva meta',
@@ -1173,6 +1180,9 @@ const es: Partial<TranslationKeys> = {
       other: 'Otra',
     },
     log: {
+      logReading: 'Anotar medición',
+      reading: 'Medición de hoy',
+      readingRequired: 'Indica la medición de hoy.',
       otherDate: 'Otra fecha',
       undo: 'Deshacer',
       logged: 'Registrado: {{amount}}',
@@ -1247,6 +1257,8 @@ const es: Partial<TranslationKeys> = {
         targetDate: 'AAAA-MM-DD',
       },
       errors: {
+        startRequired: 'Indica dónde estás ahora: tiene que ser distinto del objetivo.',
+        targetRequiredMeasure: 'Indica el valor que quieres alcanzar (0 también vale).',
         titleRequired: 'El título de la meta es obligatorio',
         titleTooShort: 'El título de la meta debe tener al menos 2 caracteres',
         titleTooLong: 'El título de la meta debe tener menos de 100 caracteres',

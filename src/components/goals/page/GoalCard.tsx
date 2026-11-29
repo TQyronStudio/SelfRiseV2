@@ -228,7 +228,9 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
   const percent = Math.round(fraction * 100);
   const done = pace.state === 'done';
   const unit = goal.unit.trim();
-  const quick = quickAmounts(goal.targetValue);
+  // A measure goal logs a reading (E16): one wide button, no amounts.
+  const measure = goal.kind === 'measure';
+  const quick = measure ? [] : quickAmounts(goal.targetValue);
 
   const arrive = useSharedValue(0);
   useEffect(() => {
@@ -260,7 +262,7 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
           ? []
           : [
               ...quick.map(amount => ({ name: `quick:${amount}`, label: `+${formatGoalNumber(amount, locale)}` })),
-              { name: 'other', label: t('goals.card.other') },
+              { name: 'other', label: measure ? t('goals.log.logReading') : t('goals.card.other') },
             ]),
         { name: 'more', label: t('habits.list.more') },
       ]}
@@ -309,7 +311,9 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
             rollIn={false}
           />
           <AppText variant="label" tone="muted" numberOfLines={1} style={styles.target}>
-            {`/ ${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`}
+            {measure
+              ? `${unit ? `${unit} ` : ''}→ ${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`
+              : `/ ${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`}
           </AppText>
           <View style={styles.flex} />
           <RollingNumber
@@ -343,13 +347,24 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
                 onPress={() => actions.quick(goal, amount)}
               />
             ))}
-            <QuickButton
-              label={t('goals.card.other')}
-              icon="keypad-outline"
-              color={c.textMuted}
-              quiet
-              onPress={() => actions.other(goal)}
-            />
+            {measure ? (
+              <QuickButton
+                label={t('goals.log.logReading')}
+                icon="create-outline"
+                color={color}
+                wide
+                goalId={goal.id}
+                onPress={() => actions.other(goal)}
+              />
+            ) : (
+              <QuickButton
+                label={t('goals.card.other')}
+                icon="keypad-outline"
+                color={c.textMuted}
+                quiet
+                onPress={() => actions.other(goal)}
+              />
+            )}
           </View>
         )}
       </Surface>
@@ -364,6 +379,7 @@ function QuickButton({
   icon,
   color,
   quiet = false,
+  wide = false,
   goalId,
   onPress,
 }: {
@@ -371,6 +387,8 @@ function QuickButton({
   icon?: IoniconName;
   color: string;
   quiet?: boolean;
+  /** Fills the row (a measure goal's one "Log a reading"). */
+  wide?: boolean;
   /** Set on an amount button: its sparks start here (xpOriginRegistry). */
   goalId?: string;
   onPress: () => void;
@@ -387,7 +405,7 @@ function QuickButton({
     onPress();
   };
   return (
-    <View ref={ref} collapsable={false}>
+    <View ref={ref} collapsable={false} style={wide ? styles.wide : undefined}>
       <PressableScale
         feel={null}
         pressScale={0.92}
@@ -497,6 +515,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
   },
+  wide: { flex: 1 },
   quickIcon: {
     marginRight: 6,
   },

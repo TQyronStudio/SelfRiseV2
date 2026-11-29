@@ -73,3 +73,20 @@ describe('deadline presets', () => {
     expect(weeklyPace(NaN, '2027-01-26', '2026-11-03')).toBeNull();
   });
 });
+
+describe('a measure goal (E16)', () => {
+  const measure = { ...valid, kind: 'measure' as const, startValue: 84.6, targetValue: 78 };
+  it('may aim at 0 (a debt paid off)', () => {
+    expect(goalFormErrors({ ...measure, startValue: 1000, targetValue: 0 })).toEqual({});
+  });
+  it('needs a start, different from the target', () => {
+    expect(goalFormErrors({ ...measure, startValue: NaN }).startValue).toBe('goals.form.errors.startRequired');
+    expect(goalFormErrors({ ...measure, startValue: 78 }).startValue).toBe('goals.form.errors.startRequired');
+  });
+  it('needs a target (0 is fine, empty is not)', () => {
+    expect(goalFormErrors({ ...measure, targetValue: NaN }).targetValue).toBe('goals.form.errors.targetRequiredMeasure');
+  });
+  it('a count goal still needs a target above 0', () => {
+    expect(goalFormErrors({ ...valid, targetValue: 0 }).targetValue).toBe('goals.form.errors.targetValueRequired');
+  });
+});

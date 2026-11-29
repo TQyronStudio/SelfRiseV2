@@ -37,10 +37,10 @@ import { fixed, fonts, radius, space, withAlpha } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { goalLook } from '@/src/constants/goalLook';
 import { useGoalTemplates } from '@/src/constants/goalTemplates';
-import { CreateGoalInput, Goal, GoalCategory, UpdateGoalInput } from '@/src/types/goal';
+import { CreateGoalInput, Goal, GoalCategory, GoalKind, UpdateGoalInput } from '@/src/types/goal';
 import { DateString } from '@/src/types/common';
 import { daysBetween, parseDate } from '@/src/utils/date';
-import { goalDate } from '@/src/utils/goalCalculations';
+import { fractionOf, goalDate } from '@/src/utils/goalCalculations';
 import { contentColumn } from '@/src/utils/layout';
 import {
   AppText,
@@ -102,6 +102,9 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
 
   const [title, setTitle] = useState(goal?.title ?? '');
   const [targetText, setTargetText] = useState(goal ? String(goal.targetValue) : '');
+  // E16: count up / measure. Chosen when creating; fixed once the goal exists.
+  const [kind, setKind] = useState<GoalKind>(goal?.kind ?? 'count');
+  const [startText, setStartText] = useState(goal?.kind === 'measure' ? String(goal.startValue) : '');
   const [unit, setUnit] = useState(goal?.unit ?? '');
   const [category, setCategory] = useState<GoalCategory>(goal?.category ?? GoalCategory.PERSONAL);
   const [description, setDescription] = useState(goal?.description ?? '');
@@ -115,13 +118,16 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
 
   const deadline = preset === 'pick' ? picked : presetDeadline(preset, today);
   const target = parseGoalNumber(targetText);
+  const start = kind === 'measure' ? parseGoalNumber(startText) : 0;
+  const measure = kind === 'measure';
   const look = goalLook(category);
   const color = c.habit[look.color];
-  const current = goal?.currentValue ?? 0;
-  const perWeek = weeklyPace(target - current, deadline, today);
+  // A new measure goal is at its start; an edited goal where it is now.
+  const current = goal ? goal.currentValue : measure ? start : 0;
+  const perWeek = weeklyPace(Math.abs(target - current), deadline, today);
   const trimmed = title.trim();
   const valid =
-    Object.keys(goalFormErrors({ title, unit, targetValue: target, description })).length === 0;
+    Object.keys(goalFormErrors({ title, unit, targetValue: target, description, kind, startValue: start })).length === 0;
 
   // --- Sheet in / out ------------------------------------------------------------
   const p = useSharedValue(0);
@@ -163,6 +169,7 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
   const barHeight = useRef(0);
   const titleRef = useRef<TextInput>(null);
   const targetRef = useRef<TextInput>(null);
+  const startRef = useRef<TextInput>(null);
   const unitRef = useRef<TextInput>(null);
   const descriptionRef = useRef<TextInput>(null);
   const { lift, keyboardTop } = useKeyboardLift(rootRef, bottomInset);
@@ -194,8 +201,8 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
 
   const save = async () => {
     if (saving) return;
-    const errors = goalFormErrors({ title, unit, targetValue: target, description });
-    const first = errors.title ?? errors.unit ?? errors.targetValue ?? errors.description;
+    const errors = goalFormErrors({ title, unit, targetValue: target, description, kind, startValue: start });
+    const first = errors.title ?? errors.unit ?? errors.startValue ?? errors.targetValue ?? errors.description;
     if (first) return fail(t(first));
     setSaving(true);
     try {
@@ -207,6 +214,9 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
         // Always sent: an emptied description and "No deadline" must clear the old ones.
         description: description.trim(),
         targetDate: deadline ?? undefined,
+        // The kind only on create (fixed afterwards); a measure goal's start.
+        ...(editing ? null : { kind }),
+        ...(measure ? { startValue: start } : null),
       });
       feel('saved');
       dismiss();
@@ -231,8 +241,13 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
               ? t('goals.card.noDeadline')
               : t('goals.composer.presetPick');
   const unitLabel = unit.trim();
-  const targetLabel = Number.isFinite(target) && target > 0 ? formatGoalNumber(target, locale) : '—';
-  const fraction = editing && target > 0 ? Math.min(1, current / target) : 0;
+  const targetLabel =
+    Number.isFinite(target) && (measure ? target >= 0 : target > 0) ? formatGoalNumber(target, locale) : '—';
+  const startLabel = Number.isFinite(start) && startText.trim() !== '' ? formatGoalNumber(start, locale) : '—';
+  const fraction =
+    editing && Number.isFinite(target)
+      ? Math.min(1, fractionOf({ ...goal!, targetValue: target, startValue: measure ? start : 0 }))
+      : 0;
   const mainLabel = editing ? t('common.save') : t('goals.composer.create');
 
   return (
@@ -293,7 +308,9 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
                 </View>
               </View>
               <AppText variant="label" tone="muted" style={styles.previewValue}>
-                {`${formatGoalNumber(current, locale)} / ${targetLabel}${unitLabel ? ` ${unitLabel}` : ''}`}
+                {measure
+                  ? `${startLabel} → ${targetLabel}${unitLabel ? ` ${unitLabel}` : ''}`
+                  : `${formatGoalNumber(current, locale)} / ${targetLabel}${unitLabel ? ` ${unitLabel}` : ''}`}
               </AppText>
               <View style={[styles.previewTrack, { backgroundColor: c.track }]}>
                 {fraction > 0 && (
@@ -369,7 +386,15 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
                       setTitle(idea.title);
                       setUnit(idea.unit);
                       setCategory(idea.category);
-                      setTargetText(String(idea.suggestedTargetValue));
+                      if (idea.kind === 'measure') {
+                        // A reading goal: where you are and where you go are yours to fill in.
+                        setKind('measure');
+                        setStartText('');
+                        setTargetText('');
+                      } else {
+                        setKind('count');
+                        setTargetText(String(idea.suggestedTargetValue));
+                      }
                       setError(null);
                       pop();
                     }}
@@ -389,9 +414,73 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
             </Animated.View>
           )}
 
+          {/* Kind — only for a new goal (fixed afterwards) */}
+          {!editing && (
+            <Animated.View entering={FadeInDown.delay(190).duration(260)}>
+              <View style={styles.kinds}>
+                {(['count', 'measure'] as GoalKind[]).map(k => {
+                  const on = k === kind;
+                  return (
+                    <PressableScale
+                      key={k}
+                      pressScale={0.96}
+                      feel="tap"
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={`${t(`goals.kind.${k}`)}. ${t(`goals.kind.${k}Hint`)}`}
+                      onPress={() => {
+                        setKind(k);
+                        setError(null);
+                      }}
+                      style={[
+                        styles.kind,
+                        { backgroundColor: c.surface, borderColor: on ? c.primary : c.border },
+                        on && styles.kindOn,
+                      ]}
+                    >
+                      <Ionicons
+                        name={k === 'count' ? 'add-circle-outline' : 'pulse'}
+                        size={20}
+                        color={on ? c.primary : c.textMuted}
+                      />
+                      <AppText variant="bodyStrong" style={styles.kindTitle}>
+                        {t(`goals.kind.${k}`)}
+                      </AppText>
+                      <AppText variant="caption" tone="muted" numberOfLines={2}>
+                        {t(`goals.kind.${k}Hint`)}
+                      </AppText>
+                    </PressableScale>
+                  );
+                })}
+              </View>
+            </Animated.View>
+          )}
+
           {/* Target and unit */}
           <Animated.View entering={FadeInDown.delay(210).duration(260)}>
             <View style={styles.numbers}>
+              {measure && (
+                <View style={styles.flex}>
+                  <AppText variant="caption" tone="muted" style={styles.fieldLabel} numberOfLines={1}>
+                    {t('goals.composer.now')}
+                  </AppText>
+                  <TextInput
+                    ref={startRef}
+                    onFocus={() => reveal(startRef.current)}
+                    value={startText}
+                    onChangeText={value => {
+                      setStartText(value.replace(/[^0-9.,\s]/g, ''));
+                      setError(null);
+                    }}
+                    keyboardType="decimal-pad"
+                    maxLength={18}
+                    placeholder="85"
+                    placeholderTextColor={c.textFaint}
+                    accessibilityLabel={t('goals.composer.now')}
+                    style={[typeStyle('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
+                  />
+                </View>
+              )}
               <View style={styles.flex}>
                 <AppText variant="caption" tone="muted" style={styles.fieldLabel} numberOfLines={1}>
                   {t('goals.form.targetValue')}
@@ -815,6 +904,10 @@ const styles = StyleSheet.create({
   },
   ideaText: { marginLeft: 6 },
   numbers: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
+  kinds: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
+  kind: { flex: 1, padding: space.md, borderRadius: radius.md, borderWidth: 1 },
+  kindOn: { borderWidth: 2 },
+  kindTitle: { marginTop: space.sm },
   fieldLabel: { marginBottom: 6 },
   field: {
     height: 48,

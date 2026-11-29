@@ -13,13 +13,16 @@ export const GOAL_TITLE_MAX = 100;
 export const GOAL_UNIT_MAX = 20;
 export const GOAL_DESCRIPTION_MAX = 300;
 
-export type GoalFormField = 'title' | 'unit' | 'targetValue' | 'description';
+export type GoalFormField = 'title' | 'unit' | 'targetValue' | 'startValue' | 'description';
 
 export function goalFormErrors(data: {
   title: string;
   unit: string;
   targetValue: number;
   description?: string | undefined;
+  /** E16: a measure goal may aim at 0 and needs a start different from the target. */
+  kind?: 'count' | 'measure';
+  startValue?: number;
 }): Partial<Record<GoalFormField, string>> {
   const errors: Partial<Record<GoalFormField, string>> = {};
   const title = data.title.trim();
@@ -29,7 +32,20 @@ export function goalFormErrors(data: {
   const unit = data.unit.trim();
   if (!unit) errors.unit = 'goals.form.errors.unitRequired';
   else if (unit.length > GOAL_UNIT_MAX) errors.unit = 'goals.form.errors.unitTooLong';
-  if (!(data.targetValue > 0)) errors.targetValue = 'goals.form.errors.targetValueRequired';
+  if (data.kind === 'measure') {
+    // A reading goal may go down to 0 (a debt paid off) — but it needs both ends.
+    const start = data.startValue ?? NaN;
+    if (!Number.isFinite(start) || start < 0 || start === data.targetValue) {
+      errors.startValue = 'goals.form.errors.startRequired';
+    } else if (start > MAX_GOAL_VALUE) {
+      errors.startValue = 'goals.form.errors.targetValueTooLarge';
+    }
+    if (!Number.isFinite(data.targetValue) || data.targetValue < 0) {
+      errors.targetValue = 'goals.form.errors.targetRequiredMeasure';
+    } else if (data.targetValue > MAX_GOAL_VALUE) {
+      errors.targetValue = 'goals.form.errors.targetValueTooLarge';
+    }
+  } else if (!(data.targetValue > 0)) errors.targetValue = 'goals.form.errors.targetValueRequired';
   else if (data.targetValue > MAX_GOAL_VALUE) errors.targetValue = 'goals.form.errors.targetValueTooLarge';
   if (data.description && data.description.length > GOAL_DESCRIPTION_MAX) {
     errors.description = 'goals.form.errors.descriptionTooLong';

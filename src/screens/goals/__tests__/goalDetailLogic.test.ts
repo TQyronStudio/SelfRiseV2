@@ -138,3 +138,18 @@ describe('axisLabels', () => {
     expect(labels[0]!.left).toBe(0);
   });
 });
+
+describe('a measure goal’s chart (E16)', () => {
+  it('the axis hugs its values — 84.6 → 78 kg is not drawn from 0', () => {
+    const g = goal({ kind: 'measure', startValue: 84.6, targetValue: 78 });
+    const s = goalSeries(g, [entry('a', '2026-11-05', 84.3, 'set', 1)]);
+    const d = chartDomain(g, s, paceOf(g, '2026-11-29'), '2026-11-29');
+    expect(d.bottom).toBeGreaterThan(70);
+    expect(d.bottom).toBeLessThan(78);
+    expect(d.top).toBeGreaterThan(84.6);
+  });
+  it('a count goal keeps 0 at the bottom', () => {
+    const g = goal();
+    expect(chartDomain(g, goalSeries(g, []), paceOf(g, '2026-11-29'), '2026-11-29').bottom).toBe(0);
+  });
+});

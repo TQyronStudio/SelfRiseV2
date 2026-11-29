@@ -51,8 +51,13 @@ export function milestoneRows(goal: Goal, series: SeriesPoint[]): MilestoneRow[]
 export interface ChartDomain {
   start: DateString;
   end: DateString;
-  /** The top of the value axis (the bottom is 0). */
+  /** The top of the value axis. */
   top: number;
+  /**
+   * The bottom of the value axis: 0 for a count goal; for a measure goal just
+   * under its lowest value — 84.6 → 78 kg drawn from 0 would be a flat line.
+   */
+  bottom: number;
 }
 
 /** How far past the deadline (or today) the chart may reach for the projected finish. */
@@ -78,8 +83,17 @@ export function chartDomain(
   const room = Math.max(PROJECTION_ROOM_MIN_DAYS, Math.ceil(daysBetween(start, base) * PROJECTION_ROOM));
   const limit = addDays(base, room) as DateString;
   const end = pace.projected && pace.projected > base ? (pace.projected < limit ? pace.projected : limit) : base;
-  const highest = Math.max(goal.targetValue, goalStartValue(goal), ...series.map(p => p.value));
-  return { start, end: end > start ? end : (addDays(start, 1) as DateString), top: highest * 1.08 || 1 };
+  const values = [goal.targetValue, goalStartValue(goal), ...series.map(p => p.value)];
+  const highest = Math.max(...values);
+  const lowest = Math.min(...values);
+  const measure = goal.kind === 'measure';
+  const pad = (highest - lowest) * 0.08 || 1;
+  return {
+    start,
+    end: end > start ? end : (addDays(start, 1) as DateString),
+    top: measure ? highest + pad : highest * 1.08 || 1,
+    bottom: measure ? Math.max(0, lowest - pad) : 0,
+  };
 }
 
 /**

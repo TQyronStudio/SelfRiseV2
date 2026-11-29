@@ -65,6 +65,19 @@ export function logAmountError(amount: number): LogAmountError | null {
   return null;
 }
 
+/** A measure goal's reading (E16): 0 is a real reading (a debt paid off); empty is not. */
+export function readingError(text: string, value: number): 'readingRequired' | 'valueTooLarge' | null {
+  if (text.trim() === '' || !Number.isFinite(value) || value < 0) return 'readingRequired';
+  if (value > MAX_GOAL_VALUE) return 'valueTooLarge';
+  return null;
+}
+
+/** The ± step for a reading, from the goal's size: kg by 0.1, a mortgage by 1 000. */
+export function readingStep(span: number): number {
+  const s = Math.abs(span);
+  return s >= 100000 ? 1000 : s >= 1000 ? 10 : s >= 100 ? 1 : 0.1;
+}
+
 /** The storage's input for a log — the mode maps 1:1 to its progress type. */
 export function logInput(
   goalId: string,
@@ -98,11 +111,17 @@ export function loggedAmount(
  */
 export function logNoteParts(
   mode: LogMode,
-  result: { xpAwarded?: number | null; milestonesPaid?: number[] }
+  result: { xpAwarded?: number | null; milestonesPaid?: number[] },
+  /**
+   * Was XP due for this log? An "add" always; a measure goal's reading only when
+   * closer to the target (E16) — a reading further away earns nothing by rule,
+   * and "XP returns tomorrow" would be untrue.
+   */
+  xpDue: boolean = mode === 'add'
 ): { noXp: boolean; milestone: number | null } {
   const paid = result.milestonesPaid ?? [];
   return {
-    noXp: mode === 'add' && result.xpAwarded === 0,
+    noXp: xpDue && result.xpAwarded === 0,
     milestone: paid.length > 0 ? Math.max(...paid) : null,
   };
 }

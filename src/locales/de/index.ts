@@ -1121,7 +1121,14 @@ const de: Partial<TranslationKeys> = {
 
   // Goals screen
   goals: {
+    kind: {
+      count: 'Hochzählen',
+      countHint: 'Nach und nach addieren – Bücher, Geld, Stunden',
+      measure: 'Messen',
+      measureHint: 'Messwert eintragen – Gewicht, Kontostand, Zeit',
+    },
     composer: {
+      now: 'Jetzt',
       title: 'Neues Ziel',
       create: 'Ziel erstellen',
       previewTitle: 'Dein neues Ziel',
@@ -1173,6 +1180,9 @@ const de: Partial<TranslationKeys> = {
       other: 'Andere',
     },
     log: {
+      logReading: 'Messwert eintragen',
+      reading: 'Heutiger Messwert',
+      readingRequired: 'Gib den heutigen Messwert ein.',
       otherDate: 'Anderes Datum',
       undo: 'Rückgängig',
       logged: '{{amount}} eingetragen',
@@ -1247,6 +1257,8 @@ const de: Partial<TranslationKeys> = {
         targetDate: 'JJJJ-MM-TT',
       },
       errors: {
+        startRequired: 'Gib deinen aktuellen Wert ein – er muss sich vom Ziel unterscheiden.',
+        targetRequiredMeasure: 'Gib den Zielwert ein (0 ist erlaubt).',
         titleRequired: 'Zieltitel ist erforderlich',
         titleTooShort: 'Zieltitel muss mindestens 2 Zeichen lang sein',
         titleTooLong: 'Zieltitel muss weniger als 100 Zeichen lang sein',

@@ -510,6 +510,20 @@ dluh 1 000 000 → 0). Druh se po vzniku nemění; přičítací cíl má start 
   se počítá.
 - Milníky 25/50/75 % platí oběma směry (např. 81,3 kg = 50 % cesty z 84,6 na 78).
 
+**Vzhled „Měřit“ (E16c):**
+- **Okno tvorby:** volba druhu (jen u nového cíle – po vzniku pevný), u „Měřit“ pole „Nyní“ (start) + cíl
+  (smí být 0); pravidla `goalFormErrors` s `kind` / `startValue` (start povinný a jiný než cíl;
+  `goals.form.errors.startRequired` / `targetRequiredMeasure`). Šablona „Zhubnout“ = `kind: 'measure'`
+  (start a cíl vyplní uživatel); úvod appky šablony dál převádí na „Přičítat“ (`templateToGoalInput` druh
+  nepředává).
+- **Karta:** „84,6 kg → 78 kg“, místo rychlých částek jedno široké „Zapsat hodnotu“.
+- **Panel zápisu:** bez Přičíst/Odečíst/Nastavit, nadpis „Dnešní hodnota“, předvyplněná poslední hodnota,
+  ± krok podle velikosti cíle (`readingStep`: kg po 0,1, hypotéka po 1 000), 0 je platná hodnota
+  (`readingError`); ukládá `progressType: 'set'`. Pruh „84,3 kg zapsáno“; „XP zase zítra“ jen když hodnota
+  byla blíž k cíli a XP nepřišlo (strop) – u hodnoty dál od cíle nikdy (`logNoteParts` s `xpDue`).
+- **Detail:** „84,6 → 78 kg“, „Zapsat hodnotu“, historie = naměřená hodnota + změna od předchozí
+  („−0,3 kg“); graf: osa jen kolem hodnot cíle (ne od 0), plán ze startovní hodnoty.
+
 ### 🎉 Goal Completion Celebration System
 
 #### Completion Detection & XP Awarding

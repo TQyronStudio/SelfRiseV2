@@ -865,7 +865,14 @@ export interface TranslationKeys {
   
   // Goals screen
   goals: {
+    kind: {
+      count: string;
+      countHint: string;
+      measure: string;
+      measureHint: string;
+    };
     composer: {
+      now: string;
       title: string;
       create: string;
       previewTitle: string;
@@ -917,6 +924,9 @@ export interface TranslationKeys {
       other: string;
     };
     log: {
+      logReading: string;
+      reading: string;
+      readingRequired: string;
       otherDate: string;
       undo: string;
       logged: string;
@@ -983,6 +993,8 @@ export interface TranslationKeys {
         targetDate: string;
       };
       errors: {
+        startRequired: string;
+        targetRequiredMeasure: string;
         titleRequired: string;
         titleTooShort: string;
         titleTooLong: string;

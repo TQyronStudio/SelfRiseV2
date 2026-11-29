@@ -25,7 +25,11 @@ import { feel } from '@/src/services/feelService';
 import { registerXpOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { AddGoalProgressInput, Goal } from '@/src/types/goal';
 import { DateString } from '@/src/types/common';
-import { fractionOf, quickAmounts } from '@/src/utils/goalCalculations';
+import {
+  fractionOf,
+  goalSpan,
+  quickAmounts,
+} from '@/src/utils/goalCalculations';
 import { subtractDays, today as todayString } from '@/src/utils/date';
 import { progressDateError } from '@/src/components/goals/progressEntryRules';
 import {
@@ -40,6 +44,8 @@ import {
   formatGoalNumber,
   groupTyped,
   logAmountError,
+  readingError,
+  readingStep,
   logInput,
   LogMode,
   typeKey,
@@ -67,8 +73,11 @@ export function GoalLogSheet({
   const look = goalLook(goal.category);
   const color = c.habit[look.color];
   const unit = goal.unit.trim();
-  const [mode, setMode] = useState<LogMode>('add');
-  const [text, setText] = useState('');
+  // A measure goal logs a reading (E16): "Set to" only, starting at the last value.
+  const measure = goal.kind === 'measure';
+  const [mode, setMode] = useState<LogMode>(measure ? 'set' : 'add');
+  const [text, setText] = useState(measure ? String(goal.currentValue) : '');
+  const step = readingStep(goalSpan(goal));
   const [note, setNote] = useState('');
   const [day, setDay] = useState<DayChoice>('today');
   const [otherDate, setOtherDate] = useState('');
@@ -79,7 +88,17 @@ export function GoalLogSheet({
   const percentAfter = Math.round(fractionOf(goal, after) * 100);
 
   const shake = useSharedValue(0);
-  const shakeStyle = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shake.value }],
+  }));
+
+  const nudge = (by: number) => {
+    feel('tap');
+    setError(null);
+    setText(prev =>
+      String(Math.max(0, Math.round(((Number(prev) || 0) + by) * 100) / 100))
+    );
+  };
 
   const press = (key: string) => {
     feel('tap');
@@ -89,18 +108,32 @@ export function GoalLogSheet({
 
   const today = todayString();
   const dateOf = (): DateString =>
-    day === 'today' ? today : day === 'yesterday' ? subtractDays(today, 1) : (otherDate.trim() as DateString);
+    day === 'today'
+      ? today
+      : day === 'yesterday'
+        ? subtractDays(today, 1)
+        : (otherDate.trim() as DateString);
 
   const sign = mode === 'add' ? '+' : mode === 'subtract' ? '−' : '';
 
   return (
-    <BottomSheet bottomInset={bottomInset} onClosed={onClosed} keyboardAware label={t('common.cancel')}>
+    <BottomSheet
+      bottomInset={bottomInset}
+      onClosed={onClosed}
+      keyboardAware
+      label={t('common.cancel')}
+    >
       {dismiss => {
         const save = () => {
-          const amountError = logAmountError(amount);
-          const dateError = day === 'other' ? progressDateError(otherDate, today) : null;
+          const amountError = measure
+            ? readingError(text, amount)
+            : logAmountError(amount);
+          const dateError =
+            day === 'other' ? progressDateError(otherDate, today) : null;
           const message = amountError
-            ? t(`goals.progress.form.errors.${amountError}`)
+            ? amountError === 'readingRequired'
+              ? t('goals.log.readingRequired')
+              : t(`goals.progress.form.errors.${amountError}`)
             : dateError === 'format'
               ? t('goals.progress.form.errors.invalidDate')
               : dateError === 'future'
@@ -121,7 +154,10 @@ export function GoalLogSheet({
           const node = saveRef.current;
           if (!node) return dismiss(() => onSave(input, mode));
           node.measureInWindow((x, y, w, h) => {
-            registerXpOrigin({ source: 'goal_progress', sourceId: goal.id }, { x: x + w / 2, y: y + h / 2 });
+            registerXpOrigin(
+              { source: 'goal_progress', sourceId: goal.id },
+              { x: x + w / 2, y: y + h / 2 }
+            );
             dismiss(() => onSave(input, mode));
           });
         };
@@ -135,75 +171,111 @@ export function GoalLogSheet({
               </AppText>
             </View>
 
-            <View style={[styles.segment, { backgroundColor: c.track }]}>
-              {(['add', 'subtract', 'set'] as LogMode[]).map(m => {
-                const on = m === mode;
-                return (
-                  <PressableScale
-                    key={m}
-                    pressScale={0.95}
-                    feel="tap"
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: on }}
-                    accessibilityLabel={t(`goals.progress.form.types.${m}`)}
-                    onPress={() => {
-                      setMode(m);
-                      setError(null);
-                    }}
-                    style={[styles.segmentItem, on && { backgroundColor: c.surface }]}
-                  >
-                    <AppText variant="caption" style={[styles.semibold, { color: on ? c.text : c.textMuted }]}>
-                      {t(`goals.progress.form.types.${m}`)}
-                    </AppText>
-                  </PressableScale>
-                );
-              })}
-            </View>
+            {!measure && (
+              <View style={[styles.segment, { backgroundColor: c.track }]}>
+                {(['add', 'subtract', 'set'] as LogMode[]).map(m => {
+                  const on = m === mode;
+                  return (
+                    <PressableScale
+                      key={m}
+                      pressScale={0.95}
+                      feel="tap"
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={t(`goals.progress.form.types.${m}`)}
+                      onPress={() => {
+                        setMode(m);
+                        setError(null);
+                      }}
+                      style={[
+                        styles.segmentItem,
+                        on && { backgroundColor: c.surface },
+                      ]}
+                    >
+                      <AppText
+                        variant="caption"
+                        style={[
+                          styles.semibold,
+                          { color: on ? c.text : c.textMuted },
+                        ]}
+                      >
+                        {t(`goals.progress.form.types.${m}`)}
+                      </AppText>
+                    </PressableScale>
+                  );
+                })}
+              </View>
+            )}
 
-            {/* The number */}
-            <Animated.View style={[styles.display, shakeStyle]}>
-              <AppText variant="overline" tone="muted">
-                {t(`goals.progress.form.types.${mode}`)}
-              </AppText>
-              <Text
-                style={typeStyle('number', text ? c.text : c.textFaint)}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                accessibilityLiveRegion="polite"
-              >
-                {`${sign}${groupTyped(text, locale) || '0'}`}
-                {unit ? <Text style={typeStyle('title', c.textMuted)}>{` ${unit}`}</Text> : null}
-              </Text>
-              <AppText variant="caption" tone="muted">
-                {`${formatGoalNumber(goal.currentValue, locale)} → ${formatGoalNumber(after, locale)}${unit ? ` ${unit}` : ''} · ${percentAfter} %`}
-              </AppText>
+            {/* The number — a measure goal nudges it by a step that fits the goal */}
+            <Animated.View style={[styles.displayRow, shakeStyle]}>
+              {measure && (
+                <Nudge
+                  label={`−${formatGoalNumber(step, locale)}`}
+                  onPress={() => nudge(-step)}
+                />
+              )}
+              <View style={styles.display}>
+                <AppText variant="overline" tone="muted">
+                  {measure
+                    ? t('goals.log.reading')
+                    : t(`goals.progress.form.types.${mode}`)}
+                </AppText>
+                <Text
+                  style={typeStyle('number', text ? c.text : c.textFaint)}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  accessibilityLiveRegion="polite"
+                >
+                  {`${sign}${groupTyped(text, locale) || '0'}`}
+                  {unit ? (
+                    <Text
+                      style={typeStyle('title', c.textMuted)}
+                    >{` ${unit}`}</Text>
+                  ) : null}
+                </Text>
+                <AppText variant="caption" tone="muted">
+                  {`${formatGoalNumber(goal.currentValue, locale)} → ${formatGoalNumber(after, locale)}${unit ? ` ${unit}` : ''} · ${percentAfter} %`}
+                </AppText>
+              </View>
+              {measure && (
+                <Nudge
+                  label={`+${formatGoalNumber(step, locale)}`}
+                  onPress={() => nudge(step)}
+                />
+              )}
             </Animated.View>
             {error && (
-              <AppText variant="caption" style={[styles.error, { color: c.danger }]}>
+              <AppText
+                variant="caption"
+                style={[styles.error, { color: c.danger }]}
+              >
                 {error}
               </AppText>
             )}
 
-            {/* The card's usual amounts */}
-            <View style={styles.amounts}>
-              {quickAmounts(goal.targetValue).map(q => (
-                <PressableScale
-                  key={q}
-                  pressScale={0.92}
-                  feel="tap"
-                  accessibilityLabel={formatGoalNumber(q, locale)}
-                  onPress={() => {
-                    setError(null);
-                    setText(String(q));
-                  }}
-                  style={[styles.amountChip, { backgroundColor: c.track }]}
-                >
-                  <AppText variant="label" style={styles.semibold}>
-                    {formatGoalNumber(q, locale)}
-                  </AppText>
-                </PressableScale>
-              ))}
-            </View>
+            {/* The card's usual amounts (a count goal) */}
+            {!measure && (
+              <View style={styles.amounts}>
+                {quickAmounts(goal.targetValue).map(q => (
+                  <PressableScale
+                    key={q}
+                    pressScale={0.92}
+                    feel="tap"
+                    accessibilityLabel={formatGoalNumber(q, locale)}
+                    onPress={() => {
+                      setError(null);
+                      setText(String(q));
+                    }}
+                    style={[styles.amountChip, { backgroundColor: c.track }]}
+                  >
+                    <AppText variant="label" style={styles.semibold}>
+                      {formatGoalNumber(q, locale)}
+                    </AppText>
+                  </PressableScale>
+                ))}
+              </View>
+            )}
 
             <View style={styles.pad}>
               {PAD.map(key => (
@@ -216,9 +288,17 @@ export function GoalLogSheet({
                   style={[styles.padKey, { backgroundColor: c.track }]}
                 >
                   {key === 'back' ? (
-                    <Ionicons name="backspace-outline" size={20} color={c.text} />
+                    <Ionicons
+                      name="backspace-outline"
+                      size={20}
+                      color={c.text}
+                    />
                   ) : (
-                    <AppText variant="title">{key === '.' ? (1.5).toLocaleString(locale).charAt(1) : key}</AppText>
+                    <AppText variant="title">
+                      {key === '.'
+                        ? (1.5).toLocaleString(locale).charAt(1)
+                        : key}
+                    </AppText>
                   )}
                 </PressableScale>
               ))}
@@ -248,10 +328,19 @@ export function GoalLogSheet({
                     }}
                     style={[
                       styles.dayChip,
-                      { borderColor: on ? c.primary : c.border, backgroundColor: on ? c.primarySoft : 'transparent' },
+                      {
+                        borderColor: on ? c.primary : c.border,
+                        backgroundColor: on ? c.primarySoft : 'transparent',
+                      },
                     ]}
                   >
-                    <AppText variant="caption" style={[styles.semibold, { color: on ? c.primary : c.textMuted }]}>
+                    <AppText
+                      variant="caption"
+                      style={[
+                        styles.semibold,
+                        { color: on ? c.primary : c.textMuted },
+                      ]}
+                    >
                       {label}
                     </AppText>
                   </PressableScale>
@@ -270,7 +359,11 @@ export function GoalLogSheet({
                 keyboardType="numbers-and-punctuation"
                 maxLength={10}
                 accessibilityLabel={t('goals.progress.form.date')}
-                style={[typeStyle('body', c.text), styles.field, { backgroundColor: c.canvas, borderColor: c.border }]}
+                style={[
+                  typeStyle('body', c.text),
+                  styles.field,
+                  { backgroundColor: c.canvas, borderColor: c.border },
+                ]}
               />
             )}
 
@@ -281,16 +374,41 @@ export function GoalLogSheet({
               placeholder={t('goals.progress.form.placeholders.note')}
               placeholderTextColor={c.textFaint}
               accessibilityLabel={t('goals.progress.form.note')}
-              style={[typeStyle('body', c.text), styles.field, { backgroundColor: c.canvas, borderColor: c.border }]}
+              style={[
+                typeStyle('body', c.text),
+                styles.field,
+                { backgroundColor: c.canvas, borderColor: c.border },
+              ]}
             />
 
             <View style={styles.save}>
-              <PrimaryButton label={t('goals.progress.form.submit')} onPress={save} buttonRef={saveRef} />
+              <PrimaryButton
+                label={t('goals.progress.form.submit')}
+                onPress={save}
+                buttonRef={saveRef}
+              />
             </View>
           </>
         );
       }}
     </BottomSheet>
+  );
+}
+
+function Nudge({ label, onPress }: { label: string; onPress: () => void }) {
+  const { c } = useDesign();
+  return (
+    <PressableScale
+      onPress={onPress}
+      feel={null}
+      pressScale={0.88}
+      accessibilityLabel={label}
+      style={[styles.nudge, { backgroundColor: c.track }]}
+    >
+      <AppText variant="caption" style={styles.bold}>
+        {label}
+      </AppText>
+    </PressableScale>
   );
 }
 
@@ -318,9 +436,23 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: radius.pill,
   },
-  display: {
+  displayRow: {
+    flexDirection: 'row',
     alignItems: 'center',
     marginTop: space.lg,
+  },
+  nudge: {
+    minWidth: 52,
+    height: 48,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bold: { fontFamily: fonts.bold },
+  display: {
+    flex: 1,
+    alignItems: 'center',
   },
   error: {
     textAlign: 'center',

@@ -30,6 +30,7 @@ import {
   UpdateGoalInput,
 } from '@/src/types/goal';
 import { loggedAmount, LogMode, logNoteParts } from '@/src/screens/goals/goalsPageLogic';
+import { readingEarnsXp } from '@/src/utils/goalCalculations';
 
 const goalStorage = getGoalStorageImpl();
 const SHOWN_CELEBRATIONS_KEY = 'goal_completion_celebrations_shown';
@@ -83,8 +84,13 @@ export function useGoalActions() {
   const log = (goal: Goal, input: AddGoalProgressInput, mode: LogMode) => {
     queue.current = queue.current.then(async () => {
       let logged;
+      let xpDue = mode === 'add';
       try {
         const before = await goalStorage.getById(goal.id);
+        // A measure goal's reading is due XP only when closer to the target (E16).
+        if (before?.kind === 'measure' && mode === 'set') {
+          xpDue = readingEarnsXp(before.targetValue, before.currentValue, input.value);
+        }
         logged = await latest.current.addProgress(input);
         const after = await goalStorage.getById(goal.id);
         if (after && after.status === GoalStatus.COMPLETED && before?.status !== GoalStatus.COMPLETED) {
@@ -96,7 +102,7 @@ export function useGoalActions() {
         return;
       }
       // Only what the storage reports it did (E14c, D-4).
-      const { noXp, milestone } = logNoteParts(mode, logged);
+      const { noXp, milestone } = logNoteParts(mode, logged, xpDue);
       const parts = [
         t('goals.log.logged', { amount: loggedAmount(mode, input.value, goal.unit, t('common.locale')) }),
         ...(milestone !== null ? [t('goals.log.milestone', { percent: milestone })] : []),

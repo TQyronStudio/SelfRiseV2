@@ -26,6 +26,12 @@ export interface GoalTemplate {
   tags: string[];
   icon: string;
   color: string;
+  /**
+   * 'measure' = a reading towards a target (E16): the composer leaves the
+   * start and the target for the user. Onboarding keeps every template a count
+   * goal (templateToGoalInput does not pass the kind).
+   */
+  kind?: 'count' | 'measure';
 }
 
 export function useGoalTemplates(): GoalTemplate[] {
@@ -42,6 +48,8 @@ export function useGoalTemplates(): GoalTemplate[] {
       tags: ['weight', 'health', 'fitness'],
       icon: 'fitness',
       color: '#FF6B6B',
+      // Petr 2026-11-29: losing weight is a measure goal (today's weight → the target).
+      kind: 'measure',
     },
 
     // Financial Templates
