@@ -24,11 +24,15 @@ describe('goalCompletionXP()', () => {
 
   it('is what the storage pays and what the completion window shows', () => {
     const storage = read('src/services/storage/SQLiteGoalStorage.ts');
-    const window = read('src/components/goals/GoalCompletionModal.tsx');
+    // The window since E10 (ModalQueueContext → GoalDoneWindow) and the detail's 100 % row (E15b).
+    const window = read('src/contexts/ModalQueueContext.tsx');
+    const detail = read('src/components/goals/detail/GoalDetailPage.tsx');
     expect(storage).toContain('goalCompletionXP(goal.targetValue)');
-    expect(window).toContain('goalCompletionXP(goal.targetValue)');
+    expect(window).toContain('goalCompletionXP(props.goal.targetValue)');
+    expect(detail).toContain('goalCompletionXP(goal.targetValue)');
     // Nobody keeps an own copy of the threshold or shows the small reward fixed.
     expect(storage).not.toMatch(/targetValue >= 10000/);
     expect(window).not.toContain('GOALS.GOAL_COMPLETION');
+    expect(detail).not.toContain('GOALS.GOAL_COMPLETION');
   });
 });

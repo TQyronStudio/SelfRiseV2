@@ -1,0 +1,679 @@
+/**
+ * One goal in detail (migration E15b, from the Design Lab's GoalDetailConcept) —
+ * replaces the old three tabs (Overview, Trends, Predictions with five methods)
+ * on the goal-stats route with one page that answers three questions:
+ *   1. Where am I?        — the ring, the value, the pace in words (+ quiet "i").
+ *   2. Will I make it?    — the pace facts, and "You vs. the plan": your line
+ *                           against the straight line from start to deadline and
+ *                           the dotted finish at your pace. Slide along it.
+ *   3. What happened?     — the milestones with the day they were reached, and
+ *                           every entry (its real XP; delete = the storage's
+ *                           delete, exact XP back).
+ * Logging and editing use the same sheets and the same rules as the Goals tab
+ * (GoalLogSheet, GoalComposer, useGoalActions). The pace is paceOf (P37).
+ */
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  FadeIn,
+  FadeOut,
+  LinearTransition,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
+import { Canvas, Circle, DashPathEffect, Path, Skia } from '@shopify/react-native-skia';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useDesign } from '@/src/contexts/ThemeContext';
+import { useI18n } from '@/src/hooks/useI18n';
+import { useGoalsData } from '@/src/hooks/useGoalsData';
+import { useGoalActions } from '@/src/hooks/useGoalActions';
+import { useToday } from '@/src/hooks/useToday';
+import { fonts, onHabitColor, radius, space } from '@/src/design/tokens';
+import { feel } from '@/src/services/feelService';
+import { goalLook } from '@/src/constants/goalLook';
+import { goalCompletionXP, XP_REWARDS } from '@/src/constants/gamification';
+import { Goal, GoalProgress } from '@/src/types/goal';
+import { DateString } from '@/src/types/common';
+import { daysBetween, parseDate } from '@/src/utils/date';
+import { fractionOf, goalDate, paceOf } from '@/src/utils/goalCalculations';
+import { contentColumn } from '@/src/utils/layout';
+import {
+  AppText,
+  ConfirmSheet,
+  HelpHost,
+  HelpLink,
+  PageTopBar,
+  PressableScale,
+  Ring,
+  RollingNumber,
+  Surface,
+  UndoToast,
+} from '@/src/components/ui';
+import { formatGoalNumber } from '@/src/screens/goals/goalsPageLogic';
+import {
+  chartDomain,
+  entryAmount,
+  goalSeries,
+  milestoneRows,
+  SeriesPoint,
+} from '@/src/screens/goals/goalDetailLogic';
+import { PaceChip } from '../page/GoalCard';
+import { GoalLogSheet } from '../page/GoalLogSheet';
+import { GoalComposer } from '../composer/GoalComposer';
+
+type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+
+interface GoalDetailPageProps {
+  goalId: string;
+  topInset: number;
+  bottomInset: number;
+  onClose: () => void;
+}
+
+export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalDetailPageProps) {
+  const { c } = useDesign();
+  const { t } = useI18n();
+  const locale = t('common.locale');
+  const today = useToday();
+  const { goals, getGoalProgress } = useGoalsData();
+  const goalActions = useGoalActions();
+  const goal = goals.find(g => g.id === goalId);
+  const entries = goal ? getGoalProgress(goal.id) : [];
+
+  const [logging, setLogging] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [deleting, setDeleting] = useState<GoalProgress | null>(null);
+
+  if (!goal) {
+    // Deleted, or not loaded yet: only the way back.
+    return (
+      <View style={[styles.flex, { paddingTop: topInset }]}>
+        <View style={[contentColumn, styles.side]}>
+          <PageTopBar onClose={onClose} label={t('common.close')} />
+        </View>
+      </View>
+    );
+  }
+
+  const look = goalLook(goal.category);
+  const color = c.habit[look.color];
+  const pace = paceOf(goal, today);
+  const fraction = fractionOf(goal);
+  const done = pace.state === 'done';
+  const unit = goal.unit.trim();
+  const withUnit = (n: number) => `${formatGoalNumber(n, locale)}${unit ? ` ${unit}` : ''}`;
+  const short = (date: DateString) =>
+    parseDate(date).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+
+  const facts: { icon: IoniconName; text: string }[] = [];
+  if (pace.daysLeft !== null) facts.push({ icon: 'calendar-outline', text: t('goals.pace.daysLeft', { count: pace.daysLeft }) });
+  if (pace.neededPerWeek !== null)
+    facts.push({ icon: 'flag-outline', text: t('goals.detail.neededPerWeek', { amount: withUnit(pace.neededPerWeek) }) });
+  if (!done) facts.push({ icon: 'speedometer-outline', text: t('goals.detail.yourPerWeek', { amount: withUnit(pace.yourPerWeek) }) });
+  if (pace.projected) facts.push({ icon: 'flag', text: t('goals.detail.finish', { date: short(pace.projected) }) });
+
+  const history = [...entries].sort((a, b) =>
+    a.date === b.date
+      ? new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      : a.date < b.date
+        ? 1
+        : -1
+  );
+
+  return (
+    <View style={styles.flex}>
+      {/* Help sheets open at the page's level, not inside their card. */}
+      <HelpHost bottomInset={bottomInset}>
+        <ScrollView
+          style={styles.flex}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            contentColumn,
+            styles.side,
+            { paddingTop: topInset, paddingBottom: bottomInset + space.xxl },
+          ]}
+        >
+          <PageTopBar onClose={onClose} label={t('common.close')} />
+          <View style={styles.overlineRow}>
+            <Ionicons name={look.icon} size={14} color={color} />
+            <AppText variant="overline" tone="muted" style={styles.overline}>
+              {t(`goals.category.${goal.category}`)}
+            </AppText>
+          </View>
+          <AppText variant="display" style={styles.title}>
+            {goal.title}
+          </AppText>
+
+          {/* Where am I */}
+          <Surface style={styles.hero}>
+            <Ring fraction={fraction} color={color} />
+            <View style={styles.heroText}>
+              <View style={styles.valueRow}>
+                <RollingNumber text={formatGoalNumber(goal.currentValue, locale)} variant="numberMd" rollIn={false} />
+                {unit ? (
+                  <AppText variant="label" tone="muted" style={styles.valueUnit}>
+                    {unit}
+                  </AppText>
+                ) : null}
+              </View>
+              <AppText variant="caption" tone="muted">
+                {`${t('goals.detailsCard.target')}: ${withUnit(goal.targetValue)}`}
+              </AppText>
+              <View style={styles.paceRow}>
+                <PaceChip pace={pace} />
+                {pace.state !== 'none' && (
+                  <View style={styles.paceHelp}>
+                    <HelpLink topic="pace" bottomInset={bottomInset} />
+                  </View>
+                )}
+              </View>
+            </View>
+          </Surface>
+          {facts.length > 0 && (
+            <View style={styles.facts}>
+              {facts.map(f => (
+                <View key={f.text} style={styles.fact}>
+                  <Ionicons name={f.icon} size={15} color={c.textMuted} />
+                  <AppText variant="label" style={styles.factText}>
+                    {f.text}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {!done && (
+            <PressableScale
+              onPress={() => setLogging(true)}
+              feel="tap"
+              accessibilityLabel={t('goals.progress.addProgress')}
+              style={styles.logButton}
+            >
+              <LinearGradient
+                colors={c.primaryGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={[StyleSheet.absoluteFill, styles.pill]}
+              />
+              <Ionicons name="add" size={18} color={c.onPrimary} style={styles.buttonIcon} />
+              <AppText variant="bodyStrong" tone="onPrimary">
+                {t('goals.progress.addProgress')}
+              </AppText>
+            </PressableScale>
+          )}
+
+          {/* Will I make it */}
+          <PlanChart goal={goal} entries={entries} today={today} color={color} />
+
+          {/* Milestones */}
+          <Surface style={styles.block}>
+            <AppText variant="titleSm">{t('goals.detail.milestones')}</AppText>
+            <Milestones goal={goal} entries={entries} color={color} />
+          </Surface>
+
+          {/* History */}
+          <Surface style={styles.block}>
+            <AppText variant="titleSm">{t('goals.progress.progressHistory')}</AppText>
+            {history.length === 0 ? (
+              <AppText variant="body" tone="muted" italic style={styles.empty}>
+                {t('goals.progress.noProgress')}
+              </AppText>
+            ) : (
+              history.map(entry => {
+                const { sign, value } = entryAmount(entry);
+                const when = parseDate(entry.date).toLocaleDateString(locale, {
+                  weekday: 'short',
+                  day: 'numeric',
+                  month: 'short',
+                });
+                return (
+                  <Animated.View
+                    key={entry.id}
+                    entering={FadeIn.duration(200)}
+                    exiting={FadeOut.duration(160)}
+                    layout={LinearTransition.duration(220)}
+                    style={[styles.historyRow, { borderColor: c.border }]}
+                  >
+                    <View style={[styles.historyDot, { backgroundColor: color }]} />
+                    <View style={styles.historyText}>
+                      <AppText variant="bodyStrong">{`${sign === '=' ? '= ' : sign}${withUnit(value)}`}</AppText>
+                      <AppText variant="caption" tone="muted" numberOfLines={2}>
+                        {[when, entry.note?.trim()].filter(Boolean).join(' · ')}
+                      </AppText>
+                    </View>
+                    {/* The entry's real XP (stored since 2026-11-25); older entries show none — never a guess. */}
+                    {typeof entry.xpAwarded === 'number' && entry.xpAwarded > 0 && (
+                      <AppText variant="caption" tone="reward" style={styles.semibold}>
+                        {t('achievements.card.xpReward', { xp: entry.xpAwarded })}
+                      </AppText>
+                    )}
+                    <PressableScale
+                      onPress={() => {
+                        feel('tap');
+                        setDeleting(entry);
+                      }}
+                      feel={null}
+                      pressScale={0.85}
+                      accessibilityLabel={t('common.delete')}
+                      style={styles.historyDelete}
+                    >
+                      <Ionicons name="trash-outline" size={16} color={c.textFaint} />
+                    </PressableScale>
+                  </Animated.View>
+                );
+              })
+            )}
+          </Surface>
+
+          <PressableScale
+            onPress={() => setEditing(true)}
+            feel="tap"
+            accessibilityLabel={t('goals.editGoal')}
+            style={[styles.editButton, { backgroundColor: c.track }]}
+          >
+            <Ionicons name="create-outline" size={16} color={c.text} style={styles.buttonIcon} />
+            <AppText variant="bodyStrong">{t('goals.editGoal')}</AppText>
+          </PressableScale>
+        </ScrollView>
+      </HelpHost>
+
+      {logging && (
+        <GoalLogSheet
+          goal={goal}
+          bottomInset={bottomInset}
+          onClosed={() => setLogging(false)}
+          onSave={(input, mode) => goalActions.log(goal, input, mode)}
+        />
+      )}
+
+      {deleting && (
+        <ConfirmSheet
+          title={t('goals.progress.confirmDelete')}
+          message={t('goals.progress.deleteMessage')}
+          confirm={t('common.delete')}
+          cancel={t('common.cancel')}
+          icon="trash-outline"
+          bottomInset={bottomInset}
+          onClosed={() => setDeleting(null)}
+          // The storage's delete: exact XP back, the value recalculated; a
+          // completion it made is undone, milestones stay paid.
+          onConfirm={() => goalActions.deleteEntry(deleting.id)}
+        />
+      )}
+
+      {editing && (
+        <GoalComposer
+          goal={goal}
+          today={today}
+          bottomInset={bottomInset}
+          onSubmit={async data => {
+            await goalActions.saveGoal(goal, data);
+          }}
+          onClosed={() => setEditing(false)}
+        />
+      )}
+
+      {goalActions.toast && (
+        <UndoToast
+          key={goalActions.toast.key}
+          message={goalActions.toast.message}
+          undoLabel={t('goals.log.undo')}
+          bottomInset={bottomInset}
+          onUndo={goalActions.toast.undo}
+          onGone={goalActions.dismissToast}
+        />
+      )}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// You vs. the plan
+// ---------------------------------------------------------------------------
+
+const CHART_H = 160;
+const PAD_X = 6;
+const PAD_Y = 14;
+
+function PlanChart({
+  goal,
+  entries,
+  today,
+  color,
+}: {
+  goal: Goal;
+  entries: GoalProgress[];
+  today: DateString;
+  color: string;
+}) {
+  const { c } = useDesign();
+  const { t } = useI18n();
+  const locale = t('common.locale');
+  const pace = paceOf(goal, today);
+  const deadline = goalDate(goal.targetDate);
+  const unit = goal.unit.trim();
+  const [width, setWidth] = useState(0);
+  const [pick, setPick] = useState<number | null>(null);
+  const last = useRef<number | null>(null);
+
+  const series = useMemo(() => goalSeries(goal, entries), [goal, entries]);
+  const domain = chartDomain(goal, series, pace, today);
+  const span = Math.max(1, daysBetween(domain.start, domain.end));
+  const plotW = Math.max(1, width - PAD_X * 2);
+  const x = (d: DateString) => PAD_X + (Math.max(0, daysBetween(domain.start, d)) / span) * plotW;
+  const y = (v: number) => PAD_Y + (1 - v / domain.top) * (CHART_H - PAD_Y * 2);
+  const current = series[series.length - 1]!;
+
+  const draw = useSharedValue(0);
+  useEffect(() => {
+    draw.value = 0;
+    draw.value = withDelay(250, withTiming(1, { duration: 1000, easing: Easing.out(Easing.cubic) }));
+  }, [draw, width]);
+
+  const paths = useMemo(() => {
+    const you = Skia.Path.Make();
+    series.forEach((p, i) => {
+      if (i === 0) you.moveTo(x(p.date), y(p.value));
+      else {
+        // Steps: a count only changes when something is logged.
+        you.lineTo(x(p.date), y(series[i - 1]!.value));
+        you.lineTo(x(p.date), y(p.value));
+      }
+    });
+    you.lineTo(x(today), y(current.value));
+    const plan = Skia.Path.Make();
+    if (deadline) {
+      plan.moveTo(x(domain.start), y(0));
+      plan.lineTo(x(deadline), y(goal.targetValue));
+    }
+    const projection = Skia.Path.Make();
+    if (pace.projected) {
+      projection.moveTo(x(today), y(current.value));
+      projection.lineTo(x(pace.projected), y(goal.targetValue));
+    }
+    const target = Skia.Path.Make();
+    target.moveTo(PAD_X, y(goal.targetValue));
+    target.lineTo(PAD_X + plotW, y(goal.targetValue));
+    return { you, plan, projection, target };
+    // x / y follow the width, the domain and the series.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [series, width, goal, pace.projected, today, deadline, domain.start, domain.end, domain.top]);
+
+  const indexAt = (px: number) => {
+    let best = 0;
+    let bestD = Infinity;
+    series.forEach((p, i) => {
+      const d = Math.abs(x(p.date) - px);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    });
+    return best;
+  };
+  const choose = (i: number) => {
+    if (last.current !== i) feel('tap');
+    last.current = i;
+    setPick(i);
+  };
+  const picked: SeriesPoint | null = pick === null ? null : (series[pick] ?? null);
+  const short = (date: DateString) =>
+    parseDate(date).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const ticks: DateString[] = [domain.start, today, ...(deadline && deadline !== today ? [deadline] : [])];
+
+  return (
+    <Surface style={styles.block}>
+      <AppText variant="titleSm">{t('goals.detail.paceTitle')}</AppText>
+      <View style={styles.readout}>
+        {picked ? (
+          <AppText variant="label" numberOfLines={1}>
+            {`${short(picked.date)} · ${formatGoalNumber(picked.value, locale)}${unit ? ` ${unit}` : ''}`}
+          </AppText>
+        ) : (
+          <AppText variant="caption" tone="faint">
+            {t('goals.detail.chartHint')}
+          </AppText>
+        )}
+      </View>
+      <View
+        style={styles.chart}
+        onLayout={e => setWidth(e.nativeEvent.layout.width)}
+        onStartShouldSetResponder={() => true}
+        onMoveShouldSetResponder={() => true}
+        onResponderTerminationRequest={() => true}
+        onResponderGrant={e => choose(indexAt(e.nativeEvent.locationX))}
+        onResponderMove={e => choose(indexAt(e.nativeEvent.locationX))}
+        accessible
+        accessibilityLabel={`${t('goals.detail.paceTitle')}: ${formatGoalNumber(current.value, locale)} / ${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`}
+      >
+        {width > 0 && (
+          <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Path path={paths.target} style="stroke" strokeWidth={1} color={c.border} />
+            {deadline && (
+              <Path path={paths.plan} style="stroke" strokeWidth={1.5} color={c.textMuted}>
+                <DashPathEffect intervals={[5, 5]} />
+              </Path>
+            )}
+            {pace.projected && (
+              <Path path={paths.projection} style="stroke" strokeWidth={2} color={color} opacity={0.6}>
+                <DashPathEffect intervals={[1, 5]} />
+              </Path>
+            )}
+            <Path
+              path={paths.you}
+              style="stroke"
+              strokeWidth={2.5}
+              strokeJoin="round"
+              strokeCap="round"
+              color={color}
+              start={0}
+              end={draw}
+            />
+            <Circle cx={x(today)} cy={y(current.value)} r={5} color={color} />
+            <Circle cx={x(today)} cy={y(current.value)} r={8} color={color} opacity={0.25} />
+            {picked && (
+              <>
+                <Path
+                  path={(() => {
+                    const p = Skia.Path.Make();
+                    p.moveTo(x(picked.date), PAD_Y / 2);
+                    p.lineTo(x(picked.date), CHART_H - 2);
+                    return p;
+                  })()}
+                  style="stroke"
+                  strokeWidth={1}
+                  color={c.textFaint}
+                />
+                <Circle cx={x(picked.date)} cy={y(picked.value)} r={6} color={c.surface} />
+                <Circle cx={x(picked.date)} cy={y(picked.value)} r={4} color={color} />
+              </>
+            )}
+          </Canvas>
+        )}
+        {width > 0 && (
+          <AppText variant="micro" tone="muted" style={[styles.targetLabel, { top: y(goal.targetValue) - 16 }]}>
+            {`${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`}
+          </AppText>
+        )}
+      </View>
+      <View style={[styles.axis, { borderColor: c.border }]}>
+        {width > 0 &&
+          ticks.map((d, i) => (
+            <AppText
+              key={`${d}-${i}`}
+              variant="micro"
+              tone={d === today ? 'primary' : 'faint'}
+              style={[
+                styles.axisLabel,
+                i === 0
+                  ? { left: 0 }
+                  : i === ticks.length - 1 && d !== today
+                    ? { right: 0 }
+                    : { left: Math.min(width - 60, Math.max(40, x(d) - 24)) },
+              ]}
+            >
+              {d === today ? t('common.dates.today') : short(d)}
+            </AppText>
+          ))}
+      </View>
+      <View style={styles.legend}>
+        <View style={styles.legendItem}>
+          <View style={[styles.legendLine, { backgroundColor: color }]} />
+          <AppText variant="caption" tone="muted" style={styles.legendText}>
+            {t('goals.detail.you')}
+          </AppText>
+        </View>
+        {deadline && (
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDash, { borderColor: c.textMuted }]} />
+            <AppText variant="caption" tone="muted" style={styles.legendText}>
+              {t('goals.detail.plan')}
+            </AppText>
+          </View>
+        )}
+        {pace.projected && (
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDots, { borderColor: color }]} />
+            <AppText variant="caption" tone="muted" style={styles.legendText}>
+              {t('goals.detail.finish', { date: short(pace.projected) })}
+            </AppText>
+          </View>
+        )}
+      </View>
+    </Surface>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Milestones
+// ---------------------------------------------------------------------------
+
+function Milestones({ goal, entries, color }: { goal: Goal; entries: GoalProgress[]; color: string }) {
+  const { t } = useI18n();
+  const { c } = useDesign();
+  const locale = t('common.locale');
+  const unit = goal.unit.trim();
+  const rows = useMemo(() => milestoneRows(goal, goalSeries(goal, entries)), [goal, entries]);
+  const xpOf = (percent: number) =>
+    percent === 100
+      ? goalCompletionXP(goal.targetValue)
+      : percent === 25
+        ? XP_REWARDS.GOALS.MILESTONE_25_PERCENT
+        : percent === 50
+          ? XP_REWARDS.GOALS.MILESTONE_50_PERCENT
+          : XP_REWARDS.GOALS.MILESTONE_75_PERCENT;
+  return (
+    <View style={styles.milestones}>
+      {rows.map(row => {
+        const reached = row.reachedOn !== null;
+        return (
+          <View key={row.percent} style={styles.milestoneRow}>
+            <View
+              style={[
+                styles.milestoneMark,
+                reached ? { backgroundColor: color } : { borderWidth: 1.5, borderColor: c.textFaint },
+              ]}
+            >
+              {reached && (
+                <Ionicons name={row.percent === 100 ? 'trophy' : 'checkmark'} size={12} color={onHabitColor(color)} />
+              )}
+            </View>
+            <AppText variant="bodyStrong" style={styles.milestonePercent}>
+              {`${row.percent} %`}
+            </AppText>
+            <AppText variant="caption" tone={reached ? 'muted' : 'faint'} style={styles.flex}>
+              {reached
+                ? t('goals.detail.reached', {
+                    date: parseDate(row.reachedOn!).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
+                  })
+                : `${formatGoalNumber(row.at, locale)}${unit ? ` ${unit}` : ''}`}
+            </AppText>
+            <AppText variant="caption" tone={reached ? 'reward' : 'faint'} style={styles.semibold}>
+              {t('achievements.card.xpReward', { xp: xpOf(row.percent) })}
+            </AppText>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  side: { paddingHorizontal: space.xl },
+  semibold: { fontFamily: fonts.semibold },
+  pill: { borderRadius: radius.pill },
+  overlineRow: { flexDirection: 'row', alignItems: 'center', marginTop: space.sm },
+  overline: { marginLeft: 6 },
+  title: { marginTop: space.sm },
+  hero: { flexDirection: 'row', alignItems: 'center', marginTop: space.xl },
+  heroText: { flex: 1, marginLeft: space.lg },
+  valueRow: { flexDirection: 'row', alignItems: 'flex-end' },
+  valueUnit: { marginLeft: 6, marginBottom: 6 },
+  paceRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: space.sm },
+  paceHelp: { marginLeft: space.md },
+  facts: { marginTop: space.md, gap: space.sm, paddingHorizontal: space.xs },
+  fact: { flexDirection: 'row', alignItems: 'center' },
+  factText: { marginLeft: space.sm, flex: 1 },
+  logButton: {
+    flexDirection: 'row',
+    height: 50,
+    marginTop: space.lg,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  buttonIcon: { marginRight: 6 },
+  block: { marginTop: space.lg },
+  empty: { marginTop: space.md },
+  readout: { height: 22, justifyContent: 'center', marginTop: 2, marginBottom: space.sm },
+  chart: { height: CHART_H },
+  targetLabel: { position: 'absolute', right: 0 },
+  axis: { height: 22, borderTopWidth: StyleSheet.hairlineWidth },
+  axisLabel: { position: 'absolute', top: 4 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md, marginTop: space.sm },
+  legendItem: { flexDirection: 'row', alignItems: 'center' },
+  legendText: { marginLeft: 6 },
+  legendLine: { width: 16, height: 2.5, borderRadius: radius.xs },
+  legendDash: { width: 16, borderTopWidth: 1.5, borderStyle: 'dashed' },
+  legendDots: { width: 16, borderTopWidth: 2, borderStyle: 'dotted' },
+  milestones: { marginTop: space.md },
+  milestoneRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: space.sm },
+  milestoneMark: {
+    width: 22,
+    height: 22,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  milestonePercent: { width: 56, marginLeft: space.md },
+  historyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: space.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: space.xs,
+  },
+  historyDot: { width: 8, height: 8, borderRadius: radius.pill },
+  historyText: { flex: 1, marginLeft: space.md },
+  historyDelete: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -space.sm,
+    marginLeft: space.xs,
+  },
+  editButton: {
+    flexDirection: 'row',
+    height: 48,
+    marginTop: space.xl,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

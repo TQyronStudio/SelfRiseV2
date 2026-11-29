@@ -110,6 +110,8 @@ const CONVERTED: readonly string[] = [
   'src/components/goals/page/GoalsReorderView.tsx',
   // E15 — goal composer
   'src/components/goals/composer/GoalComposer.tsx',
+  'src/components/goals/detail/GoalDetailPage.tsx',
+  'app/goal-stats.tsx',
   'src/screens/journal/journalStatsLogic.ts',
   'src/components/ui/ProblemNote.tsx',
   'src/hooks/useJournalFlame.ts',

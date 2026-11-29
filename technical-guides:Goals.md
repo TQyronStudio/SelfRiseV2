@@ -310,6 +310,35 @@ const LEARNING_TEMPLATES = [
 
 ---
 
+## 📊 Detail cíle (E15b)
+
+Trasa `goal-stats?goalId=` (`app/goal-stats.tsx`) → `src/components/goals/detail/GoalDetailPage.tsx`;
+logika `src/screens/goals/goalDetailLogic.ts` (test `__tests__/goalDetailLogic.test.ts`). Nahradila tři
+záložky (Přehled, Trendy, Předpovědi s pěti metodami) – smazány `GoalStatsScreen`, `GoalStatsCard`,
+`ProgressTrendAnalysis`, `GoalCompletionPredictions`, `ProgressHistoryList`, `GoalPerformanceDashboard`
+a nepoužívaný `GoalCompletionModal` (okno dokončení je od E10 `GoalDoneWindow`).
+
+Jedna stránka, tři otázky: **Kde jsem?** (kruh `Ring`, hodnota, „Cíl: 100 km“, čip tempa + tiché „i“ téma
+`pace`) → **Stihnu to?** (fakta tempa z `paceOf`: zbývá dní, potřeba za týden, tvoje tempo za týden,
+„V tomhle tempu: 3. 1.“; graf „Ty a plán“ – tvoje čára ve schodech v barvě cíle, čárkovaný plán start →
+termín, tečkovaný dojezd v tvém tempu, čára cíle, posun prstem čte bod) → **Co se stalo?** (milníky
+25/50/75/100 % s dnem dosažení a odměnou, historie zápisů).
+
+🚨 **Jedno pravidlo, žádná kopie:**
+✅ CORRECT: průběh hodnoty = `goalSeries` – přehrává zápisy jako úložiště (`recalculateGoalValue`):
+podle data, v rámci dne podle vzniku; přičíst / odečíst (ne pod 0) / nastavit. Tempo = `paceOf`.
+❌ WRONG: vlastní odhad v obrazovce (starý `estimatedCompletionDate` byl průměr na den se zápisem, UTC).
+**Proč:** karta a detail by si odporovaly (P37); pořadí zápisů dne mění výsledek („+5, pak =10“ je 10).
+
+- **Zápis, úprava, smazání** používají stejné listy a pravidla jako záložka Cíle: `GoalLogSheet`,
+  `GoalComposer` a hook **`useGoalActions`** (fronta zápisů, okno dokončení podle stavu před/po,
+  pruh se „Zpět“, uložení, smazání zápisu přes úložiště – přesné vrácení XP). Detail nic nekopíruje.
+- **XP u zápisu v historii** = `xpAwarded` (skutečné XP od 2026-11-25); starší zápisy bez údaje číslo
+  nemají – nikdy odhad. Odměny milníků = `XP_REWARDS.GOALS`, 100 % = `goalCompletionXP(targetValue)`.
+- Den dosažení milníku = první bod průběhu, který ho dosáhl (data výplaty v `goal_milestones` čtecí
+  funkci nemají).
+- Smazaný cíl (nebo ještě nenačtený) = jen tlačítko zpět.
+
 ## Goal Analytics & Statistics
 
 ### Goal Completion Rates
