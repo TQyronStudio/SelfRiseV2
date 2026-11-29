@@ -118,3 +118,32 @@ describe('goal_progress.xp_awarded (2026-11-25)', () => {
     expect(columns.map(c => c.name)).toContain('xp_awarded');
   });
 });
+
+describe('goals: kind, start_value, completion_xp (E16, 2026-11-29)', () => {
+  afterEach(async () => {
+    await closeDatabase();
+  });
+
+  test('an existing goals table gets the columns; old goals become count goals from 0', async () => {
+    const SQLite = require('expo-sqlite');
+    const old = await SQLite.openDatabaseAsync('selfrise.db');
+    await old.execAsync(`
+      CREATE TABLE goals (
+        id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT, unit TEXT NOT NULL,
+        target_value REAL NOT NULL, current_value REAL NOT NULL DEFAULT 0, target_date TEXT,
+        category TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active',
+        order_index INTEGER NOT NULL DEFAULT 0, start_date TEXT NOT NULL,
+        created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, completed_at INTEGER
+      );
+      INSERT INTO goals VALUES ('g1', 'Read', NULL, 'books', 12, 5, NULL, 'learning', 'active', 0, '2026-11-01', 1, 1, NULL);
+    `);
+    (SQLite.openDatabaseAsync as jest.Mock).mockImplementationOnce(async () => old);
+
+    const db = await initializeDatabase();
+    const row = await db.getFirstAsync<{ kind: string; start_value: number; completion_xp: number | null; current_value: number }>(
+      'SELECT kind, start_value, completion_xp, current_value FROM goals WHERE id = ?',
+      ['g1']
+    );
+    expect(row).toEqual({ kind: 'count', start_value: 0, completion_xp: null, current_value: 5 });
+  });
+});

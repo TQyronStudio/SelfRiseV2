@@ -167,11 +167,15 @@ export const createGoal = (input: CreateGoalInput, order: number = 0): Goal => {
     title: input.title,
     unit: input.unit,
     targetValue: input.targetValue,
-    currentValue: 0,
+    // A measure goal starts at its first reading; a count goal at 0 (E16).
+    currentValue: input.kind === 'measure' ? (input.startValue ?? 0) : 0,
     status: GoalStatus.ACTIVE,
     category: input.category,
     startDate: getCurrentDateString(),
     order,
+    kind: input.kind === 'measure' ? 'measure' : 'count',
+    startValue: input.kind === 'measure' ? (input.startValue ?? 0) : 0,
+    completionXp: null,
   };
   
   if (input.description !== undefined) {

@@ -29,25 +29,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       const db = getDatabase();
       const rows = await db.getAllAsync<any>('SELECT * FROM goals ORDER BY order_index ASC');
 
-      const goals: Goal[] = rows.map(row => ({
-        id: row.id,
-        title: row.title,
-        description: row.description || undefined,
-        unit: row.unit,
-        targetValue: row.target_value,
-        currentValue: row.current_value,
-        targetDate: row.target_date || undefined,
-        category: row.category,
-        status: row.status as GoalStatus,
-        order: row.order_index,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-        // completed_at is stored as epoch millis — map back to the LOCAL
-        // DateString the Goal type declares (raw number broke the completion
-        // modal display and achievement timeframe string comparisons, N-5.3b)
-        completedDate: row.completed_at ? formatDateToString(new Date(row.completed_at)) : undefined,
-        startDate: row.start_date || formatDateToString(new Date(row.created_at)),
-      }));
+      const goals: Goal[] = rows.map(rowToGoal);
 
       console.log(`📊 SQLite getAll: Found ${goals.length} goals`);
       return goals;
@@ -71,22 +53,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
       if (!row) return null;
 
-      const goal: Goal = {
-        id: row.id,
-        title: row.title,
-        description: row.description || undefined,
-        unit: row.unit,
-        targetValue: row.target_value,
-        currentValue: row.current_value,
-        targetDate: row.target_date || undefined,
-        category: row.category,
-        status: row.status as GoalStatus,
-        order: row.order_index,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-        completedDate: row.completed_at ? formatDateToString(new Date(row.completed_at)) : undefined,
-        startDate: row.start_date || formatDateToString(new Date(row.created_at)),
-      };
+      const goal: Goal = rowToGoal(row);
 
       return goal;
     } catch (error) {
@@ -122,8 +89,9 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       await db.runAsync(
         `INSERT INTO goals (
           id, title, description, unit, target_value, current_value, target_date,
-          category, status, order_index, start_date, created_at, updated_at, completed_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          category, status, order_index, start_date, created_at, updated_at, completed_at,
+          kind, start_value
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           newGoal.id,
           newGoal.title,
@@ -139,6 +107,8 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
           createdAtTimestamp,
           updatedAtTimestamp,
           newGoal.completedDate || null,
+          newGoal.kind,
+          newGoal.startValue,
         ]
       );
 
@@ -235,7 +205,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         `UPDATE goals SET
           title = ?, description = ?, unit = ?, target_value = ?, current_value = ?,
           target_date = ?, category = ?, status = ?, order_index = ?, start_date = ?,
-          updated_at = ?, completed_at = ?
+          updated_at = ?, completed_at = ?, start_value = ?, completion_xp = ?
         WHERE id = ?`,
         [
           updatedGoal.title,
@@ -250,6 +220,9 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
           updatedGoal.startDate,
           updatedAtTimestamp,
           completedAtTimestamp,
+          // The kind is fixed once the goal exists; a count goal always starts at 0.
+          currentGoal.kind === 'measure' ? updatedGoal.startValue : 0,
+          updatedGoal.completionXp ?? null,
           id,
         ]
       );
@@ -374,23 +347,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         [status]
       );
 
-      const goals: Goal[] = rows.map(row => ({
-        id: row.id,
-        title: row.title,
-        unit: row.unit,
-        targetValue: row.target_value,
-        currentValue: row.current_value,
-        targetDate: row.target_date || undefined,
-        category: row.category,
-        status: row.status as GoalStatus,
-        order: row.order_index,
-        createdAt: row.created_at,
-        updatedAt: row.updated_at,
-        completedDate: row.completed_at ? formatDateToString(new Date(row.completed_at)) : undefined,
-        startDate: row.start_date || formatDateToString(new Date(row.created_at)),
-        orderIndex: row.order_index,
-        milestones: [],
-      }));
+      const goals: Goal[] = rows.map(rowToGoal);
 
       return goals;
     } catch (error) {
@@ -1207,4 +1164,34 @@ export function awardedXP(
   if (!result) return null;
   if (result.success === false) return 0;
   return typeof result.xpGained === 'number' ? Math.round(result.xpGained) : null;
+}
+
+/**
+ * One row of `goals` → a Goal: the ONE mapping getAll, getById and getByStatus
+ * share (three copies made a new column easy to forget in one of them).
+ */
+export function rowToGoal(row: any): Goal {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description || undefined,
+    unit: row.unit,
+    targetValue: row.target_value,
+    currentValue: row.current_value,
+    targetDate: row.target_date || undefined,
+    category: row.category,
+    status: row.status as GoalStatus,
+    order: row.order_index,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    // completed_at is stored as epoch millis — map back to the LOCAL
+    // DateString the Goal type declares (raw number broke the completion
+    // modal display and achievement timeframe string comparisons, N-5.3b)
+    completedDate: row.completed_at ? formatDateToString(new Date(row.completed_at)) : undefined,
+    startDate: row.start_date || formatDateToString(new Date(row.created_at)),
+    // E16: a goal from before the columns existed is a count goal from 0.
+    kind: row.kind === 'measure' ? 'measure' : 'count',
+    startValue: typeof row.start_value === 'number' ? row.start_value : 0,
+    completionXp: typeof row.completion_xp === 'number' ? row.completion_xp : null,
+  };
 }

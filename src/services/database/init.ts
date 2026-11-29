@@ -102,6 +102,22 @@ async function createTables(database: SQLite.SQLiteDatabase): Promise<void> {
       await database.execAsync(`UPDATE goals SET start_date = date(created_at / 1000, 'unixepoch') WHERE start_date IS NULL;`);
     }
 
+    // E16 (2026-11-29, Petr approved): the goal's kind, its start value and the
+    // completion bonus actually paid. Defaults keep every existing goal a count
+    // goal from 0 — its rules unchanged; NULL completion_xp = paid before E16.
+    if (!columns.has('kind')) {
+      console.log('🔄 Adding goals.kind...');
+      await database.execAsync(`ALTER TABLE goals ADD COLUMN kind TEXT NOT NULL DEFAULT 'count';`);
+    }
+    if (!columns.has('start_value')) {
+      console.log('🔄 Adding goals.start_value...');
+      await database.execAsync(`ALTER TABLE goals ADD COLUMN start_value REAL NOT NULL DEFAULT 0;`);
+    }
+    if (!columns.has('completion_xp')) {
+      console.log('🔄 Adding goals.completion_xp...');
+      await database.execAsync(`ALTER TABLE goals ADD COLUMN completion_xp INTEGER;`);
+    }
+
     console.log('✅ Goals table migration complete');
   }
 
@@ -307,7 +323,10 @@ async function createTables(database: SQLite.SQLiteDatabase): Promise<void> {
       start_date TEXT NOT NULL,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
-      completed_at INTEGER
+      completed_at INTEGER,
+      kind TEXT NOT NULL DEFAULT 'count' CHECK(kind IN ('count', 'measure')),
+      start_value REAL NOT NULL DEFAULT 0,
+      completion_xp INTEGER
     );
 
     CREATE INDEX IF NOT EXISTS idx_goals_status ON goals(status);

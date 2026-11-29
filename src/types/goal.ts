@@ -16,6 +16,14 @@ export enum GoalCategory {
   OTHER = 'other',
 }
 
+/**
+ * How a goal moves (migration E16, R-16):
+ *   count   — adds up as you go (books, money, hours); starts at 0, goes up;
+ *   measure — a reading from a start value to a target, in either direction
+ *             (weight 84.6 → 78 kg, a debt 1 000 000 → 0). Logs are readings.
+ */
+export type GoalKind = 'count' | 'measure';
+
 export interface Goal extends BaseEntity {
   title: string;
   description?: string;
@@ -28,6 +36,15 @@ export interface Goal extends BaseEntity {
   startDate: DateString;
   completedDate?: DateString | undefined;
   order: number; // For custom ordering in UI
+  /** 'count' for every goal from before E16 (the database default). */
+  kind: GoalKind;
+  /** Where the goal started: 0 for a count goal; the first reading of a measure goal. */
+  startValue: number;
+  /**
+   * The completion bonus actually paid (O-8, by effort); null = unknown (paid
+   * before E16, or not completed) — a reversal then falls back to the old rule.
+   */
+  completionXp?: number | null;
 }
 
 export interface GoalProgress extends BaseEntity {
@@ -72,6 +89,10 @@ export interface CreateGoalInput {
   targetValue: number;
   category: GoalCategory;
   targetDate?: DateString | undefined;
+  /** Default 'count'. Fixed once the goal exists. */
+  kind?: GoalKind;
+  /** A measure goal's first reading (ignored for count, which starts at 0). */
+  startValue?: number;
 }
 
 // Update goal input interface
@@ -84,6 +105,8 @@ export interface UpdateGoalInput {
   category?: GoalCategory;
   targetDate?: DateString | undefined;
   order?: number;
+  /** A measure goal's start reading (a count goal always starts at 0). */
+  startValue?: number;
 }
 
 // Add progress input interface
