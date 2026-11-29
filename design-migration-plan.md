@@ -1160,6 +1160,9 @@ odznaku běží na vlákně UI (`Gamification-UI.md` bod 7). Zmrazení skrytých
 překreslení skryté Home (45–137 ms na ťuk) – ale **neprovedeno**: mění, kdy Home vidí změnu dne (oslava „den hotový“
 by se spustila při návratu). **Petr 2026-11-29: vrátíme se po vyřešení zobrazení XP – předložit podrobně.**
 
+**Štítek XP sjednocen (Petr 2026-11-29, souhlas s návrhem kromě delšího času):** „±N XP“ jednou, nad prstem,
+celé na obrazovce, plný podklad; „−N XP“ u odznaku jen bez místa akce (`Gamification-UI.md`). **Petr ověří.**
+
 **Návrh Z-1: zmrazení skrytých záložek (`freezeOnBlur`) – čeká na Petra**
 - *Co:* `app/(tabs)/_layout.tsx` → `screenOptions={{ freezeOnBlur: true }}` (react-native-screens / react-freeze).
   Skrytá záložka zůstane připojená (R-32 platí), jen se nepřekresluje; změny dožene ve chvíli, kdy se na ni vrátíš.

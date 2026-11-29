@@ -77,7 +77,7 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { ModalPriority, useModalQueue } from '@/src/contexts/ModalQueueContext';
 import { useTutorial } from '@/src/contexts/TutorialContext';
 import { useI18n } from '@/src/hooks/useI18n';
-import { fixed, fonts, radius, rarity, space, withAlpha } from '@/src/design/tokens';
+import { fixed, fonts, radius, rarity, shadows, space, withAlpha } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { GamificationService } from '@/src/services/gamificationService';
 import { getXPProgress } from '@/src/services/levelCalculation';
@@ -97,6 +97,7 @@ import {
 } from '@/src/services/xpDisplay/xpLedger';
 import { takeMomentOrigin, takeXpOrigin, XpOriginPoint } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { pendingHoldKinds, releasedKind } from '@/src/services/xpDisplay/heldMoments';
+import { popPlacement } from '@/src/services/xpDisplay/popPlacement';
 import { listenTrophyNotes } from '@/src/services/moments/noteBus';
 import { HelpSheet, PressableScale, typeStyle, useOverlayCovered, RollingNumber } from '@/src/components/ui';
 import { TAB_BAR_HEIGHT } from '@/src/components/ui/TabBar';
@@ -355,7 +356,11 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
     showDirect(false, reducedMotion ? 0 : 600);
   }, [reducedMotion, ghost, ghostOpacity, bodyScale, showDirect]);
 
-  /** The badge's "−N XP": losses within a moment add up in one note. */
+  /**
+   * "−N XP", shown ONCE (Petr 2026-11-29, same as a gain): above the control it was
+   * taken back at; only a loss with no such place (nothing tapped) gets its note
+   * beside the badge — losses within a moment add up there in one note.
+   */
   const badgeLoss = useRef<{ id: number; amount: number; at: number } | null>(null);
   const notifyLoss = useCallback(
     (amount: number, origin: XpOriginPoint | null) => {
@@ -364,8 +369,10 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       const place = (ox: number, oy: number) => {
         if (origin) {
           const popId = nextId.current++;
-          setPops(prev => [...prev, { id: popId, at: { x: origin.x - ox, y: origin.y - oy }, amount }]);
+          const at = popPlacement({ x: origin.x - ox, y: origin.y - oy }, width);
+          setPops(prev => [...prev, { id: popId, at, amount }]);
           later(() => setPops(prev => prev.filter(p => p.id !== popId)), POP_MS + 900);
+          return; // the ring drains and the badge dips — no second number
         }
         const measure = badge.current;
         if (!badgeVisible.current || !measure) return;
@@ -388,7 +395,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       if (frame) frame.measureInWindow((ox, oy) => place(ox, oy));
       else place(0, 0);
     },
-    [later]
+    [later, width]
   );
 
   // --- Sync with storage (start, foreground, idle) --------------------------------
@@ -502,7 +509,8 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
           const origin = origins.current.get(f.id);
           origins.current.delete(f.id);
           const quiet = quietOrigins.current.delete(f.id);
-          const from = origin ? toLayer(origin) : { x: width / 2, y: height / 2 };
+          // Above the finger and whole on screen; the sparks burst out of the note itself.
+          const from = origin ? popPlacement(toLayer(origin), width) : { x: width / 2, y: height / 2 };
           if (origin && !quiet) {
             const popId = nextId.current++;
             setPops(prev => [...prev, { id: popId, at: from, amount: f.amount }]);
@@ -1319,12 +1327,16 @@ function XpPop({ amount }: { amount: number }) {
       style={[
         styles.pop,
         {
-          backgroundColor: positive ? c.rewardSoft : c.surfaceRaised,
-          borderColor: positive ? withAlpha(GOLD, 0.4) : c.border,
+          // Opaque, lifted: it must read on any card — one that just lit up green,
+          // gold or dark (the soft reward tint is see-through in the dark mode).
+          backgroundColor: c.surface,
+          borderColor: positive ? withAlpha(GOLD, 0.55) : c.border,
+          boxShadow: shadows.note,
         },
         style,
       ]}
     >
+      {positive && <Ionicons name="sparkles" size={11} color={GOLD} style={styles.popIcon} />}
       <Text
         maxFontSizeMultiplier={1.3}
         style={[typeStyle('caption', positive ? c.rewardText : c.textMuted), { fontFamily: fonts.bold }]}
@@ -1675,9 +1687,12 @@ const styles = StyleSheet.create({
   popPin: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
   pop: {
     position: 'absolute',
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: space.sm,
     paddingVertical: 3,
     borderRadius: radius.pill,
     borderWidth: 1,
   },
+  popIcon: { marginRight: 3 },
 });

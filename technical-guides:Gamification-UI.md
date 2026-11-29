@@ -551,10 +551,11 @@ Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne.
 
 **6. Odebrané XP je vidět, ale tiše (2026-11-29, Petr: „abych viděl, že jsem přišel o XP a nemohu farmit“).**
 Zisk je oslava, ztráta jen pravdivá zpráva – žádné jiskry, žádná červená, žádný zvuk ani vibrace navíc:
-- u místa ztráty (bod původu jako u zisku – zaškrtávátko návyku, tlačítko „Undo“ u cíle) se vznese tlumené
-  „−N XP“ (`XpPop` se záporem: šedé, stoupá a mizí);
-- zároveň druhé „−N XP“ vpravo od odznaku (`LOSS_NOTE_GAP` – pod odznakem by přejelo datum stránky); ztráty
-  do 1,2 s od sebe (`LOSS_MERGE_MS`) se sečtou do jedné poznámky, ne do hromady;
+- **Číslo jen jednou (Petr 2026-11-29, stejně jako zisk):** u místa ztráty (bod původu – zaškrtávátko návyku,
+  tlačítko „Undo“ u cíle) tlumené „−N XP“ (`XpPop` se záporem: šedé, stoupá a mizí). Vedle odznaku už ne –
+  odznak odpovídá pohybem (níže);
+- jen ztráta **bez** bodu původu (nic se neťuklo) dostane „−N XP“ vpravo od odznaku (`LOSS_NOTE_GAP` – pod
+  odznakem by přejelo datum stránky); takové ztráty do 1,2 s od sebe (`LOSS_MERGE_MS`) se sečtou do jedné;
 - kroužek **odteče**: zlatý oblouk se hned stáhne (600 ms, `Easing.inOut(cubic)`), odebraný kus zůstane jako šedý
   „duch“ (`ghost`, `c.textFaint`), který po 260 ms doteče za ním (700 ms) a vybledne; odznak se jednou lehce
   přikrčí (0,92 → pružina).
@@ -579,6 +580,17 @@ trofejí, výzva). Co tehdy čekalo na JS, přišlo pozdě: start vlny po „+N 
 **Proč:** lety jisker vždy běžely na vlákně UI, ale „okraje“ animace ne – a právě ty se při rychlém klikání
 trhaly. Práce v JS při odškrtnutí se tím nezmenší (to je samostatné téma – viz NEBEZPEČNÉ ZÓNY), jen ji animace
 přestane cítit.
+
+**Štítek „±N XP“ (Petr 2026-11-29):** číslo se ukáže **jednou, tam kde uživatel jednal** – ale **nad prstem**, ne pod
+ním, a vždy celé na obrazovce (`src/services/xpDisplay/popPlacement.ts`, test): střed 34 b nad ovládacím prvkem,
+u okraje posunutý dovnitř (zaškrtávátko návyku je u pravého okraje). Podklad **plný** (`c.surface`) se stínem
+`shadows.note` a zlatým okrajem – čitelný na kartě, která se právě zbarvila (měkký zlatý tón je v tmavém režimu
+průsvitný). Zisk se zlatou jiskřičkou, ztráta šedě bez ikony. Jiskry vylétají z téhož místa. Délka beze změny
+(Petr: delší by při rychlém klikání dělala chaos). Odznak druhé číslo nedostává – odpovídá pohybem.
+```typescript
+// ✅ CORRECT: const at = popPlacement({ x: origin.x - ox, y: origin.y - oy }, width)
+// ❌ WRONG:  pop přímo v bodě původu – pod palcem a na zbarvené kartě nečitelný
+```
 
 **Vzhled:** „+N XP“ u místa zisku (`achievements.card.xpReward`, záporné `gamification.xp.amountLost`), po 420 ms
 se rozpadne v 5–12 jisker (podle částky) po obloucích do kroužku; každý zásah = záblesk v místě dopadu, puls,
