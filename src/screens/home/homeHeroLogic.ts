@@ -67,3 +67,31 @@ export function finishedTheDay(
     prev.done < planned
   );
 }
+
+/**
+ * How long after a check made ON Home a finished day still counts as Home's own (Z-1).
+ * Covers the optimistic update (instant) with room for a slow phone, never a later
+ * change made elsewhere.
+ */
+export const HOME_ACT_WINDOW_MS = 4000;
+
+/**
+ * Celebrate the finished day on Home only when a check made on Home finished it
+ * (Z-1, Petr 2026-12-05). Hidden tabs are frozen (`freezeOnBlur`): a day finished
+ * in the Habits tab reaches Home only when the user comes back — as a step from
+ * "not all" to "all", like a finish — and must not be celebrated a second time.
+ */
+export function finishedHere(
+  prev: { done: number; planned: number } | null,
+  done: number,
+  planned: number,
+  actedAt: number | null,
+  now: number
+): boolean {
+  return (
+    finishedTheDay(prev, done, planned) &&
+    actedAt !== null &&
+    now >= actedAt &&
+    now - actedAt <= HOME_ACT_WINDOW_MS
+  );
+}

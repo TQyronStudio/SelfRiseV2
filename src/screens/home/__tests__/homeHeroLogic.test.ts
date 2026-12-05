@@ -2,6 +2,8 @@ import {
   arcOrder,
   encouragementOf,
   finishedTheDay,
+  finishedHere,
+  HOME_ACT_WINDOW_MS,
   greetingKey,
 } from '../homeHeroLogic';
 
@@ -80,5 +82,23 @@ describe('finishedTheDay', () => {
   });
   it('not on a day with nothing planned', () => {
     expect(finishedTheDay(was(0, 0), 0, 0)).toBe(false);
+  });
+});
+
+describe('finishedHere (Z-1: frozen tabs — celebrate only a finish made on Home)', () => {
+  const was = (done: number, planned: number) => ({ done, planned });
+  const now = 100_000;
+  it('a check on Home that finishes the day celebrates', () => {
+    expect(finishedHere(was(2, 3), 3, 3, now - 50, now)).toBe(true);
+  });
+  it('a day finished in another tab, seen on coming back, does not', () => {
+    expect(finishedHere(was(2, 3), 3, 3, null, now)).toBe(false);
+  });
+  it('an old check on Home does not claim a later finish made elsewhere', () => {
+    expect(finishedHere(was(2, 3), 3, 3, now - HOME_ACT_WINDOW_MS - 1, now)).toBe(false);
+  });
+  it('still only a real finish (the plain rule holds)', () => {
+    expect(finishedHere(was(3, 3), 3, 3, now - 50, now)).toBe(false);
+    expect(finishedHere(null, 3, 3, now - 50, now)).toBe(false);
   });
 });

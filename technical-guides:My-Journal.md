@@ -569,7 +569,10 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
 - **XP podle pořadí = jedno pravidlo** `src/utils/journalXp.ts` (úložiště podle něj připisuje i vrací;
   dlaždice a sheet ho jen ukazují). Smazání: úložiště vrátí XP poslední pozice dne, záznamy se přečíslují.
 - **R-13:** třetí záznam = oslava na místě (zezelenání, jedno rozzáření, `feel('dayDone')`) – jen skutečný
-  třetí záznam na viditelné obrazovce (`completedTheDay`, test), nikdy načtení záznamů po startu. Okno
+  třetí záznam na viditelné obrazovce (`completedTheDay`, test), nikdy načtení záznamů po startu.
+  Se zmrazenými záložkami (Z-1) to platí dál jen proto, že **se do deníku zapisuje jen v Deníku** (rychlé
+  akce Home sem jen přepnou). Kdo přidá zápis odjinud, musí oslavu vázat na akci v Deníku jako Home
+  (`finishedHere`) – jinak se rozzáří až po návratu. Okno
   `celebration_daily_complete` i `CelebrationModal` zanikly. Okno série a okno ⭐🔥👑 zůstávají (E10).
   Po třetím záznamu stránka **nedoroluje** k novému záznamu (jinak by oslava na kartě Dnes proběhla mimo
   obrazovku – Petr 2026-11-25 „nic nevyskočilo“); u ostatních záznamů ano.

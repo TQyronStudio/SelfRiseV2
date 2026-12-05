@@ -1163,7 +1163,17 @@ by se spustila při návratu). **Petr 2026-11-29: vrátíme se po vyřešení zo
 **Štítek XP sjednocen (Petr 2026-11-29, souhlas s návrhem kromě delšího času):** „±N XP“ jednou, nad prstem,
 celé na obrazovce, plný podklad; „−N XP“ u odznaku jen bez místa akce (`Gamification-UI.md`). **Petr ověří.**
 
-**Návrh Z-1: zmrazení skrytých záložek (`freezeOnBlur`) – čeká na Petra**
+**Z-1: zmrazení skrytých záložek (`freezeOnBlur`) – ✅ Petr 2026-12-05 „udělej to“; provedeno 2026-12-05**
+- [x] `freezeOnBlur: true` v `app/(tabs)/_layout.tsx` (react-native-screens záložku před zamrznutím ještě
+  jednou překreslí → `useIsFocused` zčervená včas: okna a Android „zpět“ beze změny).
+- [x] Home: oslava dne jen po zaškrtnutí na Home (`finishedHere`, test + negativní zkouška; `Home.md` pravidlo 3).
+- [x] Deník: oslava 3. zápisu beze změny – zapisuje se jen v Deníku (`My-Journal.md` R-13).
+- [x] Plamen série už hraje jen na zobrazené obrazovce; okna výzev jdou přes frontu v kořeni – beze změny.
+- [x] Simulátor: 3 zaškrtnutí v Návycích → Home se nepřekreslil ani jednou; den dokončený v Návycích → návrat
+  na Home 5/5 **bez** oslavy; odškrtnutí a zaškrtnutí na Home → oslava jednou; průchod všemi záložkami v pořádku.
+- [ ] Petr na telefonu (hlavně levnější zařízení / svižnost ťuknutí).
+
+*Původní návrh:*
 - *Co:* `app/(tabs)/_layout.tsx` → `screenOptions={{ freezeOnBlur: true }}` (react-native-screens / react-freeze).
   Skrytá záložka zůstane připojená (R-32 platí), jen se nepřekresluje; změny dožene ve chvíli, kdy se na ni vrátíš.
 - *Proč:* změřeno 2026-11-29 (simulátor, vývojový režim, `React.Profiler`): ťuk na návyk v Návycích překreslí

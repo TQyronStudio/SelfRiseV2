@@ -76,8 +76,9 @@ setXpToday(x => x + 25);
 
 ```ts
 // ✅ CORRECT
-if (finishedTheDay(prevDay, done, planned) && focused) { feel('dayDone'); flare(); }
+if (finishedHere(prevDay, done, planned, actedAt, Date.now()) && focused) { feel('dayDone'); flare(); }
 // prevDay = { done, planned } z minulého vykreslení; plán se mezi nimi nesmí změnit
+// actedAt = kdy padlo poslední zaškrtnutí NA HOME (toggleHere) – oslava jen do 4 s po něm
 
 // ❌ WRONG – při každém vykreslení s done === planned, nebo i když je Home skrytá
 if (done === planned) feel('dayDone');
@@ -88,6 +89,12 @@ zavibrování od neviditelné Home. Plán se navíc nesmí mezi dvěma vykreslen
 po startu načtou o chvilku později (0/0 → 3/3) a kdo měl den hotový už dřív, by jinak dostal
 oslavu za pouhé otevření appky. Den s nulovým plánem není „vše hotovo“ a odškrtnutí zpět
 oslavu nespustí (`src/screens/home/homeHeroLogic.ts`, `finishedTheDay`, test).
+
+**Zmrazené záložky (Z-1, 2026-12-05):** skrytá záložka se nepřekresluje (`freezeOnBlur` v
+`app/(tabs)/_layout.tsx`). Den dokončený v Návycích proto Home uvidí až po návratu – jako skok
+„ne vše → vše“, tedy stejně jako dokončení. Podmínka „Home je vidět“ to nerozezná (po návratu vidět
+je), proto platí přísnější: **den dokončilo zaškrtnutí udělané na Home** (`finishedHere`,
+`HOME_ACT_WINDOW_MS` = 4 s, test). Jinak by oslava i vibrace proběhly podruhé.
 
 ### Pravidlo 4: Pohyb vázaný na rolování jen přes nativní driver
 

@@ -78,7 +78,7 @@ import {
 import {
   arcOrder,
   encouragementOf,
-  finishedTheDay,
+  finishedHere,
   greetingKey,
 } from '@/src/screens/home/homeHeroLogic';
 import {
@@ -258,8 +258,18 @@ function HomeContent({
   // The one real celebration: finishing the day, on this screen.
   const [celebrateKey, setCelebrateKey] = useState(0);
   const prevDay = useRef<{ done: number; planned: number } | null>(null);
+  // When the last check on Home was made: hidden tabs are frozen (Z-1), so a day
+  // finished elsewhere arrives here only on coming back — not Home's to celebrate.
+  const actedAt = useRef<number | null>(null);
+  const toggleHere = useCallback(
+    (habitId: string) => {
+      actedAt.current = Date.now();
+      return onToggleHabit(habitId);
+    },
+    [onToggleHabit]
+  );
   useEffect(() => {
-    if (finishedTheDay(prevDay.current, doneCount, total) && focused) {
+    if (finishedHere(prevDay.current, doneCount, total, actedAt.current, Date.now()) && focused) {
       feel('dayDone');
       setCelebrateKey(k => k + 1);
     }
@@ -386,7 +396,7 @@ function HomeContent({
         <TodayHabits
           title={t('home.todayHabits')}
           habits={todayItems}
-          onToggle={onToggleHabit}
+          onToggle={toggleHere}
         />
       );
     return null;
