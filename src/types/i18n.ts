@@ -1452,6 +1452,7 @@ export interface TranslationKeys {
       noResults: string;
       noResultsHint: string;
       clearFilters: string;
+      clearSearch: string;
       secret: string;
       secretHint: string;
       progress: string;

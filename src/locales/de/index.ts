@@ -1858,6 +1858,7 @@ const de: Partial<TranslationKeys> = {
       noResults: 'Keine passenden Trophäen',
       noResultsHint: 'Versuch ein anderes Wort oder weniger Filter.',
       clearFilters: 'Filter zurücksetzen',
+      clearSearch: 'Suche löschen',
       secret: 'Geheime Trophäe',
       secretHint: 'Manches entdeckt man besser selbst. Mach weiter.',
       progress: 'Fortschritt',

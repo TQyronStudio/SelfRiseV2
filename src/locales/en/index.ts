@@ -1764,6 +1764,7 @@ const en: TranslationKeys = {
       noResults: 'No trophies match',
       noResultsHint: 'Try another word or fewer filters.',
       clearFilters: 'Clear filters',
+      clearSearch: 'Clear search',
       secret: 'Secret trophy',
       secretHint: 'Some things are better discovered. Keep going.',
       progress: 'Progress',

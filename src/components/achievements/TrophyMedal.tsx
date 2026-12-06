@@ -1,0 +1,72 @@
+/**
+ * The medal — the one object of the Trophy Room (migration E19, from the Design
+ * Lab's TrophyRoomConcept). Status by shape, not colour alone: unlocked = a
+ * rarity ring around the full-colour emblem; locked = a flat disc, faded emblem,
+ * a small lock; a hidden secret = "?" (its emblem would give it away).
+ * Plain views — the wall draws dozens of them, nothing animates per medal.
+ */
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useDesign } from '@/src/contexts/ThemeContext';
+import { rarity as rarityLook } from '@/src/design/tokens';
+import { isHiddenTrophy, TrophyState } from '@/src/services/achievements/trophyRoom';
+
+export const TrophyMedal = React.memo(function TrophyMedal({ trophy, size }: { trophy: TrophyState; size: number }) {
+  const { c } = useDesign();
+  const emoji = Math.round(size * 0.46);
+  if (!trophy.unlocked) {
+    return (
+      <View
+        style={[styles.medal, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.track }]}
+      >
+        {isHiddenTrophy(trophy) ? (
+          <Ionicons name="help" size={emoji} color={c.textFaint} />
+        ) : (
+          <Text maxFontSizeMultiplier={1} style={{ fontSize: emoji, lineHeight: emoji + 6, opacity: 0.3 }}>
+            {trophy.achievement.icon}
+          </Text>
+        )}
+        <View style={[styles.lock, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <Ionicons name="lock-closed" size={9} color={c.textMuted} />
+        </View>
+      </View>
+    );
+  }
+  const inner = size - 7;
+  return (
+    <LinearGradient
+      colors={rarityLook[trophy.rarity].ring}
+      start={{ x: 0.1, y: 0 }}
+      end={{ x: 0.9, y: 1 }}
+      style={[styles.medal, { width: size, height: size, borderRadius: size / 2 }]}
+    >
+      <View
+        style={[styles.medal, { width: inner, height: inner, borderRadius: inner / 2, backgroundColor: c.surface }]}
+      >
+        <Text maxFontSizeMultiplier={1} style={{ fontSize: emoji, lineHeight: emoji + 6 }}>
+          {trophy.achievement.icon}
+        </Text>
+      </View>
+    </LinearGradient>
+  );
+});
+
+const styles = StyleSheet.create({
+  medal: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lock: {
+    position: 'absolute',
+    right: -1,
+    bottom: -1,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

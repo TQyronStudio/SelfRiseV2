@@ -1858,6 +1858,7 @@ const es: Partial<TranslationKeys> = {
       noResults: 'Ningún trofeo coincide',
       noResultsHint: 'Prueba otra palabra o menos filtros.',
       clearFilters: 'Quitar filtros',
+      clearSearch: 'Borrar búsqueda',
       secret: 'Trofeo secreto',
       secretHint: 'Algunas cosas es mejor descubrirlas. Sigue así.',
       progress: 'Progreso',

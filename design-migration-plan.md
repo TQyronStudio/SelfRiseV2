@@ -1335,6 +1335,11 @@ priority fronty.
 - [ ] **E19b – místnost:** `TrophyRoomPage` podle laboratoře (počet + vzácnosti, Nedávné, Blíží se, Sbírky
   s listem, Věrnostní cesta, zeď `FlatList` s filtry jako prvkem v hlavičce, list trofeje), trasa
   `/achievements` zůstává (Domů, oznámení trofeje); stavy načítání a chyby; ověření na simulátoru.
+  *Rozpracováno 2026-12-06: `TrophyRoomPage.tsx` + `TrophyMedal.tsx` hotové, trasa přepnutá; na simulátoru
+  ověřeno: počet a vzácnosti, Nedávné, Blíží se, Sbírky, Věrnostní cesta, zeď (posouvání). **Zbývá ověřit:**
+  list trofeje a sbírky, hledání (fokus při psaní, tajné se nenajdou), filtry a řazení, prázdný výsledek,
+  tmavý režim; pak nezávislá revize a odškrtnutí. (Maestro při delším posouvání padá ve vlastní
+  `XCTAutomationSupport`, ne v appce – posouvat po menších krocích.)*
 - [ ] **E19c – úklid a průvodce:** smazat 11 starých dílů (bod 5) a nepoužité texty, `Achievements.md`.
 
 ---
