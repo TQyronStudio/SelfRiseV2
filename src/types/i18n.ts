@@ -1714,18 +1714,10 @@ export interface TranslationKeys {
     title: string;
     subline: string;
     appearance: string;
-    theme: string;
-    themeLight: string;
-    themeDark: string;
-    themeSystem: string;
-    themeDescription: string;
-    themeSystemDescription: string;
     lightMode: string;
     darkMode: string;
     systemAuto: string;
-    systemAutoDescription: string;
     language: string;
-    languageDescription: string;
     languageEnglish: string;
     languageGerman: string;
     languageSpanish: string;
@@ -1735,8 +1727,6 @@ export interface TranslationKeys {
     sounds: string;
     soundsDescription: string;
     notifications: string;
-    morningNotification: string;
-    eveningNotification: string;
     reminders: {
       changeTime: string;
       loadFailed: string;
@@ -1750,16 +1740,8 @@ export interface TranslationKeys {
       eveningFailed: string;
       timeFailed: string;
     };
-    habitAnalytics: string;
-    individualHabitStats: string;
-    account: string;
-    login: string;
-    register: string;
-    logout: string;
-    about: string;
     version: string;
     privacyPolicy: string;
-    termsOfService: string;
     privacy: string;
     privacyPolicyDescription: string;
     privacySettings: string;
@@ -1772,11 +1754,7 @@ export interface TranslationKeys {
     tutorialResetConfirmTitle: string;
     tutorialResetConfirmMessage: string;
     tutorialResetFailed: string;
-    cancel: string;
     reset: string;
-    success: string;
-    errorTitle: string;
-    resetting: string;
   };
   
   
@@ -1992,9 +1970,7 @@ export interface TranslationKeys {
       later: string;
     };
     disabled: string;
-    enableTap: string;
     enablePrompt: string;
-    settingsTap: string;
     settingsPrompt: string;
     afternoonReminder: string;
     afternoonDescription: string;

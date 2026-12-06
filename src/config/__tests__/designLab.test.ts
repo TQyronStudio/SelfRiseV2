@@ -28,9 +28,13 @@ describe('isDesignLabEnabled', () => {
 
 describe('Design Lab wiring', () => {
   it('Settings renders the entry only behind the gate', () => {
-    const settings = read('app/(tabs)/settings.tsx');
-    expect(settings).toMatch(/const SHOW_DESIGN_LAB = isDesignLabEnabled\(\);/);
-    expect(settings).toMatch(/\{SHOW_DESIGN_LAB && \(/);
+    // Since E20 the developer rows live in DevSettings (the Settings page's bottom).
+    const dev = read('src/components/settings/DevSettings.tsx');
+    expect(dev).toMatch(/const DESIGN_LAB = isDesignLabEnabled\(\);/);
+    expect(dev).toMatch(/\{DESIGN_LAB && \(/);
+    expect(dev).toMatch(/router\.push\('\/design-lab'/);
+    // …and the only push to the lab sits behind that gate.
+    expect(dev.indexOf("router.push('/design-lab'")).toBeGreaterThan(dev.indexOf('{DESIGN_LAB && ('));
   });
 
   it('the route redirects away when the lab is disabled (deep links included)', () => {

@@ -2894,20 +2894,12 @@ const en: TranslationKeys = {
 
     // Appearance
     appearance: 'Appearance',
-    theme: 'Theme',
-    themeLight: 'Light',
-    themeDark: 'Dark',
-    themeSystem: 'System Auto',
-    themeDescription: 'Choose your preferred color scheme',
-    themeSystemDescription: 'Matches your device settings',
     lightMode: 'Light Mode',
     darkMode: 'Dark Mode',
     systemAuto: 'System Auto',
-    systemAutoDescription: 'Matches your device settings',
 
     // Language
     language: 'Language',
-    languageDescription: 'Select your preferred language',
     languageEnglish: 'English',
     languageGerman: 'Deutsch',
     languageSpanish: 'Español',
@@ -2921,8 +2913,6 @@ const en: TranslationKeys = {
 
     // Notifications
     notifications: 'Notifications',
-    morningNotification: 'Morning Notification',
-    eveningNotification: 'Evening Notification',
     reminders: {
       changeTime: 'Change the time',
       loadFailed: 'Reminder settings didn\'t load.',
@@ -2937,21 +2927,9 @@ const en: TranslationKeys = {
       timeFailed: 'The time didn\'t save. The reminder stays at {{time}}.',
     },
 
-    // Analytics
-    habitAnalytics: 'Habit Analytics',
-    individualHabitStats: 'Individual Habit Stats',
-
-    // Account
-    account: 'Account',
-    login: 'Login',
-    register: 'Register',
-    logout: 'Logout',
-
     // About
-    about: 'About',
     version: 'Version',
     privacyPolicy: 'Privacy Policy',
-    termsOfService: 'Terms of Service',
 
     // Privacy
     privacy: 'Privacy',
@@ -2970,11 +2948,7 @@ const en: TranslationKeys = {
     tutorialResetFailed: 'The tutorial didn\'t restart. Your habits and entries are untouched.',
 
     // Common
-    cancel: 'Cancel',
     reset: 'Restart',
-    success: 'Success',
-    errorTitle: 'Error',
-    resetting: 'Resetting...',
   },
   
 
@@ -3762,9 +3736,7 @@ const en: TranslationKeys = {
       later: 'Not now',
     },
     disabled: 'Notifications Disabled',
-    enableTap: 'Tap to enable notifications',
     enablePrompt: 'Enable notifications to receive reminders.',
-    settingsTap: 'Tap to open system settings',
     settingsPrompt: 'Open system settings to enable notifications.',
     afternoonReminder: 'Afternoon Reminder',
     afternoonDescription: 'Motivational check-in',

@@ -1711,20 +1711,12 @@ const es: Partial<TranslationKeys> = {
 
     // Appearance
     appearance: 'Apariencia',
-    theme: 'Tema',
-    themeLight: 'Claro',
-    themeDark: 'Oscuro',
-    themeSystem: 'Sistema Auto',
-    themeDescription: 'Elige tu esquema de color preferido',
-    themeSystemDescription: 'Coincide con la configuración de tu dispositivo',
     lightMode: 'Modo Claro',
     darkMode: 'Modo Oscuro',
     systemAuto: 'Sistema Auto',
-    systemAutoDescription: 'Coincide con la configuración de tu dispositivo',
 
     // Language
     language: 'Idioma',
-    languageDescription: 'Selecciona tu idioma preferido',
     languageEnglish: 'English',
     languageGerman: 'Deutsch',
     languageSpanish: 'Español',
@@ -1738,8 +1730,6 @@ const es: Partial<TranslationKeys> = {
 
     // Notifications
     notifications: 'Notificaciones',
-    morningNotification: 'Notificación Matutina',
-    eveningNotification: 'Notificación Nocturna',
     reminders: {
       changeTime: 'Cambiar la hora',
       loadFailed: 'Los ajustes de recordatorios no se cargaron.',
@@ -1754,21 +1744,9 @@ const es: Partial<TranslationKeys> = {
       timeFailed: 'La hora no se guardó. El recordatorio sigue a las {{time}}.',
     },
 
-    // Analytics
-    habitAnalytics: 'Análisis de Hábitos',
-    individualHabitStats: 'Estadísticas Individuales de Hábitos',
-
-    // Account
-    account: 'Cuenta',
-    login: 'Iniciar Sesión',
-    register: 'Registrarse',
-    logout: 'Cerrar Sesión',
-
     // About
-    about: 'Acerca de',
     version: 'Versión',
     privacyPolicy: 'Política de Privacidad',
-    termsOfService: 'Términos de Servicio',
 
     // Privacy
     privacy: 'Privacidad',
@@ -1787,11 +1765,7 @@ const es: Partial<TranslationKeys> = {
     tutorialResetFailed: 'El tutorial no se reinició. Tus hábitos y entradas siguen intactos.',
 
     // Common
-    cancel: 'Cancelar',
     reset: 'Reiniciar',
-    success: 'Éxito',
-    errorTitle: 'Error',
-    resetting: 'Reiniciando...',
   } as any,
 
   // Days of week
@@ -1909,7 +1883,6 @@ const es: Partial<TranslationKeys> = {
       accessibilityLabel: 'Resumen de logros: {{unlocked}} de {{total}} logros desbloqueados, {{percent}}% completado, {{xp}} XP total ganado',
     },
 
-
     // Categories
     categories: {
       all: 'Todos',
@@ -1921,7 +1894,6 @@ const es: Partial<TranslationKeys> = {
       social: 'Social',
       special: 'Especial',
     },
-
 
     // Category metadata (for constants)
     categoryMeta: {
@@ -2125,15 +2097,6 @@ const es: Partial<TranslationKeys> = {
       },
     },
 
-
-
-
-
-
-
-
-
-
     // Filtering and Search
     filter: {
       showAll: 'Mostrar Todos',
@@ -2146,7 +2109,6 @@ const es: Partial<TranslationKeys> = {
       noResultsSubtitle: 'Intenta ajustar tus filtros o criterios de búsqueda',
       clearFilters: 'Limpiar Filtros',
     },
-
 
     // Achievement Names (78 achievements)
     achievementNames: {
@@ -2981,7 +2943,6 @@ const es: Partial<TranslationKeys> = {
     },
   } as any,
 
-
   // Gamification System
   gamification: {
     chapter: {
@@ -3051,14 +3012,11 @@ const es: Partial<TranslationKeys> = {
         inactive_user_return: 'Bono de Regreso',
       },
 
-
-
       popup: {
         gained: 'Se ganaron {{amount}} puntos de experiencia de {{source}}',
         lost: 'Se perdieron {{amount}} puntos de experiencia de {{source}}',
         amount_label: '{{sign}} {{amount}} puntos de experiencia',
       },
-
 
       // XP Notification Component - Source Names (plural forms for display)
       xpNotification: {
@@ -3147,8 +3105,6 @@ const es: Partial<TranslationKeys> = {
         hint: 'Tu nivel de experiencia actual y progreso hacia el siguiente nivel.{{#isMilestone}} Has alcanzado un nivel hito especial.{{/isMilestone}}',
       },
 
-
-
     },
 
     levels: {
@@ -3210,7 +3166,6 @@ const es: Partial<TranslationKeys> = {
         },
       },
     },
-
 
     celebration: {
       level_up_announcement: '¡Felicidades! ¡Has alcanzado el nivel {{level}}{{#isMilestone}}, un nivel hito{{/isMilestone}}!',
@@ -3274,7 +3229,6 @@ const es: Partial<TranslationKeys> = {
       shareButton: '🎉 Compartir',
       shareAccessibility: 'Compartir tu logro',
 
-
       // Countdown Timer
       timerAccessibility: 'Multiplicador de XP: {{multiplier}}x, {{time}} restante',
       noActiveMultiplier: 'Sin multiplicador de XP activo',
@@ -3312,7 +3266,6 @@ const es: Partial<TranslationKeys> = {
       },
     },
 
-
     // Level tier descriptions
     levelTiers: {
       common: 'Nivel Común - Construyendo la base de tu viaje de crecimiento personal.',
@@ -3322,7 +3275,6 @@ const es: Partial<TranslationKeys> = {
       mythic: 'Nivel Mítico - Trascendiendo límites ordinarios y convirtiéndote en un verdadero maestro.',
       default: 'Continuando tu viaje de crecimiento personal y superación.',
     },
-
 
     // XP Source descriptions
     xpSources: {
@@ -3340,7 +3292,6 @@ const es: Partial<TranslationKeys> = {
       monthlyChallenge: 'Desafío mensual completado',
       xpMultiplierBonus: 'Bonus de multiplicador de XP aplicado',
     },
-
 
     sources: {
       habit_completion: {
@@ -3507,7 +3458,6 @@ const es: Partial<TranslationKeys> = {
         content: 'Gana XP completando hábitos (+25 XP), escribiendo entradas de diario (+10 XP), añadiendo progreso de metas (+15 XP), alcanzando hitos de racha y desbloqueando logros. ¡Tu XP determina tu nivel!'
       },
     },
-    // NOTE (Fáze 12, N-12.5): a duplicate `achievements.trophyRoom` block used to
     // sit here. TrophyRoomStats reads `achievements.trophyRoom.*`, never
     // `help.achievements.trophyRoom.*`, so this copy existed only in DE/ES and was dead.
     challenges: {
@@ -3614,7 +3564,6 @@ const es: Partial<TranslationKeys> = {
 
   // Tutorial System
   tutorial: {
-    // Onboarding preferences gate (first launch: language, theme, notifications).
     // Everything else that lived here belonged to the 25-step tour and went with it.
     languageSetup: {
       title: 'Elige tu idioma 🌍',
@@ -3702,9 +3651,7 @@ const es: Partial<TranslationKeys> = {
       later: 'Ahora no',
     },
     disabled: 'Notificaciones deshabilitadas',
-    enableTap: 'Toca para habilitar notificaciones',
     enablePrompt: 'Activa las notificaciones para recibir recordatorios.',
-    settingsTap: 'Toca para abrir configuración del sistema',
     settingsPrompt: 'Abre la configuración del sistema para activar las notificaciones.',
     afternoonReminder: 'Recordatorio Vespertino',
     afternoonDescription: 'Chequeo motivacional',

@@ -176,8 +176,9 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
   (vypínač „Haptic feedback“), zvuk přes `expo-audio` (jeden přehrávač na zvuk, hlasitost 0,6, tichý
   režim telefonu vyhraje, chyba zvuku nikdy neshodí okamžik).
 - Vypínač zvuků: `setSoundsEnabled()` / `isSoundsEnabled()`, uložený pod `@sounds_enabled`, načtený
-  při startu (`initSounds()` v `app/_layout.tsx`), událost `SOUNDS_CHANGED_EVENT`. Řádek v Nastavení
-  přibude v E20.
+  při startu (`initSounds()` v `app/_layout.tsx`), událost `SOUNDS_CHANGED_EVENT`. Řádek „Zvuky“ v Nastavení
+  pod „Haptic feedback“ (E20, `SettingsPage.tsx`); obě přepínače poslouchají své události, takže drží
+  stav, i když se hodnota změní jinde.
 - Mapa ručních vibrací laboratoře → okamžik: `src/screens/design-lab/PREVOD.md`, řádek `labFeel.ts`.
 
 ---

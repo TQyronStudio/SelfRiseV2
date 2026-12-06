@@ -1711,20 +1711,12 @@ const de: Partial<TranslationKeys> = {
 
     // Appearance
     appearance: 'Aussehen',
-    theme: 'Theme',
-    themeLight: 'Hell',
-    themeDark: 'Dunkel',
-    themeSystem: 'Auto',
-    themeDescription: 'Wähle dein Farbschema',
-    themeSystemDescription: 'Folgt Geräte-Einstellung',
     lightMode: 'Hell',
     darkMode: 'Dunkel',
     systemAuto: 'Auto',
-    systemAutoDescription: 'Folgt Geräte-Einstellung',
 
     // Language
     language: 'Sprache',
-    languageDescription: 'Wähle deine Sprache',
     languageEnglish: 'English',
     languageGerman: 'Deutsch',
     languageSpanish: 'Español',
@@ -1738,8 +1730,6 @@ const de: Partial<TranslationKeys> = {
 
     // Notifications
     notifications: 'Mitteilungen',
-    morningNotification: 'Morgens',
-    eveningNotification: 'Abends',
     reminders: {
       changeTime: 'Uhrzeit ändern',
       loadFailed: 'Die Erinnerungseinstellungen wurden nicht geladen.',
@@ -1754,21 +1744,9 @@ const de: Partial<TranslationKeys> = {
       timeFailed: 'Die Uhrzeit wurde nicht gespeichert. Die Erinnerung bleibt bei {{time}}.',
     },
 
-    // Analytics
-    habitAnalytics: 'Analytik',
-    individualHabitStats: 'Statistiken',
-
-    // Account
-    account: 'Konto',
-    login: 'Anmelden',
-    register: 'Registrieren',
-    logout: 'Abmelden',
-
     // About
-    about: 'Über',
     version: 'Version',
     privacyPolicy: 'Datenschutzrichtlinie',
-    termsOfService: 'Nutzungsbedingungen',
 
     // Privacy
     privacy: 'Datenschutz',
@@ -1787,11 +1765,7 @@ const de: Partial<TranslationKeys> = {
     tutorialResetFailed: 'Das Tutorial wurde nicht neu gestartet. Deine Routinen und Einträge sind unberührt.',
 
     // Common
-    cancel: 'Abbrechen',
     reset: 'Neustarten',
-    success: 'Erfolg',
-    errorTitle: 'Fehler',
-    resetting: 'Wird neu gestartet...',
   } as any,
 
   // Days of week
@@ -1909,7 +1883,6 @@ const de: Partial<TranslationKeys> = {
       accessibilityLabel: 'Erfolgsübersicht: {{unlocked}} von {{total}} Erfolgen freigeschaltet, {{percent}}% vollständig, {{xp}} Gesamt-EP verdient',
     },
 
-
     // Categories
     categories: {
       all: 'Alle',
@@ -1921,7 +1894,6 @@ const de: Partial<TranslationKeys> = {
       social: 'Sozial',
       special: 'Besonders',
     },
-
 
     // Category metadata (for constants)
     categoryMeta: {
@@ -1972,8 +1944,6 @@ const de: Partial<TranslationKeys> = {
       clearFilters: 'Filter ×',
     },
 
-
-
     // Achievement Card
     card: {
       locked: 'Gesperrt',
@@ -1987,13 +1957,6 @@ const de: Partial<TranslationKeys> = {
       accessibility_label: '{{name}}, {{rarity}} Erfolg. Status: {{status}}. {{description}}',
       accessibility_hint: 'Tippen für Details',
     },
-
-
-
-
-
-
-
 
     // Celebration Modal
     celebration: {
@@ -2146,7 +2109,6 @@ const de: Partial<TranslationKeys> = {
         action: 'Arbeite weiter auf dieses Ziel hin!',
       },
     },
-
 
     // Achievement Names (78 achievements)
     achievementNames: {
@@ -2981,7 +2943,6 @@ const de: Partial<TranslationKeys> = {
     },
   } as any,
 
-
   // Gamification System
   gamification: {
     chapter: {
@@ -3051,14 +3012,11 @@ const de: Partial<TranslationKeys> = {
         inactive_user_return: 'Comeback-Bonus',
       },
 
-
-
       popup: {
         gained: '+{{amount}} XP: {{source}}',
         lost: '-{{amount}} XP: {{source}}',
         amount_label: '{{sign}}{{amount}} XP',
       },
-
 
       // XP Notification Component - Source Names (plural forms for display)
       xpNotification: {
@@ -3147,8 +3105,6 @@ const de: Partial<TranslationKeys> = {
         hint: 'Dein aktuelles Erfahrungslevel und Fortschritt zum nächsten Level.{{#isMilestone}} Du hast ein besonderes Meilenstein-Level erreicht.{{/isMilestone}}',
       },
 
-
-
     },
 
     levels: {
@@ -3210,7 +3166,6 @@ const de: Partial<TranslationKeys> = {
         },
       },
     },
-
 
     celebration: {
       level_up_announcement: 'Herzlichen Glückwunsch! Du hast Level {{level}}{{#isMilestone}}, ein Meilenstein-Level{{/isMilestone}} erreicht!',
@@ -3274,7 +3229,6 @@ const de: Partial<TranslationKeys> = {
       shareButton: '🎉 Teilen',
       shareAccessibility: 'Teile deinen Erfolg',
 
-
       // Countdown Timer
       timerAccessibility: 'XP-Multiplikator: {{multiplier}}x, {{time}} verbleibend',
       noActiveMultiplier: 'Kein aktiver XP-Multiplikator',
@@ -3312,7 +3266,6 @@ const de: Partial<TranslationKeys> = {
       },
     },
 
-
     // Level tier descriptions
     levelTiers: {
       common: 'Gewöhnlich - Aufbau der Grundlage deiner persönlichen Wachstumsreise.',
@@ -3322,7 +3275,6 @@ const de: Partial<TranslationKeys> = {
       mythic: 'Mythisch - Gewöhnliche Grenzen überschreiten und ein wahrer Meister werden.',
       default: 'Fortsetzung deiner Reise des persönlichen Wachstums und der Selbstverbesserung.',
     },
-
 
     // XP Source descriptions
     xpSources: {
@@ -3340,7 +3292,6 @@ const de: Partial<TranslationKeys> = {
       monthlyChallenge: 'Monatliche Herausforderung abgeschlossen',
       xpMultiplierBonus: 'XP-Multiplikator-Bonus angewendet',
     },
-
 
     sources: {
       habit_completion: {
@@ -3507,7 +3458,6 @@ const de: Partial<TranslationKeys> = {
         content: 'Level up dein Leben! 🚀 Jede Gewohnheit, jeder Tagebuch-Eintrag und jeder Zielschritt bringt dir EP. Beobachte, wie sich deine Fortschrittsleiste füllt und feiere jedes neue Level, das du erreichst. Du wirst buchstäblich jeden Tag stärker!'
       },
     },
-    // NOTE (Fáze 12, N-12.5): a duplicate `achievements.trophyRoom` block used to
     // sit here. TrophyRoomStats reads `achievements.trophyRoom.*`, never
     // `help.achievements.trophyRoom.*`, so this copy existed only in DE/ES and was dead.
     challenges: {
@@ -3614,7 +3564,6 @@ const de: Partial<TranslationKeys> = {
 
   // Tutorial System (UI elements only - full content falls back to EN for first-time experience)
   tutorial: {
-    // Onboarding preferences gate (first launch: language, theme, notifications).
     // Everything else that lived here belonged to the 25-step tour and went with it.
     languageSetup: {
       title: 'Wähle deine Sprache 🌍',
@@ -3702,9 +3651,7 @@ const de: Partial<TranslationKeys> = {
       later: 'Jetzt nicht',
     },
     disabled: 'Mitteilungen deaktiviert',
-    enableTap: 'Tippen zum Aktivieren',
     enablePrompt: 'Aktiviere Mitteilungen, um Erinnerungen zu erhalten.',
-    settingsTap: 'Einstellungen öffnen',
     settingsPrompt: 'Öffne die Systemeinstellungen, um Mitteilungen zu aktivieren.',
     afternoonReminder: 'Nachmittag',
     afternoonDescription: 'Check-in',

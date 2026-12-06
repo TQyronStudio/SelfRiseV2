@@ -79,8 +79,9 @@
 
 #### Systemove eventy mimo gamifikaci (pro uplnost, audit F1)
 ```typescript
-HAPTICS_CHANGED_EVENT              // hapticsService → settings.tsx
-MARKETING_DEMO_MODE_CHANGED_EVENT  // marketingDemoModeService → AdBanner, settings.tsx
+HAPTICS_CHANGED_EVENT              // hapticsService → SettingsPage.tsx
+SOUNDS_CHANGED_EVENT               // feelService → SettingsPage.tsx
+MARKETING_DEMO_MODE_CHANGED_EVENT  // marketingDemoModeService → AdBanner, DevSettings.tsx
 'marketing_demo_data_loaded'       // demo sluzba → BEZ LISTENERU
 'marketing_demo_data_cleared'      // demo sluzba → BEZ LISTENERU
 ```

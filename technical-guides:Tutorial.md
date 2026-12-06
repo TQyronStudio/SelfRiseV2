@@ -413,7 +413,7 @@ await FirstDayAnalytics.habitCreated(name);
 
 ## Restart ze Settings
 
-`settings.tsx:224-225` → `restartTutorial()` + `clearCrashData()`.
+`SettingsPage.tsx` (`restart`, po potvrzení v `ConfirmSheet`) → `restartTutorial()` + `clearCrashData()`. Selhání = `ProblemNote` `settings.tutorialResetFailed` + Zkusit znovu (E20; `ProblemNote` není RN `<Modal>`, takže pravidlo níže neporušuje).
 
 **Žádná hláška „úspěšně restartováno".** `restartTutorial()` odnaviguje na taby
 a otevře onboarding — potvrzením je ten onboarding. Nastavit tu stav modálu

@@ -3,12 +3,36 @@
  * SettingsConcept): a section title, the switch, a row (icon badge, title,
  * description, a switch or a chevron) and the group card the rows sit in.
  */
-import React from 'react';
+import React, { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { radius, space } from '@/src/design/tokens';
 import { AppText, Divider, IconBadge, PressableScale, Surface } from '@/src/components/ui';
+
+/**
+ * Sheets of the Settings rows open at the PAGE's level: a BottomSheet fills its
+ * parent, and the rows sit inside the scroll view (inside moving cards). A row
+ * hands its sheet to the host; the host draws it over the page (same idea as
+ * HelpHost). One sheet at a time; the sheet's onClosed calls `close`.
+ */
+const SheetContext = createContext<((sheet: ReactNode) => void) | null>(null);
+
+export function SheetHost({ children }: { children: ReactNode }) {
+  const [sheet, setSheet] = useState<ReactNode>(null);
+  return (
+    <SheetContext.Provider value={setSheet}>
+      {children}
+      {sheet}
+    </SheetContext.Provider>
+  );
+}
+
+export function useSheet() {
+  const set = useContext(SheetContext);
+  if (!set) throw new Error('useSheet needs a SheetHost above it');
+  return useMemo(() => ({ open: (sheet: ReactNode) => set(sheet), close: () => set(null) }), [set]);
+}
 
 export type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 

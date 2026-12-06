@@ -411,6 +411,20 @@ await notificationScheduler.scheduleEveningReminder(true, time); // spadne → u
 Nový čas vypnuté připomínky se jen uloží (není co plánovat). Kryto testem
 `__tests__/reminderChange.test.ts`.
 
+#### 🚨 Pravidlo: jedna změna připomínky najednou
+
+✅ CORRECT – během změny jsou přepínače i čas zamčené (`busyRef`), další změna se nespustí.
+❌ WRONG – pustit přepnutí večerní připomínky a hned za ním změnu jejího času.
+**Proč:** `updateSettings` přepisuje celý objekt nastavení (čti → změň → zapiš) a večerní připomínka se
+plánuje jako ruší-a-vytváří série 30 dní; dvě změny naráz by si přepsaly výsledek a návrat po chybě by mohl
+uložit stav, který nikdy neplatil. Zámek trvá jen zlomek vteřiny.
+
+Další pojistky z revize (2026-12-06): přepnutí jazyka sekci znovu nenačítá (načítání bere `t` z refu);
+„Zkusit znovu“ u zapnutí jde znovu přes oprávnění; Android otevírá dialog času imperativně
+(`DateTimePickerAndroid.open`), aby se při překreslení neresetoval; list času na iOS nejde stáhnout
+tažením (tah dolů patří kolečku); po návratu z nastavení telefonu s nově uděleným oprávněním se zapnuté
+připomínky naplánují.
+
 #### Okna chyb (plán 7.9 – žádné `Alert.alert`)
 
 | Situace | Co uživatel uvidí |
@@ -432,8 +446,8 @@ Nový čas vypnuté připomínky se jen uloží (není co plánovat). Kryto test
 
 #### Čas
 
-iOS: list s nativním kolečkem, čas se uloží jednou, **až se list zavře** (OK i stažení dolů), a jen když se
-změnil. Android: systémový dialog, uloží se jen při „set“.
+iOS: list s nativním kolečkem, čas se uloží jednou, **až se list zavře** (OK, závoj nebo zpět), a jen když
+se změnil. Android: systémový dialog, uloží se jen při „set“.
 
 ### Android Permission Flow
 

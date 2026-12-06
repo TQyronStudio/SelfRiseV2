@@ -1372,10 +1372,10 @@ vývoji). Karta „Ty“ se nestaví – Petr 2026-10-31 „bez karty úrovně�
   i obrazovka vrátí na původní stav) s testem; `NotificationSettings` v novém vzhledu – 8 `Alert.alert` →
   `ProblemNote` / `ConfirmSheet` (oprávnění: hlavní „Otevřít nastavení“, vedlejší „Teď ne“); po udělení
   oprávnění se připomínka rovnou zapne; čas v listu (iOS) / systémovém dialogu (Android); texty EN/DE/ES.
-- [ ] **E20b – stránka:** `settings.tsx` podle `SettingsConcept` (titulek + podtitulek, náhledy vzhledu,
+- [x] **E20b – stránka:** `settings.tsx` podle `SettingsConcept` (titulek + podtitulek, náhledy vzhledu,
   jazyk, Odezva s řádkem Zvuky, Tutoriál, Soukromí, verze); vývojářské řádky a jejich potvrzení / výsledky
   v listech (žádné `Alert.alert`, žádné staré modaly).
-- [ ] **E20c – ověření a úklid:** simulátor (všechny řádky, oba vzhledy, odepřené oprávnění), revize,
+- [x] **E20c – ověření a úklid:** simulátor (všechny řádky, oba vzhledy, odepřené oprávnění), revize,
   smazat nepoužité texty (`settings.notificationSettings.*` aj.), průvodci `Notifications.md`,
   `Design-System.md`, `PREVOD.md`, kap. 10.
 
@@ -1767,7 +1767,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E17 – výzva: detail | ✅ kód 2026-12-06. **E17a** pravidla (`monthlyChallengeRules.ts`; milníky, podíl na udržení hvězdy, zahřívací prahy = konstanty, které čtou služby i obrazovka). **E17b** jedna karta na Home (tichá kostra po 250 ms, „na cestě“, chyba s jedním „Zkusit znovu“, známá data vyhrají). **E17c** detail na jedné stránce z karty (tempo, milníky, kalendář 1:1, odměna se sérií, úrovně oblastí, nápověda `stars`); starý modal, kalendář a karta smazány. Revize: dokončená výzva po restartu mizela z Home a její kalendář byl prázdný → opraveno čtením i dokončené výzvy měsíce (test + negativní zkouška). **E17d** úklid nepravdivých „bonusů“ šablon a 59 starých klíčů. **Otázka pro Petra:** druhá výzva v týž měsíc po dokončení do 10. dne (viz E17c v kartě etapy). Petr ověří na telefonu: karta, otevření detailu, nápověda hvězd. | | |
 | E18 – výzva: momenty | ✅ kód 2026-12-06. **E18a** události nesou fakta oken (`starOutcome`, `multiplierActivated`, podíl u milníku; rekapitulace uložená před událostí). **E18b** `ChallengeDoneWindow`, `MonthRecapWindow`, milníky jako jedno tiché oznámení; posluchače v `ChallengeMomentsLayer` (kořen appky), 4 staré modaly pryč, změna hvězd ani 1,5× výzvy vlastní okno nemají; ladicí řádky D-6 v Nastavení; ověřeno na simulátoru (šest momentů). Revize: série v rekapitulaci se počítala vždy 0 → opraveno. **E18c** průvodci, úklid textů. **Čeká na Petrův telefon** (s E14–E17). Otevřená otázka: druhá výzva po dokončení do 10. dne (životní cyklus, čeká na Petra). | | |
 | E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
-| E20 – Nastavení | ☐ | | |
+| E20 – Nastavení | ✅ kód 2026-12-06. **E20a** pravidlo `reminderChange.ts` (uložit + naplánovat, při chybě vše zpět) s testem; 8 `Alert.alert` → `ProblemNote` / klidný `ConfirmSheet` „Otevřít nastavení“; po udělení oprávnění se připomínka rovnou zapne. **E20b** `SettingsPage` podle laboratoře (náhledy vzhledu, jazyk jedním řádkem, nový řádek Zvuky, verze dole), listy přes `SheetHost`, vývojářské řádky v `DevSettings`. **E20c** simulátor iOS (oba vzhledy, EN/DE, odepřené → povolené oprávnění, čas uložen i naplánován); revize našla znovunačtení sekce při přepnutí jazyka a souběh dvou změn → opraveno (jedna změna najednou, Android dialog imperativně, list času bez tažení); 24 nepoužitých textů pryč; průvodci `Notifications.md`, `Design-System.md`, `Tutorial.md`, `Gamification-Events.md`, `PREVOD.md`. **Čeká na Petrův telefon** (Android výběr času, zvuky vyp/zap, odepřené oprávnění). | | |
 | E21 – úvod | ☐ | | |
 | E22 – zbylé obrazovky | ☐ | | |
 | E23 – opona | ☐ | | |
