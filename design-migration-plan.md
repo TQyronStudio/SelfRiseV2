@@ -1287,12 +1287,17 @@ priority fronty.
   `old/newStarLevel` u trestu za zahřívací výzvy patří JINÉ oblasti, než je výzva – okno by lhalo.
   Konec měsíce se uloží (`pending_month_recap`), protože vzniká při startu, kdy UI ještě nemusí poslouchat.
   `warmUpStepDown` se nepřenáší: snížení počítá `starRatingService`, okno jen ukáže jeho výsledek.
-- [ ] **E18b – okna:** `ChallengeDoneWindow` (nová hvězda / snížení po 3. zahřívací uvnitř, odměna, řádek
+- [x] **E18b – okna (2026-12-06):** `ChallengeDoneWindow` (nová hvězda / snížení po 3. zahřívací uvnitř, odměna, řádek
   1,5× jen při `multiplierActivated`, XP z tlačítka), `MonthRecapWindow` (kolik %, hvězda zůstává / klesá,
   série od začátku, nová výzva měsíce), milník = tiché oznámení. Posluchače z Home do vrstvy appky
   (`ChallengeMomentsLayer`); `star_level_changed` už nikdy neřadí okno. Smazat 4 staré modaly + typy fronty;
   `weekly_challenge` do `ANNOUNCED_ELSEWHERE`. D-6: ladicí řádky „Challenge moments“ v Nastavení jen v `__DEV__`
   (posílají zkušební události z aktuální výzvy, data nemění).
+  *Ověřeno na simulátoru všech šest ladicích řádků. Odchylka od laboratoře: tiché oznámení milníku je bez
+  názvu výzvy („50 % and 75 % of the way“) – má jeden řádek a název se usekl; nadpis „<Měsíc> challenge“
+  výzvu určuje. Nálezy revize opraveny: `previousStreak` konce měsíce se počítá z uložených měsíců (dřív
+  vždy 0 → řádek „série začíná znovu“ se nikdy neukázal), uložená rekapitulace zmizí až zavřením okna,
+  časovač milníků se při novém přihlášení vynuluje.*
 - [ ] **E18c – průvodci:** `Monthly-Challenges.md`, `Gamification-UI.md`.
 
 ---

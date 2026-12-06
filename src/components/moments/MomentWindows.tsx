@@ -61,7 +61,7 @@ const LEAVE_MS = 240;
  * point the held XP of `hold` leaves from, plays the exit and reports closed —
  * also if the animation is cut short (the queue must move on).
  */
-function useMomentWindow(onClose: () => void, announcement: string, moment: FeelMoment, hold?: HoldKind) {
+export function useMomentWindow(onClose: () => void, announcement: string, moment: FeelMoment, hold?: HoldKind) {
   const p = useSharedValue(0);
   const leaving = useRef(false);
   const closed = useRef(false);
@@ -116,7 +116,7 @@ function useMomentWindow(onClose: () => void, announcement: string, moment: Feel
   return { close, buttonRef, scrimStyle, cardStyle };
 }
 
-function Frame({
+export function Frame({
   scrimStyle,
   cardStyle,
   children,
@@ -138,7 +138,7 @@ function Frame({
   );
 }
 
-function PrimaryButton({
+export function PrimaryButton({
   label,
   onPress,
   buttonRef,
@@ -166,7 +166,7 @@ function PrimaryButton({
 }
 
 /** The disc at the top of a window, with a ring that spreads once. */
-function Emblem({ ringColor, children }: { ringColor: string; children: ReactNode }) {
+export function Emblem({ ringColor, children }: { ringColor: string; children: ReactNode }) {
   const ring = useSharedValue(0);
   useEffect(() => {
     ring.value = withDelay(200, withTiming(1, { duration: 1100, easing: Easing.out(Easing.cubic) }));

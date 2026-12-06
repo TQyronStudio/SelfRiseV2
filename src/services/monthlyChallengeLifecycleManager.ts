@@ -279,7 +279,12 @@ export class MonthlyChallengeLifecycleManager {
 
       const completionPercentage = progress.completionPercentage;
       const isPartial = completionPercentage >= 70;
-      const previousStreak = progress.currentStreak;
+      // The month streak this miss ends — counted from the stored challenges like
+      // the completion payout (progress.currentStreak is never set for an
+      // unfinished month, so the recap would never say the streak starts again).
+      const previousStreak = await MonthlyChallengeService.getCompletedMonthsInRowBefore(
+        previousChallenge.startDate.substring(0, 7)
+      );
 
       // 1. Update star rating (handles partial/failure/demotion logic)
       const completionData = {

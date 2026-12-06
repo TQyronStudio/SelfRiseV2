@@ -38,7 +38,7 @@ describe('moment queue under a burst', () => {
     const firstOnScreen = presented;
     // …then the burst.
     add('achievement', P.ACHIEVEMENT); // the one trophy window of the batch
-    add('monthly_challenge_milestone', P.CHALLENGE);
+    add('monthly_challenge_completion', P.CHALLENGE);
     add('celebration_streak_milestone', P.ACTIVITY);
     add('goal_completion', P.GOAL);
 
@@ -50,7 +50,7 @@ describe('moment queue under a burst', () => {
     expect(queue.slice(1).map(m => m.type)).toEqual([
       'celebration_streak_milestone',
       'goal_completion',
-      'monthly_challenge_milestone',
+      'monthly_challenge_completion',
       'achievement',
     ]);
     // Closing one by one shows each exactly once.

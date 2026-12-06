@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Switch, DeviceEventEmitter, Linking } from 'react-native';
+import { StyleSheet, Text, View, TouchableOpacity, ScrollView, Switch, DeviceEventEmitter, Linking, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { TopRow } from '@/src/components/ui/TopRow';
 import { AdBanner } from '@/src/components/ads/AdBanner';
@@ -30,6 +30,7 @@ import {
   setMarketingDemoModeEnabled,
 } from '@/src/services/marketingDemoModeService';
 import { isDesignLabEnabled } from '@/src/config/designLab';
+import { DEV_CHALLENGE_MOMENTS, playDevChallengeMoment } from '@/src/utils/devChallengeMoments';
 
 const ENABLE_MARKETING_DEMO_TOOLS = process.env.EXPO_PUBLIC_ENABLE_MARKETING_DEMO === 'true';
 // Developer-only Crashlytics check (technical-guides:Crashlytics.md). Off unless the
@@ -629,6 +630,33 @@ export default function SettingsScreen() {
               </View>
               <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Plan D-6 (E18): play the challenge moments — development builds only,
+            English like the other developer tools. Sends events, changes no data. */}
+        {__DEV__ && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Challenge moments (developer)</Text>
+            {DEV_CHALLENGE_MOMENTS.map(item => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.menuItem}
+                onPress={() => {
+                  void playDevChallengeMoment(item.id).then(played => {
+                    if (!played) Alert.alert('No challenge this month', 'The moments are built from the current challenge.');
+                  });
+                }}
+                accessibilityRole="button"
+              >
+                <View style={styles.menuItemLeft}>
+                  <Ionicons name="flag" size={24} color={colors.primary} />
+                  <View style={styles.menuItemTextContainer}>
+                    <Text style={styles.menuItemText}>{item.label}</Text>
+                  </View>
+                </View>
+              </TouchableOpacity>
+            ))}
           </View>
         )}
 

@@ -5,7 +5,7 @@
  * possibly before any screen listens — an event alone could be lost, and the
  * user would never hear how their month went. So the closure saves the recap
  * here and also emits `monthly_challenge_failed`; the moments layer shows it
- * from whichever comes first and takes it out. Replaces the old
+ * from whichever comes first, and the window removes it when it is closed. Replaces the old
  * `pending_star_demotion` (the lost star is told in the same window now).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -24,8 +24,11 @@ export async function saveMonthRecap(recap: MonthlyChallengeFailureResult): Prom
   }
 }
 
-/** The waiting recap (and it is taken out), or null. */
-export async function takeMonthRecap(): Promise<MonthlyChallengeFailureResult | null> {
+/**
+ * The waiting recap, or null. It stays stored until its window is closed
+ * (`clearMonthRecap`) — an app killed before that shows it again.
+ */
+export async function readMonthRecap(): Promise<MonthlyChallengeFailureResult | null> {
   try {
     const [stored] = await Promise.all([
       AsyncStorage.getItem(MONTH_RECAP_KEY),
@@ -33,18 +36,22 @@ export async function takeMonthRecap(): Promise<MonthlyChallengeFailureResult | 
       // demotion would only repeat it.
       AsyncStorage.removeItem(OLD_PENDING_DEMOTION_KEY),
     ]);
-    if (!stored) return null;
-    await AsyncStorage.removeItem(MONTH_RECAP_KEY);
-    return JSON.parse(stored) as MonthlyChallengeFailureResult;
+    return stored ? (JSON.parse(stored) as MonthlyChallengeFailureResult) : null;
   } catch (error) {
-    console.error('takeMonthRecap error:', error);
+    console.error('readMonthRecap error:', error);
     return null;
   }
 }
 
-/** The recap was shown from its event: nothing waits any more. */
-export async function clearMonthRecap(): Promise<void> {
+/**
+ * The recap's window was closed: nothing waits any more. Only the recap with
+ * this id — a newer month's (or a developer test's) must not take the real one.
+ */
+export async function clearMonthRecap(challengeId: string): Promise<void> {
   try {
+    const stored = await AsyncStorage.getItem(MONTH_RECAP_KEY);
+    if (!stored) return;
+    if ((JSON.parse(stored) as MonthlyChallengeFailureResult).challengeId !== challengeId) return;
     await AsyncStorage.removeItem(MONTH_RECAP_KEY);
   } catch (error) {
     console.error('clearMonthRecap error:', error);

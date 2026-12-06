@@ -10,7 +10,7 @@ describe('heldMoments', () => {
     expect(holdKindOfModal('monthly_challenge_completion')).toBe('challenge');
     // A chapter window may carry the trophies of its action (E10, L-8).
     expect(holdKindOfModal('level_up')).toBe('trophy');
-    expect(holdKindOfModal('star_level_change')).toBeNull();
+    expect(holdKindOfModal('monthly_challenge_failure')).toBeNull(); // the month recap pays nothing
   });
 
   it('keeps a kind pending while its window is anywhere in the queue', () => {

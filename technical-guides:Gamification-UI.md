@@ -302,8 +302,9 @@ User experience:
 - **Provider**: `ModalQueueProvider` in `RootProvider.tsx`
 - **State**: Single `useState<QueuedModal[]>` sorted by priority
 - **Renderer**: `ModalRenderer` switch-case renders correct component
-- **Event Bridge**: `closeCurrentModal()` emits `achievementCelebrationClosed` and `star_level_modal_closed`
-- **10 modal types** managed: daily_complete, streak_milestone, bonus_milestone, goal_completion, monthly_challenge_completion, monthly_challenge_milestone, star_level_change, multiplier_activation, achievement, level_up
+- **Event Bridge**: `closeCurrentModal()` emits `achievementCelebrationClosed`
+- **8 modal types** managed: celebration_streak_milestone, celebration_bonus_milestone, goal_completion, monthly_challenge_completion, monthly_challenge_failure, multiplier_activation, achievement, level_up
+- **Měsíční výzva (E18):** `monthly_challenge_completion` → `ChallengeDoneWindow`, `monthly_challenge_failure` → `MonthRecapWindow` (`src/components/challenges/ChallengeMoments.tsx`); řadí je jen `ChallengeMomentsLayer` v kořeni appky. Milník výzvy není okno, ale tiché oznámení. Změna hvězd (`star_level_changed`) ani 1,5× výzvy (`weekly_challenge`) vlastní okno nemají – jsou řádkem v okně výzvy (podrobně `technical-guides:Monthly-Challenges.md`, „Momenty výzvy – okna a vrstva“).
 
 ### Anti-Pattern Prevention
 

@@ -4,8 +4,8 @@
  * its challenge (loading / on its way / failed, L-7). Tapping the card opens the
  * detail, which grows out of it (Home tab → ChallengeDetail).
  *
- * The moment listeners below (milestone, completion, month end, star change →
- * ModalQueue) are unchanged; E18 turns them into the new moments.
+ * The moments (milestone, challenge complete, the month ended) are told app-wide
+ * by ChallengeMomentsLayer (E18) — this section only keeps its card current.
  */
 import React, { useEffect, useRef, useState } from 'react';
 import { EmitterSubscription, View } from 'react-native';
@@ -13,15 +13,10 @@ import { addAppEventListener } from '@/src/utils/appEvents';
 import { MonthlyChallengeService } from '../../services/monthlyChallengeService';
 import { MonthlyProgressTracker } from '../../services/monthlyProgressTracker';
 import { challengeCardState } from '../../services/monthlyChallengeRules';
-import { MonthlyChallenge, MonthlyChallengeProgress, AchievementCategory } from '../../types/gamification';
-import type { StarLevelChangeData } from './StarLevelChangeModal';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useModalQueue, ModalPriority } from '@/src/contexts/ModalQueueContext';
+import { MonthlyChallenge, MonthlyChallengeProgress } from '../../types/gamification';
 import { DetailRect } from '@/src/components/ui';
 import { ChallengeCard, ChallengeCardPlaceholder } from './ChallengeCard';
 import { today as todayString } from '@/src/utils/date';
-
-const PENDING_STAR_DEMOTION_KEY = 'pending_star_demotion';
 
 interface MonthlyChallengeSectionProps {
   /** The card was tapped: its rectangle in the window, for the detail to grow from. */
@@ -31,7 +26,6 @@ interface MonthlyChallengeSectionProps {
 }
 
 const MonthlyChallengeSection: React.FC<MonthlyChallengeSectionProps> = ({ onOpen, detailOpen }) => {
-  const { enqueue: enqueueModal } = useModalQueue();
   const [challenge, setChallenge] = useState<MonthlyChallenge | null>(null);
   const [progress, setProgress] = useState<MonthlyChallengeProgress | null>(null);
   const [loading, setLoading] = useState(true);
@@ -39,7 +33,6 @@ const MonthlyChallengeSection: React.FC<MonthlyChallengeSectionProps> = ({ onOpe
 
   useEffect(() => {
     loadMonthlyChallenge();
-    checkPendingDemotion();
   }, []);
 
   // Real-time progress updates listener
@@ -92,156 +85,18 @@ const MonthlyChallengeSection: React.FC<MonthlyChallengeSectionProps> = ({ onOpe
     };
   }, []);
 
-  // Completion event listener → enqueue to centralized modal queue
+  // Completed: the card turns to Done. The moment itself (one window) is told
+  // app-wide by ChallengeMomentsLayer (E18) — not here.
   useEffect(() => {
-    const completionListener: EmitterSubscription = addAppEventListener(
-      'monthly_challenge_completed',
-      (eventData: any) => {
-        console.log('🎉 Monthly challenge completed → ModalQueue');
-
-        enqueueModal({
-          type: 'monthly_challenge_completion',
-          priority: ModalPriority.MONTHLY_CHALLENGE,
-          props: { challenge, completionResult: eventData },
+    const sub = addAppEventListener('monthly_challenge_completed', eventData => {
+      if (challenge && eventData.challengeId === challenge.id) {
+        MonthlyProgressTracker.getChallengeProgress(challenge.id).then(updatedProgress => {
+          if (updatedProgress) setProgress(updatedProgress);
         });
-
-        // Refresh progress (the detail reads the star levels itself)
-        if (challenge && eventData.challengeId === challenge.id) {
-          MonthlyProgressTracker.getChallengeProgress(challenge.id).then(updatedProgress => {
-            if (updatedProgress) setProgress(updatedProgress);
-          });
-        }
       }
-    );
-
-    return () => {
-      completionListener.remove();
-    };
-  }, [challenge?.id, enqueueModal]);
-
-  // Failure event listener (month ended without completion) → enqueue
-  useEffect(() => {
-    const failureListener: EmitterSubscription = addAppEventListener(
-      'monthly_challenge_failed',
-      (eventData: any) => {
-        console.log('😤 Monthly challenge failed → ModalQueue:', eventData);
-
-        enqueueModal({
-          type: 'monthly_challenge_failure',
-          priority: ModalPriority.MONTHLY_CHALLENGE,
-          props: { failureResult: eventData },
-        });
-
-      }
-    );
-
-    return () => {
-      failureListener.remove();
-    };
-  }, [enqueueModal]);
-
-  // Milestone celebration listener (25%, 50%, 75%) → enqueue
-  useEffect(() => {
-    const milestoneListener: EmitterSubscription = addAppEventListener(
-      'monthly_milestone_reached',
-      (eventData: any) => {
-        console.log('🎯 Monthly milestone → ModalQueue:', eventData);
-
-        if (eventData?.milestone && eventData?.challengeTitle) {
-          enqueueModal({
-            type: 'monthly_challenge_milestone',
-            priority: ModalPriority.MONTHLY_CHALLENGE,
-            props: {
-              milestone: eventData.milestone,
-              challengeTitle: eventData.challengeTitle,
-              challengeTemplateId: eventData.challengeTemplateId,
-              xpAwarded: eventData.xpAwarded || 0,
-            },
-          });
-
-          // Also refresh progress
-          if (challenge && eventData.challengeId === challenge.id) {
-            MonthlyProgressTracker.getChallengeProgress(challenge.id).then(updatedProgress => {
-              if (updatedProgress) setProgress(updatedProgress);
-            });
-          }
-        }
-      }
-    );
-
-    return () => {
-      milestoneListener.remove();
-    };
-  }, [challenge?.id, enqueueModal]);
-
-  // Star level change listener → enqueue (promotions) or save for next open (demotions)
-  useEffect(() => {
-    const starChangeListener: EmitterSubscription = addAppEventListener(
-      'star_level_changed',
-      (eventData: { category: AchievementCategory; previousStars: number; newStars: number; reason: string }) => {
-        console.log('⭐ Star level changed → ModalQueue:', eventData);
-
-        if (eventData.reason === 'reset') return;
-        if (eventData.previousStars === eventData.newStars) return;
-
-        const changeData: StarLevelChangeData = {
-          category: eventData.category,
-          previousStars: eventData.previousStars,
-          newStars: eventData.newStars,
-          reason: eventData.reason as StarLevelChangeData['reason'],
-        };
-
-        const isPromotion = eventData.newStars > eventData.previousStars;
-
-        if (isPromotion) {
-          enqueueModal({
-            type: 'star_level_change',
-            priority: ModalPriority.STAR_LEVEL_CHANGE,
-            props: { data: changeData },
-          });
-        } else {
-          // Demotion: save to AsyncStorage for next app open
-          savePendingDemotion(changeData);
-        }
-      }
-    );
-
-    return () => {
-      starChangeListener.remove();
-    };
-  }, [enqueueModal]);
-
-  // Save demotion info for next app open
-  const savePendingDemotion = async (data: StarLevelChangeData) => {
-    try {
-      await AsyncStorage.setItem(PENDING_STAR_DEMOTION_KEY, JSON.stringify(data));
-      console.log('💾 Saved pending star demotion for next app open:', data);
-    } catch (error) {
-      console.error('Failed to save pending star demotion:', error);
-    }
-  };
-
-  // Check for pending demotion on mount (next app open scenario)
-  const checkPendingDemotion = async () => {
-    try {
-      const stored = await AsyncStorage.getItem(PENDING_STAR_DEMOTION_KEY);
-      if (stored) {
-        const data: StarLevelChangeData = JSON.parse(stored);
-        await AsyncStorage.removeItem(PENDING_STAR_DEMOTION_KEY);
-        console.log('📋 Found pending star demotion → ModalQueue:', data);
-        // Small delay to let the screen load first
-        setTimeout(() => {
-          enqueueModal({
-            type: 'star_level_change',
-            priority: ModalPriority.STAR_LEVEL_CHANGE,
-            props: { data },
-          });
-        }, 1000);
-      }
-    } catch (error) {
-      console.error('Failed to check pending star demotion:', error);
-    }
-  };
+    });
+    return () => sub.remove();
+  }, [challenge?.id]);
 
   // Loads overlap (mount + "challenge generated" + progress events): only the
   // newest one may write, so a slow older "none yet" never wipes a known card.

@@ -64,7 +64,7 @@
 
 #### Star Rating eventy (4)
 ```typescript
-'star_level_changed'         // Zmena urovne hvezd → MonthlyChallengeSection (StarLevelChangeModal)
+'star_level_changed'         // Zmena urovne hvezd – od E18 NERADI okno (hvezdy rika okno vyzvy, ChallengeMomentsLayer)
 'star_progression_updated'   // Aktualizace star progrese → BEZ LISTENERU (reserved)
 'difficulty_recalculated'    // Prepocet obtiznosti → BEZ LISTENERU (reserved)
 'star_level_modal_closed'    // Star modal zavren (ModalQueueContext:179) → BEZ LISTENERU (reserved)

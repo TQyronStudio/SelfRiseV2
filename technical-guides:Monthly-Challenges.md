@@ -168,10 +168,48 @@ ukazovalo její změnu jako změnu oblasti výzvy.
   `foldMilestones` do jednoho oznámení; dosáhl-li zápis 100 %, oznámení není (mluví okno splnění).
 - `monthly_challenge_failed` nese `challenge`, `progressValues`, `starOutcome` a **před odesláním se uloží**
   (`monthRecapStore.ts`, klíč `pending_month_recap`): uzavření měsíce běží při startu appky, kdy UI ještě
-  nemusí poslouchat. Vrstva momentů ho ukáže z události nebo z úložiště, co přijde dřív. Starý
+  nemusí poslouchat. Vrstva momentů ho ukáže z události nebo z úložiště, co přijde dřív; z úložiště
+  zmizí až **zavřením okna** (`clearMonthRecap(challengeId)` – jen ta se stejným id). Starý
   `pending_star_demotion` se jen maže – ztracenou hvězdu říká okno měsíce.
 - Pravidla oken: `doneWindowStars`, `recapWindowStars` v `monthlyChallengeRules.ts` (testy v
   `monthlyChallengeRules.test.ts`, obsah událostí v `monthlyStreak.test.ts` a `monthlyChallengeLifecycle.closure.test.ts`).
+
+### 🎬 **Momenty výzvy – okna a vrstva (E18b, 2026-12-06)**
+
+```typescript
+// ✅ CORRECT – momenty poslouchá jedna vrstva v kořeni appky
+<ChallengeMomentsLayer />   // app/_layout.tsx, uvnitř XP displeje a fronty momentů
+// ❌ WRONG – posluchače momentů na Home (MonthlyChallengeSection)
+```
+
+**Proč:** Home je skrytý tab a je zmrazený (`freezeOnBlur`) – posluchač na něm moment buď nezachytí, nebo ho
+pustí až po návratu. Moment není věc jedné obrazovky.
+
+Tři momenty:
+| Moment | Kdy | Jak |
+|---|---|---|
+| Milník 25/50/75 % | `monthly_milestone_reached` | tiché oznámení u odznaku; události do 250 ms se složí (`foldMilestones`) do jednoho se součtem XP; nadpis „<Měsíc> challenge“, text jen podíl („50 % and 75 % of the way“) – poznámka má jeden řádek, název výzvy by se usekl |
+| Výzva splněna | `monthly_challenge_completed` | okno `monthly_challenge_completion` → `ChallengeDoneWindow`: trofej, hvězdy (`doneWindowStars`), odměna (`monthReward`), řádek 1,5× jen při `multiplierActivated`; XP je držené jako `'challenge'` a letí z tlačítka Continue |
+| Konec měsíce bez splnění | `monthly_challenge_failed` / `pending_month_recap` | okno `monthly_challenge_failure` → `MonthRecapWindow` (viz „Month-End Challenge Closure“) |
+
+- 1,5× výzvy (`weekly_challenge`) **nemá vlastní okno násobiče** – je v `ANNOUNCED_ELSEWHERE` v `XpDisplay.tsx`.
+- Rekapitulaci hlídá množina už ukázaných `challengeId` – událost i úložiště ji neukážou dvakrát.
+- `previousStreak` (řádek „série začíná znovu“) počítá uzavření z uložených měsíců
+  (`getCompletedMonthsInRowBefore`) jako výplata při splnění – `progress.currentStreak` nesplněný měsíc nikdy nenastaví.
+- `MonthlyChallengeSection` poslouchá splnění už jen kvůli obnovení karty.
+- **Zkouška bez čekání na měsíc (D-6):** Nastavení → „Challenge moments (developer)“ (jen `__DEV__`,
+  `src/utils/devChallengeMoments.ts`). Posílá stejné události jako služby, postavené z aktuální výzvy, a
+  **nic nemění** (XP, hvězdy, data). Rekapitulace má zkušební id, takže jde pustit opakovaně.
+
+**Nebezpečné zóny (momenty):**
+- Okna nesmí importovat frontu (`ModalQueueContext` importuje okna) – proto je vrstva v samostatném
+  souboru `ChallengeMomentsLayer.tsx`.
+- Nový zdroj násobiče, který má svůj řádek v jiném okně, patří do `ANNOUNCED_ELSEWHERE`, jinak se oznámí dvakrát.
+- Nevracej `oldStarLevel`/`newStarLevel` do oken – viz E18a.
+
+**Testování:** pravidla v `monthlyChallengeRules.test.ts`, texty a jednotné/množné číslo v
+`challengeCopy.test.ts`, fronta v `momentQueueStress.test.ts`, držené XP v `heldMoments.test.ts`.
+Na zařízení: šest ladicích řádků (milník, dva milníky, splnění s 1,5×, třetí zahřívací, měsíc 75 %, měsíc 40 %).
 
 **Nebezpečné zóny:**
 - Detail se vykresluje v kořeni obrazovky Home **před bannerem**; původ animace = `measureInWindow` karty
@@ -992,48 +1030,17 @@ class StarRatingService {
 }
 ```
 
-### **⭐ Star Level Change Modal (StarLevelChangeModal)**
+### **⭐ Změna hvězd na obrazovce (od E18 bez vlastního okna)**
 
-Vizuální zpětná vazba pro uživatele při změně úrovně hvězd.
+Do E18 měla změna hvězd vlastní okno (`StarLevelChangeModal`, typ fronty `star_level_change`) a sesazení
+čekalo v `pending_star_demotion` na další otevření. **Od E18 je obojí pryč:**
+- nová hvězda = změna hvězd uvnitř okna „Výzva splněna“ (`ChallengeDoneWindow`),
+- ztracená hvězda = řádek v okně konce měsíce (`MonthRecapWindow`),
+- snížení po třetí zahřívací výzvě = klidný řádek se šipkou dolů v okně „Výzva splněna“.
 
-**Kdy se zobrazí:**
-- **Povýšení (star UP)**: Ihned po zavření gratulačního modalu za splněnou výzvu (500ms delay)
-- **Sesazení (star DOWN)**: Při příštím otevření aplikace (uloženo v AsyncStorage pod klíčem `pending_star_demotion`)
-
-**Animace - Povýšení:**
-1. Modal se objeví se starými hvězdami
-2. Nová hvězda "vybuchne" do scény (bounce: scale 0 → 1.4 → 0.9 → 1.0)
-3. Glow efekt kolem hvězd
-4. Název nové úrovně se plynule objeví
-5. Haptic feedback: Heavy impact při "bouchnutí"
-
-**Animace - Sesazení:**
-1. Modal se objeví s aktuálními hvězdami
-2. Poslední hvězda ztmavne a zmenší se (fade out + scale down)
-3. Zbylé hvězdy změní barvu na nižší úroveň
-4. Zobrazí se důvod sesazení + motivační tip
-5. Haptic feedback: Warning notification
-
-**Barvy hvězd podle úrovně:**
-| Úroveň | Název | Barva | Hex |
-|---------|-------|-------|-----|
-| 1★ | Novice | Šedá | #9E9E9E |
-| 2★ | Explorer | Modrá | #2196F3 |
-| 3★ | Challenger | Fialová | #9C27B0 |
-| 4★ | Expert | Oranžová | #FF9800 |
-| 5★ | Master | Zlatá | #FFD700 |
-
-**Technické detaily:**
-- Komponenta: `src/components/challenges/StarLevelChangeModal.tsx`
-- Listener: v `MonthlyChallengeSection.tsx` na event `star_level_changed`
-- Ignoruje reason `reset` (admin/debug only)
-- Podporuje Light/Dark theme (barvy z ThemeContext)
-- Lokalizace: EN/DE/ES (`monthlyChallenge.starChange.*`)
-
-**Integrace s centralizovanou ModalQueueContext:**
-- Povýšení i sesazení: `enqueueModal({ type: 'star_level_change', priority: ModalPriority.STAR_LEVEL_CHANGE })`
-- Queue automaticky řadí podle priority - zobrazí se po vyšších prioritách
-- Sesazení: uloženo do AsyncStorage, zobrazí se při dalším otevření appky přes queue
+Událost `star_level_changed` dál posílá `StarRatingService` (poslouchají ji jiné části appky), ale **nikdy
+neřadí okno**. Stupně: 1★ Novice · 2★ Explorer · 3★ Challenger · 4★ Expert · 5★ Master
+(`monthlyChallenge.starLevels.*`).
 
 ---
 
@@ -1062,12 +1069,12 @@ Když měsíc skončí a výzva nebyla splněna na 100%, systém ji automaticky 
 | 70-99% | Partial | Beze změny, ale počítá se jako consecutive failure |
 | <70% | Failure | Při 2 po sobě jdoucích failures → -1★ |
 
-**Failure Modal (`MonthlyChallengeFailureModal.tsx`):**
-- Zobrazí se jako první modal při startupu nového měsíce (priorita MONTHLY_CHALLENGE = 3)
-- Star Level Change modal se zobrazí po něm (priorita STAR_LEVEL_CHANGE = 4)
-- Ukazuje: procento dokončení, splněné požadavky, aktivní dny, dopad na hvězdy, streak reset
-- Event listener v `MonthlyChallengeSection.tsx` na `monthly_challenge_failed`
-- Lokalizace: EN/DE/ES (`monthlyChallenge.failureModal.*`)
+**Okno konce měsíce (`MonthRecapWindow`, od E18):**
+- Uzavření uloží rekapitulaci (`pending_month_recap`) a pošle `monthly_challenge_failed`; vrstva
+  `ChallengeMomentsLayer` ji ukáže jednou – z události, nebo z úložiště při dalším startu.
+- Ukazuje: kolik % (kroužek), „X z Y“ hlavního požadavku, hvězdy (zůstává / klesá), že série měsíců začíná
+  znovu (jen když nějaká byla), a novou výzvu měsíce s tlačítkem „Start <měsíc>“.
+- Lokalizace: EN/DE/ES (`monthlyChallenge.moments.*`).
 
 **Žádné XP při neúspěchu:** Uživatel nedostane žádné XP za nesplněnou výzvu.
 

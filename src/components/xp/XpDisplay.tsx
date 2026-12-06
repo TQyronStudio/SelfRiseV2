@@ -120,7 +120,13 @@ const READY_ANNOUNCED_KEY = 'xp_multiplier_ready_announced';
  * panel / ready note (its window is queued there), a trophy combo rides in its
  * trophy moment (E8), the comeback is a quiet note (above).
  */
-const ANNOUNCED_ELSEWHERE: ReadonlySet<string> = new Set(['harmony_streak', 'achievement', 'inactive_user_return']);
+// 'weekly_challenge' = the monthly challenge's 1.5×: a line in its "challenge complete" window (E18).
+const ANNOUNCED_ELSEWHERE: ReadonlySet<string> = new Set([
+  'harmony_streak',
+  'achievement',
+  'inactive_user_return',
+  'weekly_challenge',
+]);
 /** The comeback boost last announced (its start). */
 const COMEBACK_ANNOUNCED_KEY = 'xp_multiplier_comeback_announced';
 
@@ -983,9 +989,9 @@ export function LevelBadgeLayer() {
       if (e?.source === 'inactive_user_return') void comeback(e.xpBonusAwarded ?? XP_REWARDS.SPECIAL.COMEBACK_BONUS);
       else if (e?.source && !ANNOUNCED_ELSEWHERE.has(e.source)) {
         // Every other source keeps its activation window, as Home's old section
-        // did — today the challenge's 'weekly_challenge' (until E18 tells it
-        // inside the challenge's own window). Review 2026-11-25: an allow-list
-        // with a wrong name ('challenge_completion') lost that window.
+        // did ('special_event'). The challenge's 'weekly_challenge' is told in its
+        // own window since E18. Review 2026-11-25: an allow-list with a wrong
+        // name ('challenge_completion') lost that window.
         void XPMultiplierService.getActiveMultiplier().then(info => {
           if (info.isActive) {
             enqueue({

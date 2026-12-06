@@ -1558,6 +1558,23 @@ const de: Partial<TranslationKeys> = {
       retrying: 'Wird geladen…',
     },
     // The detail — one page grown out of the card (E17, R-36)
+    moments: {
+      milestoneNote: '{{percent}} % geschafft',
+      milestonesTwo: '{{first}} % und {{second}} % geschafft',
+      milestonesThree: '{{first}}, {{second}} und {{third}} % geschafft',
+      completeOverline: 'Herausforderung geschafft',
+      total: 'Gesamt',
+      warmUpStepDown_one: 'Deine dritte Aufwärm-Herausforderung in Folge, deshalb gehen deine Herausforderungen für {{category}} auf {{count}} Stern · {{name}} zurück. Die nächsten passen besser zu dir.',
+      warmUpStepDown_other: 'Deine dritte Aufwärm-Herausforderung in Folge, deshalb gehen deine Herausforderungen für {{category}} auf {{count}} Sterne · {{name}} zurück. Die nächsten passen besser zu dir.',
+      recapTitle: 'Du hast {{percent}} % des Weges geschafft.',
+      starKept_one: 'Deine Stufe für {{category}} bleibt: {{count}} Stern · {{name}}.',
+      starKept_other: 'Deine Stufe für {{category}} bleibt: {{count}} Sterne · {{name}}.',
+      starLost_one: 'Deine Stufe für {{category}} sinkt vorerst auf {{count}} Stern · {{name}}. Zwei Monate in Folge haben nicht gereicht.',
+      starLost_other: 'Deine Stufe für {{category}} sinkt vorerst auf {{count}} Sterne · {{name}}. Zwei Monate in Folge haben nicht gereicht.',
+      streakReset: 'Deine Monatsserie beginnt neu.',
+      newChallenge: 'Neu · {{month}}-Herausforderung',
+      recapButton: '{{month}} starten',
+    },
     detail: {
       daysLeft_one: 'Letzter Tag',
       daysLeft_other: 'Noch {{count}} Tage',

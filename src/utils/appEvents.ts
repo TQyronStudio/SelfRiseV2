@@ -143,7 +143,6 @@ export interface AppEvents {
 
   // --- Star rating ---
   star_level_changed: StarLevelChangedPayload;
-  star_level_modal_closed: Record<string, never> | undefined;
 
   // --- UI / misc ---
   openHomeCustomization: Record<string, never> | undefined;

@@ -1582,6 +1582,23 @@ const en: TranslationKeys = {
       retrying: 'Loading…',
     },
     // The detail — one page grown out of the card (E17, R-36)
+    moments: {
+      milestoneNote: '{{percent}} % of the way',
+      milestonesTwo: '{{first}} % and {{second}} % of the way',
+      milestonesThree: '{{first}}, {{second}} and {{third}} % of the way',
+      completeOverline: 'Challenge complete',
+      total: 'Total',
+      warmUpStepDown_one: 'Your third warm-up in a row, so your {{category}} challenges step down to {{count}}-star · {{name}}. The next ones will fit you better.',
+      warmUpStepDown_other: 'Your third warm-up in a row, so your {{category}} challenges step down to {{count}}-star · {{name}}. The next ones will fit you better.',
+      recapTitle: 'You made it {{percent}} % of the way.',
+      starKept_one: 'Your {{category}} level stays: {{count}}-star · {{name}}.',
+      starKept_other: 'Your {{category}} level stays: {{count}}-star · {{name}}.',
+      starLost_one: 'Your {{category}} level drops to {{count}}-star · {{name}} for now. Two months in a row fell short.',
+      starLost_other: 'Your {{category}} level drops to {{count}}-star · {{name}} for now. Two months in a row fell short.',
+      streakReset: 'Your month streak starts again.',
+      newChallenge: 'New · {{month}} challenge',
+      recapButton: 'Start {{month}}',
+    },
     detail: {
       daysLeft_one: 'Last day',
       daysLeft_other: '{{count}} days left',

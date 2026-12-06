@@ -211,10 +211,15 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
     starSpy.mockResolvedValue({
       category: AchievementCategory.HABITS, previousStars: 3, newStars: 2, reason: 'double_failure',
     } as any);
-    await closeWith(challenge, buildProgress(challenge, 40));
+    // The streak this miss ends comes from the stored months, not from the
+    // progress record (whose currentStreak an unfinished month never sets).
+    const streakRead = jest.spyOn(MonthlyChallengeService, 'getCompletedMonthsInRowBefore').mockResolvedValue(5);
+    await closeWith(challenge, { ...buildProgress(challenge, 40), currentStreak: 0 });
 
+    expect(streakRead).toHaveBeenCalledWith(challenge.startDate.substring(0, 7));
     const failedEmit = mockEmit.mock.calls.find(c => c[0] === 'monthly_challenge_failed');
     expect(failedEmit![1]).toMatchObject({
+      previousStreak: 5,
       challenge: expect.objectContaining({ id: challenge.id }),
       progressValues: { scheduled_habit_completions: 8 },
       starOutcome: { category: AchievementCategory.HABITS, previousStars: 3, newStars: 2, reason: 'double_failure' },

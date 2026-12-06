@@ -12,6 +12,7 @@ const fixed = (lang: string) =>
 
 const C = 'monthlyChallenge.card';
 const D = 'monthlyChallenge.detail';
+const M = 'monthlyChallenge.moments';
 
 const KEYS: [string, object][] = [
   [`${C}.overline`, { month: 'December' }],
@@ -45,6 +46,21 @@ const KEYS: [string, object][] = [
   ...['habits', 'journal', 'goals', 'consistency'].map(
     k => [`${D}.categoryName.${k}`, {}] as [string, object]
   ),
+  // E18: the moments
+  [`${M}.milestoneNote`, { percent: 25, title: 'Consistency Master' }],
+  [`${M}.milestonesTwo`, { first: 50, second: 75, title: 'Consistency Master' }],
+  [`${M}.milestonesThree`, { first: 25, second: 50, third: 75, title: 'Consistency Master' }],
+  [`${M}.completeOverline`, {}],
+  [`${M}.total`, {}],
+  [`${M}.warmUpStepDown`, { category: 'Habits', count: 1, name: 'Novice' }],
+  [`${M}.warmUpStepDown`, { category: 'Habits', count: 3, name: 'Challenger' }],
+  [`${M}.recapTitle`, { percent: 75 }],
+  [`${M}.starKept`, { category: 'Habits', count: 1, name: 'Novice' }],
+  [`${M}.starKept`, { category: 'Habits', count: 3, name: 'Challenger' }],
+  [`${M}.starLost`, { category: 'Habits', count: 2, name: 'Explorer' }],
+  [`${M}.streakReset`, {}],
+  [`${M}.newChallenge`, { month: 'January' }],
+  [`${M}.recapButton`, { month: 'January' }],
   ['help.topics.stars', {}],
   ['help.rules.stars.title', {}],
   ['help.rules.stars.text', { keepPercent: 70 }],
@@ -67,6 +83,13 @@ describe.each(LANGS)('E17 texts in %s', lang => {
   it('one day and one star read as singular', () => {
     expect(t(`${D}.pace.inARow`, { count: 1 })).not.toBe(t(`${D}.pace.inARow`, { count: 2 }).replace('2', '1'));
     expect(t(`${D}.daysLeft`, { count: 1 })).not.toMatch(/1/);
+  });
+
+  it('a moment with one star says it in the singular', () => {
+    if (lang === 'en') return; // "1-star" is the same in English
+    expect(t(`${M}.starKept`, { category: 'X', count: 1, name: 'N' })).not.toBe(
+      t(`${M}.starKept`, { category: 'X', count: 2, name: 'N' }).replace('2', '1')
+    );
   });
 
   it('German says Routinen, never Gewohnheit', () => {

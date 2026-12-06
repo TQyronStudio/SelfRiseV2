@@ -31,10 +31,7 @@ import {
   StreakWindow,
 } from '../components/moments/MomentWindows';
 import { goalCompletionXP } from '../constants/gamification';
-import MonthlyChallengeCompletionModal from '../components/challenges/MonthlyChallengeCompletionModal';
-import MonthlyChallengeFailureModal from '../components/challenges/MonthlyChallengeFailureModal';
-import MonthlyChallengeMilestoneModal from '../components/challenges/MonthlyChallengeMilestoneModal';
-import StarLevelChangeModal from '../components/challenges/StarLevelChangeModal';
+import { ChallengeDoneWindow, MonthRecapWindow } from '../components/challenges/ChallengeMoments';
 import { MultiplierActivationModal } from '../components/gamification/MultiplierActivationModal';
 
 // ========================================
@@ -48,8 +45,7 @@ import { MultiplierActivationModal } from '../components/gamification/Multiplier
 export enum ModalPriority {
   ACTIVITY_CELEBRATION = 1,  // Journal streak_milestone, bonus_milestone (the day's third entry is celebrated in place, R-13)
   GOAL_COMPLETION = 2,       // Goal reaches 100%
-  MONTHLY_CHALLENGE = 3,     // Monthly challenge completion, milestone 25/50/75%
-  STAR_LEVEL_CHANGE = 4,     // Star promotion/demotion
+  MONTHLY_CHALLENGE = 3,     // Monthly challenge complete / the month ended (E18: stars ride inside; a milestone is a quiet note)
   MULTIPLIER_ACTIVATION = 5, // XP multiplier activated
   ACHIEVEMENT = 6,           // Achievement unlocked
   LEVEL_UP = 7,              // Level-up celebration (lowest priority)
@@ -61,8 +57,6 @@ export type ModalType =
   | 'goal_completion'
   | 'monthly_challenge_completion'
   | 'monthly_challenge_failure'
-  | 'monthly_challenge_milestone'
-  | 'star_level_change'
   | 'multiplier_activation'
   | 'achievement'
   | 'level_up';
@@ -163,9 +157,6 @@ export const ModalQueueProvider: React.FC<ModalQueueProviderProps> = ({ children
       // Emit events needed by other systems
       if (closed?.type === 'achievement') {
         DeviceEventEmitter.emit('achievementCelebrationClosed');
-      }
-      if (closed?.type === 'star_level_change') {
-        DeviceEventEmitter.emit('star_level_modal_closed');
       }
 
       return remaining;
@@ -274,56 +265,18 @@ const ModalRenderer: React.FC<ModalRendererProps> = ({ currentModal, onClose }) 
         />
       );
 
-    // --- Monthly challenge ---
+    // --- Monthly challenge (E18: views in the window layer; the star change
+    // and the 1.5× ride inside — ChallengeMomentsLayer queues them) ---
     case 'monthly_challenge_completion':
-      return (
-        <MonthlyChallengeCompletionModal
-          key={id}
-          visible={true}
-          challenge={props.challenge}
-          completionResult={props.completionResult}
-          onClose={onClose}
-        />
-      );
+      return <ChallengeDoneWindow key={id} completion={props.completion} onClose={onClose} />;
 
     case 'monthly_challenge_failure':
-      return (
-        <MonthlyChallengeFailureModal
-          key={id}
-          visible={true}
-          failureResult={props.failureResult}
-          onClose={onClose}
-        />
-      );
-
-    case 'monthly_challenge_milestone':
-      return (
-        <MonthlyChallengeMilestoneModal
-          key={id}
-          visible={true}
-          milestone={props.milestone}
-          challengeTitle={props.challengeTitle}
-          challengeTemplateId={props.challengeTemplateId}
-          xpAwarded={props.xpAwarded}
-          onClose={onClose}
-        />
-      );
-
-    // --- Star level change ---
-    case 'star_level_change':
-      return (
-        <StarLevelChangeModal
-          key={id}
-          visible={true}
-          data={props.data}
-          onClose={onClose}
-        />
-      );
+      return <MonthRecapWindow key={id} recap={props.recap} onClose={onClose} />;
 
     // --- Multiplier activation ---
     case 'multiplier_activation':
-      // The harmony multiplier has its new window; the challenge's keeps the old
-      // one until E18 tells it inside the challenge window.
+      // The harmony multiplier has its new window; the challenge's is a line in
+      // the "challenge complete" window (E18, never queued — XpDisplay).
       if (props.multiplier?.source === 'harmony_streak') {
         return <MultiplierWindow key={id} onClose={onClose} />;
       }

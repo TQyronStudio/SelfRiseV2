@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { LevelBadgeLayer, XpDisplayProvider } from '@/src/components/xp/XpDisplay';
 import { ModalQueueOutlet } from '@/src/contexts/ModalQueueContext';
+import { ChallengeMomentsLayer } from '@/src/components/challenges/ChallengeMomentsLayer';
 import { ProblemNoteLayer, ProblemNoteProvider } from '@/src/components/ui/ProblemNote';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
@@ -116,6 +117,9 @@ function LayoutContent() {
             a <Modal>, so it can never collide with a native or RN modal. */}
         {/* Layer 2: the level badge (tabs only; hidden during onboarding). */}
         <LevelBadgeLayer />
+        {/* E18: hears the challenge services — a milestone note, the "complete"
+            and "your month" windows (draws nothing itself). */}
+        <ChallengeMomentsLayer />
         {/* Layer 2b: a failed action's note — above the tab bar and the banner. */}
         <ProblemNoteLayer />
         <OnboardingFlow />

@@ -1275,6 +1275,23 @@ export interface TranslationKeys {
       retry: string;
       retrying: string;
     };
+    moments: {
+      milestoneNote: string;
+      milestonesTwo: string;
+      milestonesThree: string;
+      completeOverline: string;
+      total: string;
+      warmUpStepDown_one: string;
+      warmUpStepDown_other: string;
+      recapTitle: string;
+      starKept_one: string;
+      starKept_other: string;
+      starLost_one: string;
+      starLost_other: string;
+      streakReset: string;
+      newChallenge: string;
+      recapButton: string;
+    };
     detail: {
       daysLeft_one: string;
       daysLeft_other: string;
