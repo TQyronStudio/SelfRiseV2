@@ -20,6 +20,7 @@ import { StarRatingService } from '../starRatingService';
 import { GamificationService } from '../gamificationService';
 import { MonthlyChallenge, AchievementCategory } from '../../types/gamification';
 import { TFunction } from 'i18next';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 jest.mock('@react-native-async-storage/async-storage');
 jest.mock('react-native', () => ({
@@ -201,6 +202,31 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
         requirementsCompleted: 0,
       });
     }
+  });
+
+  // E18: the month recap is kept until shown (the closure runs at app start,
+  // maybe before the UI listens) and carries what its window tells.
+  test('the recap is saved before the event and carries the challenge, its values and the star outcome', async () => {
+    const challenge = buildChallenge('habits_consistency_master', AchievementCategory.HABITS, 'scheduled_habit_completions', 3);
+    starSpy.mockResolvedValue({
+      category: AchievementCategory.HABITS, previousStars: 3, newStars: 2, reason: 'double_failure',
+    } as any);
+    await closeWith(challenge, buildProgress(challenge, 40));
+
+    const failedEmit = mockEmit.mock.calls.find(c => c[0] === 'monthly_challenge_failed');
+    expect(failedEmit![1]).toMatchObject({
+      challenge: expect.objectContaining({ id: challenge.id }),
+      progressValues: { scheduled_habit_completions: 8 },
+      starOutcome: { category: AchievementCategory.HABITS, previousStars: 3, newStars: 2, reason: 'double_failure' },
+    });
+    const setItem = AsyncStorage.setItem as jest.Mock;
+    const saved = setItem.mock.calls.find(c => c[0] === 'pending_month_recap');
+    expect(saved).toBeDefined();
+    expect(JSON.parse(saved![1])).toMatchObject({ challengeId: challenge.id, completionPercentage: 40 });
+    // Saved first: a listener that is not there yet still gets it on mount.
+    expect(setItem.mock.invocationCallOrder[setItem.mock.calls.indexOf(saved!)]!).toBeLessThan(
+      mockEmit.mock.invocationCallOrder[mockEmit.mock.calls.indexOf(failedEmit!)]!
+    );
   });
 
   test('partial completion (70-99 %) is classified as partial, still no XP', async () => {

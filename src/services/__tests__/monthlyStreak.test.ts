@@ -28,6 +28,7 @@ import { MonthlyChallengeService } from '../monthlyChallengeService';
 import { MonthlyProgressTracker } from '../monthlyProgressTracker';
 import { StarRatingService } from '../starRatingService';
 import { GamificationService } from '../gamificationService';
+import { XPMultiplierService } from '../xpMultiplierService';
 import { AchievementCategory, XPSourceType } from '../../types/gamification';
 import { getDatabase } from '../database/init';
 
@@ -227,6 +228,45 @@ describe('completing a challenge pays the month-streak bonus', () => {
     await complete();
     expect(addXPSpy).toHaveBeenCalledWith(5250, expect.anything());
     expect(completionEvent()).toMatchObject({ streakBonus: 250, monthlyStreak: 2 });
+  });
+
+  // E18: the "challenge complete" window tells the star change and the 1.5×
+  // from these fields — never from guesses.
+  it('tells the window what the star service did, even when it touched another category', async () => {
+    arrange(0, 5000);
+    jest.spyOn(StarRatingService, 'updateStarRatingForCompletion').mockResolvedValue({
+      category: AchievementCategory.JOURNAL, previousStars: 4, newStars: 3, reason: 'warmup_penalty',
+    } as any);
+    jest.spyOn(XPMultiplierService, 'getActiveMultiplier').mockResolvedValue({ isActive: false } as any);
+    await complete();
+    expect(completionEvent()).toMatchObject({
+      challenge: expect.objectContaining({ id: 'c1', category: AchievementCategory.HABITS }),
+      starOutcome: { category: AchievementCategory.JOURNAL, previousStars: 4, newStars: 3, reason: 'warmup_penalty' },
+      multiplierActivated: false,
+    });
+  });
+
+  it('says the 1.5× only when THIS completion switched it on', async () => {
+    arrange(0, 5000);
+    const active = jest.spyOn(XPMultiplierService, 'getActiveMultiplier');
+    // Switched on just now (inside the star update).
+    active.mockImplementation(async () => ({ isActive: true, source: 'weekly_challenge', activatedAt: new Date() }) as any);
+    await complete();
+    expect(completionEvent()).toMatchObject({ multiplierActivated: true });
+
+    // One already running from before (another challenge source or older): not ours.
+    mockEmit.mockClear();
+    active.mockImplementation(
+      async () => ({ isActive: true, source: 'weekly_challenge', activatedAt: new Date(Date.now() - 60_000) }) as any
+    );
+    await complete();
+    expect(completionEvent()).toMatchObject({ multiplierActivated: false });
+
+    // Harmony running → the challenge's is not switched on.
+    mockEmit.mockClear();
+    active.mockImplementation(async () => ({ isActive: true, source: 'harmony_streak', activatedAt: new Date() }) as any);
+    await complete();
+    expect(completionEvent()).toMatchObject({ multiplierActivated: false });
   });
 });
 

@@ -1279,6 +1279,22 @@ priority fronty.
 **Průvodci:** `Monthly-Challenges.md`, `Gamification-UI.md`.
 **Petr ověří:** všechny tři momenty, dva milníky jedním zápisem, třetí zahřívací výzvu; přelom měsíce podle D-6.
 
+**Rozdělení (2026-12-06):**
+- [x] **E18a – data a pravidla (2026-12-06):** `milestonesCrossed` + skládání milníků jednoho zápisu (milník při splnění
+  téhož zápisu se neohlašuje – okno splnění je větší zpráva); události nesou, co okna potřebují: splnění
+  `challenge`, `starReason`, `starCategory`, `multiplierActivated` (zapnul se opravdu teď), milník
+  `completionPercentage`, konec měsíce `challenge`, `progressValues`, `starReason`, `starCategory`. Dnes
+  `old/newStarLevel` u trestu za zahřívací výzvy patří JINÉ oblasti, než je výzva – okno by lhalo.
+  Konec měsíce se uloží (`pending_month_recap`), protože vzniká při startu, kdy UI ještě nemusí poslouchat.
+  `warmUpStepDown` se nepřenáší: snížení počítá `starRatingService`, okno jen ukáže jeho výsledek.
+- [ ] **E18b – okna:** `ChallengeDoneWindow` (nová hvězda / snížení po 3. zahřívací uvnitř, odměna, řádek
+  1,5× jen při `multiplierActivated`, XP z tlačítka), `MonthRecapWindow` (kolik %, hvězda zůstává / klesá,
+  série od začátku, nová výzva měsíce), milník = tiché oznámení. Posluchače z Home do vrstvy appky
+  (`ChallengeMomentsLayer`); `star_level_changed` už nikdy neřadí okno. Smazat 4 staré modaly + typy fronty;
+  `weekly_challenge` do `ANNOUNCED_ELSEWHERE`. D-6: ladicí řádky „Challenge moments“ v Nastavení jen v `__DEV__`
+  (posílají zkušební události z aktuální výzvy, data nemění).
+- [ ] **E18c – průvodci:** `Monthly-Challenges.md`, `Gamification-UI.md`.
+
 ---
 
 ### E19 – Síň trofejí (R-22)

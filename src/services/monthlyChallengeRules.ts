@@ -344,3 +344,96 @@ export function challengeCardState({
 
 /** The skeleton waits this long: a fast load never flashes it. */
 export const SKELETON_DELAY_MS = 250;
+
+// ---------------------------------------------------------------------------
+// The moments (E18, R-37/R-38): what the note and the two windows say
+// ---------------------------------------------------------------------------
+
+/** One `monthly_milestone_reached` event, as the tracker emits it. */
+export interface MilestoneEvent {
+  challengeId: string;
+  milestone: number;
+  xpAwarded: number;
+  /** The challenge's share after the write (absent in events of an old app). */
+  completionPercentage?: number | undefined;
+}
+
+/**
+ * The milestone events of ONE write become ONE quiet note (L-8): a big log
+ * (45 % → 80 %) crosses 50 and 75, the tracker emits two events, the user gets
+ * "50 % and 75 % of …" with the XP of both. When that write also completed the
+ * challenge, there is no note at all — the "challenge complete" window is the
+ * bigger news and comes right after (null).
+ */
+export function foldMilestones(
+  events: readonly MilestoneEvent[]
+): { challengeId: string; percents: number[]; xp: number } | null {
+  const first = events[0];
+  if (!first) return null;
+  const same = events.filter(e => e.challengeId === first.challengeId);
+  if (same.some(e => (e.completionPercentage ?? 0) >= 100)) return null;
+  const percents = [...new Set(same.map(e => e.milestone))].sort((a, b) => a - b);
+  const xp = same.reduce((sum, e) => sum + Math.max(0, e.xpAwarded), 0);
+  return { challengeId: first.challengeId, percents, xp };
+}
+
+/** What StarRatingService did when the challenge ended (types/gamification ChallengeStarOutcome). */
+export interface StarOutcome {
+  category: string;
+  previousStars: number;
+  newStars: number;
+  reason: string;
+}
+
+/** The third warm-up in a row lowered a category (maybe another than the challenge's). */
+export interface StepDown {
+  category: string;
+  to: number;
+}
+
+const stepDownOf = (outcome: StarOutcome | undefined): StepDown | null =>
+  outcome?.reason === 'warmup_penalty' && outcome.newStars < outcome.previousStars
+    ? { category: outcome.category, to: outcome.newStars }
+    : null;
+
+/** The challenge's own category level before/after — from the outcome only when it is about that category. */
+function ownStars(
+  challenge: { category: string; starLevel: number },
+  outcome: StarOutcome | undefined
+): { from: number; to: number } {
+  if (outcome && outcome.category === challenge.category && outcome.reason !== 'warmup_penalty') {
+    return { from: outcome.previousStars, to: outcome.newStars };
+  }
+  return { from: challenge.starLevel, to: challenge.starLevel };
+}
+
+/**
+ * "Challenge complete": which stars change in front of the user and what the
+ * line under them says. A warm-up never changes its stars; a full one raises
+ * its category by one (or holds the top level). The third warm-up's step-down
+ * is told in the same window, never one of its own.
+ */
+export function doneWindowStars(
+  challenge: { category: string; starLevel: number; warmUp: boolean },
+  outcome: StarOutcome | undefined
+): { from: number; to: number; line: 'warmUp' | 'starUp' | 'topLevel'; stepDown: StepDown | null } {
+  const stepDown = stepDownOf(outcome);
+  if (challenge.warmUp) {
+    return { from: challenge.starLevel, to: challenge.starLevel, line: 'warmUp', stepDown };
+  }
+  const { from, to } = ownStars(challenge, outcome);
+  return { from, to, line: to > from ? 'starUp' : 'topLevel', stepDown };
+}
+
+/**
+ * "Your month" (ended unfinished): the star level stays, or drops after the
+ * second miss in a row (StarRatingService `double_failure`). A failed third
+ * warm-up steps a category down — said in the same window too.
+ */
+export function recapWindowStars(
+  challenge: { category: string; starLevel: number },
+  outcome: StarOutcome | undefined
+): { from: number; to: number; line: 'kept' | 'lost'; stepDown: StepDown | null } {
+  const { from, to } = ownStars(challenge, outcome);
+  return { from, to, line: to < from ? 'lost' : 'kept', stepDown: stepDownOf(outcome) };
+}

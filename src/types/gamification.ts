@@ -711,6 +711,19 @@ export interface MonthlyChallengeCompletionResult extends ChallengeCompletionRes
 }
 
 /**
+ * What the star rating did when a challenge ended (E18) — StarRatingService's own
+ * result, so the window tells exactly what happened. The category is the one the
+ * service touched, NOT always the challenge's: the third warm-up in a row lowers
+ * the highest category (`warmup_penalty`).
+ */
+export interface ChallengeStarOutcome {
+  category: AchievementCategory;
+  previousStars: number;
+  newStars: number;
+  reason: StarRatingHistoryEntry['reason'];
+}
+
+/**
  * Result data for monthly challenge failure (month ended without 100% completion)
  */
 export interface MonthlyChallengeFailureResult {
@@ -737,6 +750,13 @@ export interface MonthlyChallengeFailureResult {
 
   // Streak reset
   previousStreak: number;
+
+  // E18: what the month-recap window shows
+  /** The challenge that ended (its title and requirement in the current language). */
+  challenge?: MonthlyChallenge | undefined;
+  /** Its final values per tracking key ("14 of 18"). */
+  progressValues?: Record<string, number> | undefined;
+  starOutcome?: ChallengeStarOutcome | undefined;
 }
 
 // ========================================

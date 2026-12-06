@@ -148,6 +148,31 @@ včetně tipů, `calendar.*`, staré stavové texty). Nový „slib“ na obrazo
 vykreslí ve 3 jazycích bez závorek, emoji a „baseline/beginner“, jednotné číslo u 1 dne/hvězdy,
 němčina říká Routinen, nikde slib „příští měsíc N hvězd“.
 
+### 🎬 **Momenty výzvy – co nesou události (E18a, 2026-12-06)**
+
+```typescript
+// ✅ CORRECT – okno říká, co udělala služba hvězd
+const stars = doneWindowStars({ category, starLevel, warmUp }, event.starOutcome);
+// ❌ WRONG – oldStarLevel/newStarLevel brát jako úroveň oblasti výzvy
+```
+
+**Proč:** při třetí zahřívací výzvě po sobě `StarRatingService` sníží NEJVYŠŠÍ oblast (`warmup_penalty`) –
+jinou, než je výzva. `oldStarLevel`/`newStarLevel` v událostech pak patří té jiné oblasti a staré okno
+ukazovalo její změnu jako změnu oblasti výzvy.
+
+- `monthly_challenge_completed` nese navíc `challenge`, `starOutcome` (`ChallengeStarOutcome`: oblast, před,
+  po, důvod) a `multiplierActivated` – 1,5× se zapnulo PRÁVĚ tímto splněním (`completionMultiplierSince`:
+  aktivní, zdroj `weekly_challenge`, zapnuto po začátku aktualizace hvězd). Když běží jiný násobič nebo
+  ochranná lhůta, nezapne se a okno o něm mlčí.
+- `monthly_milestone_reached` nese `completionPercentage` po zápisu. Milníky jednoho zápisu skládá
+  `foldMilestones` do jednoho oznámení; dosáhl-li zápis 100 %, oznámení není (mluví okno splnění).
+- `monthly_challenge_failed` nese `challenge`, `progressValues`, `starOutcome` a **před odesláním se uloží**
+  (`monthRecapStore.ts`, klíč `pending_month_recap`): uzavření měsíce běží při startu appky, kdy UI ještě
+  nemusí poslouchat. Vrstva momentů ho ukáže z události nebo z úložiště, co přijde dřív. Starý
+  `pending_star_demotion` se jen maže – ztracenou hvězdu říká okno měsíce.
+- Pravidla oken: `doneWindowStars`, `recapWindowStars` v `monthlyChallengeRules.ts` (testy v
+  `monthlyChallengeRules.test.ts`, obsah událostí v `monthlyStreak.test.ts` a `monthlyChallengeLifecycle.closure.test.ts`).
+
 **Nebezpečné zóny:**
 - Detail se vykresluje v kořeni obrazovky Home **před bannerem**; původ animace = `measureInWindow` karty
   mínus poloha kořene. Přesunout ho dovnitř scrollu = rozbitá animace i překrývání.

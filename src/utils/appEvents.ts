@@ -18,7 +18,7 @@
 // 3. Payload changes belong HERE first — the compiler then finds consumers.
 
 import { DeviceEventEmitter, EmitterSubscription } from 'react-native';
-import { XPSourceType, AchievementCategory } from '../types/gamification';
+import { XPSourceType, AchievementCategory, ChallengeStarOutcome, MonthlyChallenge } from '../types/gamification';
 
 // ========================================
 // PAYLOAD TYPES
@@ -79,6 +79,8 @@ export interface MonthlyMilestoneReachedPayload {
   requirements: Record<string, number>;
   timestamp: Date;
   celebrationType: string;
+  /** The challenge's share after the write that crossed the milestone (E18: at 100 % the completion window speaks instead). */
+  completionPercentage?: number | undefined;
 }
 
 export interface MonthlyChallengeCompletedPayload {
@@ -96,6 +98,11 @@ export interface MonthlyChallengeCompletedPayload {
   oldStarLevel: number;
   newStarLevel: number;
   starLevelChanged: boolean;
+  // E18: what the "challenge complete" window shows
+  challenge?: MonthlyChallenge | undefined;
+  starOutcome?: ChallengeStarOutcome | undefined;
+  /** The 1.5× completion multiplier was switched on by THIS completion (not one already running, not on cooldown). */
+  multiplierActivated?: boolean | undefined;
   [key: string]: any;
 }
 

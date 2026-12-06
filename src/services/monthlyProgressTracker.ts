@@ -496,7 +496,7 @@ export class MonthlyProgressTracker {
           // Handle milestone celebrations
           for (const milestone of milestoneResults) {
             if (milestone.reached && milestone.celebrationTriggered) {
-              await this.triggerMilestoneCelebration(challenge, milestone);
+              await this.triggerMilestoneCelebration(challenge, milestone, currentProgress.completionPercentage);
             }
           }
 
@@ -1520,11 +1520,28 @@ export class MonthlyProgressTracker {
   }
 
   /**
+   * Did THIS completion switch the 1.5× multiplier on? (It is not switched on
+   * while another multiplier runs or during its cooldown.) Never throws.
+   */
+  private static async completionMultiplierSince(startedAt: number): Promise<boolean> {
+    try {
+      const { XPMultiplierService } = require('./xpMultiplierService') as typeof import('./xpMultiplierService');
+      const info = await XPMultiplierService.getActiveMultiplier();
+      if (!info.isActive || info.source !== 'weekly_challenge' || !info.activatedAt) return false;
+      return new Date(info.activatedAt).getTime() >= startedAt;
+    } catch (error) {
+      console.error('MonthlyProgressTracker.completionMultiplierSince error:', error);
+      return false;
+    }
+  }
+
+  /**
    * Trigger milestone celebration
    */
   private static async triggerMilestoneCelebration(
     challenge: MonthlyChallenge,
-    milestone: MilestoneResult
+    milestone: MilestoneResult,
+    completionPercentage: number
   ): Promise<void> {
     try {
       // Trigger celebration modal/animation
@@ -1536,7 +1553,9 @@ export class MonthlyProgressTracker {
         xpAwarded: milestone.xpAwarded,
         requirements: milestone.requirements,
         timestamp: milestone.timestamp,
-        celebrationType: 'monthly_milestone'
+        celebrationType: 'monthly_milestone',
+        // At 100 % the same write completes the challenge: its window speaks (E18).
+        completionPercentage,
       });
 
       console.log(`🎉 Milestone celebration triggered: ${challenge.title} - ${milestone.milestone}%`);
@@ -1604,7 +1623,12 @@ export class MonthlyProgressTracker {
         isWarmUp: challenge.generationReason === 'warm_up'
       };
 
+      // StarRatingService switches the 1.5× multiplier on inside this call — unless
+      // another multiplier runs or the cooldown is on. The window says it only when
+      // it really happened now (E18, plan L-11 point 4).
+      const starsStartedAt = Date.now();
       const starResult = await StarRatingService.updateStarRatingForCompletion(completionData);
+      const multiplierActivated = await this.completionMultiplierSince(starsStartedAt);
 
       // Update streak
       await this.updateChallengeStreak(challengeId, true);
@@ -1654,6 +1678,17 @@ export class MonthlyProgressTracker {
         // Next month
         nextMonthEligible: true,
         suggestedStarLevel: newStarLevel,
+        // E18: the window reads these — old/newStarLevel above belong to the
+        // category the star service touched, which for the third warm-up in a
+        // row is NOT the challenge's (warmup_penalty).
+        challenge,
+        starOutcome: {
+          category: starResult.category,
+          previousStars: starResult.previousStars,
+          newStars: starResult.newStars,
+          reason: starResult.reason,
+        },
+        multiplierActivated,
       });
 
     } catch (error) {

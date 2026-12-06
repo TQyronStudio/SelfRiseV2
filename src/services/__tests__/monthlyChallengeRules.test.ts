@@ -14,6 +14,9 @@ import {
   challengeShare,
   dayLevel,
   DERIVED_TRACKING_KEYS,
+  doneWindowStars,
+  foldMilestones,
+  recapWindowStars,
   formatRequirementValue,
   requirementKind,
   requirementPerDayMax,
@@ -327,5 +330,83 @@ describe("monthly challenge: the Home card's face", () => {
       'preparing'
     );
     expect(SKELETON_DELAY_MS).toBe(250);
+  });
+});
+
+describe('the moments (E18): one note, one window, nothing told twice', () => {
+  const m = (milestone: number, xp: number, completionPercentage?: number) => ({
+    challengeId: 'c1',
+    milestone,
+    xpAwarded: xp,
+    completionPercentage,
+  });
+
+  it('folds the milestones of one write into one note with their XP summed', () => {
+    expect(foldMilestones([m(50, 100, 80), m(75, 150, 80)])).toEqual({
+      challengeId: 'c1',
+      percents: [50, 75],
+      xp: 250,
+    });
+    expect(foldMilestones([m(25, 50, 30)])).toEqual({ challengeId: 'c1', percents: [25], xp: 50 });
+  });
+
+  it('says nothing when the same write completed the challenge — its window speaks', () => {
+    expect(foldMilestones([m(75, 150, 100)])).toBeNull();
+    expect(foldMilestones([])).toBeNull();
+  });
+
+  it('a duplicate event never shows a milestone twice; old events without a share still fold', () => {
+    expect(foldMilestones([m(25, 50), m(25, 50)])).toEqual({ challengeId: 'c1', percents: [25], xp: 100 });
+  });
+
+  const habits = { category: 'habits', starLevel: 3 };
+
+  it('challenge complete: the new star arrives inside the window', () => {
+    expect(
+      doneWindowStars({ ...habits, warmUp: false }, { category: 'habits', previousStars: 3, newStars: 4, reason: 'success' })
+    ).toEqual({ from: 3, to: 4, line: 'starUp', stepDown: null });
+    // Already at the top: it holds.
+    expect(
+      doneWindowStars(
+        { category: 'habits', starLevel: 5, warmUp: false },
+        { category: 'habits', previousStars: 5, newStars: 5, reason: 'success' }
+      )
+    ).toEqual({ from: 5, to: 5, line: 'topLevel', stepDown: null });
+  });
+
+  it('the third warm-up: own stars unchanged, the OTHER category steps down in the same window', () => {
+    // StarRatingService lowered Journal, the warm-up was a Habits challenge — the
+    // old window showed Journal's 4 → 3 as if it were the Habits level.
+    expect(
+      doneWindowStars(
+        { category: 'habits', starLevel: 1, warmUp: true },
+        { category: 'journal', previousStars: 4, newStars: 3, reason: 'warmup_penalty' }
+      )
+    ).toEqual({ from: 1, to: 1, line: 'warmUp', stepDown: { category: 'journal', to: 3 } });
+  });
+
+  it('your month: the level stays, or drops after the second miss in a row', () => {
+    expect(
+      recapWindowStars(habits, { category: 'habits', previousStars: 3, newStars: 3, reason: 'failure' })
+    ).toEqual({ from: 3, to: 3, line: 'kept', stepDown: null });
+    expect(
+      recapWindowStars(habits, { category: 'habits', previousStars: 3, newStars: 2, reason: 'double_failure' })
+    ).toEqual({ from: 3, to: 2, line: 'lost', stepDown: null });
+    // A failed third warm-up lowers another category; this one is kept.
+    expect(
+      recapWindowStars(
+        { category: 'goals', starLevel: 1 },
+        { category: 'consistency', previousStars: 2, newStars: 1, reason: 'warmup_penalty' }
+      )
+    ).toEqual({ from: 1, to: 1, line: 'kept', stepDown: { category: 'consistency', to: 1 } });
+  });
+
+  it('never below one star: a step-down that changed nothing is not told', () => {
+    expect(
+      doneWindowStars(
+        { category: 'habits', starLevel: 1, warmUp: true },
+        { category: 'consistency', previousStars: 1, newStars: 1, reason: 'warmup_penalty' }
+      ).stepDown
+    ).toBeNull();
   });
 });

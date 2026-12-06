@@ -10,6 +10,7 @@ import { MonthlyProgressTracker } from './monthlyProgressTracker';
 import { UserActivityTracker } from './userActivityTracker';
 import { StarRatingService } from './starRatingService';
 import { GamificationService } from './gamificationService';
+import { saveMonthRecap } from './monthRecapStore';
 import {
   MonthlyChallenge,
   MonthlyChallengeGenerationResult,
@@ -331,8 +332,20 @@ export class MonthlyChallengeLifecycleManager {
         failureType: isPartial ? 'partial' : 'failure',
         consecutiveFailures,
         previousStreak,
+        // E18: the recap window — the star outcome is the service's own (for the
+        // third warm-up in a row it is ANOTHER category, warmup_penalty).
+        challenge: previousChallenge,
+        progressValues: { ...progress.progress },
+        starOutcome: {
+          category: starResult.category,
+          previousStars: starResult.previousStars,
+          newStars: starResult.newStars,
+          reason: starResult.reason,
+        },
       };
 
+      // Kept until shown: this runs at app start, maybe before the UI listens.
+      await saveMonthRecap(failureResult);
       DeviceEventEmitter.emit('monthly_challenge_failed', failureResult);
       this.log(`📢 Emitted monthly_challenge_failed event`);
 
