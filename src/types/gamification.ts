@@ -598,7 +598,6 @@ export interface MonthlyChallengeTemplate {
   
   // XP configuration  
   baseXPReward: number; // Will be multiplied by star level
-  bonusXPConditions: string[]; // Descriptions of bonus XP opportunities
   
   // Template metadata
   tags: string[];

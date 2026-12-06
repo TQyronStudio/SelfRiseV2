@@ -1628,32 +1628,11 @@ const en: TranslationKeys = {
     },
 
     // States
-    loading: 'Loading challenge...',
     preparing: '🗓️ Preparing your monthly challenge...',
-    noActiveChallenge: 'No active challenge',
-    challengePreparing: '⏳ Challenge preparing',
-    errorLoading: 'Error loading challenge',
-    failedToLoad: 'Failed to load monthly challenge',
-    retry: 'Retry',
 
     // Actions
-    view: 'View',
-    close: 'Close',
-    awesome: 'Awesome!',
-    continueJourney: 'Continue Journey',
 
     // Labels
-    complete: 'complete',
-    completePercentage: 'Complete',
-    daysLeft: 'Days Left',
-    daysLeftCompact: 'd left',
-    level: 'Level',
-    difficulty: 'Difficulty',
-    difficultyLabel: 'Difficulty',
-    activeDays: 'Active Days',
-    maxXP: 'Max XP',
-    milestones: 'Milestones',
-    requirements: 'Requirements',
 
     // Milestone celebration modal
     milestone: {
@@ -1667,7 +1646,6 @@ const en: TranslationKeys = {
 
     // Warm-Up Challenge (for users with < 14 days of activity)
     warmUpPrefix: 'Warm-Up',
-    warmUpDescription: 'This is your introduction to monthly challenges! We\'ve made it extra achievable to help you build confidence.',
 
     // Categories
     categories: {
@@ -1680,44 +1658,12 @@ const en: TranslationKeys = {
     },
 
     // Requirement tooltips for complex tracking keys
-    requirementTooltips: {
-      balance_score: 'Measures how evenly you use all app features (habits, journal, goals). Use all features regularly to increase your score.',
-    },
 
     // Calendar
-    calendar: {
-      title: 'Monthly Progress Calendar',
-      dailyProgress: 'Daily Progress',
-      weeklyBreakdown: 'Weekly Breakdown',
-      week: 'Week {{number}}',
-      noActivity: 'No Activity (<10%)',
-      someActivity: 'Some Activity (10-50%)',
-      goodProgress: 'Good Progress (51-90%)',
-      perfectDay: 'Perfect Day (91%+)',
-      weekDays: {
-        mon: 'Mon',
-        tue: 'Tue',
-        wed: 'Wed',
-        thu: 'Thu',
-        fri: 'Fri',
-        sat: 'Sat',
-        sun: 'Sun',
-      },
-      active: 'active',
-      some: 'some',
-      good: 'good',
-      perfect: 'perfect',
-    },
 
     // Progress
-    monthlyProgress: 'Monthly Progress',
-    monthStreak: 'Month Streak',
-    yourChallengeLevels: 'Your Challenge Levels',
 
     // Completion
-    monthComplete: '✓ Month Complete',
-    completed: 'Monthly Challenge Completed! 🎉',
-    endsDate: 'Ends: {{date}}',
 
     // Fallback challenge (shown when generation has issues)
     fallback: {
@@ -1856,52 +1802,6 @@ const en: TranslationKeys = {
     },
 
     // Detail modal
-    detailModal: {
-      strategyDescription: 'This is a {{rarity}} ({{stars}}★) difficulty challenge designed to help you grow consistently.',
-      strategyDescriptionAdvance: 'Complete this challenge to advance to the next star level and unlock higher XP rewards!',
-      strategyStarSystem: '⭐ Star System: 100% completion = +1 star. Two consecutive failures (<100%) in same category = -1 star.',
-      strategyWarmUp: '🔥 Full challenges unlock after 20+ active days. Warm-up challenges help you prepare, but 3 consecutive warm-ups = -1 star penalty.',
-      rewardTitle: '{{xp}} Experience Points',
-      streakBonus: '🔥 Streak Bonus: +{{bonus}} XP for {{count}} month streak',
-
-      tips: {
-        habits: [
-          'Focus on building sustainable habits that align with your lifestyle.',
-          'Start with easier habits and gradually increase difficulty.',
-          'Track your habits daily to maintain accountability.',
-          'Celebrate small wins to stay motivated throughout the month.',
-          'Use habit stacking to link new habits to existing routines.',
-        ],
-        journal: [
-          'Set aside dedicated time each day for journaling.',
-          'Write authentically about your experiences and feelings.',
-          'Use journal prompts when you feel stuck.',
-          'Review past entries to track your growth.',
-          'Experiment with different journaling styles to find what works.',
-        ],
-        goals: [
-          'Break large goals into smaller, actionable milestones.',
-          'Review and adjust your goals weekly.',
-          'Focus on progress, not perfection.',
-          'Document lessons learned along the way.',
-          'Celebrate milestone achievements to maintain momentum.',
-        ],
-        consistency: [
-          'Show up every day, even if progress feels small.',
-          'Build routines that support your consistency goals.',
-          'Track your daily activities to identify patterns.',
-          'Use reminders and accountability tools.',
-          'Remember that consistency compounds over time.',
-        ],
-        default: [
-          'Stay focused on your goals throughout the month.',
-          'Track your progress daily to maintain momentum.',
-          'Celebrate milestones along the way.',
-          'Adjust your approach if needed, but keep moving forward.',
-          'Remember why you started when challenges arise.',
-        ],
-      },
-    },
 
     // Star Progress Indicator
     starProgress: {
@@ -3866,50 +3766,32 @@ const en: TranslationKeys = {
           title: 'Consistency Master',
           description: 'Complete your scheduled habits consistently throughout the month',
           requirement: 'Complete scheduled habit tasks',
-          bonus1: 'Perfect completion (+20% bonus)',
-          bonus2: 'Monthly streak continuation (+100 XP per month)',
-          bonus3: 'Weekend consistency bonus (+50 XP)'
         },
         habits_variety_champion: {
           title: 'Variety Champion',
           description: 'Explore different habits each week to build a diverse routine',
           requirement: 'Complete different habits each week',
-          bonus1: 'New habit discovery (+25 XP per new habit)',
-          bonus2: 'Weekly variety milestone (+30 XP per week)',
-          bonus3: 'Category balance bonus (+100 XP)'
         },
         habits_streak_builder: {
           title: 'Streak Builder',
           description: 'Maintain consistent habit streaks throughout the month',
           requirement: 'Maintain habit streaks for consecutive days',
-          bonus1: 'Streak milestone rewards (+50 XP per 7-day streak)',
-          bonus2: 'Multiple habit streaks (+75 XP bonus)',
-          bonus3: 'Perfect month streak (+200 XP)'
         },
         habits_bonus_hunter: {
           title: 'Bonus Hunter',
           description: 'Go beyond your scheduled habits with bonus completions',
           requirement: 'Complete bonus habits above your schedule',
-          bonus1: 'Bonus completion rewards (+15 XP per bonus)',
-          bonus2: 'Daily bonus champion (+50 XP for 5+ bonuses)',
-          bonus3: 'Monthly bonus master (+200 XP)'
         },
         // JOURNAL templates
         journal_reflection_expert: {
           title: 'Reflection Expert',
           description: 'Write daily journal entries throughout the month',
           requirement: 'Write journal entries on target number of days',
-          bonus1: 'Daily reflection reward (+15 XP per day)',
-          bonus2: 'Weekly consistency (+60 XP per week)',
-          bonus3: 'Perfect journaling month (+250 XP)'
         },
         journal_gratitude_guru: {
           title: 'Gratitude Guru',
           description: 'Focus on gratitude-themed journal entries',
           requirement: 'Write gratitude-focused journal entries',
-          bonus1: 'Gratitude entry bonus (+20 XP per entry)',
-          bonus2: 'Weekly gratitude streak (+75 XP)',
-          bonus3: 'Monthly gratitude master (+250 XP)'
         },
         journal_consistency_writer: {
           title: 'Consistency Writer',
@@ -3917,67 +3799,43 @@ const en: TranslationKeys = {
           descriptionDynamic_one: 'Journal every single day with 1 entry per day to build an unbreakable habit',
           descriptionDynamic_other: 'Journal every single day with {{count}} entries per day to build an unbreakable habit',
           requirement: 'Write journal entries consecutively',
-          bonus1: 'Daily streak reward (+25 XP per day)',
-          bonus2: 'Weekly streak milestone (+100 XP)',
-          bonus3: 'Unbroken month streak (+400 XP)'
         },
         journal_depth_explorer: {
           title: 'Depth Explorer',
           description: 'Write detailed, thoughtful journal entries',
           requirement: 'Write detailed entries (200+ characters)',
-          bonus1: 'Detailed entry bonus (+30 XP per entry)',
-          bonus2: 'Thoughtful reflection (+100 XP weekly)',
-          bonus3: 'Master wordsmith (+350 XP monthly)'
         },
         // GOALS templates
         goals_progress_champion: {
           title: 'Progress Champion',
           description: 'Make consistent daily progress towards your goals',
           requirement: 'Make goal progress on target number of days',
-          bonus1: 'Daily progress achievement (+20 XP per day)',
-          bonus2: 'Weekly consistency (+50 XP per week)',
-          bonus3: 'Perfect progress month (+200 XP)'
         },
         goals_completion_master: {
           title: 'Achievement Unlocked',
           description: 'Complete multiple goals throughout the month',
           requirement: 'Complete target number of goals',
-          bonus1: 'Goal completion bonus (+100 XP per goal)',
-          bonus2: 'Multi-goal achievement (+150 XP for 3+ goals)',
-          bonus3: 'Big goal bonus (+200 XP for 1000+ value goals)'
         },
         // CONSISTENCY templates
         consistency_triple_master: {
           title: 'Triple Master',
           description: 'Use all three features (habits, journal, goals) every day',
           requirement: 'Use habits, journal, and goals daily',
-          bonus1: 'Perfect triple day (+30 XP per day)',
-          bonus2: 'Weekly triple achievement (+100 XP per week)',
-          bonus3: 'Monthly triple master (+300 XP)'
         },
         consistency_perfect_month: {
           title: 'Perfect Month',
           description: 'Achieve daily minimums (1+ habits, 3+ journal entries) consistently',
           requirement: 'Meet daily minimum requirements consistently',
-          bonus1: 'Perfect day achievement (+50 XP per day)',
-          bonus2: 'Perfect week bonus (+200 XP per week)',
-          bonus3: 'Flawless month (+500 XP for 100%)'
         },
         consistency_xp_champion: {
           title: 'XP Champion',
           description: 'Accumulate total XP through consistent monthly engagement',
           requirement: 'Accumulate XP through all app activities monthly',
-          bonus1: 'Milestone achievements (+50 XP per milestone)',
-          bonus2: 'Consistency bonuses (+100 XP per bonus)',
-          bonus3: 'Perfect month completion (+500 XP for reaching 100%)'
         },
         consistency_balance_expert: {
           title: 'Balance Expert',
           description: 'Maintain balanced XP sources (no single source >60% of total)',
           requirement: 'Maintain balanced feature usage',
-          bonus1: 'Perfect balance bonus (+100 XP per week)',
-          bonus2: 'Variety champion (+150 XP monthly)',
-          bonus3: 'Harmony achievement (+200 XP for exceptional balance)'
         }
       },
       detail: {

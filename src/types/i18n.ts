@@ -1321,32 +1321,11 @@ export interface TranslationKeys {
     };
 
     // States
-    loading: string;
     preparing: string;
-    noActiveChallenge: string;
-    challengePreparing: string;
-    errorLoading: string;
-    failedToLoad: string;
-    retry: string;
 
     // Actions
-    view: string;
-    close: string;
-    awesome: string;
-    continueJourney: string;
 
     // Labels
-    complete: string;
-    completePercentage: string;
-    daysLeft: string;
-    daysLeftCompact: string;
-    level: string;
-    difficulty: string;
-    difficultyLabel: string;
-    activeDays: string;
-    maxXP: string;
-    milestones: string;
-    requirements: string;
 
     // Milestone celebration modal
     milestone: {
@@ -1360,7 +1339,6 @@ export interface TranslationKeys {
 
     // Warm-Up Challenge
     warmUpPrefix: string;
-    warmUpDescription: string;
 
     // Categories
     categories: {
@@ -1373,44 +1351,12 @@ export interface TranslationKeys {
     };
 
     // Requirement tooltips for complex tracking keys
-    requirementTooltips: {
-      balance_score: string;
-    };
 
     // Calendar
-    calendar: {
-      title: string;
-      dailyProgress: string;
-      weeklyBreakdown: string;
-      week: string;
-      noActivity: string;
-      someActivity: string;
-      goodProgress: string;
-      perfectDay: string;
-      weekDays: {
-        mon: string;
-        tue: string;
-        wed: string;
-        thu: string;
-        fri: string;
-        sat: string;
-        sun: string;
-      };
-      active: string;
-      some: string;
-      good: string;
-      perfect: string;
-    };
 
     // Progress
-    monthlyProgress: string;
-    monthStreak: string;
-    yourChallengeLevels: string;
 
     // Completion
-    monthComplete: string;
-    completed: string;
-    endsDate: string;
 
     // Fallback challenge
     fallback: {
@@ -1549,22 +1495,6 @@ export interface TranslationKeys {
     };
 
     // Detail Modal
-    detailModal: {
-      strategyDescription: string;
-      strategyDescriptionAdvance: string;
-      strategyStarSystem: string;
-      strategyWarmUp: string;
-      rewardTitle: string;
-      streakBonus: string;
-
-      tips: {
-        habits: string[];
-        journal: string[];
-        goals: string[];
-        consistency: string[];
-        default: string[];
-      };
-    };
 
     // Star Progress Indicator
     starProgress: {

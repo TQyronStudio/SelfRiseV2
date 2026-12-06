@@ -87,11 +87,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['partial', 'complete']
           },
           baseXPReward: 500,
-          bonusXPConditions: [
-            t('help.challenges.templates.habits_consistency_master.bonus1'),
-            t('help.challenges.templates.habits_consistency_master.bonus2'),
-            t('help.challenges.templates.habits_consistency_master.bonus3')
-          ],
           tags: ['consistency', 'routine', 'discipline'],
           priority: 100,
           cooldownMonths: 2,
@@ -120,11 +115,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 550,
-          bonusXPConditions: [
-            t('help.challenges.templates.habits_variety_champion.bonus1'),
-            t('help.challenges.templates.habits_variety_champion.bonus2'),
-            t('help.challenges.templates.habits_variety_champion.bonus3')
-          ],
           tags: ['variety', 'exploration', 'growth'],
           priority: 85,
           cooldownMonths: 3
@@ -150,11 +140,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 600,
-          bonusXPConditions: [
-            t('help.challenges.templates.habits_streak_builder.bonus1'),
-            t('help.challenges.templates.habits_streak_builder.bonus2'),
-            t('help.challenges.templates.habits_streak_builder.bonus3')
-          ],
           tags: ['streaks', 'momentum', 'persistence'],
           priority: 90,
           cooldownMonths: 2
@@ -180,11 +165,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['partial', 'complete']
           },
           baseXPReward: 525,
-          bonusXPConditions: [
-            t('help.challenges.templates.habits_bonus_hunter.bonus1'),
-            t('help.challenges.templates.habits_bonus_hunter.bonus2'),
-            t('help.challenges.templates.habits_bonus_hunter.bonus3')
-          ],
           tags: ['bonus', 'exceeding', 'ambitious'],
           priority: 75,
           cooldownMonths: 3
@@ -214,11 +194,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['partial', 'complete']
           },
           baseXPReward: 500,
-          bonusXPConditions: [
-            t('help.challenges.templates.journal_reflection_expert.bonus1'),
-            t('help.challenges.templates.journal_reflection_expert.bonus2'),
-            t('help.challenges.templates.journal_reflection_expert.bonus3')
-          ],
           tags: ['reflection', 'quality', 'mindfulness'],
           priority: 95,
           cooldownMonths: 2
@@ -246,11 +221,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 550,
-          bonusXPConditions: [
-            t('help.challenges.templates.journal_gratitude_guru.bonus1'),
-            t('help.challenges.templates.journal_gratitude_guru.bonus2'),
-            t('help.challenges.templates.journal_gratitude_guru.bonus3')
-          ],
           tags: ['gratitude', 'bonus', 'abundance'],
           priority: 85,
           cooldownMonths: 3
@@ -276,11 +246,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 600,
-          bonusXPConditions: [
-            t('help.challenges.templates.journal_consistency_writer.bonus1'),
-            t('help.challenges.templates.journal_consistency_writer.bonus2'),
-            t('help.challenges.templates.journal_consistency_writer.bonus3')
-          ],
           tags: ['daily', 'consistency', 'streak'],
           priority: 90,
           cooldownMonths: 2
@@ -305,11 +270,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['partial', 'complete']
           },
           baseXPReward: 575,
-          bonusXPConditions: [
-            t('help.challenges.templates.journal_depth_explorer.bonus1'),
-            t('help.challenges.templates.journal_depth_explorer.bonus2'),
-            t('help.challenges.templates.journal_depth_explorer.bonus3')
-          ],
           tags: ['depth', 'detail', 'insight'],
           priority: 75,
           cooldownMonths: 3
@@ -337,11 +297,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['partial', 'complete']
           },
           baseXPReward: 525,
-          bonusXPConditions: [
-            t('help.challenges.templates.goals_progress_champion.bonus1'),
-            t('help.challenges.templates.goals_progress_champion.bonus2'),
-            t('help.challenges.templates.goals_progress_champion.bonus3')
-          ],
           tags: ['progress', 'consistency', 'achievement'],
           priority: 95,
           cooldownMonths: 2
@@ -366,11 +321,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 625,
-          bonusXPConditions: [
-            t('help.challenges.templates.goals_completion_master.bonus1'),
-            t('help.challenges.templates.goals_completion_master.bonus2'),
-            t('help.challenges.templates.goals_completion_master.bonus3')
-          ],
           tags: ['completion', 'achievement', 'success'],
           priority: 85,
           cooldownMonths: 3
@@ -398,11 +348,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 600,
-          bonusXPConditions: [
-            t('help.challenges.templates.consistency_triple_master.bonus1'),
-            t('help.challenges.templates.consistency_triple_master.bonus2'),
-            t('help.challenges.templates.consistency_triple_master.bonus3')
-          ],
           tags: ['triple', 'balance', 'comprehensive'],
           priority: 100,
           cooldownMonths: 2
@@ -428,11 +373,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 675,
-          bonusXPConditions: [
-            t('help.challenges.templates.consistency_perfect_month.bonus1'),
-            t('help.challenges.templates.consistency_perfect_month.bonus2'),
-            t('help.challenges.templates.consistency_perfect_month.bonus3')
-          ],
           tags: ['perfect', 'minimums', 'excellence'],
           priority: 90,
           cooldownMonths: 2
@@ -460,11 +400,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['partial', 'complete']
           },
           baseXPReward: 675,
-          bonusXPConditions: [
-            t('help.challenges.templates.consistency_xp_champion.bonus1'),
-            t('help.challenges.templates.consistency_xp_champion.bonus2'),
-            t('help.challenges.templates.consistency_xp_champion.bonus3')
-          ],
           tags: ['engagement', 'daily', 'active'],
           priority: 85,
           cooldownMonths: 3
@@ -489,11 +424,6 @@ export class MonthlyChallengeService {
             preferredDataQuality: ['complete']
           },
           baseXPReward: 700,
-          bonusXPConditions: [
-            t('help.challenges.templates.consistency_balance_expert.bonus1'),
-            t('help.challenges.templates.consistency_balance_expert.bonus2'),
-            t('help.challenges.templates.consistency_balance_expert.bonus3')
-          ],
           tags: ['balance', 'variety', 'harmony'],
           priority: 65,
           cooldownMonths: 4

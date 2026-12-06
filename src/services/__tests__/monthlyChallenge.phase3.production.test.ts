@@ -28,7 +28,6 @@ const makeScalingTemplate = (overrides: Record<string, any> = {}) => ({
   }],
   starLevelRequirements: { minLevel: 1, preferredDataQuality: ['complete'] },
   baseXPReward: 500,
-  bonusXPConditions: [],
   tags: [],
   priority: 100,
   cooldownMonths: 2,

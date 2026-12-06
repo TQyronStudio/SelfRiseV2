@@ -139,6 +139,11 @@ Detail ukáže řádek série a větu o úrovni až po načtení jejich čísel 
 **Nápověda `stars`** (`help.tsx`, `HELP_TOPIC_RULES.stars = ['stars', 'warmUp']`): čísla v textu
 (`keepPercent`, `activeDays`, `inRow`) dosazuje `ruleParams` z konstant výše – nikdy je nepiš do překladu.
 
+**Úklid E17d:** šablony už nenesou `bonusXPConditions` ani texty `help.challenges.templates.*.bonus1–3` –
+slibovaly „bonusy“ (+20 %, víkendový bonus), které appka nikdy nevyplácela. Sloupec `bonus_xp_conditions`
+v SQLite zůstává (zapisuje se `[]`). Smazané jsou i texty starého modalu (`monthlyChallenge.detailModal.*`
+včetně tipů, `calendar.*`, staré stavové texty). Nový „slib“ na obrazovce = jen to, co platí konstanta.
+
 **Testy:** `src/locales/__tests__/challengeCopy.test.ts` – všechny texty karty, detailu a nápovědy se
 vykreslí ve 3 jazycích bez závorek, emoji a „baseline/beginner“, jednotné číslo u 1 dne/hvězdy,
 němčina říká Routinen, nikde slib „příští měsíc N hvězd“.
