@@ -15,9 +15,15 @@
 import { DeviceEventEmitter } from 'react-native';
 import {
   completedMonthsInRowBefore,
+  monthReward,
   monthStreakBonusShare,
   previousMonth,
 } from '../monthlyStreak';
+import {
+  CHALLENGE_MILESTONES,
+  KEEP_LEVEL_SHARE,
+  WARMUPS_FOR_STEP_DOWN,
+} from '../../constants/gamification';
 import { MonthlyChallengeService } from '../monthlyChallengeService';
 import { MonthlyProgressTracker } from '../monthlyProgressTracker';
 import { StarRatingService } from '../starRatingService';
@@ -236,5 +242,32 @@ describe('challenge milestones pay exactly what the screen says', () => {
   it('the same for a very active, very consistent user', () => {
     const busy = { dailyConsistency: 1, daysActive: 30 };
     expect([pay(25, busy), pay(50, busy), pay(75, busy)]).toEqual([50, 100, 150]);
+  });
+});
+
+// E17: the challenge detail names these numbers before they happen; they come
+// from src/constants/gamification.ts, which the services themselves read.
+describe('the challenge detail promises what the services do', () => {
+  it('milestones: the tracker pays CHALLENGE_MILESTONES', () => {
+    for (const { at, xp } of CHALLENGE_MILESTONES) {
+      expect((MonthlyProgressTracker as any).calculateMilestoneXPBonus(at, {})).toBe(xp);
+    }
+  });
+
+  it('stars: the level stays from KEEP_LEVEL_SHARE, warm-ups step down after WARMUPS_FOR_STEP_DOWN', () => {
+    const rules = (StarRatingService as any).PROGRESSION_RULES;
+    expect(rules.partialThreshold).toBe(Math.round(KEEP_LEVEL_SHARE * 100));
+    expect(rules.failureThreshold).toBe(Math.round(KEEP_LEVEL_SHARE * 100));
+    expect((StarRatingService as any).CONSECUTIVE_WARMUPS_FOR_DEMOTION).toBe(WARMUPS_FOR_STEP_DOWN);
+  });
+
+  it('reward: base plus the month-streak bonus (the guide’s example)', () => {
+    expect(monthReward(12000, 5)).toEqual({
+      base: 12000,
+      streakShare: 0.1,
+      streakBonus: 1200,
+      total: 13200,
+    });
+    expect(monthReward(7500, 1).total).toBe(7500);
   });
 });

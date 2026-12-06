@@ -1229,6 +1229,19 @@ celé na obrazovce, plný podklad; „−N XP“ u odznaku jen bez místa akce (
 **Průvodci:** `Monthly-Challenges.md` (detail, tempo, stavy karty; smazat texty „bonusů“ šablon z locales).
 **Petr ověří:** detail výzvy; karta při načítání, „na cestě“ a chybě (vyvolat laděním).
 
+**Rozdělení (2026-12-06):**
+- [x] **E17a – pravidla (2026-12-06):** `src/services/monthlyChallengeRules.ts` (tempo, podíl, druh požadavku podle klíče – počet /
+  „dny s…“ / „v řadě“ / úroveň (průměr, skóre), den kalendáře 1:1 se stávajícím kalendářem, stav karty);
+  `KEEP_LEVEL_SHARE` ze `starRatingService`, `CHALLENGE_MILESTONES` z `monthlyProgressTracker` (výplata je čte);
+  testy proti konstantám appky + negativní zkouška.
+- [ ] **E17b – karta na Home:** nová tvář karty + stavy (kostra po 250 ms, „na cestě“, chyba s „Zkusit znovu“),
+  známá data vyhrají, prolnutí po čekání; nové texty EN/DE/ES.
+- [ ] **E17c – detail:** jedna stránka z karty (`DetailFrame`), živě přes `monthly_progress_updated` (průběh i
+  denní snímky), kalendář ve 4 odstínech, odměna ze `baseXPReward` + série měsíců, hvězdy ze `StarRatingService`,
+  „i“ téma `stars`; smazat `MonthlyChallengeDetailModal`, `MonthlyProgressCalendar`, `MonthlyChallengeCard`.
+- [ ] **E17d – úklid:** texty „bonusů“ šablon (`bonus1–3`, `bonusXPConditions`) a staré stavové texty z locales;
+  průvodce `Monthly-Challenges.md` (detail, tempo, stavy karty).
+
 ---
 
 ### E18 – Měsíční výzva: momenty (R-37, R-38)

@@ -11,6 +11,7 @@ import {
 } from '../types/gamification';
 import { formatDateToString, today } from '../utils/date';
 import { generateUUID } from '../utils/uuid';
+import { KEEP_LEVEL_SHARE, WARMUPS_FOR_STEP_DOWN } from '../constants/gamification';
 
 // ========================================
 // INTERFACES & TYPES
@@ -73,13 +74,13 @@ export class StarRatingService {
 
   // Warm-up penalty configuration
   // 3 consecutive warm-up challenges = star demotion (highest star, priority: CONSISTENCY)
-  private static readonly CONSECUTIVE_WARMUPS_FOR_DEMOTION = 3;
+  private static readonly CONSECUTIVE_WARMUPS_FOR_DEMOTION = WARMUPS_FOR_STEP_DOWN;
 
   // Star progression configuration
   private static readonly PROGRESSION_RULES: StarProgressionRules = {
     successThreshold: 100,          // 100% completion
-    partialThreshold: 70,           // 70% completion
-    failureThreshold: 70,           // Below 70%
+    partialThreshold: Math.round(KEEP_LEVEL_SHARE * 100), // 70% keeps the level (rounded: a share times 100 must stay a whole percent)
+    failureThreshold: Math.round(KEEP_LEVEL_SHARE * 100), // Below 70%
     consecutiveFailuresForDemotion: 2, // 2 failures = demotion
     maxStarLevel: 5,
     minStarLevel: 1,

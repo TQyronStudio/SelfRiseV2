@@ -55,3 +55,18 @@ export function monthStreakBonusShare(months: number): number {
   if (months >= 2) return 0.05;
   return 0;
 }
+
+/**
+ * What finishing a challenge pays: its base XP plus the month-streak bonus.
+ * `months` counts the month being completed. The tracker pays exactly this and
+ * the challenge detail shows it in advance (E17) — one rule, so they can never
+ * disagree.
+ */
+export function monthReward(
+  base: number,
+  months: number
+): { base: number; streakShare: number; streakBonus: number; total: number } {
+  const streakShare = monthStreakBonusShare(months);
+  const streakBonus = Math.round(base * streakShare);
+  return { base, streakShare, streakBonus, total: base + streakBonus };
+}

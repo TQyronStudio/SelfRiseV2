@@ -15,6 +15,8 @@
  * goals — R-17).
  */
 
+import { CHALLENGE_MILESTONES, KEEP_LEVEL_SHARE } from '../../constants/gamification';
+
 export type StarLevel = 1 | 2 | 3 | 4 | 5;
 
 const FULL_XP: Record<StarLevel, number> = {
@@ -53,12 +55,11 @@ export function challengeReward(
   return { base, streakShare, streakBonus, total: base + streakBonus };
 }
 
-/** Progress milestones on the way: percent of the challenge and the XP each pays. */
-export const CHALLENGE_MILESTONES = [
-  { at: 25, xp: 50 },
-  { at: 50, xp: 100 },
-  { at: 75, xp: 150 },
-] as const;
+/**
+ * Progress milestones (percent + XP) and the share that keeps the star level:
+ * the app's own constants since E17 — the lab no longer keeps copies.
+ */
+export { CHALLENGE_MILESTONES, KEEP_LEVEL_SHARE };
 
 export interface RequirementProgress {
   done: number;
@@ -67,8 +68,6 @@ export interface RequirementProgress {
   perDayMax?: number;
 }
 
-/** Below this share of the challenge a month counts as missed for the stars. */
-export const KEEP_LEVEL_SHARE = 0.7;
 
 /** One requirement's share, never above 1 (extra work does not count twice). */
 export function requirementShare({

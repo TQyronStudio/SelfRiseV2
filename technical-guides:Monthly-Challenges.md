@@ -57,6 +57,29 @@
 - **DUBLOVANÉ progress indikátory** - milestone progress jen na home screen, ne v modalu
 - **Developer info nesmí leak** do user-facing UI (scaling, baselines, atd.)
 
+### 🔢 **Čísla, která obrazovka slibuje = čísla, která appka platí (E17, 2026-12-06)**
+
+```typescript
+// ✅ CORRECT – jedna konstanta, služba i obrazovka ji čtou
+import { CHALLENGE_MILESTONES, KEEP_LEVEL_SHARE } from '@/src/constants/gamification';
+// ❌ WRONG – kopie čísla v komponentě nebo v textu („75 % = +150 XP“ napsané rukou)
+```
+
+- `src/constants/gamification.ts`: `KEEP_LEVEL_SHARE` (0,7 – hvězda zůstává; `StarRatingService`
+  `partialThreshold`/`failureThreshold`), `CHALLENGE_MILESTONES` (25/50/75 % → 50/100/150 XP;
+  `MonthlyProgressTracker.calculateMilestoneXPBonus`), `WARMUPS_FOR_STEP_DOWN` (3 zahřívací po sobě →
+  snížení), `WARM_UP_ACTIVE_DAYS` (< 20 aktivních dní → zahřívací; `UserActivityTracker`).
+- Odměna za splnění = `monthReward(base, months)` v `monthlyStreak.ts` – tracker ji vyplácí, detail ji
+  ukazuje předem.
+- Pravidla obrazovek (podíl, tempo, druh požadavku, den kalendáře, stav karty) jsou v
+  `src/services/monthlyChallengeRules.ts` bez závislosti na úložišti; seznam odvozených klíčů
+  `DERIVED_TRACKING_KEYS` je tamtéž a tracker ho reexportuje jako `COMPLEX_TRACKING_KEYS_LIST`.
+- Hlídají to `src/services/__tests__/monthlyChallengeRules.test.ts` a `monthlyStreak.test.ts`
+  („the challenge detail promises what the services do“).
+
+**Proč:** detail výzvy jmenuje částky a hranice předem („50 % · +100 XP“, „ještě 7 a hvězda ti zůstane“).
+Kdyby obrazovka měla vlastní kopii, stačí změnit službu a appka začne lhát.
+
 ---
 
 ## 🔧 **PRODUCTION FIXES & IMPLEMENTATION HISTORY**

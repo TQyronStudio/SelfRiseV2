@@ -18,7 +18,9 @@ import { StarRatingService } from './starRatingService';
 import { generateUUID } from '../utils/uuid';
 import { FEATURE_FLAGS, getGratitudeStorageImpl } from '../config/featureFlags';
 import { sqliteChallengeStorage } from './storage/SQLiteChallengeStorage';
-import { monthStreakBonusShare } from './monthlyStreak';
+import { monthReward } from './monthlyStreak';
+import { DERIVED_TRACKING_KEYS } from './monthlyChallengeRules';
+import { CHALLENGE_MILESTONES } from '../constants/gamification';
 
 // Journal entries live in SQLite (USE_SQLITE_JOURNAL) — the legacy AsyncStorage
 // singleton used here before returned zero entries, which kept the Depth Explorer
@@ -101,14 +103,7 @@ interface ProgressUpdateBatch {
  * use snapshot FACTS (isPerfectDay, isTripleFeatureDay, xpEarnedToday) for
  * these instead of dailyContributions, which are always 0 by design.
  */
-export const COMPLEX_TRACKING_KEYS_LIST: readonly string[] = [
-  'triple_feature_days',
-  'daily_engagement_streak',
-  'perfect_days',
-  'monthly_xp_total',
-  'balance_score',
-  'avg_entry_length',
-];
+export const COMPLEX_TRACKING_KEYS_LIST: readonly string[] = DERIVED_TRACKING_KEYS;
 
 export class MonthlyProgressTracker {
   // Storage keys for AsyncStorage
@@ -1509,16 +1504,11 @@ export class MonthlyProgressTracker {
     progress: MonthlyChallengeProgress
   ): number {
     try {
-      const baseBonuses = {
-        25: 50,  // 25% milestone: 50 XP
-        50: 100, // 50% milestone: 100 XP  
-        75: 150  // 75% milestone: 150 XP
-      };
-
-      // Exactly these amounts — the screen names them before the user earns them.
-      // (Until 2026-11-12 an "activity" multiplier compared active DAYS with the
-      // milestone PERCENT and paid 55/110/165 to most users.)
-      return baseBonuses[milestone];
+      // Exactly these amounts (CHALLENGE_MILESTONES: 50 / 100 / 150) — the
+      // screen names them before the user earns them. (Until 2026-11-12 an
+      // "activity" multiplier compared active DAYS with the milestone PERCENT
+      // and paid 55/110/165 to most users.)
+      return CHALLENGE_MILESTONES.find(m => m.at === milestone)?.xp ?? 0;
     } catch (error) {
       console.error('MonthlyProgressTracker.calculateMilestoneXPBonus error:', error);
       return 0;
@@ -1578,8 +1568,8 @@ export class MonthlyProgressTracker {
         challenge.startDate.substring(0, 7)
       );
       const streak = monthsBefore + 1;
-      const streakBonus = Math.round(baseXPReward * monthStreakBonusShare(streak));
-      const totalXP = baseXPReward + streakBonus;
+      // The detail names this reward before the month ends — one rule for both.
+      const { streakBonus, total: totalXP } = monthReward(baseXPReward, streak);
       progress.currentStreak = streak;
 
       progress.xpEarned = totalXP;

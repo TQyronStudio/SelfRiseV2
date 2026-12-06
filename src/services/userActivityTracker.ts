@@ -6,6 +6,7 @@ import { AchievementCategory, XPSourceType } from '../types/gamification';
 import { formatDateToString, today, addDays, subtractDays, parseDate } from '../utils/date';
 import { GamificationService } from './gamificationService';
 import { getGoalStorageImpl } from '../config/featureFlags';
+import { WARM_UP_ACTIVE_DAYS } from '../constants/gamification';
 
 // ========================================
 // TYPE DEFINITIONS
@@ -132,7 +133,7 @@ export class UserActivityTracker {
 
   // Warm-up threshold: Users with < 20 days get easier "warm-up" challenges
   // Full challenges (10x XP, star progression) require 20+ active days
-  private static readonly WARM_UP_THRESHOLD = 20;
+  private static readonly WARM_UP_THRESHOLD = WARM_UP_ACTIVE_DAYS;
 
   // ========================================
   // PUBLIC API METHODS

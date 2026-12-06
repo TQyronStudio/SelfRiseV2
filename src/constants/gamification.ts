@@ -17,6 +17,29 @@ import i18next from 'i18next';
  */
 export const MAX_DEBT_DAYS = 3;
 
+// Monthly challenge rules (migration E17). One source for the services that
+// apply them and the screens / help texts that name them — a number a screen
+// promises must be the number the app pays. Monthly-Challenges.md.
+
+/**
+ * Below this share of the challenge a month counts as missed for the stars;
+ * at or above it the star level stays (StarRatingService).
+ */
+export const KEEP_LEVEL_SHARE = 0.7;
+
+/** The milestones on the way and the fixed XP each pays (MonthlyProgressTracker). */
+export const CHALLENGE_MILESTONES = [
+  { at: 25, xp: 50 },
+  { at: 50, xp: 100 },
+  { at: 75, xp: 150 },
+] as const;
+
+/** Warm-ups in a row after which the highest star level steps down (StarRatingService). */
+export const WARMUPS_FOR_STEP_DOWN = 3;
+
+/** Fewer active days than this in the last 30 → a warm-up challenge (UserActivityTracker). */
+export const WARM_UP_ACTIVE_DAYS = 20;
+
 export const XP_REWARDS = {
   // Habit System XP
   HABIT: {
