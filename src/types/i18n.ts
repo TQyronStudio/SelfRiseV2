@@ -1418,6 +1418,64 @@ export interface TranslationKeys {
 
   // Achievements screen
   achievements: {
+    // The Trophy Room (E19)
+    room: {
+      subline: string;
+      unlocked: string;
+      xpEarned: string;
+      recent: string;
+      recentEmpty: string;
+      comingUp: string;
+      collections: string;
+      collectionCount: string;
+      collectionReward: string;
+      collectionComplete: string;
+      collectionNote: string;
+      loyalty: string;
+      activeDays_one: string;
+      activeDays_other: string;
+      nextLoyalty_one: string;
+      nextLoyalty_other: string;
+      loyaltyAllDone: string;
+      wall: string;
+      ofTotal: string;
+      search: string;
+      filter: string;
+      unlockedOnly: string;
+      rarity: string;
+      allRarities: string;
+      sortBy: string;
+      sortCategory: string;
+      sortRarity: string;
+      sortRecent: string;
+      sortName: string;
+      noResults: string;
+      noResultsHint: string;
+      clearFilters: string;
+      secret: string;
+      secretHint: string;
+      progress: string;
+      percent: string;
+      whenToday: string;
+      whenYesterday: string;
+      whenDays_one: string;
+      whenDays_other: string;
+      whenWeeks_one: string;
+      whenWeeks_other: string;
+      whenDate: string;
+      whenUnknown: string;
+      shortToday: string;
+      shortYesterday: string;
+      shortDays_one: string;
+      shortDays_other: string;
+      shortWeeks_one: string;
+      shortWeeks_other: string;
+      a11yLocked: string;
+      a11yUnlocked: string;
+      a11ySecret: string;
+      loadError: string;
+      retry: string;
+    };
     title: string;
     subtitle: string;
     viewModeTrophyRoom: string;

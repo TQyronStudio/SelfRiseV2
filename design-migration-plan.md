@@ -1324,6 +1324,19 @@ priority fronty.
 **Průvodci:** `Achievements.md`.
 **Petr ověří:** zeď s hledáním a filtry na slabším Androidu, sbírka, tajné trofeje skryté.
 
+**Rozdělení (2026-12-06):**
+- [x] **E19a – pravidla a data (2026-12-06):** čistá pravidla místnosti `src/services/achievements/trophyRoom.ts` (stav trofeje
+  z katalogu + odemčených + dat odemčení + hromadného průběhu; Nedávné, Blíží se jen s průběhem > 0, zeď
+  s hledáním/filtry/řazením, tajné skryté i v hledání, vzácnosti, věrnostní cesta, sbírky, „kdy“) + test;
+  načítání jedním hookem (`useTrophyRoom`: `getUserAchievements`, `getUnlockEvents`,
+  `calculateAllProgressRealTime`, aktivní dny z `getRealTimeUserStats`; obnova při návratu a po odemčení).
+  Texty `achievements.room.*` EN/DE/ES. Oprava „kdy“: dnes / včera / dny / týdny s množným číslem, starší
+  = datum (dnes „Unlocked recently“ i po roce a „1 weeks ago“).
+- [ ] **E19b – místnost:** `TrophyRoomPage` podle laboratoře (počet + vzácnosti, Nedávné, Blíží se, Sbírky
+  s listem, Věrnostní cesta, zeď `FlatList` s filtry jako prvkem v hlavičce, list trofeje), trasa
+  `/achievements` zůstává (Domů, oznámení trofeje); stavy načítání a chyby; ověření na simulátoru.
+- [ ] **E19c – úklid a průvodce:** smazat 11 starých dílů (bod 5) a nepoužité texty, `Achievements.md`.
+
 ---
 
 ### E20 – Nastavení (R-23)
