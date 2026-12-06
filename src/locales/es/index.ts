@@ -1627,15 +1627,6 @@ const es: Partial<TranslationKeys> = {
 
     // Labels
 
-    // Milestone celebration modal
-    milestone: {
-      title: '{{milestone}}% Hito Alcanzado!',
-      xpBonus: 'Bonus de Hito',
-      motivation_25: '¡Gran comienzo! Has completado un cuarto de tu desafío. ¡Sigue así!',
-      motivation_50: '¡A mitad de camino! Estás mostrando verdadera dedicación. ¡La meta está a la vista!',
-      motivation_75: '¡Casi lo logras! Solo un poco más de esfuerzo y completarás todo el desafío!',
-      accessibility: '{{milestone}} por ciento de hito alcanzado para {{title}}',
-    },
 
     // Warm-Up Challenge (for users with < 14 days of activity)
     warmUpPrefix: 'Calentamiento',
@@ -1664,15 +1655,6 @@ const es: Partial<TranslationKeys> = {
       descriptionSuffix: '⚠️ Este es un desafío simplificado debido a problemas de generación.',
     },
 
-    // Star rarity labels
-    rarity: {
-      common: 'Común',
-      rare: 'Raro',
-      epic: 'Épico',
-      legendary: 'Legendario',
-      master: 'Maestro',
-      unknown: 'Desconocido',
-    },
 
     // Star level names
     starLevels: {
@@ -1683,122 +1665,8 @@ const es: Partial<TranslationKeys> = {
       master: 'Maestro',
     },
 
-    // Star level change modal
-    starChange: {
-      promotionTitle: '¡Nivel de Estrella Subió!',
-      demotionTitle: 'Nivel de Estrella Cambiado',
-      promotionMotivation: '¡Tu dedicación dio sus frutos! Estrellas más altas significan desafíos más difíciles y mayores recompensas el próximo mes.',
-      demotionMotivation: '¡No te preocupes! El próximo mes es un nuevo comienzo. Enfócate en la constancia y volverás a subir.',
-      buttonPromotion: '¡Genial!',
-      buttonDemotion: '¡Vamos!',
-      reason: {
-        doubleFail: 'Dos desafíos consecutivos por debajo del 70% de completitud.',
-        warmupPenalty: 'Tres desafíos de calentamiento consecutivos activaron un ajuste de estrellas.',
-        default: 'Tu nivel de estrellas se ha ajustado según tu rendimiento reciente.',
-      },
-      accessibility: {
-        promotion: 'Nivel de estrellas aumentado a {{stars}} estrellas, rango {{level}}, en la categoría {{category}}',
-        demotion: 'Nivel de estrellas disminuido a {{stars}} estrellas, rango {{level}}, en la categoría {{category}}',
-      },
-    },
 
-    // Completion Modal
-    completionModal: {
-      subtitle: 'Desafío Mensual',
-      finalResults: 'Resultados Finales',
 
-      // Completion titles
-      titles: {
-        perfect: '¡Finalización Perfecta!',
-        outstanding: '¡Logro Sobresaliente!',
-        great: '¡Gran Progreso!',
-        completed: '¡Desafío Completado!',
-        progress: '¡Progreso del Mes!',
-      },
-
-      // Completion messages
-      messages: {
-        perfect: '¡Increíble! Has logrado una finalización perfecta en este desafío {{rarity}} de {{category}}. ¡Tu dedicación es verdaderamente inspiradora!',
-        outstanding: '¡Trabajo increíble! Casi has dominado este desafío {{rarity}} de {{category}} con una consistencia sobresaliente.',
-        great: '¡Excelente progreso! Has mostrado gran compromiso con este desafío {{rarity}} de {{category}} este mes.',
-        completed: '¡Bien hecho! Has completado exitosamente este desafío {{rarity}} de {{category}} y ganado tus recompensas.',
-        progress: '¡Buen esfuerzo! Has hecho un progreso significativo en este desafío {{rarity}} de {{category}} este mes.',
-      },
-
-      progressStats: {
-        requirements: 'Requisitos',
-        activeDays: 'Días Activos',
-        milestones: 'Hitos',
-      },
-
-      // Rewards
-      rewards: {
-        title: 'Recompensas de XP Ganadas',
-        baseXP: 'XP Base del Desafío',
-        streakBonus: 'Bonificación de Racha Mensual 🔥',
-        totalEarned: 'Total de XP Ganado',
-      },
-
-      // Star progression
-      starProgression: {
-        title: '¡Progresión de Nivel de Estrellas! 🌟',
-        previous: 'Anterior',
-        newLevel: 'Nuevo Nivel',
-        description: '¡Tu próximo desafío mensual será más difícil con mayores recompensas de XP!',
-      },
-
-      // Streak
-      streak: {
-        title: 'Racha Mensual 🔥',
-        month_one: 'Mes',
-        month_other: 'Meses',
-        description: '¡Mantén el impulso! Cada mes consecutivo aumenta tus bonificaciones de racha.',
-      },
-
-      // Next month
-      nextMonth: {
-        title: '¿Listo para el Próximo Mes?',
-        description: 'Tu próximo desafío se generará automáticamente el día 1.',
-        descriptionWithLevel: 'Tu próximo desafío se generará automáticamente el día 1. ¡Con tu nuevo nivel de estrellas, espera un desafío mayor y mejores recompensas!',
-        continue: 'Continuar',
-      },
-    },
-
-    // Failure Modal
-    failureModal: {
-      title: 'Desafío finalizado',
-      subtitle: 'Desafío Mensual',
-
-      messages: {
-        partial: 'Alcanzaste el {{percentage}}% en este desafío de {{category}}. ¡Casi lo logras — sigue adelante el próximo mes!',
-        failure: 'Alcanzaste el {{percentage}}% en este desafío de {{category}}. ¡No te rindas — cada mes es un nuevo comienzo!',
-      },
-
-      progressStats: {
-        completion: 'Completado',
-        requirements: 'Requisitos cumplidos',
-        activeDays: 'Días activos',
-      },
-
-      starImpact: {
-        title: 'Impacto en estrellas',
-        noChange: 'Tu nivel de estrellas se mantiene en {{stars}}★. Sin penalización por completado parcial.',
-        warning: 'Primer desafío incompleto. Un fallo más reducirá tu nivel de estrellas.',
-        demotion: 'Tu nivel de estrellas bajó de {{oldStars}}★ a {{newStars}}★ por desafíos incompletos consecutivos.',
-      },
-
-      streakReset: {
-        title: 'Racha reiniciada',
-        description: '¡Tu racha de {{previousStreak}} meses se ha reiniciado. Empieza a construir una nueva!',
-      },
-
-      motivation: {
-        title: 'El próximo mes te espera',
-        message: '¡Un nuevo desafío te espera. Usa lo que aprendiste este mes para volver más fuerte!',
-      },
-
-      button: 'Continuar',
-    },
 
     // Detail Modal
 

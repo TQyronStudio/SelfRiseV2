@@ -1651,15 +1651,6 @@ const en: TranslationKeys = {
 
     // Labels
 
-    // Milestone celebration modal
-    milestone: {
-      title: '{{milestone}}% Milestone Reached!',
-      xpBonus: 'Milestone Bonus',
-      motivation_25: 'Great start! You\'ve completed a quarter of your challenge. Keep building momentum!',
-      motivation_50: 'Halfway there! You\'re showing real dedication. The finish line is in sight!',
-      motivation_75: 'Almost there! Just a little more effort and you\'ll complete the entire challenge!',
-      accessibility: '{{milestone}} percent milestone reached for {{title}}',
-    },
 
     // Warm-Up Challenge (for users with < 14 days of activity)
     warmUpPrefix: 'Warm-Up',
@@ -1688,15 +1679,6 @@ const en: TranslationKeys = {
       descriptionSuffix: '⚠️ This is a simplified challenge due to generation issues.',
     },
 
-    // Star rarity
-    rarity: {
-      common: 'Common',
-      rare: 'Rare',
-      epic: 'Epic',
-      legendary: 'Legendary',
-      master: 'Master',
-      unknown: 'Unknown',
-    },
 
     // Star level names
     starLevels: {
@@ -1707,116 +1689,8 @@ const en: TranslationKeys = {
       master: 'Master',
     },
 
-    // Star level change modal
-    starChange: {
-      promotionTitle: 'Star Level Up!',
-      demotionTitle: 'Star Level Changed',
-      promotionMotivation: 'Your dedication paid off! Higher stars mean tougher challenges and bigger rewards next month.',
-      demotionMotivation: 'Don\'t worry! Next month is a fresh start. Focus on consistency and you\'ll climb back up.',
-      buttonPromotion: 'Awesome!',
-      buttonDemotion: 'Let\'s go!',
-      reason: {
-        doubleFail: 'Two consecutive challenges below 70% completion.',
-        warmupPenalty: 'Three consecutive warm-up challenges triggered a star adjustment.',
-        default: 'Your star level has been adjusted based on recent performance.',
-      },
-      accessibility: {
-        promotion: 'Star level increased to {{stars}} stars, {{level}} rank, in {{category}} category',
-        demotion: 'Star level decreased to {{stars}} stars, {{level}} rank, in {{category}} category',
-      },
-    },
 
-    // Completion modal
-    completionModal: {
-      subtitle: 'Monthly Challenge',
-      finalResults: 'Final Results',
 
-      titles: {
-        perfect: 'Perfect Completion!',
-        outstanding: 'Outstanding Achievement!',
-        great: 'Great Progress!',
-        completed: 'Challenge Completed!',
-        progress: 'Month Progress!',
-      },
-
-      messages: {
-        perfect: 'Incredible! You\'ve achieved perfect completion on this {{rarity}} {{category}} challenge. Your dedication is truly inspiring!',
-        outstanding: 'Amazing work! You\'ve nearly mastered this {{rarity}} {{category}} challenge with outstanding consistency.',
-        great: 'Excellent progress! You\'ve shown great commitment to this {{rarity}} {{category}} challenge this month.',
-        completed: 'Well done! You\'ve successfully completed this {{rarity}} {{category}} challenge and earned your rewards.',
-        progress: 'Good effort! You\'ve made meaningful progress on this {{rarity}} {{category}} challenge this month.',
-      },
-
-      progressStats: {
-        requirements: 'Requirements',
-        activeDays: 'Active Days',
-        milestones: 'Milestones',
-      },
-
-      rewards: {
-        title: 'XP Rewards Earned',
-        baseXP: 'Base Challenge XP',
-        streakBonus: 'Monthly Streak Bonus 🔥',
-        totalEarned: 'Total XP Earned',
-      },
-
-      starProgression: {
-        title: 'Star Level Progression! 🌟',
-        previous: 'Previous',
-        newLevel: 'New Level',
-        description: 'Your next monthly challenge will be more challenging with higher XP rewards!',
-      },
-
-      streak: {
-        title: 'Monthly Streak 🔥',
-        month_one: 'Month',
-        month_other: 'Months',
-        description: 'Keep up the momentum! Each consecutive month increases your streak bonuses.',
-      },
-
-      nextMonth: {
-        title: 'Ready for Next Month?',
-        description: 'Your next challenge will be generated automatically on the 1st.',
-        descriptionWithLevel: 'Your next challenge will be generated automatically on the 1st. With your new star level, expect a greater challenge and bigger rewards!',
-        continue: 'Continue',
-      },
-    },
-
-    // Failure modal (month ended without completion)
-    failureModal: {
-      title: 'Challenge Ended',
-      subtitle: 'Monthly Challenge',
-
-      messages: {
-        partial: 'You reached {{percentage}}% on this {{category}} challenge. Almost there — keep pushing next month!',
-        failure: 'You reached {{percentage}}% on this {{category}} challenge. Don\'t give up — every month is a fresh start!',
-      },
-
-      progressStats: {
-        completion: 'Completion',
-        requirements: 'Requirements Met',
-        activeDays: 'Active Days',
-      },
-
-      starImpact: {
-        title: 'Star Impact',
-        noChange: 'Your star level stays at {{stars}}★. No penalty for partial completion.',
-        warning: 'First incomplete challenge. One more failure will reduce your star level.',
-        demotion: 'Your star level dropped from {{oldStars}}★ to {{newStars}}★ due to consecutive incomplete challenges.',
-      },
-
-      streakReset: {
-        title: 'Streak Reset',
-        description: 'Your {{previousStreak}}-month streak has been reset. Start building a new one!',
-      },
-
-      motivation: {
-        title: 'Next Month Awaits',
-        message: 'A new challenge is ready for you. Use what you learned this month to come back stronger!',
-      },
-
-      button: 'Continue',
-    },
 
     // Detail modal
 

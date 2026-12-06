@@ -1627,15 +1627,6 @@ const de: Partial<TranslationKeys> = {
 
     // Labels
 
-    // Milestone celebration modal
-    milestone: {
-      title: '{{milestone}}% Meilenstein erreicht!',
-      xpBonus: 'Meilenstein-Bonus',
-      motivation_25: 'Toller Start! Du hast ein Viertel deiner Herausforderung geschafft. Bleib am Ball!',
-      motivation_50: 'Halbzeit! Du zeigst echtes Engagement. Das Ziel ist in Sicht!',
-      motivation_75: 'Fast geschafft! Nur noch ein kleines Stück und du hast die gesamte Herausforderung gemeistert!',
-      accessibility: '{{milestone}} Prozent Meilenstein erreicht für {{title}}',
-    },
 
     // Warm-Up Challenge (for users with < 14 days of activity)
     warmUpPrefix: 'Aufwärm-Challenge',
@@ -1664,15 +1655,6 @@ const de: Partial<TranslationKeys> = {
       descriptionSuffix: '⚠️ Dies ist eine vereinfachte Herausforderung aufgrund von Generierungsproblemen.',
     },
 
-    // Star rarity labels
-    rarity: {
-      common: 'Gewöhnlich',
-      rare: 'Selten',
-      epic: 'Episch',
-      legendary: 'Legendär',
-      master: 'Meister',
-      unknown: 'Unbekannt',
-    },
 
     // Star level names
     starLevels: {
@@ -1683,122 +1665,8 @@ const de: Partial<TranslationKeys> = {
       master: 'Meister',
     },
 
-    // Star level change modal
-    starChange: {
-      promotionTitle: 'Sternstufe gestiegen!',
-      demotionTitle: 'Sternstufe geändert',
-      promotionMotivation: 'Dein Einsatz hat sich gelohnt! Höhere Sterne bedeuten härtere Herausforderungen und größere Belohnungen nächsten Monat.',
-      demotionMotivation: 'Keine Sorge! Nächster Monat ist ein Neuanfang. Konzentriere dich auf Beständigkeit und du steigst wieder auf.',
-      buttonPromotion: 'Super!',
-      buttonDemotion: 'Los geht\'s!',
-      reason: {
-        doubleFail: 'Zwei aufeinanderfolgende Herausforderungen unter 70% Abschluss.',
-        warmupPenalty: 'Drei aufeinanderfolgende Aufwärm-Herausforderungen haben eine Sternanpassung ausgelöst.',
-        default: 'Deine Sternstufe wurde basierend auf deiner letzten Leistung angepasst.',
-      },
-      accessibility: {
-        promotion: 'Sternstufe auf {{stars}} Sterne erhöht, Rang {{level}}, in der Kategorie {{category}}',
-        demotion: 'Sternstufe auf {{stars}} Sterne gesunken, Rang {{level}}, in der Kategorie {{category}}',
-      },
-    },
 
-    // Completion Modal
-    completionModal: {
-      subtitle: 'Monatsherausforderung',
-      finalResults: 'Endergebnisse',
 
-      // Completion titles
-      titles: {
-        perfect: 'Perfekte Vollendung!',
-        outstanding: 'Herausragende Leistung!',
-        great: 'Toller Fortschritt!',
-        completed: 'Herausforderung abgeschlossen!',
-        progress: 'Monatsfortschritt!',
-      },
-
-      // Completion messages
-      messages: {
-        perfect: 'Unglaublich! Du hast eine perfekte Vollendung bei dieser {{rarity}} {{category}} Herausforderung erreicht. Deine Hingabe ist wirklich inspirierend!',
-        outstanding: 'Großartige Arbeit! Du hast diese {{rarity}} {{category}} Herausforderung mit herausragender Beständigkeit fast gemeistert.',
-        great: 'Ausgezeichneter Fortschritt! Du hast großes Engagement für diese {{rarity}} {{category}} Herausforderung diesen Monat gezeigt.',
-        completed: 'Gut gemacht! Du hast diese {{rarity}} {{category}} Herausforderung erfolgreich abgeschlossen und deine Belohnungen verdient.',
-        progress: 'Gute Leistung! Du hast bedeutsamen Fortschritt bei dieser {{rarity}} {{category}} Herausforderung diesen Monat gemacht.',
-      },
-
-      progressStats: {
-        requirements: 'Anforderungen',
-        activeDays: 'Aktive Tage',
-        milestones: 'Meilensteine',
-      },
-
-      // Rewards
-      rewards: {
-        title: 'Verdiente EP-Belohnungen',
-        baseXP: 'Basis-Herausforderungs-EP',
-        streakBonus: 'Monatlicher Serien-Bonus 🔥',
-        totalEarned: 'Gesamt verdiente EP',
-      },
-
-      // Star progression
-      starProgression: {
-        title: 'Stern-Stufenfortschritt! 🌟',
-        previous: 'Vorherige',
-        newLevel: 'Neue Stufe',
-        description: 'Deine nächste Monatsherausforderung wird anspruchsvoller mit höheren EP-Belohnungen sein!',
-      },
-
-      // Streak
-      streak: {
-        title: 'Monatliche Serie 🔥',
-        month_one: 'Monat',
-        month_other: 'Monate',
-        description: 'Mach weiter so! Jeder aufeinanderfolgende Monat erhöht deine Serien-Boni.',
-      },
-
-      // Next month
-      nextMonth: {
-        title: 'Bereit für nächsten Monat?',
-        description: 'Deine nächste Herausforderung wird automatisch am 1. generiert.',
-        descriptionWithLevel: 'Deine nächste Herausforderung wird automatisch am 1. generiert. Mit deiner neuen Sternstufe erwarte eine größere Herausforderung und höhere Belohnungen!',
-        continue: 'Weiter',
-      },
-    },
-
-    // Failure Modal
-    failureModal: {
-      title: 'Herausforderung beendet',
-      subtitle: 'Monatliche Herausforderung',
-
-      messages: {
-        partial: 'Du hast {{percentage}}% bei dieser {{category}}-Herausforderung erreicht. Fast geschafft — gib nächsten Monat alles!',
-        failure: 'Du hast {{percentage}}% bei dieser {{category}}-Herausforderung erreicht. Gib nicht auf — jeder Monat ist ein neuer Anfang!',
-      },
-
-      progressStats: {
-        completion: 'Abschluss',
-        requirements: 'Erfüllte Anforderungen',
-        activeDays: 'Aktive Tage',
-      },
-
-      starImpact: {
-        title: 'Stern-Auswirkung',
-        noChange: 'Dein Stern-Level bleibt bei {{stars}}★. Keine Strafe für teilweisen Abschluss.',
-        warning: 'Erste unvollständige Herausforderung. Ein weiteres Scheitern senkt dein Stern-Level.',
-        demotion: 'Dein Stern-Level ist von {{oldStars}}★ auf {{newStars}}★ gesunken wegen aufeinanderfolgender unvollständiger Herausforderungen.',
-      },
-
-      streakReset: {
-        title: 'Serie zurückgesetzt',
-        description: 'Deine {{previousStreak}}-Monats-Serie wurde zurückgesetzt. Starte eine neue!',
-      },
-
-      motivation: {
-        title: 'Nächster Monat wartet',
-        message: 'Eine neue Herausforderung wartet auf dich. Nutze was du diesen Monat gelernt hast und komm stärker zurück!',
-      },
-
-      button: 'Weiter',
-    },
 
     // Detail Modal
 

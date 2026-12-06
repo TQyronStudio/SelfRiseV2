@@ -1344,16 +1344,6 @@ export interface TranslationKeys {
 
     // Labels
 
-    // Milestone celebration modal
-    milestone: {
-      title: string;
-      xpBonus: string;
-      motivation_25: string;
-      motivation_50: string;
-      motivation_75: string;
-      accessibility: string;
-    };
-
     // Warm-Up Challenge
     warmUpPrefix: string;
 
@@ -1381,16 +1371,6 @@ export interface TranslationKeys {
       descriptionSuffix: string;
     };
 
-    // Star rarity labels
-    rarity: {
-      common: string;
-      rare: string;
-      epic: string;
-      legendary: string;
-      master: string;
-      unknown: string;
-    };
-
     // Star level names
     starLevels: {
       novice: string;
@@ -1398,117 +1378,6 @@ export interface TranslationKeys {
       challenger: string;
       expert: string;
       master: string;
-    };
-
-    // Star level change modal
-    starChange: {
-      promotionTitle: string;
-      demotionTitle: string;
-      promotionMotivation: string;
-      demotionMotivation: string;
-      buttonPromotion: string;
-      buttonDemotion: string;
-      reason: {
-        doubleFail: string;
-        warmupPenalty: string;
-        default: string;
-      };
-      accessibility: {
-        promotion: string;
-        demotion: string;
-      };
-    };
-
-    // Completion Modal
-    completionModal: {
-      subtitle: string;
-      finalResults: string;
-
-      titles: {
-        perfect: string;
-        outstanding: string;
-        great: string;
-        completed: string;
-        progress: string;
-      };
-
-      messages: {
-        perfect: string;
-        outstanding: string;
-        great: string;
-        completed: string;
-        progress: string;
-      };
-
-      progressStats: {
-        requirements: string;
-        activeDays: string;
-        milestones: string;
-      };
-
-      rewards: {
-        title: string;
-        baseXP: string;
-        streakBonus: string;
-        totalEarned: string;
-      };
-
-      starProgression: {
-        title: string;
-        previous: string;
-        newLevel: string;
-        description: string;
-      };
-
-      streak: {
-        title: string;
-        month_one: string;
-        month_other: string;
-        description: string;
-      };
-
-      nextMonth: {
-        title: string;
-        description: string;
-        descriptionWithLevel: string;
-        continue: string;
-      };
-    };
-
-    // Failure Modal (month ended without completion)
-    failureModal: {
-      title: string;
-      subtitle: string;
-
-      messages: {
-        partial: string;    // 70-99%
-        failure: string;    // <70%
-      };
-
-      progressStats: {
-        completion: string;
-        requirements: string;
-        activeDays: string;
-      };
-
-      starImpact: {
-        title: string;
-        noChange: string;
-        warning: string;
-        demotion: string;
-      };
-
-      streakReset: {
-        title: string;
-        description: string;
-      };
-
-      motivation: {
-        title: string;
-        message: string;
-      };
-
-      button: string;
     };
 
     // Detail Modal
