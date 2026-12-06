@@ -1707,6 +1707,7 @@ const de: Partial<TranslationKeys> = {
   // Settings screen - Language section (PRIORITY 1)
   settings: {
     title: 'Menü',
+    subline: 'Mach sie zu deiner App.',
 
     // Appearance
     appearance: 'Aussehen',
@@ -1731,27 +1732,26 @@ const de: Partial<TranslationKeys> = {
     // Feedback (haptics, sound, etc.)
     feedback: 'Feedback',
     hapticFeedback: 'Haptisches Feedback',
-    hapticFeedbackDescription: 'Vibration beim Antippen von Gewohnheiten, Abschluss von Herausforderungen und anderen Interaktionen',
+    hapticFeedbackDescription: 'Vibration beim Antippen von Routinen, beim Abschluss von Herausforderungen und bei anderen Interaktionen',
+    sounds: 'Töne',
+    soundsDescription: 'Ein leiser Ton bei den großen Momenten: Trophäen, neue Kapitel, eine geschaffte Herausforderung. Der Lautlos-Modus hat immer Vorrang.',
 
     // Notifications
     notifications: 'Mitteilungen',
     morningNotification: 'Morgens',
     eveningNotification: 'Abends',
-    notificationSettings: {
-      errors: {
-        loadFailed: 'Benachrichtigungseinstellungen konnten nicht geladen werden',
-        permissionsTitle: 'Berechtigungen erforderlich',
-        permissionsMessage: 'Benachrichtigungsberechtigungen werden benötigt, um dir Erinnerungen zu senden. Du kannst sie in den Systemeinstellungen aktivieren.',
-        permissionsFailed: 'Benachrichtigungsberechtigungen konnten nicht angefordert werden',
-        settingsFailed: 'Systemeinstellungen konnten nicht geöffnet werden',
-        afternoonUpdateFailed: 'Nachmittagserinnerung konnte nicht aktualisiert werden',
-        eveningUpdateFailed: 'Abenderinnerung konnte nicht aktualisiert werden',
-        afternoonTimeFailed: 'Zeit der Nachmittagserinnerung konnte nicht aktualisiert werden',
-        eveningTimeFailed: 'Zeit der Abenderinnerung konnte nicht aktualisiert werden',
-      },
-      buttons: {
-        openSettings: 'Einstellungen öffnen',
-      },
+    reminders: {
+      changeTime: 'Uhrzeit ändern',
+      loadFailed: 'Die Erinnerungseinstellungen wurden nicht geladen.',
+      permissionTitle: 'Erinnerungen in den Einstellungen erlauben',
+      permissionMessage: 'Dein Handy blockiert Mitteilungen von SelfRise, deshalb erreichen dich keine Erinnerungen. Du kannst sie in den Einstellungen deines Handys erlauben.',
+      openSettings: 'Einstellungen öffnen',
+      notNow: 'Jetzt nicht',
+      askFailed: 'Die Erlaubnis für Mitteilungen konnte nicht angefragt werden. Deine Erinnerungen bleiben, wie sie waren.',
+      openSettingsFailed: 'Die Einstellungen deines Handys haben sich nicht geöffnet. Du findest SelfRise dort unter Mitteilungen.',
+      afternoonFailed: 'Die Nachmittagserinnerung wurde nicht geändert. Sie bleibt, wie sie war.',
+      eveningFailed: 'Die Abenderinnerung wurde nicht geändert. Sie bleibt, wie sie war.',
+      timeFailed: 'Die Uhrzeit wurde nicht gespeichert. Die Erinnerung bleibt bei {{time}}.',
     },
 
     // Analytics
@@ -1784,6 +1784,7 @@ const de: Partial<TranslationKeys> = {
     howItWorksDescription: 'Die Dinge, die man nicht auf den ersten Blick sieht',
     tutorialResetConfirmTitle: 'Tutorial neustarten?',
     tutorialResetConfirmMessage: 'Dies startet das Tutorial von Anfang an neu. Diese Aktion kann nicht rückgängig gemacht werden.',
+    tutorialResetFailed: 'Das Tutorial wurde nicht neu gestartet. Deine Routinen und Einträge sind unberührt.',
 
     // Common
     cancel: 'Abbrechen',
@@ -3700,7 +3701,7 @@ const de: Partial<TranslationKeys> = {
       allow: 'Ja, erinnere mich',
       later: 'Jetzt nicht',
     },
-    disabled: 'Deaktiviert',
+    disabled: 'Mitteilungen deaktiviert',
     enableTap: 'Tippen zum Aktivieren',
     enablePrompt: 'Aktiviere Mitteilungen, um Erinnerungen zu erhalten.',
     settingsTap: 'Einstellungen öffnen',

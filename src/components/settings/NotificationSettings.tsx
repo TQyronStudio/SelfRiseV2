@@ -1,465 +1,479 @@
 /**
- * Notification Settings Component
+ * The reminders section of Settings (migration E20a, from the Design Lab's
+ * SettingsConcept): the "notifications disabled" banner, then the afternoon and
+ * the evening reminder — a switch, and the time under it while it is on.
  *
- * UI for managing notification preferences:
- * - Permission status and system settings link
- * - Afternoon reminder toggle and time picker
- * - Evening reminder toggle and time picker
+ * - A change shows at once; it is stored and scheduled by `applyReminderChange`.
+ *   When that fails, the switch / time springs back and a ProblemNote says what
+ *   did not happen, with "Try again" (plan 7.9 — no system alerts).
+ * - Turning a reminder on without permission asks for it; granted, the reminder
+ *   turns on right away. Refused (or never askable again), a ConfirmSheet offers
+ *   the phone's settings: "Open Settings" / "Not now".
+ * - Time: a sheet with the native spinner on iOS (stored when the sheet closes,
+ *   if it changed); Android's own time dialog.
+ * - The permission state refreshes when the app comes back (from the phone's
+ *   settings, for example).
  */
-
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Switch,
-  Platform,
-  ActivityIndicator,
-  Alert,
-  AppState,
-  AppStateStatus,
-} from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Fonts, Layout } from '../../constants';
-import { useTheme } from '../../contexts/ThemeContext';
-import { useI18n } from '../../hooks/useI18n';
+import { useDesign } from '@/src/contexts/ThemeContext';
+import { useI18n } from '@/src/hooks/useI18n';
+import { fonts, radius, space } from '@/src/design/tokens';
 import {
-  notificationService,
-  notificationScheduler,
-  progressAnalyzer,
-} from '../../services/notifications';
-import { NotificationPermissionStatus, NotificationSettings as NotificationSettingsType } from '../../types/notification';
+  AppText,
+  BottomSheet,
+  ConfirmSheet,
+  IconBadge,
+  PressableScale,
+  Surface,
+  useProblemNote,
+} from '@/src/components/ui';
+import { notificationScheduler, notificationService, progressAnalyzer } from '@/src/services/notifications';
+import {
+  applyReminderChange,
+  ReminderChange,
+  ReminderIO,
+  ReminderKind,
+  reminderOf,
+  withReminder,
+} from '@/src/services/notifications/reminderChange';
+import {
+  NotificationPermissionStatus,
+  NotificationSettings as NotificationSettingsType,
+} from '@/src/types/notification';
+import { Group, IoniconName, Row, ROW_INDENT, RowDivider, SettingsSwitch } from './settingsParts';
 
-export const NotificationSettings: React.FC = () => {
-  const { colors } = useTheme();
+const io: ReminderIO = {
+  save: updates => notificationScheduler.updateSettings(updates),
+  schedule: async (kind, enabled, time) => {
+    if (kind === 'afternoon') {
+      await notificationScheduler.scheduleAfternoonReminder(enabled, time);
+      return;
+    }
+    // The evening reminder picks its message from today's progress.
+    const progress = enabled ? await progressAnalyzer.analyzeDailyProgress() : undefined;
+    await notificationScheduler.scheduleEveningReminder(enabled, time, progress);
+  },
+};
+
+type Load = 'loading' | 'error' | 'ready';
+
+export function NotificationSettings({ bottomInset }: { bottomInset: number }) {
   const { t } = useI18n();
-  // State
-  const [loading, setLoading] = useState(true);
-  const [permissionStatus, setPermissionStatus] = useState<NotificationPermissionStatus | null>(null);
+  const { c, mode } = useDesign();
+  const { showProblem } = useProblemNote();
+  const [load, setLoad] = useState<Load>('loading');
   const [settings, setSettings] = useState<NotificationSettingsType | null>(null);
-  const [showAfternoonPicker, setShowAfternoonPicker] = useState(false);
-  const [showEveningPicker, setShowEveningPicker] = useState(false);
+  const [permission, setPermission] = useState<NotificationPermissionStatus | null>(null);
+  const [working, setWorking] = useState<ReminderKind | null>(null);
+  const [picking, setPicking] = useState<ReminderKind | null>(null);
+  const [askSettings, setAskSettings] = useState(false);
+  // The newest settings for handlers that run after an await.
+  const latest = useRef<NotificationSettingsType | null>(null);
+  latest.current = settings;
+  const alive = useRef(true);
+  useEffect(
+    () => () => {
+      alive.current = false;
+    },
+    []
+  );
 
-  // Load initial data
-  useEffect(() => {
-    loadData();
-
-    // Refresh permission status when app becomes active (user returns from system settings)
-    const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
-      if (nextAppState === 'active') {
-        refreshPermissionStatus();
-      }
-    });
-
-    return () => {
-      subscription.remove();
-    };
-  }, []);
-
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
+    setLoad('loading');
     try {
-      setLoading(true);
-
-      // Initialize notification service
       await notificationService.initialize();
-
-      // Get permission status and settings
-      const [permissions, currentSettings] = await Promise.all([
+      const [permissions, stored] = await Promise.all([
         notificationService.getPermissionStatus(),
         notificationScheduler.getSettings(),
       ]);
-
-      setPermissionStatus(permissions);
-      setSettings(currentSettings);
+      if (!alive.current) return;
+      setPermission(permissions);
+      setSettings(stored);
+      setLoad('ready');
     } catch (error) {
-      console.error('[NotificationSettings] Failed to load data:', error);
-      Alert.alert(t('common.error'), t('settings.notificationSettings.errors.loadFailed'));
-    } finally {
-      setLoading(false);
+      console.error('[NotificationSettings] Failed to load:', error);
+      if (!alive.current) return;
+      setLoad('error');
+      showProblem({ message: t('settings.reminders.loadFailed'), retry: () => void loadData() });
     }
-  };
+  }, [showProblem, t]);
 
-  // ========================================
-  // PERMISSION HANDLERS
-  // ========================================
-
-  const refreshPermissionStatus = async () => {
+  const refreshPermission = useCallback(async () => {
     try {
       const permissions = await notificationService.getPermissionStatus();
-      setPermissionStatus(permissions);
-      console.log('[NotificationSettings] Permission status refreshed:', permissions);
+      if (alive.current) setPermission(permissions);
     } catch (error) {
-      console.error('[NotificationSettings] Failed to refresh permission status:', error);
+      console.error('[NotificationSettings] Failed to refresh the permission:', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') void refreshPermission();
+    });
+    return () => sub.remove();
+  }, [loadData, refreshPermission]);
+
+  // --- Changes -----------------------------------------------------------------
+
+  const failureMessage = (kind: ReminderKind, change: ReminderChange, before: NotificationSettingsType) => {
+    if (change.time !== undefined) {
+      return t('settings.reminders.timeFailed', { time: reminderOf(before, kind).time });
+    }
+    return kind === 'afternoon' ? t('settings.reminders.afternoonFailed') : t('settings.reminders.eveningFailed');
+  };
+
+  const applyChange = async (kind: ReminderKind, change: ReminderChange) => {
+    const before = latest.current;
+    if (!before) return;
+    setWorking(kind);
+    setSettings(cur => (cur ? withReminder(cur, kind, change) : cur)); // shows at once
+    const result = await applyReminderChange(before, kind, change, io);
+    if (!alive.current) return;
+    // Only this reminder's fields: the other one may be changing meanwhile.
+    setSettings(cur => (cur ? withReminder(cur, kind, reminderOf(result.settings, kind)) : cur));
+    setWorking(null);
+    if (!result.ok) {
+      console.error('[NotificationSettings] Reminder change failed:', result.error);
+      showProblem({ message: failureMessage(kind, change, before), retry: () => void applyChange(kind, change) });
     }
   };
 
-  const handleRequestPermissions = async () => {
+  /** Asks for permission; false = not granted (the settings sheet is offered). */
+  const ensurePermission = async (retry: () => void): Promise<boolean> => {
+    if (permission?.granted) return true;
+    if (permission && !permission.canAskAgain) {
+      setAskSettings(true); // the system will not ask again — only the settings can
+      return false;
+    }
     try {
-      const permissions = await notificationService.requestPermissions();
-      setPermissionStatus(permissions);
-
-      if (!permissions.granted) {
-        Alert.alert(
-          t('settings.notificationSettings.errors.permissionsTitle'),
-          t('settings.notificationSettings.errors.permissionsMessage'),
-          [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('settings.notificationSettings.buttons.openSettings'), onPress: handleOpenSystemSettings },
-          ]
-        );
-      }
+      const next = await notificationService.requestPermissions();
+      if (!alive.current) return false;
+      setPermission(next);
+      if (!next.granted) setAskSettings(true);
+      return next.granted;
     } catch (error) {
-      console.error('[NotificationSettings] Failed to request permissions:', error);
-      Alert.alert(t('common.error'), t('settings.notificationSettings.errors.permissionsFailed'));
+      console.error('[NotificationSettings] Failed to ask for the permission:', error);
+      showProblem({ message: t('settings.reminders.askFailed'), retry });
+      return false;
     }
   };
 
-  const handleOpenSystemSettings = async () => {
+  const toggle = async (kind: ReminderKind, enabled: boolean) => {
+    if (enabled && !(await ensurePermission(() => void toggle(kind, true)))) return;
+    await applyChange(kind, { enabled });
+  };
+
+  const openSystemSettings = async () => {
     try {
       await notificationService.openSystemSettings();
     } catch (error) {
-      console.error('[NotificationSettings] Failed to open system settings:', error);
-      Alert.alert(t('common.error'), t('settings.notificationSettings.errors.settingsFailed'));
+      console.error('[NotificationSettings] Failed to open the settings:', error);
+      showProblem({ message: t('settings.reminders.openSettingsFailed') });
     }
   };
 
-  // ========================================
-  // TOGGLE HANDLERS
-  // ========================================
-
-  const handleAfternoonToggle = async (enabled: boolean) => {
-    if (!settings) return;
-
-    try {
-      // If enabling, check permissions first
-      if (enabled && !permissionStatus?.granted) {
-        await handleRequestPermissions();
-        return;
+  // The banner: ask (or send to the settings); granted, schedule what is on.
+  const fixPermission = async () => {
+    if (permission && !permission.canAskAgain) {
+      await openSystemSettings();
+      return;
+    }
+    if (!(await ensurePermission(() => void fixPermission()))) return;
+    const current = latest.current;
+    if (!current) return;
+    for (const kind of ['afternoon', 'evening'] as const) {
+      const reminder = reminderOf(current, kind);
+      if (reminder.enabled) {
+        io.schedule(kind, true, reminder.time).catch(error =>
+          console.error('[NotificationSettings] Failed to schedule after the permission:', error)
+        );
       }
-
-      // Update settings
-      const updatedSettings = await notificationScheduler.updateSettings({
-        afternoonReminderEnabled: enabled,
-      });
-
-      setSettings(updatedSettings);
-
-      // Reschedule notifications
-      await notificationScheduler.scheduleAfternoonReminder(
-        enabled,
-        updatedSettings.afternoonReminderTime
-      );
-    } catch (error) {
-      console.error('[NotificationSettings] Failed to toggle afternoon reminder:', error);
-      Alert.alert(t('common.error'), t('settings.notificationSettings.errors.afternoonUpdateFailed'));
     }
   };
 
-  const handleEveningToggle = async (enabled: boolean) => {
-    if (!settings) return;
-
-    try {
-      // If enabling, check permissions first
-      if (enabled && !permissionStatus?.granted) {
-        await handleRequestPermissions();
-        return;
-      }
-
-      // Update settings
-      const updatedSettings = await notificationScheduler.updateSettings({
-        eveningReminderEnabled: enabled,
-      });
-
-      setSettings(updatedSettings);
-
-      // Analyze progress and reschedule
-      const progress = await progressAnalyzer.analyzeDailyProgress();
-      await notificationScheduler.scheduleEveningReminder(
-        enabled,
-        updatedSettings.eveningReminderTime,
-        progress
-      );
-    } catch (error) {
-      console.error('[NotificationSettings] Failed to toggle evening reminder:', error);
-      Alert.alert(t('common.error'), t('settings.notificationSettings.errors.eveningUpdateFailed'));
-    }
+  const pickTime = (kind: ReminderKind, hour: number, minute: number) => {
+    const current = latest.current;
+    if (!current) return;
+    const time = notificationService.formatTime(hour, minute);
+    if (time !== reminderOf(current, kind).time) void applyChange(kind, { time });
   };
 
-  // ========================================
-  // TIME PICKER HANDLERS
-  // ========================================
+  // --- Render -------------------------------------------------------------------
 
-  const handleAfternoonTimeChange = async (event: any, selectedDate?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowAfternoonPicker(false);
-    }
-
-    if (!selectedDate || !settings) return;
-
-    try {
-      const hours = selectedDate.getHours();
-      const minutes = selectedDate.getMinutes();
-      const timeString = notificationService.formatTime(hours, minutes);
-
-      // Update settings
-      const updatedSettings = await notificationScheduler.updateSettings({
-        afternoonReminderTime: timeString,
-      });
-
-      setSettings(updatedSettings);
-
-      // Reschedule if enabled
-      if (updatedSettings.afternoonReminderEnabled) {
-        await notificationScheduler.scheduleAfternoonReminder(true, timeString);
-      }
-    } catch (error) {
-      console.error('[NotificationSettings] Failed to update afternoon time:', error);
-      Alert.alert(t('common.error'), t('settings.notificationSettings.errors.afternoonTimeFailed'));
-    }
-  };
-
-  const handleEveningTimeChange = async (event: any, selectedDate?: Date) => {
-    if (Platform.OS === 'android') {
-      setShowEveningPicker(false);
-    }
-
-    if (!selectedDate || !settings) return;
-
-    try {
-      const hours = selectedDate.getHours();
-      const minutes = selectedDate.getMinutes();
-      const timeString = notificationService.formatTime(hours, minutes);
-
-      // Update settings
-      const updatedSettings = await notificationScheduler.updateSettings({
-        eveningReminderTime: timeString,
-      });
-
-      setSettings(updatedSettings);
-
-      // Reschedule if enabled
-      if (updatedSettings.eveningReminderEnabled) {
-        const progress = await progressAnalyzer.analyzeDailyProgress();
-        await notificationScheduler.scheduleEveningReminder(true, timeString, progress);
-      }
-    } catch (error) {
-      console.error('[NotificationSettings] Failed to update evening time:', error);
-      Alert.alert(t('common.error'), t('settings.notificationSettings.errors.eveningTimeFailed'));
-    }
-  };
-
-  // ========================================
-  // TIME PICKER HELPERS
-  // ========================================
-
-  const parseTimeToDate = (timeString: string): Date => {
-    const { hour, minute } = notificationService.parseTime(timeString);
-    const date = new Date();
-    date.setHours(hour);
-    date.setMinutes(minute);
-    return date;
-  };
-
-  // ========================================
-  // RENDER
-  // ========================================
-
-  // Move styles inside component for theme support
-  const styles = StyleSheet.create({
-    container: {
-      gap: 12,
-    },
-    loadingContainer: {
-      paddingVertical: 32,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    permissionWarning: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.warning + '15',
-      padding: 16,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.warning + '30',
-    },
-    permissionWarningContent: {
-      flex: 1,
-      marginLeft: 12,
-    },
-    permissionWarningTitle: {
-      fontSize: 16,
-      fontFamily: Fonts.semibold,
-      color: colors.warning,
-      marginBottom: 2,
-    },
-    permissionWarningText: {
-      fontSize: 14,
-      fontFamily: Fonts.regular,
-      color: colors.text,
-    },
-    settingItem: {
-      backgroundColor: colors.cardBackgroundElevated,
-      padding: 16,
-      borderRadius: 12,
-    },
-    settingHeader: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-    },
-    settingHeaderLeft: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      flex: 1,
-    },
-    settingHeaderText: {
-      marginLeft: 12,
-      flex: 1,
-    },
-    settingTitle: {
-      fontSize: 16,
-      fontFamily: Fonts.semibold,
-      color: colors.text,
-      marginBottom: 2,
-    },
-    settingDescription: {
-      fontSize: 14,
-      fontFamily: Fonts.regular,
-      color: colors.textSecondary,
-    },
-    timeSelector: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: colors.backgroundSecondary,
-      padding: 12,
-      borderRadius: 8,
-      marginTop: 12,
-    },
-    timeText: {
-      flex: 1,
-      fontSize: 16,
-      fontFamily: Fonts.medium,
-      color: colors.text,
-      marginLeft: 8,
-    },
-  });
-
-  if (loading) {
+  if (load !== 'ready' || !settings) {
     return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
+      <Group>
+        {load === 'error' ? (
+          <Row
+            icon="refresh"
+            color={c.textMuted}
+            title={t('settings.reminders.loadFailed')}
+            description={t('common.tryAgain')}
+            onPress={() => void loadData()}
+          />
+        ) : (
+          // Quiet room for the two rows while they load (no jump, no spinner).
+          <View style={styles.loading} />
+        )}
+      </Group>
     );
   }
 
-  if (!settings) {
-    return null;
-  }
+  const blocked = permission !== null && !permission.granted;
+  const pickingReminder = picking ? reminderOf(settings, picking) : null;
+  const pickingTitle =
+    picking === 'afternoon' ? t('notifications.afternoonReminder') : t('notifications.eveningReminder');
 
   return (
-    <View style={styles.container}>
-      {/* Permission Status */}
-      {permissionStatus && !permissionStatus.granted && (
-        <TouchableOpacity
-          style={styles.permissionWarning}
-          onPress={permissionStatus.canAskAgain ? handleRequestPermissions : handleOpenSystemSettings}
+    <>
+      {blocked && (
+        <PressableScale
+          onPress={() => void fixPermission()}
+          pressScale={0.985}
+          accessibilityLabel={`${t('notifications.disabled')}, ${
+            permission.canAskAgain ? t('notifications.enablePrompt') : t('notifications.settingsPrompt')
+          }`}
+          style={styles.bannerPress}
         >
-          <Ionicons name="alert-circle" size={24} color={colors.warning} />
-          <View style={styles.permissionWarningContent}>
-            <Text style={styles.permissionWarningTitle}>{t('notifications.disabled')}</Text>
-            <Text style={styles.permissionWarningText}>
-              {permissionStatus.canAskAgain
-                ? t('notifications.enablePrompt')
-                : t('notifications.settingsPrompt')}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-        </TouchableOpacity>
+          <Surface style={styles.banner}>
+            <IconBadge icon="notifications-off-outline" color={c.danger} size={36} />
+            <View style={styles.bannerText}>
+              <AppText variant="bodyStrong">{t('notifications.disabled')}</AppText>
+              <AppText variant="caption" tone="muted">
+                {permission.canAskAgain ? t('notifications.enablePrompt') : t('notifications.settingsPrompt')}
+              </AppText>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+          </Surface>
+        </PressableScale>
       )}
 
-      {/* Afternoon Reminder */}
-      <View style={styles.settingItem}>
-        <View style={styles.settingHeader}>
-          <View style={styles.settingHeaderLeft}>
-            <Ionicons name="sunny" size={24} color={colors.primary} />
-            <View style={styles.settingHeaderText}>
-              <Text style={styles.settingTitle}>{t('notifications.afternoonReminder')}</Text>
-              <Text style={styles.settingDescription}>{t('notifications.afternoonDescription')}</Text>
-            </View>
-          </View>
-          <Switch
-            value={settings.afternoonReminderEnabled}
-            onValueChange={handleAfternoonToggle}
-            trackColor={{ false: colors.textSecondary, true: colors.primary }}
-            thumbColor={colors.white}
-          />
-        </View>
+      <Group>
+        <ReminderRow
+          icon="sunny-outline"
+          color={c.habit.orange}
+          title={t('notifications.afternoonReminder')}
+          description={t('notifications.afternoonDescription')}
+          enabled={settings.afternoonReminderEnabled}
+          time={settings.afternoonReminderTime}
+          disabled={working === 'afternoon'}
+          onToggle={on => void toggle('afternoon', on)}
+          onTime={() => setPicking('afternoon')}
+        />
+        <RowDivider />
+        <ReminderRow
+          icon="moon-outline"
+          color={c.habit.purple}
+          title={t('notifications.eveningReminder')}
+          description={t('notifications.eveningDescription')}
+          enabled={settings.eveningReminderEnabled}
+          time={settings.eveningReminderTime}
+          disabled={working === 'evening'}
+          onToggle={on => void toggle('evening', on)}
+          onTime={() => setPicking('evening')}
+        />
+      </Group>
 
-        {settings.afternoonReminderEnabled && (
-          <TouchableOpacity
-            style={styles.timeSelector}
-            onPress={() => setShowAfternoonPicker(true)}
-          >
-            <Ionicons name="time-outline" size={20} color={colors.textSecondary} />
-            <Text style={styles.timeText}>{settings.afternoonReminderTime}</Text>
-            <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Evening Reminder */}
-      <View style={styles.settingItem}>
-        <View style={styles.settingHeader}>
-          <View style={styles.settingHeaderLeft}>
-            <Ionicons name="moon" size={24} color={colors.primary} />
-            <View style={styles.settingHeaderText}>
-              <Text style={styles.settingTitle}>{t('notifications.eveningReminder')}</Text>
-              <Text style={styles.settingDescription}>{t('notifications.eveningDescription')}</Text>
-            </View>
-          </View>
-          <Switch
-            value={settings.eveningReminderEnabled}
-            onValueChange={handleEveningToggle}
-            trackColor={{ false: colors.textSecondary, true: colors.primary }}
-            thumbColor={colors.white}
-          />
-        </View>
-
-        {settings.eveningReminderEnabled && (
-          <TouchableOpacity
-            style={styles.timeSelector}
-            onPress={() => setShowEveningPicker(true)}
-          >
-            <Ionicons name="time-outline" size={20} color={colors.textSecondary} />
-            <Text style={styles.timeText}>{settings.eveningReminderTime}</Text>
-            <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Time Pickers */}
-      {showAfternoonPicker && (
+      {picking && pickingReminder && Platform.OS === 'ios' && (
+        <TimeSheet
+          title={pickingTitle}
+          time={pickingReminder.time}
+          mode={mode}
+          bottomInset={bottomInset}
+          onPicked={(hour, minute) => pickTime(picking, hour, minute)}
+          onClosed={() => setPicking(null)}
+        />
+      )}
+      {picking && pickingReminder && Platform.OS !== 'ios' && (
+        // On Android the picker is its own system dialog.
         <DateTimePicker
-          value={parseTimeToDate(settings.afternoonReminderTime)}
           mode="time"
-          is24Hour={true}
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onChange={handleAfternoonTimeChange}
+          is24Hour
+          value={timeToDate(pickingReminder.time)}
+          onChange={(event, date) => {
+            const kind = picking;
+            setPicking(null);
+            if (event.type === 'set' && date) pickTime(kind, date.getHours(), date.getMinutes());
+          }}
         />
       )}
 
-      {showEveningPicker && (
-        <DateTimePicker
-          value={parseTimeToDate(settings.eveningReminderTime)}
-          mode="time"
-          is24Hour={true}
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          onChange={handleEveningTimeChange}
+      {askSettings && (
+        <ConfirmSheet
+          tone="primary"
+          icon="notifications-outline"
+          title={t('settings.reminders.permissionTitle')}
+          message={t('settings.reminders.permissionMessage')}
+          confirm={t('settings.reminders.openSettings')}
+          cancel={t('settings.reminders.notNow')}
+          bottomInset={bottomInset}
+          onClosed={() => setAskSettings(false)}
+          onConfirm={() => void openSystemSettings()}
         />
+      )}
+    </>
+  );
+}
+
+function timeToDate(time: string): Date {
+  const { hour, minute } = notificationService.parseTime(time);
+  return new Date(2026, 0, 1, hour, minute);
+}
+
+function ReminderRow({
+  icon,
+  color,
+  title,
+  description,
+  enabled,
+  time,
+  disabled,
+  onToggle,
+  onTime,
+}: {
+  icon: IoniconName;
+  color: string;
+  title: string;
+  description: string;
+  enabled: boolean;
+  time: string;
+  disabled: boolean;
+  onToggle: (on: boolean) => void;
+  onTime: () => void;
+}) {
+  const { t } = useI18n();
+  const { c } = useDesign();
+  return (
+    <View>
+      <Row
+        icon={icon}
+        color={color}
+        title={title}
+        description={description}
+        trailing={<SettingsSwitch value={enabled} label={title} disabled={disabled} onChange={onToggle} />}
+      />
+      {enabled && (
+        <PressableScale
+          onPress={onTime}
+          pressScale={0.96}
+          accessibilityLabel={`${title}, ${time}. ${t('settings.reminders.changeTime')}`}
+          style={[styles.timePill, { backgroundColor: c.track }]}
+        >
+          <Ionicons name="time-outline" size={15} color={c.textMuted} />
+          <AppText variant="label" style={styles.timeText}>
+            {time}
+          </AppText>
+        </PressableScale>
       )}
     </View>
   );
-};
+}
+
+/** iOS: the native spinner in a sheet; the time is stored once, when it closes. */
+function TimeSheet({
+  title,
+  time,
+  mode,
+  bottomInset,
+  onPicked,
+  onClosed,
+}: {
+  title: string;
+  time: string;
+  mode: 'light' | 'dark';
+  bottomInset: number;
+  onPicked: (hour: number, minute: number) => void;
+  onClosed: () => void;
+}) {
+  const { t } = useI18n();
+  const { c } = useDesign();
+  const start = useRef(timeToDate(time)).current;
+  const picked = useRef<Date | null>(null);
+  return (
+    <BottomSheet
+      bottomInset={bottomInset}
+      label={t('common.close')}
+      onClosed={() => {
+        if (picked.current) onPicked(picked.current.getHours(), picked.current.getMinutes());
+        onClosed();
+      }}
+    >
+      {dismiss => (
+        <>
+          <AppText variant="titleSm">{title}</AppText>
+          <DateTimePicker
+            mode="time"
+            display="spinner"
+            value={start}
+            themeVariant={mode}
+            onChange={(_event, date) => {
+              if (date) picked.current = date;
+            }}
+            style={styles.spinner}
+          />
+          <PressableScale onPress={() => dismiss()} accessibilityLabel={t('common.ok')} style={styles.done}>
+            <LinearGradient
+              colors={c.primaryGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={[StyleSheet.absoluteFill, { borderRadius: radius.pill }]}
+            />
+            <AppText variant="bodyStrong" tone="onPrimary">
+              {t('common.ok')}
+            </AppText>
+          </PressableScale>
+        </>
+      )}
+    </BottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    height: 121, // two rows and their divider
+  },
+  bannerPress: {
+    marginBottom: space.md,
+  },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: space.md,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md + 6,
+  },
+  bannerText: {
+    flex: 1,
+    marginHorizontal: space.md,
+  },
+  timePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginLeft: ROW_INDENT,
+    marginBottom: space.md,
+    paddingHorizontal: space.md,
+    height: 34,
+    borderRadius: radius.pill,
+  },
+  timeText: {
+    marginLeft: 6,
+    fontFamily: fonts.semibold,
+  },
+  spinner: {
+    alignSelf: 'stretch',
+  },
+  done: {
+    height: 50,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+});

@@ -271,10 +271,11 @@ export function ConfirmSheet({
   bottomInset,
   onClosed,
   onConfirm,
+  tone = 'danger',
 }: {
   title: string;
   message: string;
-  /** The destructive button's label. */
+  /** The main button's label (destructive by default). */
   confirm: string;
   /** The cancel button's label (common.cancel). */
   cancel: string;
@@ -282,8 +283,15 @@ export function ConfirmSheet({
   bottomInset: number;
   onClosed: () => void;
   onConfirm: () => void;
+  /**
+   * 'danger' (default) = the choice destroys something (delete, restart);
+   * 'primary' = a calm way on, nothing is lost (e.g. "Open Settings", E20).
+   */
+  tone?: 'danger' | 'primary';
 }) {
   const { c } = useDesign();
+  const main = tone === 'primary' ? c.primary : c.danger;
+  const onMain = tone === 'primary' ? c.onPrimary : c.onDanger;
   return (
     <BottomSheet bottomInset={bottomInset} onClosed={onClosed} label={cancel}>
       {dismiss => (
@@ -291,10 +299,10 @@ export function ConfirmSheet({
           <View
             style={[
               styles.confirmIcon,
-              { backgroundColor: withAlpha(c.danger, 0.12) },
+              { backgroundColor: withAlpha(main, 0.12) },
             ]}
           >
-            <Ionicons name={icon} size={22} color={c.danger} />
+            <Ionicons name={icon} size={22} color={main} />
           </View>
           <AppText variant="title" style={{ marginTop: space.md }}>
             {title}
@@ -319,10 +327,10 @@ export function ConfirmSheet({
               }}
               style={[
                 styles.pillButton,
-                { backgroundColor: c.danger, flex: 1 },
+                { backgroundColor: main, flex: 1 },
               ]}
             >
-              <AppText variant="bodyStrong" style={{ color: c.onDanger }}>
+              <AppText variant="bodyStrong" style={{ color: onMain }}>
                 {confirm}
               </AppText>
             </PressableScale>

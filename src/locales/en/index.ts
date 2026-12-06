@@ -2890,6 +2890,7 @@ const en: TranslationKeys = {
   // Settings screen
   settings: {
     title: 'Settings',
+    subline: 'Make it yours.',
 
     // Appearance
     appearance: 'Appearance',
@@ -2915,26 +2916,25 @@ const en: TranslationKeys = {
     feedback: 'Feedback',
     hapticFeedback: 'Haptic Feedback',
     hapticFeedbackDescription: 'Vibration when tapping habits, completing challenges and other interactions',
+    sounds: 'Sounds',
+    soundsDescription: 'A soft sound at the big moments: trophies, new chapters, a finished challenge. Silent mode always wins.',
 
     // Notifications
     notifications: 'Notifications',
     morningNotification: 'Morning Notification',
     eveningNotification: 'Evening Notification',
-    notificationSettings: {
-      errors: {
-        loadFailed: 'Failed to load notification settings',
-        permissionsTitle: 'Permissions Required',
-        permissionsMessage: 'Notification permissions are needed to send you reminders. You can enable them in system settings.',
-        permissionsFailed: 'Failed to request notification permissions',
-        settingsFailed: 'Failed to open system settings',
-        afternoonUpdateFailed: 'Failed to update afternoon reminder',
-        eveningUpdateFailed: 'Failed to update evening reminder',
-        afternoonTimeFailed: 'Failed to update afternoon reminder time',
-        eveningTimeFailed: 'Failed to update evening reminder time',
-      },
-      buttons: {
-        openSettings: 'Open Settings',
-      },
+    reminders: {
+      changeTime: 'Change the time',
+      loadFailed: 'Reminder settings didn\'t load.',
+      permissionTitle: 'Allow reminders in your settings',
+      permissionMessage: 'Your phone is blocking notifications from SelfRise, so reminders can\'t reach you. You can allow them in your phone\'s settings.',
+      openSettings: 'Open Settings',
+      notNow: 'Not now',
+      askFailed: 'Couldn\'t ask for permission to send notifications. Your reminders stay as they were.',
+      openSettingsFailed: 'Your phone\'s settings didn\'t open. You\'ll find SelfRise there under Notifications.',
+      afternoonFailed: 'The afternoon reminder didn\'t change. It stays as it was.',
+      eveningFailed: 'The evening reminder didn\'t change. It stays as it was.',
+      timeFailed: 'The time didn\'t save. The reminder stays at {{time}}.',
     },
 
     // Analytics
@@ -2967,6 +2967,7 @@ const en: TranslationKeys = {
     howItWorksDescription: 'The things that are not obvious at a glance',
     tutorialResetConfirmTitle: 'Restart Tutorial?',
     tutorialResetConfirmMessage: 'This will restart the tutorial from the beginning and guide you through the app again. This action cannot be undone.',
+    tutorialResetFailed: 'The tutorial didn\'t restart. Your habits and entries are untouched.',
 
     // Common
     cancel: 'Cancel',

@@ -385,13 +385,55 @@ se nikdy nepotká s ATT ani UMP souhlasem. Viz @technical-guides:Startup-Orchest
    - `undetermined` → First time asking
 
 3. **System Settings Redirect**:
-   If user previously denied permissions, we can't ask again. Instead:
-   ```typescript
-   if (status === 'denied') {
-     // Show alert with "Open Settings" button
-     Linking.openSettings(); // Opens iOS Settings app
-   }
-   ```
+   If user previously denied permissions, we can't ask again. Settings then offers the phone's
+   settings in a `ConfirmSheet` (see the next section) — never a system alert.
+
+### 🔔 Připomínky v Nastavení (E20a, 2026-12-06)
+
+`src/components/settings/NotificationSettings.tsx` (nový vzhled podle `SettingsConcept`): pruh
+„oznámení vypnutá“ nad řádky, pak odpolední a večerní připomínka – přepínač a pod ním čas, dokud je zapnutá.
+
+#### 🚨 Pravidlo: změna připomínky platí celá, nebo vůbec
+
+✅ CORRECT – přes `applyReminderChange` (`src/services/notifications/reminderChange.ts`):
+```typescript
+setSettings(cur => withReminder(cur, kind, change));            // ukázat hned
+const result = await applyReminderChange(before, kind, change, io); // uložit → naplánovat
+if (!result.ok) showProblem({ message, retry });                // přepínač / čas zpět
+```
+❌ WRONG – uložit a naplánovat zvlášť bez návratu:
+```typescript
+await notificationScheduler.updateSettings({ eveningReminderEnabled: true });
+await notificationScheduler.scheduleEveningReminder(true, time); // spadne → uloženo „zapnuto“, nic nenaplánováno
+```
+**Proč:** když plánování selže po uložení, úložiště tvrdí „zapnuto“ a připomínka nikdy nepřijde.
+`applyReminderChange` při chybě vrátí úložiště i plán do původního stavu a obrazovka ukáže zase ten.
+Nový čas vypnuté připomínky se jen uloží (není co plánovat). Kryto testem
+`__tests__/reminderChange.test.ts`.
+
+#### Okna chyb (plán 7.9 – žádné `Alert.alert`)
+
+| Situace | Co uživatel uvidí |
+|---|---|
+| nastavení se nenačetlo | `ProblemNote` `settings.reminders.loadFailed` + Zkusit znovu; v sekci řádek „Zkusit znovu“ |
+| připomínka se nezměnila | `ProblemNote` `afternoonFailed` / `eveningFailed` + Zkusit znovu; přepínač zpět |
+| čas se neuložil | `ProblemNote` `timeFailed` (s časem, u kterého připomínka zůstala) + Zkusit znovu |
+| žádost o oprávnění selhala | `ProblemNote` `askFailed` + Zkusit znovu |
+| oprávnění odepřeno / systém se už nezeptá | `ConfirmSheet` (klidný modrý `tone="primary"`): `permissionTitle`, `permissionMessage`, „Otevřít nastavení“ / „Teď ne“ |
+| nastavení telefonu se neotevřelo | `ProblemNote` `openSettingsFailed` |
+
+#### Tok oprávnění
+
+- Zapnutí připomínky bez oprávnění → systémový dotaz (jen když `canAskAgain`); **udělené = připomínka se
+  rovnou zapne** (uživatel nemusí přepínat podruhé). Odepřené → list „Otevřít nastavení“.
+- `canAskAgain === false` → rovnou list (systém by se už nezeptal).
+- Klepnutí na pruh: zeptat se, nebo poslat do nastavení; po udělení se naplánují zapnuté připomínky.
+- Návrat do appky (`AppState` → `active`) obnoví stav oprávnění – pruh zmizí sám.
+
+#### Čas
+
+iOS: list s nativním kolečkem, čas se uloží jednou, **až se list zavře** (OK i stažení dolů), a jen když se
+změnil. Android: systémový dialog, uloží se jen při „set“.
 
 ### Android Permission Flow
 
@@ -597,12 +639,14 @@ src/
 │       ├── notificationService.ts       # Expo wrapper, permissions
 │       ├── notificationScheduler.ts     # Scheduling logic
 │       ├── progressAnalyzer.ts          # Progress analysis
+│       ├── reminderChange.ts            # One reminder change: stored + scheduled, or back (E20a)
 │       └── index.ts                     # Exports
 ├── hooks/
 │   └── useNotificationLifecycle.ts      # App integration hook
 └── components/
     └── settings/
-        └── NotificationSettings.tsx     # UI toggle switches
+        ├── NotificationSettings.tsx     # Reminders section of Settings (E20a)
+        └── settingsParts.tsx            # Settings rows, switch, group
 ```
 
 ### notificationService.ts

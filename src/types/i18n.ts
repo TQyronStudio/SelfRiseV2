@@ -1712,6 +1712,7 @@ export interface TranslationKeys {
   // Settings screen
   settings: {
     title: string;
+    subline: string;
     appearance: string;
     theme: string;
     themeLight: string;
@@ -1731,24 +1732,23 @@ export interface TranslationKeys {
     feedback: string;
     hapticFeedback: string;
     hapticFeedbackDescription: string;
+    sounds: string;
+    soundsDescription: string;
     notifications: string;
     morningNotification: string;
     eveningNotification: string;
-    notificationSettings: {
-      errors: {
-        loadFailed: string;
-        permissionsTitle: string;
-        permissionsMessage: string;
-        permissionsFailed: string;
-        settingsFailed: string;
-        afternoonUpdateFailed: string;
-        eveningUpdateFailed: string;
-        afternoonTimeFailed: string;
-        eveningTimeFailed: string;
-      };
-      buttons: {
-        openSettings: string;
-      };
+    reminders: {
+      changeTime: string;
+      loadFailed: string;
+      permissionTitle: string;
+      permissionMessage: string;
+      openSettings: string;
+      notNow: string;
+      askFailed: string;
+      openSettingsFailed: string;
+      afternoonFailed: string;
+      eveningFailed: string;
+      timeFailed: string;
     };
     habitAnalytics: string;
     individualHabitStats: string;
@@ -1771,6 +1771,7 @@ export interface TranslationKeys {
     howItWorksDescription: string;
     tutorialResetConfirmTitle: string;
     tutorialResetConfirmMessage: string;
+    tutorialResetFailed: string;
     cancel: string;
     reset: string;
     success: string;

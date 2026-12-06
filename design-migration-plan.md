@@ -1362,6 +1362,23 @@ priority fronty.
    reset tutoriálu; „Privacy Settings“ jen když `isPrivacyOptionsRequired()`; vývojářské řádky jen ve vývoji
    (včetně vstupu do laboratoře).
 
+**Soupis řádků (2026-12-06):** pruh „oznámení vypnutá“ → nad připomínkami · odpolední / večerní připomínka
++ čas → `ReminderRow` · Světlý / Tmavý / Automaticky → 3 náhledy · haptika → Odezva (+ nový řádek Zvuky) ·
+EN / DE / ES → jeden přepínač · Jak SelfRise funguje, Restart tutoriálu → Tutoriál · Zásady, Privacy Settings
+→ Soukromí · Design Lab, Challenge moments, Crash test, Marketing Demo → vývojářská sekce dole (jen ve
+vývoji). Karta „Ty“ se nestaví – Petr 2026-10-31 „bez karty úrovně“, laboratoř ji nemá. Nic nechybí.
+
+- [x] **E20a – připomínky:** pravidlo změny připomínky (uložit → naplánovat; při chybě se úložiště, plán
+  i obrazovka vrátí na původní stav) s testem; `NotificationSettings` v novém vzhledu – 8 `Alert.alert` →
+  `ProblemNote` / `ConfirmSheet` (oprávnění: hlavní „Otevřít nastavení“, vedlejší „Teď ne“); po udělení
+  oprávnění se připomínka rovnou zapne; čas v listu (iOS) / systémovém dialogu (Android); texty EN/DE/ES.
+- [ ] **E20b – stránka:** `settings.tsx` podle `SettingsConcept` (titulek + podtitulek, náhledy vzhledu,
+  jazyk, Odezva s řádkem Zvuky, Tutoriál, Soukromí, verze); vývojářské řádky a jejich potvrzení / výsledky
+  v listech (žádné `Alert.alert`, žádné staré modaly).
+- [ ] **E20c – ověření a úklid:** simulátor (všechny řádky, oba vzhledy, odepřené oprávnění), revize,
+  smazat nepoužité texty (`settings.notificationSettings.*` aj.), průvodci `Notifications.md`,
+  `Design-System.md`, `PREVOD.md`, kap. 10.
+
 **Nesmí se rozbít:** připomínky, souhlas s reklamami, přepnutí jazyka za běhu.
 **Petr ověří:** všechny řádky, zvuky vypnout/zapnout, odepřené oprávnění k oznámením.
 **Průvodci:** `Notifications.md` (okna chyb), `Design-System.md` (vypínač zvuků).

@@ -391,7 +391,7 @@ export default function SettingsScreen() {
         {/* Notifications Section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('settings.notifications')}</Text>
-          <NotificationSettings />
+          <NotificationSettings bottomInset={80} />
         </View>
 
         {/* Appearance Section */}

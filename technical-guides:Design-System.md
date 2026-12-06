@@ -163,7 +163,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu |
 | `TabBar` (+ `tabBarLogic.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test) |
 | `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + 48 pt, vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |
-| `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `UndoToast`, `PageTopBar` (`sheets.tsx`) | spodní okno (nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`), krátké oznámení s vrácením, horní řádek karty s křížkem (E4) |
+| `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `UndoToast`, `PageTopBar` (`sheets.tsx`) | spodní okno (nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), krátké oznámení s vrácením, horní řádek karty s křížkem (E4) |
 | `DetailFrame` | detail rostoucí z karty a zpět do ní – jeden díl pro deník, návyk i výzvu; obsah přes `children(close, p)` (E4) |
 | `useDragToClose`, `DetailScroll` (+ `dragToCloseLogic.ts`) | zavírání tažením: po puštění zavřít, nebo vrátit celé (E4) |
 | `useOverlayCover`, `useOverlayCovered`, `useOverlayBack` (`overlayRegistry.ts`) | „něco je otevřeno“ pro panel úrovně; Android zpět jen na zaměřené obrazovce (E4) |

@@ -1707,6 +1707,7 @@ const es: Partial<TranslationKeys> = {
   // Settings screen - Language section (PRIORITY 1)
   settings: {
     title: 'Ajustes',
+    subline: 'Hazla tuya.',
 
     // Appearance
     appearance: 'Apariencia',
@@ -1732,26 +1733,25 @@ const es: Partial<TranslationKeys> = {
     feedback: 'Feedback',
     hapticFeedback: 'Vibración Háptica',
     hapticFeedbackDescription: 'Vibración al marcar hábitos, completar desafíos y otras interacciones',
+    sounds: 'Sonidos',
+    soundsDescription: 'Un sonido suave en los grandes momentos: trofeos, nuevos capítulos, un desafío completado. El modo silencio siempre manda.',
 
     // Notifications
     notifications: 'Notificaciones',
     morningNotification: 'Notificación Matutina',
     eveningNotification: 'Notificación Nocturna',
-    notificationSettings: {
-      errors: {
-        loadFailed: 'No se pudo cargar la configuración de notificaciones',
-        permissionsTitle: 'Permisos Requeridos',
-        permissionsMessage: 'Se necesitan permisos de notificaciones para enviarte recordatorios. Puedes habilitarlos en la configuración del sistema.',
-        permissionsFailed: 'No se pudieron solicitar permisos de notificaciones',
-        settingsFailed: 'No se pudo abrir la configuración del sistema',
-        afternoonUpdateFailed: 'No se pudo actualizar el recordatorio de la tarde',
-        eveningUpdateFailed: 'No se pudo actualizar el recordatorio de la noche',
-        afternoonTimeFailed: 'No se pudo actualizar la hora del recordatorio de la tarde',
-        eveningTimeFailed: 'No se pudo actualizar la hora del recordatorio de la noche',
-      },
-      buttons: {
-        openSettings: 'Abrir Configuración',
-      },
+    reminders: {
+      changeTime: 'Cambiar la hora',
+      loadFailed: 'Los ajustes de recordatorios no se cargaron.',
+      permissionTitle: 'Permite los recordatorios en Ajustes',
+      permissionMessage: 'Tu teléfono bloquea las notificaciones de SelfRise, así que los recordatorios no pueden llegarte. Puedes permitirlas en los ajustes del teléfono.',
+      openSettings: 'Abrir Ajustes',
+      notNow: 'Ahora no',
+      askFailed: 'No se pudo pedir el permiso de notificaciones. Tus recordatorios siguen como estaban.',
+      openSettingsFailed: 'Los ajustes del teléfono no se abrieron. Busca SelfRise allí, en Notificaciones.',
+      afternoonFailed: 'El recordatorio de la tarde no cambió. Sigue como estaba.',
+      eveningFailed: 'El recordatorio de la noche no cambió. Sigue como estaba.',
+      timeFailed: 'La hora no se guardó. El recordatorio sigue a las {{time}}.',
     },
 
     // Analytics
@@ -1784,6 +1784,7 @@ const es: Partial<TranslationKeys> = {
     howItWorksDescription: 'Lo que no se ve a simple vista',
     tutorialResetConfirmTitle: '¿Reiniciar Tutorial?',
     tutorialResetConfirmMessage: 'Esto reiniciará el tutorial desde el principio. Esta acción no se puede deshacer.',
+    tutorialResetFailed: 'El tutorial no se reinició. Tus hábitos y entradas siguen intactos.',
 
     // Common
     cancel: 'Cancelar',
