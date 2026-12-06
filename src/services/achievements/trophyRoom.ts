@@ -161,16 +161,27 @@ export function wallTrophies(
   });
 }
 
-/** The loyalty road: its stops by active days, which are reached, and the next one. */
+/**
+ * The loyalty road: its stops by active days, which are reached, and the next one.
+ * A hidden secret stop (Loyalty Master) gives away neither its name nor its
+ * target: `hidden` stops show "?", and when the next stop is hidden the road
+ * only says a secret waits (`nextHidden`, no days count).
+ */
 export function loyaltyRoad(all: readonly TrophyState[], activeDays: number) {
   const stops = all
     .filter(x => x.id.startsWith('loyalty-'))
     .map(x => ({ trophy: x, target: x.achievement.condition.target }))
     .sort((a, b) => a.target - b.target)
     // Reached = its trophy is unlocked (the same truth as everywhere else).
-    .map(s => ({ ...s, reached: s.trophy.unlocked }));
+    .map(s => ({ ...s, reached: s.trophy.unlocked, hidden: isHiddenTrophy(s.trophy) }));
   const next = stops.find(s => !s.reached) ?? null;
-  return { stops, next, daysToNext: next ? Math.max(0, next.target - activeDays) : 0 };
+  const nextHidden = !!next?.hidden;
+  return {
+    stops,
+    next: nextHidden ? null : next,
+    nextHidden,
+    daysToNext: next && !nextHidden ? Math.max(0, next.target - activeDays) : 0,
+  };
 }
 
 export interface CollectionState {

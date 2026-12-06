@@ -1842,6 +1842,7 @@ const es: Partial<TranslationKeys> = {
       activeDays_other: 'días activos',
       nextLoyalty_one: 'Falta 1 día activo para {{name}}',
       nextLoyalty_other: 'Faltan {{count}} días activos para {{name}}',
+      nextLoyaltySecret: 'Más adelante en el camino te espera un trofeo secreto.',
       loyaltyAllDone: 'Todos los trofeos de lealtad son tuyos.',
       wall: 'Todos los trofeos',
       ofTotal: '{{count}} de {{total}}',
@@ -1907,35 +1908,6 @@ const es: Partial<TranslationKeys> = {
       accessibilityLabel: 'Resumen de logros: {{unlocked}} de {{total}} logros desbloqueados, {{percent}}% completado, {{xp}} XP total ganado',
     },
 
-    // Achievement Spotlight
-    spotlight: {
-      title: 'Destacado de Logros',
-      titleWithEmoji: '🌟 Destacado de Logros',
-      subtitle: 'Celebrando Tu Éxito',
-      emptyTitle: 'Destacado de Logros',
-      emptySubtitle: '¡Desbloquea logros para verlos destacados aquí con historias inspiradoras!',
-      featuredAchievement: '✨ Logro Destacado ✨',
-      rotationText: 'Rota cada 30 segundos',
-
-      // Inspirational stories by rarity
-      stories: {
-        common1: 'Cada gran viaje comienza con un solo paso. Este logro marca el inicio de tu transformación.',
-        common2: 'Pequeñas victorias conducen a grandes triunfos. Has dado un primer paso importante.',
-        common3: 'La base del éxito se construye logro a logro. ¡Bien hecho!',
-
-        rare1: 'La dedicación y la constancia te han traído hasta aquí. Este logro refleja tu creciente compromiso.',
-        rare2: 'Estás desarrollando los hábitos de un campeón. Este logro raro prueba tu determinación.',
-        rare3: 'La excelencia no es un acto, sino un hábito. Este logro muestra que estás construyendo ese hábito.',
-
-        epic1: 'Los logros extraordinarios requieren esfuerzos extraordinarios. Has demostrado que tienes lo necesario.',
-        epic2: 'Este logro épico te coloca entre los pocos dedicados que superan sus límites.',
-        epic3: 'La grandeza no se da, se gana. Este logro es prueba de tu compromiso excepcional.',
-
-        legendary1: 'Las leyendas no nacen, se forjan a través de la búsqueda incansable de la excelencia. Eres legendario.',
-        legendary2: 'Este logro representa el pináculo de la dedicación. Te has unido a las filas de los extraordinarios.',
-        legendary3: 'La historia recordará a quienes se atrevieron a ser grandes. Este logro legendario es tu huella en la eternidad.',
-      },
-    },
 
     // Categories
     categories: {
@@ -1949,13 +1921,6 @@ const es: Partial<TranslationKeys> = {
       special: 'Especial',
     },
 
-    // Rarity levels
-    rarity: {
-      common: 'Común',
-      rare: 'Raro',
-      epic: 'Épico',
-      legendary: 'Legendario',
-    },
 
     // Category metadata (for constants)
     categoryMeta: {
@@ -2158,121 +2123,15 @@ const es: Partial<TranslationKeys> = {
         action: '¡Sigue trabajando hacia esta meta!',
       },
     },
-    history: {
-      justNow: 'Justo ahora',
-      today: 'Hoy',
-      yesterday: 'Ayer',
-      thisWeek: 'Esta semana',
-      lastWeek: 'La semana pasada',
-      thisMonth: 'Este mes',
-      aWhileAgo: 'Hace un tiempo',
-    },
 
-    // Trophy Room Stats
-    trophyRoom: {
-      totalTrophies: 'Total de Trofeos',
-      collected: 'Recogidos',
-      completionRate: 'Tasa de Finalización',
-      overallProgress: 'Progreso General',
-      showingResults: 'Mostrando {{filtered}} de {{total}} Logros',
-    },
 
-    // Sorting
-    sort: {
-      byName: 'Nombre',
-      byUnlockDate: 'Fecha de Desbloqueo',
-      byRarity: 'Rareza',
-      byCategory: 'Categoría',
-      byProgress: 'Progreso',
-      ascending: 'A-Z',
-      descending: 'Z-A',
-    },
 
-    // Achievement Details Modal
-    details: {
-      title: 'Detalles del Logro',
-      description: 'Descripción',
-      category: 'Categoría',
-      rarity: 'Rareza',
-      xpReward: 'Recompensa XP',
-      unlockCondition: 'Cómo Desbloquear',
-      progress: 'Tu Progreso',
-      unlockedDate: 'Fecha de Desbloqueo',
-      timeToUnlock: 'Tiempo para Desbloquear',
-      tips: 'Consejos',
-      close: 'Cerrar',
-      shareAchievement: 'Compartir Logro',
-    },
 
-    // Interactive Features
-    interactive: {
-      celebrationHistory: 'Celebraciones Recientes',
-      achievementSpotlight: 'Logro Destacado',
-      featuredAchievement: 'Logro Destacado',
-      dailyChallenge: 'Desafío de Hoy',
-      progressPreview: 'Vista Previa de Progreso',
-      upcomingRewards: 'Recompensas Próximas',
-    },
 
-    // Statistics Panel
-    stats: {
-      title: 'Estadísticas de Logros',
-      breakdown: 'Desglose por Categoría',
-      rarityDistribution: 'Distribución de Rareza',
-      unlockTimeline: 'Línea de Tiempo de Desbloqueos',
-      averageTimeToUnlock: 'Tiempo Promedio para Desbloquear',
-      totalXPEarned: 'XP Total de Logros',
-      achievementRate: 'Tasa de Logros',
-      consistencyScore: 'Puntuación de Consistencia',
-      nextMilestone: 'Próximo Hito',
-      daysActive: '{{days}} días activos',
-      thisWeek: 'Esta Semana',
-      thisMonth: 'Este Mes',
-      allTime: 'Todo el Tiempo',
-    },
 
-    // Empty States
-    empty: {
-      noAchievements: 'Aún No Hay Logros',
-      noAchievementsSubtitle: '¡Completa tu primer hábito, entrada de diario o meta para comenzar a ganar logros!',
-      noSearchResults: 'No Se Encontraron Resultados',
-      noSearchResultsSubtitle: 'Intenta ajustar tus términos de búsqueda o filtros.',
-      noCategory: 'Aún no hay logros en esta categoría.',
-      noCategorySubtitle: '¡Sigue usando la app y los logros aparecerán aquí!',
-    },
 
-    // Achievement Names (will be used for individual achievements)
-    names: {
-      firstSteps: 'Primeros Pasos',
-      habitBuilder: 'Constructor de Hábitos',
-      streakMaster: 'Maestro de Rachas',
-      deepThinker: 'Pensador Profundo',
-      goalGetter: 'Conseguidor de Metas',
-      consistent: 'Consistente',
-      dedicated: 'Dedicado',
-      perfectMonth: 'Mes Perfecto',
-    },
 
-    // Achievement Descriptions (will be used for individual achievements)
-    descriptions: {
-      firstSteps: 'Creaste tu primer hábito, entrada de diario o meta.',
-      habitBuilder: 'Creaste 5 hábitos diferentes.',
-      streakMaster: 'Mantuviste una racha de 30 días.',
-      deepThinker: 'Escribiste una entrada de diario con más de 200 caracteres.',
-      goalGetter: 'Completaste tu primera meta.',
-      consistent: 'Usaste la app durante 7 días consecutivos.',
-      dedicated: 'Usaste la app durante 30 días consecutivos.',
-      perfectMonth: 'Completaste todas las actividades durante 30 días.',
-    },
 
-    // Sharing
-    sharing: {
-      shareTitle: '¡Acabo de desbloquear un logro!',
-      shareText: '¡Acabo de desbloquear "{{name}}" en SelfRise! 🏆 {{description}}',
-      shareError: 'Error al compartir el logro. Por favor, inténtalo de nuevo.',
-      copySuccess: '¡Detalles del logro copiados al portapapeles!',
-      copyError: 'Error al copiar los detalles del logro.',
-    },
 
     // Filtering and Search
     filter: {
@@ -2287,19 +2146,6 @@ const es: Partial<TranslationKeys> = {
       clearFilters: 'Limpiar Filtros',
     },
 
-    // Accessibility
-    accessibility: {
-      achievementCard: 'Tarjeta de logro para {{name}}',
-      lockedAchievement: 'Logro bloqueado: {{name}}',
-      unlockedAchievement: 'Logro desbloqueado: {{name}}, obtenido el {{date}}',
-      progressBar: 'Progreso: {{progress}} por ciento completo',
-      categoryFilter: 'Filtrar por categoría {{category}}',
-      rarityBadge: 'Logro de rareza {{rarity}}',
-      searchInput: 'Buscar logros por nombre o descripción',
-      sortButton: 'Ordenar logros por {{criteria}}',
-      filterButton: 'Filtrar logros',
-      viewDetails: 'Ver detalles para el logro {{name}}',
-    },
 
     // Achievement Names (78 achievements)
     achievementNames: {
@@ -3936,63 +3782,6 @@ const es: Partial<TranslationKeys> = {
   } as any,
 
   social: {
-    // Share feature
-    share: {
-      achievementUnlockedTitle: '🏆 ¡Logro Desbloqueado: {{name}}!',
-    },
-    // Phase 7: DailyHeroesSection
-    dailyHeroes: {
-      title: 'Héroes Diarios 🦸‍♀️',
-      subtitle: 'Logros anónimos para inspirarte',
-      loading: 'Cargando logros inspiradores...',
-      tryAgain: 'Reintentar',
-      noHeroes: 'No hay héroes disponibles ahora',
-      noHeroesSubtitle: '¡Vuelve más tarde para nueva inspiración!',
-      footer: 'Cada logro compartido aquí es del viaje real de un usuario. ¡No estás solo! 💪',
-      inspiring: 'Inspirador',
-      daysActive: '{{days}} días activos',
-      heroLevel: 'Nivel {{level}}',
-      today: '🟢 Hoy',
-      yesterday: '🟡 Ayer',
-      recent: '🔵 Reciente',
-      heroAccessibilityLabel: 'Héroe anónimo logró {{achievement}}',
-      loadError: 'Error al cargar los héroes del día',
-    },
-    // Phase 8: NotificationSettings & LoyaltyCard
-    loyalty: {
-      loadingData: 'Cargando datos de lealtad...',
-      unavailableData: '⚠️ Datos de lealtad no disponibles',
-      journeyTitle: '🏆 Viaje de Lealtad',
-      activeDays: 'Días Activos',
-      daysRemaining: 'días restantes',
-      maxReached: '¡Has alcanzado la lealtad máxima!',
-      daysOfDedication: 'días de dedicación',
-      currentStreak: 'Racha Actual',
-      longestStreak: 'Racha Más Larga',
-      level: 'Nivel',
-    },
-    quote: {
-      copy: 'Copiar',
-      share: 'Compartir',
-      copiedTitle: '📋 ¡Copiado!',
-      copiedMessage: 'Cita copiada al portapapeles.',
-      copyError: 'No se pudo copiar la cita. Por favor, inténtalo de nuevo.',
-      title: '✨ Cita Motivadora',
-      dailyInspiration: 'Inspiración diaria',
-      personalizedJourney: 'Personalizado para tu viaje',
-      sharedFrom: 'Compartido desde SelfRise - Tu Viaje de Crecimiento Personal',
-    },
-    achievements: {
-      shareSuccessTitle: '🎉 ¡Compartido Exitosamente!',
-      shareSuccessMessage: 'Tu logro ha sido compartido. ¡Sigue con el buen trabajo!',
-      shareError: 'No se pudo compartir el logro. Por favor, inténtalo de nuevo.',
-      copiedTitle: '📋 ¡Copiado!',
-      copiedMessage: 'Detalles del logro copiados al portapapeles. ¡Ahora puedes pegarlos en cualquier lugar!',
-      shareAchievementTitle: 'Compartir Logro',
-      shareAchievementDescription: 'Compartir usando las opciones integradas de tu dispositivo',
-      copyClipboardTitle: 'Copiar al Portapapeles',
-      copyClipboardDescription: 'Copiar detalles del logro a tu portapapeles',
-    },
     achievements_filters: {
       allCategories: 'Todas las Categorías',
       habitsCategory: 'Hábitos',
@@ -4095,68 +3884,6 @@ const es: Partial<TranslationKeys> = {
       friday: 'Vi',
       saturday: 'Sá',
       sunday: 'Do',
-    },
-    // Filters - labels for header
-    filterLabels: {
-      category: 'Categoría',
-      rarity: 'Rareza',
-      sortBy: 'Ordenar por',
-    },
-    // Trophy combinations
-    combinations: {
-      collections: 'Colecciones',
-      completed: 'Completado',
-      earned: 'Ganado',
-      collection: 'Colección',
-      rate: 'Tasa',
-    },
-    // Achievement states
-    states: {
-      new: 'NUEVO',
-      keepGrowing: '¡Sigue creciendo!',
-      level: 'Nivel',
-    },
-    // Achievement History
-    history: {
-      newBadge: 'NUEVO',
-      emptyTitle: 'Sin Trofeos Aún',
-      recentVictories: 'Victorias Recientes',
-      latestAchievements_one: 'Tu último {{count}} logro',
-      latestAchievements_other: 'Tus últimos {{count}} logros',
-      moreAchievements: 'Y {{count}} más en tu colección...',
-    },
-    // Achievement Tooltip
-    tooltip: {
-      completed: '✅ Logro Desbloqueado',
-      progressAndRequirements: '📊 Progreso y Requisitos',
-      requirement: 'Requisito:',
-      currentProgress: 'Progreso Actual:',
-      nextSteps: '💡 Próximos Pasos:',
-      smartTips: '💡 Consejos Inteligentes',
-    },
-    // Achievement Detail Modal
-    detail: {
-      category: 'Categoría:',
-      rarity: 'Rareza:',
-      xpReward: 'Recompensa XP:',
-    },
-    // Trophy Room
-    trophyRoom: {
-      title: '🏆 Sala de Trofeos',
-      subtitle: 'Tu Galería Personal de la Fama',
-      qualitySection: 'Calidad del Trofeo',
-      categoryProgress: '{{unlocked}} de {{total}} desbloqueados',
-    },
-    // Share Achievement Modal
-    shareModal: {
-      title: 'Compartir Logro',
-      subtitle: '¡Celebra tu progreso! 🎉',
-      preparing: 'Preparando tu logro... 🏆',
-      messagePreview: 'Vista previa del mensaje compartido',
-      sharingOptions: 'Opciones de Compartir',
-      privacyProtected: 'Privacidad Protegida',
-      privacyDescription: 'Tu información personal nunca se comparte. Solo se incluyen el progreso del logro y contenido motivacional en las comparticiones.',
-      loadError: 'No se pueden cargar los datos del logro',
     },
   } as any,
 

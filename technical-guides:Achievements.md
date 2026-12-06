@@ -92,6 +92,50 @@ a Million Achiever přes limit formuláře. Negativní kontrola: 7 záměrných 
 
 ---
 
+## 🏛️ Síň trofejí – jedna místnost (migrace E19, 2026-12-06)
+
+Obrazovka `/achievements` = `TrophyRoomPage` (`src/components/achievements/`). Shora: počet a vzácnosti,
+Nedávné, Blíží se, Sbírky (list sbírky), Věrnostní cesta, zeď všech trofejí s hledáním a filtry, list trofeje.
+Pravidla: `src/services/achievements/trophyRoom.ts` (test `__tests__/trophyRoom.test.ts`), data: `useTrophyRoom`.
+
+```typescript
+// ✅ CORRECT – tajná trofej je tajná všude, dokud není odemčená
+const name = isHiddenTrophy(x) ? t('achievements.room.secret') : t(x.achievement.nameKey);
+// ❌ WRONG – skutečné jméno v hledání, v popisku pro čtečku nebo na věrnostní cestě
+```
+**Proč:** kouzlo tajné trofeje je překvapení. Revize E19 našla únik právě tam, kde ho nikdo nečeká –
+`loyalty-master` je tajná a věrnostní cesta četla její jméno i cíl 1000 dní. Teď `loyaltyRoad` vrací `hidden`
+a `nextHidden` a cesta ukazuje „?“.
+
+```typescript
+// ✅ CORRECT – počet z katalogu, průběh hromadně
+roomCount(all).total            // = CORE_ACHIEVEMENTS.length (75, po přestavbě katalogu 51)
+AchievementService.calculateAllProgressRealTime()   // jednou pro celou místnost
+// ❌ WRONG – „/75“ napsané v kódu; průběh počítaný v každé kartě
+```
+
+- **Datum odemčení** = první událost odemčení (`getUnlockEvents`). Trofej odemčená dřív, než appka data
+  ukládala, je odemčená bez data (v Nedávných na konci, v listu jen „Unlocked“).
+- **„Kdy“:** dnes / včera / 2–6 dní / týdny (7–34 dní) / starší = datum (`whenUnlocked`).
+- **Blíží se** = jen zamčené s průběhem > 0, nikdy tajná; bez nich sekce není.
+- **Věrnostní cesta:** číslo = `LoyaltyService.getLoyaltyData().totalActiveDays` (stejné, jaké počítají věrnostní
+  trofeje); dosažená zastávka = odemčená trofej.
+- **Sbírky:** `collectionStates` z `trophyCollections.ts`; bonus vyplácí `TrophyCollectionService`, obrazovka ho jen ukazuje.
+- **Obnova:** při návratu na obrazovku a po `achievementUnlocked`; otevřený list drží id, takže ukáže čerstvý stav.
+- Texty: `achievements.room.*` (EN/DE/ES, test `trophyRoomCopy.test.ts`); názvy vzácností zůstávají anglicky.
+
+**⚠️ Nebezpečné zóny:**
+- Hlavička zdi je **prvek** v `ListHeaderComponent`, ne komponenta – komponenta by se při každém písmenu
+  znovu připojila a hledání by ztratilo kurzor.
+- Buňka zdi má přesnou šířku čtvrtiny (ne `flex` + `gap`) – jinak se neúplná poslední řada rozjede z mřížky.
+- Na zdi se nic neanimuje po buňkách (slabší Android).
+- `calculateAllProgressRealTime` chyby polyká a vrací `{}` – místnost pak ukáže 0 % a skryje „Blíží se“.
+
+**Testování na zařízení:** hledání (kurzor zůstává; tajnou nenajdeš jejím jménem), filtry + řazení, list trofeje
+(zamčená s průběhem, odemčená s datem, tajná „?“), list sbírky, konec věrnostní cesty („?“), tmavý režim.
+
+---
+
 # 📋 PŘEHLED VŠECH ACHIEVEMENTS - PRO MAJITELE
 
 *Kompletní katalog všech 75 achievements v SelfRise V2 aplikaci*
@@ -792,7 +836,7 @@ interface Achievement {
 1. GamificationService.addXP() - for XP rewards
 2. AchievementService.unlockAchievement() - for achievement unlocks
 3. AppInitializationService - for achievement evaluation
-4. TrophyRoomStats component - for achievement display
+4. TrophyRoomPage (Síň trofejí, E19) - for achievement display
 5. Achievement notification system - for celebrations
 ```
 
@@ -1089,11 +1133,13 @@ notifySecondaryModalEnded();
 - **Always test**: Verify content visibility across different screen sizes and orientations
 
 **Consistency Rules:**
-- **AchievementDetailModal**: Full-screen slide-up (matches HabitModal/GoalModal pattern)
+- **Detail trofeje (od E19)**: `TrophySheet` v `TrophyRoomPage.tsx` – spodní list (`BottomSheet` z `src/components/ui`), ne modal. `AchievementDetailModal` byl smazán.
 - **AchievementCelebrationModal**: Overlay fade (matches CelebrationModal pattern)
 - **User Experience**: Maintain consistent modal behavior across similar functionality types
 
 ### Slide Animation Architecture Issue & Solution
+
+*Historie (2025): týká se smazaného `AchievementDetailModal`. Od E19 je detail trofeje spodní list (`BottomSheet`).*
 
 **🚨 CRITICAL MODAL ANIMATION BUG & FIX**
 

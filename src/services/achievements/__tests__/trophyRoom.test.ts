@@ -144,6 +144,26 @@ describe('trophy room rules (E19)', () => {
     expect(road.daysToNext).toBe(loyalty[1]!.condition.target - loyalty[0]!.condition.target - 2);
   });
 
+  it('loyalty road: a hidden secret stop gives away neither its name nor its target', () => {
+    const loyalty = CORE_ACHIEVEMENTS.filter(a => a.id.startsWith('loyalty-'));
+    const secretStop = loyalty.find(a => a.isSecret);
+    expect(secretStop).toBeDefined(); // else this test guards nothing
+    // Every other loyalty trophy unlocked: the next stop is the secret one.
+    const all = buildTrophyStates({
+      unlockedIds: loyalty.filter(a => !a.isSecret).map(a => a.id),
+      unlockEvents: [],
+      progress: {},
+    });
+    const road = loyaltyRoad(all, 400);
+    expect(road.stops.find(s => s.trophy.id === secretStop!.id)!.hidden).toBe(true);
+    expect(road.nextHidden).toBe(true);
+    expect(road.next).toBeNull();
+    expect(road.daysToNext).toBe(0);
+    // Unlocked, it is an ordinary stop.
+    const open = loyaltyRoad(buildTrophyStates({ unlockedIds: [secretStop!.id], unlockEvents: [], progress: {} }), 0);
+    expect(open.stops.find(s => s.trophy.id === secretStop!.id)!.hidden).toBe(false);
+  });
+
   it('collections: parts from the catalog, done only when all are unlocked', () => {
     const set = TROPHY_COLLECTIONS[0]!;
     const some = buildTrophyStates({ unlockedIds: set.requiredAchievements.slice(1), unlockEvents: [], progress: {} });

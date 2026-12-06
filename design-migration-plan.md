@@ -1332,15 +1332,18 @@ priority fronty.
   `calculateAllProgressRealTime`, aktivní dny z `getRealTimeUserStats`; obnova při návratu a po odemčení).
   Texty `achievements.room.*` EN/DE/ES. Oprava „kdy“: dnes / včera / dny / týdny s množným číslem, starší
   = datum (dnes „Unlocked recently“ i po roce a „1 weeks ago“).
-- [ ] **E19b – místnost:** `TrophyRoomPage` podle laboratoře (počet + vzácnosti, Nedávné, Blíží se, Sbírky
+- [x] **E19b – místnost (2026-12-06):** `TrophyRoomPage` podle laboratoře (počet + vzácnosti, Nedávné, Blíží se, Sbírky
   s listem, Věrnostní cesta, zeď `FlatList` s filtry jako prvkem v hlavičce, list trofeje), trasa
   `/achievements` zůstává (Domů, oznámení trofeje); stavy načítání a chyby; ověření na simulátoru.
-  *Rozpracováno 2026-12-06: `TrophyRoomPage.tsx` + `TrophyMedal.tsx` hotové, trasa přepnutá; na simulátoru
-  ověřeno: počet a vzácnosti, Nedávné, Blíží se, Sbírky, Věrnostní cesta, zeď (posouvání). **Zbývá ověřit:**
-  list trofeje a sbírky, hledání (fokus při psaní, tajné se nenajdou), filtry a řazení, prázdný výsledek,
-  tmavý režim; pak nezávislá revize a odškrtnutí. (Maestro při delším posouvání padá ve vlastní
-  `XCTAutomationSupport`, ne v appce – posouvat po menších krocích.)*
-- [ ] **E19c – úklid a průvodce:** smazat 11 starých dílů (bod 5) a nepoužité texty, `Achievements.md`.
+  *Ověřeno na simulátoru (světlý i tmavý režim): počet a vzácnosti, Nedávné, Blíží se, Sbírky + list, Věrnostní
+  cesta, zeď (hledání drží kurzor, tajnou nenajdeš jejím jménem, prázdný výsledek s „Clear filters“, filtry
+  a řazení), list trofeje zamčené i odemčené. Revize: tajná `loyalty-master` se na věrnostní cestě prozrazovala
+  (jméno, 1000 dní) → opraveno s testem; otevřený list ukazuje čerstvý stav po obnově; poslední řada zdi drží
+  mřížku; zastávky cesty říkají čtečce stav. Pruh pod hodinami se při otevřeném listu schová (i v historii
+  deníku). Maestro při delším posouvání padá ve vlastní `XCTAutomationSupport`, ne v appce.*
+- [x] **E19c – úklid a průvodce (2026-12-06):** smazat 11 starých dílů (bod 5) a nepoužité texty, `Achievements.md`.
+  *Smazáno 12 dílů (i `AchievementDetailModal`) a 26 nepoužitých skupin textů `achievements.*` / `social.*`
+  v EN/DE/ES (+ typy). Klíče, které čte laboratoř, zůstávají (zmizí s ní). Průvodce: oddíl „Síň trofejí“.*
 
 ---
 
@@ -1746,7 +1749,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E16 – Cíle: „Messen“ | ✅ kód 2026-11-29. Petr 2026-11-29 schválil návrh migrace i 3 rozhodnutí (karta E16). Postup: E16a data, E16b pravidla, E16c vzhled. **E16a hotová 2026-11-29:** `Goal.kind` (`count` / `measure`), `startValue`, `completionXp`; sloupce `goals.kind` / `start_value` / `completion_xp` přes `ALTER TABLE` při startu (výchozí = přičítací cíl od 0, stávající cíle beze změny), jedno mapování řádku `rowToGoal` místo tří kopií, nový „Messen“ cíl začíná na své první hodnotě, druh se po vzniku nemění; testy přechodu i úložiště s negativní zkouškou; přechod ověřen na skutečné databázi v simulátoru. Demo data cíl na hubnutí nemají – beze změny. **E16b hotová 2026-11-29:** pravidla oběma směry v `goalCalculations.ts` (`goalStartValue`, `goalReached`, `goalSpan`, `readingEarnsXp`, `replayGoalValues` – úložiště i graf detailu přehrávají stejně), úložiště: dosažení / milníky / přepočet od startu, XP za hodnotu blíž k cíli (rozhodnutí 1), bonus za dokončení podle úsilí (O-8) v jednom místě `payCompletion` s uložením do `completion_xp` a přesným vrácením `reverseCompletion` (i po smazání zápisů, i pod násobičem), úprava cílové hodnoty už bonus nemění, přepočet po zrušení dokončení maže den dokončení (dřív zůstal); trofeje a cíl výzev podle `|cíl − start|` (rozhodnutí 2), okno „Cíl splněn“ a detail ukazují skutečně vyplacené; testy + negativní zkouška; `Goals.md` přepsán. **E16c hotová 2026-11-29:** okno tvorby s volbou druhu a polem „Nyní“ (pravidla měření v `goalFormRules`), šablona „Zhubnout“ = měření (úvod beze změny), karta „84,6 kg → 78 kg“ s „Zapsat hodnotu“, panel zápisu naměřené hodnoty (± krok podle velikosti cíle, 0 platí), detail (start → cíl, historie se změnou od minulé hodnoty, graf s osou kolem hodnot a plánem ze startu), věta „XP zase zítra“ jen když XP opravdu chybělo kvůli stropu; texty E16 v locales; testy + negativní zkouška; ověřeno na simulátoru (vytvoření z nápadu, kontrola chybějícího startu, zápis 84,6 → 84,3, detail). **Revize E16 (2026-11-29), opraveno:** statistika velkých cílů podle úsilí (ne podle částky nafouknuté násobičem), změna startu měření přepočítá hodnotu, zpětná hodnota nepřepíše dnešní (hodnota po zápisu z přehrání podle data, přehrání od nejstaršího kvůli remízám), pole „Start“ v okně úpravy; testy + negativní zkouška. **E16 hotová** – Petr ověří: stávající cíle po aktualizaci beze změny, nový cíl na hubnutí. | | |
 | E17 – výzva: detail | ✅ kód 2026-12-06. **E17a** pravidla (`monthlyChallengeRules.ts`; milníky, podíl na udržení hvězdy, zahřívací prahy = konstanty, které čtou služby i obrazovka). **E17b** jedna karta na Home (tichá kostra po 250 ms, „na cestě“, chyba s jedním „Zkusit znovu“, známá data vyhrají). **E17c** detail na jedné stránce z karty (tempo, milníky, kalendář 1:1, odměna se sérií, úrovně oblastí, nápověda `stars`); starý modal, kalendář a karta smazány. Revize: dokončená výzva po restartu mizela z Home a její kalendář byl prázdný → opraveno čtením i dokončené výzvy měsíce (test + negativní zkouška). **E17d** úklid nepravdivých „bonusů“ šablon a 59 starých klíčů. **Otázka pro Petra:** druhá výzva v týž měsíc po dokončení do 10. dne (viz E17c v kartě etapy). Petr ověří na telefonu: karta, otevření detailu, nápověda hvězd. | | |
 | E18 – výzva: momenty | ✅ kód 2026-12-06. **E18a** události nesou fakta oken (`starOutcome`, `multiplierActivated`, podíl u milníku; rekapitulace uložená před událostí). **E18b** `ChallengeDoneWindow`, `MonthRecapWindow`, milníky jako jedno tiché oznámení; posluchače v `ChallengeMomentsLayer` (kořen appky), 4 staré modaly pryč, změna hvězd ani 1,5× výzvy vlastní okno nemají; ladicí řádky D-6 v Nastavení; ověřeno na simulátoru (šest momentů). Revize: série v rekapitulaci se počítala vždy 0 → opraveno. **E18c** průvodci, úklid textů. **Čeká na Petrův telefon** (s E14–E17). Otevřená otázka: druhá výzva po dokončení do 10. dne (životní cyklus, čeká na Petra). | | |
-| E19 – Síň trofejí | ☐ | | |
+| E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
 | E20 – Nastavení | ☐ | | |
 | E21 – úvod | ☐ | | |
 | E22 – zbylé obrazovky | ☐ | | |

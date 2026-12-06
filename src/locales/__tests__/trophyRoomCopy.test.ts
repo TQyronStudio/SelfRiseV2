@@ -11,7 +11,7 @@ const R = 'achievements.room';
 
 const PLAIN = [
   'subline', 'unlocked', 'recent', 'recentEmpty', 'comingUp', 'collections', 'collectionNote', 'loyalty',
-  'loyaltyAllDone', 'wall', 'search', 'filter', 'unlockedOnly', 'rarity', 'allRarities', 'sortBy', 'sortCategory',
+  'loyaltyAllDone', 'nextLoyaltySecret', 'wall', 'search', 'filter', 'unlockedOnly', 'rarity', 'allRarities', 'sortBy', 'sortCategory',
   'sortRarity', 'sortRecent', 'sortName', 'noResults', 'noResultsHint', 'clearFilters', 'clearSearch', 'secret', 'secretHint',
   'progress', 'whenToday', 'whenYesterday', 'whenUnknown', 'shortToday', 'shortYesterday', 'a11ySecret',
   'loadError', 'retry',

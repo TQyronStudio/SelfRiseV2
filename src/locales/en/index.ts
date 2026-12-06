@@ -1748,6 +1748,7 @@ const en: TranslationKeys = {
       activeDays_other: 'active days',
       nextLoyalty_one: '1 more active day to {{name}}',
       nextLoyalty_other: '{{count}} more active days to {{name}}',
+      nextLoyaltySecret: 'A secret trophy waits further along the road.',
       loyaltyAllDone: 'Every loyalty trophy is yours.',
       wall: 'All trophies',
       ofTotal: '{{count}} of {{total}}',
@@ -1825,13 +1826,6 @@ const en: TranslationKeys = {
       special: 'Special',
     },
     
-    // Rarity levels
-    rarity: {
-      common: 'Common',
-      rare: 'Rare',
-      epic: 'Epic',
-      legendary: 'Legendary',
-    },
 
     // Category metadata (for constants)
     categoryMeta: {
@@ -1882,25 +1876,7 @@ const en: TranslationKeys = {
       clearFilters: 'Clear Filters',
     },
 
-    // Trophy Room Stats
-    trophyRoom: {
-      totalTrophies: 'Total Trophies',
-      collected: 'Collected',
-      completionRate: 'Completion Rate',
-      overallProgress: 'Overall Progress',
-      showingResults: 'Showing {{filtered}} of {{total}} Achievements',
-    },
     
-    // Sorting
-    sort: {
-      byName: 'Name',
-      byUnlockDate: 'Unlock Date',
-      byRarity: 'Rarity',
-      byCategory: 'Category',
-      byProgress: 'Progress',
-      ascending: 'A-Z',
-      descending: 'Z-A',
-    },
 
     // Achievement Card
     card: {
@@ -1916,121 +1892,13 @@ const en: TranslationKeys = {
       accessibility_hint: 'Tap to view more details about this achievement',
     },
 
-    // Achievement Details Modal
-    details: {
-      title: 'Achievement Details',
-      description: 'Description',
-      category: 'Category',
-      rarity: 'Rarity',
-      xpReward: 'XP Reward',
-      unlockCondition: 'How to Unlock',
-      progress: 'Your Progress',
-      unlockedDate: 'Unlocked Date',
-      timeToUnlock: 'Time to Unlock',
-      tips: 'Tips',
-      close: 'Close',
-      shareAchievement: 'Share Achievement',
-    },
     
-    // Interactive Features
-    interactive: {
-      celebrationHistory: 'Recent Celebrations',
-      achievementSpotlight: 'Achievement Spotlight',
-      featuredAchievement: 'Featured Achievement',
-      dailyChallenge: 'Today\'s Challenge',
-      progressPreview: 'Progress Preview',
-      upcomingRewards: 'Upcoming Rewards',
-    },
     
-    // Statistics Panel
-    stats: {
-      title: 'Achievement Statistics',
-      breakdown: 'Category Breakdown',
-      rarityDistribution: 'Rarity Distribution',
-      unlockTimeline: 'Unlock Timeline',
-      averageTimeToUnlock: 'Avg. Time to Unlock',
-      totalXPEarned: 'Total XP from Achievements',
-      achievementRate: 'Achievement Rate',
-      consistencyScore: 'Consistency Score',
-      nextMilestone: 'Next Milestone',
-      daysActive: '{{days}} days active',
-      thisWeek: 'This Week',
-      thisMonth: 'This Month',
-      allTime: 'All Time',
-    },
     
-    // Empty States
-    empty: {
-      noAchievements: 'No Achievements Yet',
-      noAchievementsSubtitle: 'Complete your first habit, journal entry, or goal to start earning achievements!',
-      noSearchResults: 'No Results Found',
-      noSearchResultsSubtitle: 'Try adjusting your search terms or filters.',
-      noCategory: 'No achievements in this category yet.',
-      noCategorySubtitle: 'Keep using the app and achievements will appear here!',
-    },
 
-    // Achievement Spotlight
-    spotlight: {
-      title: 'Achievement Spotlight',
-      titleWithEmoji: '🌟 Achievement Spotlight',
-      subtitle: 'Celebrating Your Success',
-      emptyTitle: 'Achievement Spotlight',
-      emptySubtitle: 'Unlock achievements to see them featured here with inspiring stories!',
-      featuredAchievement: '✨ Featured Achievement ✨',
-      rotationText: 'Rotates every 30 seconds',
 
-      // Inspirational stories by rarity
-      stories: {
-        common1: 'Every great journey begins with a single step. This achievement marks the start of your transformation.',
-        common2: 'Small victories lead to great triumphs. You\'ve taken an important first step.',
-        common3: 'The foundation of success is built one achievement at a time. Well done!',
-
-        rare1: 'Dedication and consistency have brought you here. This achievement reflects your growing commitment.',
-        rare2: 'You\'re developing the habits of a champion. This rare achievement proves your determination.',
-        rare3: 'Excellence is not an act, but a habit. This achievement shows you\'re building that habit.',
-
-        epic1: 'Extraordinary achievements require extraordinary effort. You\'ve proven you have what it takes.',
-        epic2: 'This epic achievement places you among the dedicated few who push beyond their limits.',
-        epic3: 'Greatness is not given, it\'s earned. This achievement is proof of your exceptional commitment.',
-
-        legendary1: 'Legends are not born, they are forged through relentless pursuit of excellence. You are legendary.',
-        legendary2: 'This achievement represents the pinnacle of dedication. You\'ve joined the ranks of the extraordinary.',
-        legendary3: 'History will remember those who dared to be great. This legendary achievement is your mark on eternity.',
-      },
-    },
-
-    // Achievement Names (will be used for individual achievements)
-    names: {
-      firstSteps: 'First Steps',
-      habitBuilder: 'Habit Builder',
-      streakMaster: 'Streak Master',
-      deepThinker: 'Deep Thinker',
-      goalGetter: 'Goal Getter',
-      consistent: 'Consistent',
-      dedicated: 'Dedicated',
-      perfectMonth: 'Perfect Month',
-    },
     
-    // Achievement Descriptions (will be used for individual achievements)
-    descriptions: {
-      firstSteps: 'Created your first habit, journal entry, or goal.',
-      habitBuilder: 'Created 5 different habits.',
-      streakMaster: 'Maintained a 30-day streak.',
-      deepThinker: 'Wrote a journal entry with more than 200 characters.',
-      goalGetter: 'Completed your first goal.',
-      consistent: 'Used the app for 7 consecutive days.',
-      dedicated: 'Used the app for 30 consecutive days.',
-      perfectMonth: 'Completed all activities for 30 days.',
-    },
     
-    // Sharing
-    sharing: {
-      shareTitle: 'I just unlocked an achievement!',
-      shareText: 'Just unlocked "{{name}}" in SelfRise! 🏆 {{description}}',
-      shareError: 'Failed to share achievement. Please try again.',
-      copySuccess: 'Achievement details copied to clipboard!',
-      copyError: 'Failed to copy achievement details.',
-    },
     
     // Celebration Modal
     celebration: {
@@ -2183,29 +2051,7 @@ const en: TranslationKeys = {
         action: 'Keep working towards this goal!',
       },
     },
-    history: {
-      justNow: 'Just now',
-      today: 'Today',
-      yesterday: 'Yesterday',
-      thisWeek: 'This week',
-      lastWeek: 'Last week',
-      thisMonth: 'This month',
-      aWhileAgo: 'A while ago',
-    },
 
-    // Accessibility
-    accessibility: {
-      achievementCard: 'Achievement card for {{name}}',
-      lockedAchievement: 'Locked achievement: {{name}}',
-      unlockedAchievement: 'Unlocked achievement: {{name}}, earned on {{date}}',
-      progressBar: 'Progress: {{progress}} percent complete',
-      categoryFilter: 'Filter by {{category}} category',
-      rarityBadge: '{{rarity}} rarity achievement',
-      searchInput: 'Search achievements by name or description',
-      sortButton: 'Sort achievements by {{criteria}}',
-      filterButton: 'Filter achievements',
-      viewDetails: 'View details for {{name}} achievement',
-    },
 
     // Achievement Names (78 achievements)
     achievementNames: {
@@ -3998,66 +3844,6 @@ const en: TranslationKeys = {
 
   // Social features
   social: {
-    // Share feature
-    share: {
-      achievementUnlockedTitle: '🏆 Achievement Unlocked: {{name}}!',
-    },
-    // Phase 7: DailyHeroesSection
-    dailyHeroes: {
-      title: 'Daily Heroes 🦸‍♀️',
-      subtitle: 'Anonymous achievements to inspire you',
-      loading: 'Loading inspiring achievements...',
-      tryAgain: 'Try Again',
-      noHeroes: 'No heroes available right now',
-      noHeroesSubtitle: 'Check back later for new inspiration!',
-      footer: 'Every achievement shared here is from a real user journey. You\'re not alone! 💪',
-      inspiring: 'Inspiring',
-      daysActive: '{{days}} days active',
-      heroLevel: 'Level {{level}}',
-      today: '🟢 Today',
-      yesterday: '🟡 Yesterday',
-      recent: '🔵 Recent',
-      heroAccessibilityLabel: 'Anonymous hero achieved {{achievement}}',
-      loadError: 'Failed to load daily heroes',
-    },
-    // Phase 8: LoyaltyCard
-    // NOTE (Fáze 12, N-12.2): a duplicate `notifications` block used to sit here.
-    // NotificationSettings reads the top-level `notifications.*` keys, never
-    // `social.notifications.*`, so this copy existed only in EN and was dead.
-    loyalty: {
-      loadingData: 'Loading loyalty data...',
-      unavailableData: '⚠️ Loyalty data unavailable',
-      journeyTitle: '🏆 Loyalty Journey',
-      activeDays: 'Active Days',
-      daysRemaining: 'days remaining',
-      maxReached: 'You\'ve reached maximum loyalty!',
-      daysOfDedication: 'days of dedication',
-      currentStreak: 'Current Streak',
-      longestStreak: 'Longest Streak',
-      level: 'Level',
-    },
-    quote: {
-      copy: 'Copy',
-      share: 'Share',
-      copiedTitle: '📋 Copied!',
-      copiedMessage: 'Quote copied to clipboard.',
-      copyError: 'Failed to copy quote. Please try again.',
-      title: '✨ Motivational Quote',
-      dailyInspiration: 'Daily inspiration',
-      personalizedJourney: 'Personalized for your journey',
-      sharedFrom: 'Shared from SelfRise - Your Personal Growth Journey',
-    },
-    achievements: {
-      shareSuccessTitle: '🎉 Shared Successfully!',
-      shareSuccessMessage: 'Your achievement has been shared. Keep up the great work!',
-      shareError: 'Failed to share achievement. Please try again.',
-      copiedTitle: '📋 Copied!',
-      copiedMessage: 'Achievement details copied to clipboard. You can now paste it anywhere!',
-      shareAchievementTitle: 'Share Achievement',
-      shareAchievementDescription: 'Share using your device\'s built-in sharing options',
-      copyClipboardTitle: 'Copy to Clipboard',
-      copyClipboardDescription: 'Copy achievement details to your clipboard',
-    },
     achievements_filters: {
       allCategories: 'All Categories',
       habitsCategory: 'Habits',
@@ -4160,68 +3946,6 @@ const en: TranslationKeys = {
       friday: 'Fr',
       saturday: 'Sa',
       sunday: 'Su',
-    },
-    // Filters - labels for header
-    filterLabels: {
-      category: 'Category',
-      rarity: 'Rarity',
-      sortBy: 'Sort By',
-    },
-    // Trophy combinations
-    combinations: {
-      collections: 'Collections',
-      completed: 'Completed',
-      earned: 'Earned',
-      collection: 'Collection',
-      rate: 'Rate',
-    },
-    // Achievement states
-    states: {
-      new: 'NEW',
-      keepGrowing: 'Keep growing!',
-      level: 'Level',
-    },
-    // Achievement History
-    history: {
-      newBadge: 'NEW',
-      emptyTitle: 'No Trophies Yet',
-      recentVictories: 'Recent Victories',
-      latestAchievements_one: 'Your latest {{count}} achievement',
-      latestAchievements_other: 'Your latest {{count}} achievements',
-      moreAchievements: 'And {{count}} more in your collection...',
-    },
-    // Achievement Tooltip
-    tooltip: {
-      completed: '✅ Achievement Completed',
-      progressAndRequirements: '📊 Progress & Requirements',
-      requirement: 'Requirement:',
-      currentProgress: 'Current Progress:',
-      nextSteps: '💡 Next Steps:',
-      smartTips: '💡 Smart Tips',
-    },
-    // Achievement Detail Modal
-    detail: {
-      category: 'Category:',
-      rarity: 'Rarity:',
-      xpReward: 'XP Reward:',
-    },
-    // Trophy Room
-    trophyRoom: {
-      title: '🏆 Trophy Room',
-      subtitle: 'Your Personal Hall of Fame',
-      qualitySection: 'Trophy Quality',
-      categoryProgress: '{{unlocked}} of {{total}} unlocked',
-    },
-    // Share Achievement Modal
-    shareModal: {
-      title: 'Share Achievement',
-      subtitle: 'Celebrate your progress! 🎉',
-      preparing: 'Preparing your achievement... 🏆',
-      messagePreview: 'Share Message Preview',
-      sharingOptions: 'Sharing Options',
-      privacyProtected: 'Privacy Protected',
-      privacyDescription: 'Your personal information is never shared. Only achievement progress and motivational content are included in shares.',
-      loadError: 'Unable to load achievement data',
     },
   },
 

@@ -1,6 +1,6 @@
 // Trophy collections — themed sets of achievements with a one-time XP bonus.
 //
-// One source of truth for the Trophy Room (TrophyCombinations) and the payout
+// One source of truth for the Trophy Room (TrophyRoomPage, collectionStates) and the payout
 // (trophyCollectionService). Every id MUST exist in CORE_ACHIEVEMENTS: until
 // October 2026 four collections pointed at trophies deleted long ago, so they could
 // never be completed. trophyCollections.test.ts now fails on such an id.

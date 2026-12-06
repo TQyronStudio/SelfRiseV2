@@ -1436,6 +1436,7 @@ export interface TranslationKeys {
       activeDays_other: string;
       nextLoyalty_one: string;
       nextLoyalty_other: string;
+      nextLoyaltySecret: string;
       loyaltyAllDone: string;
       wall: string;
       ofTotal: string;
@@ -1503,12 +1504,6 @@ export interface TranslationKeys {
       mastery: string;
       social: string;
       special: string;
-    };
-    rarity: {
-      common: string;
-      rare: string;
-      epic: string;
-      legendary: string;
     };
     celebration: {
       announcement: string;
@@ -1588,15 +1583,6 @@ export interface TranslationKeys {
       effort: { almostThere: string; fewMoreDays: string; oneToTwoWeeks: string; twoToFourWeeks: string; severalWeeks: string; };
       default: { progress: string; action: string; };
     };
-    history: {
-      justNow: string;
-      today: string;
-      yesterday: string;
-      thisWeek: string;
-      lastWeek: string;
-      thisMonth: string;
-      aWhileAgo: string;
-    };
     filter: {
       showAll: string;
       unlockedOnly: string;
@@ -1607,15 +1593,6 @@ export interface TranslationKeys {
       noResults: string;
       noResultsSubtitle: string;
       clearFilters: string;
-    };
-    sort: {
-      byName: string;
-      byUnlockDate: string;
-      byRarity: string;
-      byCategory: string;
-      byProgress: string;
-      ascending: string;
-      descending: string;
     };
     card: {
       locked: string;
@@ -1629,121 +1606,7 @@ export interface TranslationKeys {
       accessibility_label: string;
       accessibility_hint: string;
     };
-    details: {
-      title: string;
-      description: string;
-      category: string;
-      rarity: string;
-      xpReward: string;
-      unlockCondition: string;
-      progress: string;
-      unlockedDate: string;
-      timeToUnlock: string;
-      tips: string;
-      close: string;
-      shareAchievement: string;
-    };
-    interactive: {
-      celebrationHistory: string;
-      achievementSpotlight: string;
-      featuredAchievement: string;
-      dailyChallenge: string;
-      progressPreview: string;
-      upcomingRewards: string;
-    };
-    stats: {
-      title: string;
-      breakdown: string;
-      rarityDistribution: string;
-      unlockTimeline: string;
-      averageTimeToUnlock: string;
-      totalXPEarned: string;
-      achievementRate: string;
-      consistencyScore: string;
-      nextMilestone: string;
-      daysActive: string;
-      thisWeek: string;
-      thisMonth: string;
-      allTime: string;
-    };
-    empty: {
-      noAchievements: string;
-      noAchievementsSubtitle: string;
-      noSearchResults: string;
-      noSearchResultsSubtitle: string;
-      noCategory: string;
-      noCategorySubtitle: string;
-    };
-    spotlight: {
-      title: string;
-      titleWithEmoji: string;
-      subtitle: string;
-      emptyTitle: string;
-      emptySubtitle: string;
-      featuredAchievement: string;
-      rotationText: string;
-      stories: {
-        common1: string;
-        common2: string;
-        common3: string;
-        rare1: string;
-        rare2: string;
-        rare3: string;
-        epic1: string;
-        epic2: string;
-        epic3: string;
-        legendary1: string;
-        legendary2: string;
-        legendary3: string;
-      };
-    };
-    names: {
-      firstSteps: string;
-      habitBuilder: string;
-      streakMaster: string;
-      deepThinker: string;
-      goalGetter: string;
-      consistent: string;
-      dedicated: string;
-      perfectMonth: string;
-    };
-    descriptions: {
-      firstSteps: string;
-      habitBuilder: string;
-      streakMaster: string;
-      deepThinker: string;
-      goalGetter: string;
-      consistent: string;
-      dedicated: string;
-      perfectMonth: string;
-    };
-    sharing: {
-      shareTitle: string;
-      shareText: string;
-      shareError: string;
-      copySuccess: string;
-      copyError: string;
-    };
-    accessibility: {
-      achievementCard: string;
-      lockedAchievement: string;
-      unlockedAchievement: string;
-      progressBar: string;
-      categoryFilter: string;
-      rarityBadge: string;
-      searchInput: string;
-      sortButton: string;
-      filterButton: string;
-      viewDetails: string;
-    };
 
-    trophyRoom: {
-      totalTrophies: string;
-      collected: string;
-      completionRate: string;
-      overallProgress: string;
-      showingResults: string;
-    };
 
     // Achievement names (78 achievements)
     achievementNames: {
@@ -2640,59 +2503,6 @@ export interface TranslationKeys {
     share?: {
       achievementUnlockedTitle: string;
     };
-    // Phase 7: DailyHeroesSection
-    dailyHeroes: {
-      title: string;
-      subtitle: string;
-      loading: string;
-      tryAgain: string;
-      noHeroes: string;
-      noHeroesSubtitle: string;
-      footer: string;
-      inspiring: string;
-      daysActive: string;
-      heroLevel?: string;
-      today: string;
-      yesterday: string;
-      recent: string;
-      heroAccessibilityLabel: string;
-      loadError: string;
-    };
-    // Phase 8: LoyaltyCard
-    loyalty: {
-      loadingData: string;
-      unavailableData: string;
-      journeyTitle: string;
-      activeDays: string;
-      daysRemaining: string;
-      maxReached: string;
-      daysOfDedication: string;
-      currentStreak: string;
-      longestStreak: string;
-      level: string;
-    };
-    quote: {
-      title: string;
-      copiedTitle: string;
-      copiedMessage: string;
-      copyError: string;
-      copy: string;
-      share: string;
-      dailyInspiration: string;
-      personalizedJourney: string;
-      sharedFrom?: string;
-    };
-    achievements: {
-      shareSuccessTitle: string;
-      shareSuccessMessage: string;
-      shareError: string;
-      copiedTitle: string;
-      copiedMessage: string;
-      shareAchievementTitle: string;
-      shareAchievementDescription: string;
-      copyClipboardTitle: string;
-      copyClipboardDescription: string;
-    };
     achievements_filters: {
       allCategories: string;
       habitsCategory: string;
@@ -2712,68 +2522,6 @@ export interface TranslationKeys {
       rareRarity: string;
       epicRarity: string;
       legendaryRarity: string;
-    };
-    // Achievement Filters
-    filterLabels: {
-      category: string;
-      rarity: string;
-      sortBy: string;
-    };
-    // Trophy combinations
-    combinations: {
-      collections: string;
-      completed: string;
-      earned: string;
-      collection: string;
-      rate: string;
-    };
-    // Achievement states
-    states: {
-      new: string;
-      keepGrowing: string;
-      level: string;
-    };
-    // Achievement History
-    history: {
-      newBadge: string;
-      emptyTitle: string;
-      recentVictories: string;
-      latestAchievements_one: string;
-      latestAchievements_other: string;
-      moreAchievements: string;
-    };
-    // Achievement Tooltip
-    tooltip: {
-      completed: string;
-      progressAndRequirements: string;
-      requirement: string;
-      currentProgress: string;
-      nextSteps: string;
-      smartTips: string;
-    };
-    // Achievement Detail Modal
-    detail: {
-      category: string;
-      rarity: string;
-      xpReward: string;
-    };
-    // Trophy Room
-    trophyRoom: {
-      title: string;
-      subtitle: string;
-      qualitySection: string;
-      categoryProgress: string;
-    };
-    // Share Achievement Modal
-    shareModal: {
-      title: string;
-      subtitle: string;
-      preparing: string;
-      messagePreview: string;
-      sharingOptions: string;
-      privacyProtected: string;
-      privacyDescription: string;
-      loadError: string;
     };
     achievements_trophies: {
       habitMastery: string;

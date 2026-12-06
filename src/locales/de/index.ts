@@ -1842,6 +1842,7 @@ const de: Partial<TranslationKeys> = {
       activeDays_other: 'aktive Tage',
       nextLoyalty_one: 'Noch 1 aktiver Tag bis {{name}}',
       nextLoyalty_other: 'Noch {{count}} aktive Tage bis {{name}}',
+      nextLoyaltySecret: 'Weiter vorn auf dem Weg wartet eine geheime Trophäe.',
       loyaltyAllDone: 'Alle Treue-Trophäen gehören dir.',
       wall: 'Alle Trophäen',
       ofTotal: '{{count}} von {{total}}',
@@ -1907,35 +1908,6 @@ const de: Partial<TranslationKeys> = {
       accessibilityLabel: 'Erfolgsübersicht: {{unlocked}} von {{total}} Erfolgen freigeschaltet, {{percent}}% vollständig, {{xp}} Gesamt-EP verdient',
     },
 
-    // Achievement Spotlight
-    spotlight: {
-      title: 'Erfolgs-Spotlight',
-      titleWithEmoji: '🌟 Erfolgs-Spotlight',
-      subtitle: 'Feiere deinen Erfolg',
-      emptyTitle: 'Erfolgs-Spotlight',
-      emptySubtitle: 'Schalte Erfolge frei, um sie hier mit inspirierenden Geschichten zu sehen!',
-      featuredAchievement: '✨ Ausgewählter Erfolg ✨',
-      rotationText: 'Wechselt alle 30 Sekunden',
-
-      // Inspirational stories by rarity
-      stories: {
-        common1: 'Jede große Reise beginnt mit einem einzigen Schritt. Dieser Erfolg markiert den Beginn deiner Transformation.',
-        common2: 'Kleine Siege führen zu großen Triumphen. Du hast einen wichtigen ersten Schritt gemacht.',
-        common3: 'Das Fundament des Erfolgs wird Schritt für Schritt aufgebaut. Gut gemacht!',
-
-        rare1: 'Hingabe und Beständigkeit haben dich hierher gebracht. Dieser Erfolg zeigt dein wachsendes Engagement.',
-        rare2: 'Du entwickelst die Gewohnheiten eines Champions. Dieser seltene Erfolg beweist deine Entschlossenheit.',
-        rare3: 'Exzellenz ist keine Handlung, sondern eine Gewohnheit. Dieser Erfolg zeigt, dass du diese Gewohnheit aufbaust.',
-
-        epic1: 'Außergewöhnliche Erfolge erfordern außergewöhnliche Anstrengungen. Du hast bewiesen, dass du das Zeug dazu hast.',
-        epic2: 'Dieser epische Erfolg stellt dich unter die wenigen Engagierten, die über ihre Grenzen hinausgehen.',
-        epic3: 'Größe wird nicht gegeben, sie wird verdient. Dieser Erfolg ist der Beweis für dein außergewöhnliches Engagement.',
-
-        legendary1: 'Legenden werden nicht geboren, sie werden durch unerbittliches Streben nach Exzellenz geschmiedet. Du bist legendär.',
-        legendary2: 'Dieser Erfolg repräsentiert den Höhepunkt der Hingabe. Du hast die Reihen der Außergewöhnlichen erreicht.',
-        legendary3: 'Die Geschichte wird sich an diejenigen erinnern, die gewagt haben, großartig zu sein. Dieser legendäre Erfolg ist deine Spur in der Ewigkeit.',
-      },
-    },
 
     // Categories
     categories: {
@@ -1949,13 +1921,6 @@ const de: Partial<TranslationKeys> = {
       special: 'Besonders',
     },
 
-    // Rarity levels
-    rarity: {
-      common: 'Gewöhnlich',
-      rare: 'Selten',
-      epic: 'Episch',
-      legendary: 'Legendär',
-    },
 
     // Category metadata (for constants)
     categoryMeta: {
@@ -2006,25 +1971,7 @@ const de: Partial<TranslationKeys> = {
       clearFilters: 'Filter ×',
     },
 
-    // Trophy Room Stats
-    trophyRoom: {
-      totalTrophies: 'Trophäen',
-      collected: 'Gesammelt',
-      completionRate: 'Quote',
-      overallProgress: 'Fortschritt',
-      showingResults: '{{filtered}}/{{total}} Erfolge',
-    },
 
-    // Sorting
-    sort: {
-      byName: 'Name',
-      byUnlockDate: 'Datum',
-      byRarity: 'Seltenheit',
-      byCategory: 'Kategorie',
-      byProgress: 'Fortschritt',
-      ascending: 'A-Z',
-      descending: 'Z-A',
-    },
 
     // Achievement Card
     card: {
@@ -2040,91 +1987,12 @@ const de: Partial<TranslationKeys> = {
       accessibility_hint: 'Tippen für Details',
     },
 
-    // Achievement Details Modal
-    details: {
-      title: 'Details',
-      description: 'Info',
-      category: 'Kategorie',
-      rarity: 'Seltenheit',
-      xpReward: 'XP-Bonus',
-      unlockCondition: 'Bedingung',
-      progress: 'Fortschritt',
-      unlockedDate: 'Datum',
-      timeToUnlock: 'Dauer',
-      tips: 'Tipps',
-      close: 'Schließen',
-      shareAchievement: 'Teilen',
-    },
 
-    // Interactive Features
-    interactive: {
-      celebrationHistory: 'Feiern',
-      achievementSpotlight: 'Spotlight',
-      featuredAchievement: 'Featured',
-      dailyChallenge: 'Tagesaufgabe',
-      progressPreview: 'Vorschau',
-      upcomingRewards: 'Belohnungen',
-    },
 
-    // Statistics Panel
-    stats: {
-      title: 'Statistik',
-      breakdown: 'Kategorien',
-      rarityDistribution: 'Seltenheit',
-      unlockTimeline: 'Zeitleiste',
-      averageTimeToUnlock: 'Ø Dauer',
-      totalXPEarned: 'Gesamt-XP',
-      achievementRate: 'Quote',
-      consistencyScore: 'Konstanz',
-      nextMilestone: 'Nächster',
-      daysActive: '{{days}} Tage',
-      thisWeek: 'Woche',
-      thisMonth: 'Monat',
-      allTime: 'Gesamt',
-    },
 
-    // Empty States
-    empty: {
-      noAchievements: 'Noch keine Erfolge',
-      noAchievementsSubtitle: 'Erledige deine erste Gewohnheit, schreibe einen Tagebucheintrag oder erreiche ein Ziel, um Erfolge freizuschalten!',
-      noSearchResults: 'Keine Ergebnisse gefunden',
-      noSearchResultsSubtitle: 'Versuche, deine Suchbegriffe oder Filter anzupassen.',
-      noCategory: 'Noch keine Erfolge in dieser Kategorie.',
-      noCategorySubtitle: 'Verwende die App weiter und Erfolge werden hier erscheinen!',
-    },
 
-    // Achievement Names (will be used for individual achievements)
-    names: {
-      firstSteps: 'Erste Schritte',
-      habitBuilder: 'Gewohnheits-Baumeister',
-      streakMaster: 'Serien-Meister',
-      deepThinker: 'Tiefgründiger Denker',
-      goalGetter: 'Zielerfüller',
-      consistent: 'Beständig',
-      dedicated: 'Engagiert',
-      perfectMonth: 'Perfekter Monat',
-    },
 
-    // Achievement Descriptions (will be used for individual achievements)
-    descriptions: {
-      firstSteps: 'Hast deine erste Gewohnheit, deinen ersten Tagebucheintrag oder dein erstes Ziel erstellt.',
-      habitBuilder: 'Hast 5 verschiedene Gewohnheiten erstellt.',
-      streakMaster: 'Hast eine 30-Tage-Serie aufrechterhalten.',
-      deepThinker: 'Hast einen Tagebucheintrag mit mehr als 200 Zeichen geschrieben.',
-      goalGetter: 'Hast dein erstes Ziel abgeschlossen.',
-      consistent: 'Hast die App 7 aufeinanderfolgende Tage verwendet.',
-      dedicated: 'Hast die App 30 aufeinanderfolgende Tage verwendet.',
-      perfectMonth: 'Hast alle Aktivitäten für 30 Tage abgeschlossen.',
-    },
 
-    // Sharing
-    sharing: {
-      shareTitle: 'Ich habe gerade einen Erfolg freigeschaltet!',
-      shareText: 'Habe gerade "{{name}}" in SelfRise freigeschaltet! 🏆 {{description}}',
-      shareError: 'Erfolg konnte nicht geteilt werden. Bitte versuche es erneut.',
-      copySuccess: 'Erfolgsdetails in die Zwischenablage kopiert!',
-      copyError: 'Erfolgsdetails konnten nicht kopiert werden.',
-    },
 
     // Celebration Modal
     celebration: {
@@ -2277,29 +2145,7 @@ const de: Partial<TranslationKeys> = {
         action: 'Arbeite weiter auf dieses Ziel hin!',
       },
     },
-    history: {
-      justNow: 'Gerade eben',
-      today: 'Heute',
-      yesterday: 'Gestern',
-      thisWeek: 'Diese Woche',
-      lastWeek: 'Letzte Woche',
-      thisMonth: 'Diesen Monat',
-      aWhileAgo: 'Vor einer Weile',
-    },
 
-    // Accessibility
-    accessibility: {
-      achievementCard: 'Erfolgsabzeichen für {{name}}',
-      lockedAchievement: 'Gesperrter Erfolg: {{name}}',
-      unlockedAchievement: 'Freigeschalteter Erfolg: {{name}}, verdient am {{date}}',
-      progressBar: 'Fortschritt: {{progress}} Prozent erledigt',
-      categoryFilter: 'Nach {{category}} Kategorie filtern',
-      rarityBadge: '{{rarity}} Seltenheit Erfolg',
-      searchInput: 'Erfolge nach Name oder Beschreibung suchen',
-      sortButton: 'Erfolge nach {{criteria}} sortieren',
-      filterButton: 'Erfolge filtern',
-      viewDetails: 'Details für {{name}} Erfolg anzeigen',
-    },
 
     // Achievement Names (78 achievements)
     achievementNames: {
@@ -3936,62 +3782,6 @@ const de: Partial<TranslationKeys> = {
   } as any,
 
   social: {
-    // Share feature
-    share: {
-      achievementUnlockedTitle: '🏆 Erfolg freigeschaltet: {{name}}!',
-    },
-    // Phase 7: DailyHeroesSection
-    dailyHeroes: {
-      title: 'Tägliche Helden 🦸‍♀️',
-      subtitle: 'Anonyme Erfolge zum Inspirieren',
-      loading: 'Inspirierende Erfolge werden geladen...',
-      tryAgain: 'Erneut versuchen',
-      noHeroes: 'Keine Helden verfügbar',
-      noHeroesSubtitle: 'Schau später vorbei für neue Inspiration!',
-      footer: 'Jede Errungenschaft hier ist aus einer echten Benutzerreise. Du bist nicht allein! 💪',
-      inspiring: 'Inspirierend',
-      daysActive: '{{days}} Tage aktiv',
-      heroLevel: 'Level {{level}}',
-      today: '🟢 Heute',
-      yesterday: '🟡 Gestern',
-      recent: '🔵 Kürzlich',
-      heroAccessibilityLabel: 'Anonymer Held erreichte {{achievement}}',
-      loadError: 'Fehler beim Laden der täglichen Helden',
-    },
-    loyalty: {
-      loadingData: 'Treuedaten werden geladen...',
-      unavailableData: '⚠️ Treuedaten nicht verfügbar',
-      journeyTitle: '🏆 Treue-Reise',
-      activeDays: 'Aktive Tage',
-      daysRemaining: 'Verbleibende Tage',
-      maxReached: 'Du hast maximale Treue erreicht!',
-      daysOfDedication: 'Tage Hingabe',
-      currentStreak: 'Aktuelle Serie',
-      longestStreak: 'Längste Serie',
-      level: 'Level',
-    },
-    quote: {
-      copy: 'Kopieren',
-      share: 'Teilen',
-      copiedTitle: '📋 Kopiert!',
-      copiedMessage: 'Zitat in Zwischenablage kopiert.',
-      copyError: 'Zitat konnte nicht kopiert werden. Bitte versuche es erneut.',
-      title: '✨ Motivierendes Zitat',
-      dailyInspiration: 'Tägliche Inspiration',
-      personalizedJourney: 'Personalisiert für deine Reise',
-      sharedFrom: 'Geteilt von SelfRise - Deine Reise der persönlichen Entwicklung',
-    },
-    achievements: {
-      shareSuccessTitle: '🎉 Erfolgreich geteilt!',
-      shareSuccessMessage: 'Deine Errungenschaft wurde geteilt. Mach weiter so!',
-      shareError: 'Errungenschaft konnte nicht geteilt werden. Bitte versuche es erneut.',
-      copiedTitle: '📋 Kopiert!',
-      copiedMessage: 'Errungenschaften-Details in Zwischenablage kopiert. Du kannst sie jetzt überall einfügen!',
-      shareAchievementTitle: 'Errungenschaft teilen',
-      shareAchievementDescription: 'Mit den integrierten Freigabeoptionen deines Geräts teilen',
-      copyClipboardTitle: 'In Zwischenablage kopieren',
-      copyClipboardDescription: 'Errungenschaften-Details in deine Zwischenablage kopieren',
-    },
     achievements_filters: {
       allCategories: 'Alle Kategorien',
       habitsCategory: 'Gewohnheiten',
@@ -4094,68 +3884,6 @@ const de: Partial<TranslationKeys> = {
       friday: 'Fr',
       saturday: 'Sa',
       sunday: 'So',
-    },
-    // Filters - labels for header
-    filterLabels: {
-      category: 'Kategorie',
-      rarity: 'Seltenheit',
-      sortBy: 'Sortieren nach',
-    },
-    // Trophy combinations
-    combinations: {
-      collections: 'Sammlungen',
-      completed: 'Abgeschlossen',
-      earned: 'Verdient',
-      collection: 'Sammlung',
-      rate: 'Quote',
-    },
-    // Achievement states
-    states: {
-      new: 'NEU',
-      keepGrowing: 'Weiter wachsen!',
-      level: 'Stufe',
-    },
-    // Achievement History
-    history: {
-      newBadge: 'NEU',
-      emptyTitle: 'Noch keine Trophäen',
-      recentVictories: 'Letzte Erfolge',
-      latestAchievements_one: 'Dein neuester {{count}} Erfolg',
-      latestAchievements_other: 'Deine neuesten {{count}} Erfolge',
-      moreAchievements: 'Und {{count}} weitere in deiner Sammlung...',
-    },
-    // Achievement Tooltip
-    tooltip: {
-      completed: '✅ Erfolg freigeschaltet',
-      progressAndRequirements: '📊 Fortschritt und Anforderungen',
-      requirement: 'Anforderung:',
-      currentProgress: 'Aktueller Fortschritt:',
-      nextSteps: '💡 Nächste Schritte:',
-      smartTips: '💡 Intelligente Tipps',
-    },
-    // Achievement Detail Modal
-    detail: {
-      category: 'Kategorie:',
-      rarity: 'Seltenheit:',
-      xpReward: 'XP-Belohnung:',
-    },
-    // Trophy Room
-    trophyRoom: {
-      title: '🏆 Trophäenkammer',
-      subtitle: 'Deine persönliche Ruhmeshalle',
-      qualitySection: 'Trophäenqualität',
-      categoryProgress: '{{unlocked}} von {{total}} freigeschaltet',
-    },
-    // Share Achievement Modal
-    shareModal: {
-      title: 'Erfolg teilen',
-      subtitle: 'Feiern Sie Ihren Fortschritt! 🎉',
-      preparing: 'Dein Erfolg wird vorbereitet... 🏆',
-      messagePreview: 'Vorschau der Freigabemeldung',
-      sharingOptions: 'Freigabeoptionen',
-      privacyProtected: 'Datenschutz geschützt',
-      privacyDescription: 'Ihre persönlichen Informationen werden niemals geteilt. Nur Erfolgsfortschritt und motivierende Inhalte sind in Freigaben enthalten.',
-      loadError: 'Erfolgsdaten konnten nicht geladen werden',
     },
   } as any,
 

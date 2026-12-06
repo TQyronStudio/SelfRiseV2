@@ -113,8 +113,11 @@ export function TrophyRoomPage({
 
   const [filter, setFilter] = useState<WallFilter>(NO_FILTER);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sheet, setSheet] = useState<TrophyState | null>(null);
-  const [collection, setCollection] = useState<CollectionState | null>(null);
+  // Ids, not snapshots: a reload while a sheet is open (a trophy just unlocked)
+  // must show the fresh state.
+  const [sheetId, setSheetId] = useState<string | null>(null);
+  const [collectionId, setCollectionId] = useState<string | null>(null);
+  const setSheet = useCallback((x: TrophyState) => setSheetId(x.id), []);
   const set = useCallback(<K extends keyof WallFilter>(key: K, value: WallFilter[K]) => {
     setFilter(f => ({ ...f, [key]: value }));
   }, []);
@@ -135,6 +138,8 @@ export function TrophyRoomPage({
   const recent = useMemo(() => recentTrophies(all), [all]);
   const next = useMemo(() => comingUp(all), [all]);
   const sets = useMemo(() => collectionStates(all), [all]);
+  const sheet = sheetId ? (all.find(x => x.id === sheetId) ?? null) : null;
+  const collection = collectionId ? (sets.find(s => s.set.id === collectionId) ?? null) : null;
   const visible = useMemo(
     () => wallTrophies(all, filter, { name: nameOf, text: x => t(x.achievement.descriptionKey), locale }),
     [all, filter, nameOf, t, locale]
@@ -298,7 +303,7 @@ export function TrophyRoomPage({
             key={s.set.id}
             pressScale={0.96}
             accessibilityLabel={`${t(s.set.nameKey)}. ${t(`${R}.collectionCount`, { have: s.have, total: s.parts.length })}`}
-            onPress={() => setCollection(s)}
+            onPress={() => setCollectionId(s.set.id)}
           >
             <Surface style={[styles.collection, s.done && { borderColor: rarityLook[s.rarity].glow }]}>
               <View style={styles.collectionHead}>
@@ -433,7 +438,6 @@ export function TrophyRoomPage({
         data={visible}
         keyExtractor={x => x.id}
         numColumns={COLUMNS}
-        columnWrapperStyle={styles.wallRow}
         ListHeaderComponent={header}
         ListEmptyComponent={
           <View style={styles.empty}>
@@ -477,7 +481,7 @@ export function TrophyRoomPage({
           trophy={sheet}
           name={nameOf(sheet)}
           bottomInset={bottomInset}
-          onClosed={() => setSheet(null)}
+          onClosed={() => setSheetId(null)}
         />
       )}
       {collection && (
@@ -485,7 +489,7 @@ export function TrophyRoomPage({
           state={collection}
           nameOf={nameOf}
           bottomInset={bottomInset}
-          onClosed={() => setCollection(null)}
+          onClosed={() => setCollectionId(null)}
           onTrophy={setSheet}
         />
       )}
@@ -566,7 +570,9 @@ function LoyaltyRoad({ trophies, activeDays }: { trophies: TrophyState[]; active
       <AppText variant="caption" tone="muted">
         {road.next
           ? t(`${R}.nextLoyalty`, { count: road.daysToNext, name: t(road.next.trophy.achievement.nameKey) })
-          : t(`${R}.loyaltyAllDone`)}
+          : road.nextHidden
+            ? t(`${R}.nextLoyaltySecret`)
+            : t(`${R}.loyaltyAllDone`)}
       </AppText>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: space.md }}>
         {road.stops.map((stop, i) => (
@@ -574,14 +580,20 @@ function LoyaltyRoad({ trophies, activeDays }: { trophies: TrophyState[]; active
             key={stop.trophy.id}
             style={styles.stop}
             accessible
-            accessibilityLabel={`${t(stop.trophy.achievement.nameKey)}, ${stop.target}`}
+            accessibilityLabel={
+              stop.hidden
+                ? t(`${R}.a11ySecret`)
+                : `${t(stop.reached ? `${R}.a11yUnlocked` : `${R}.a11yLocked`, {
+                    name: t(stop.trophy.achievement.nameKey),
+                  })}, ${stop.target} ${t(`${R}.activeDays`, { count: stop.target })}`
+            }
           >
             {i > 0 && (
               <View style={[styles.stopLine, { backgroundColor: stop.reached ? c.reward : c.track }]} />
             )}
             <TrophyMedal trophy={stop.trophy} size={40} />
             <AppText variant="caption" tone={stop.reached ? 'text' : 'faint'} style={styles.stopLabel}>
-              {`${stop.target}`}
+              {stop.hidden ? '?' : `${stop.target}`}
             </AppText>
           </View>
         ))}
@@ -934,13 +946,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: space.sm,
   },
-  wallRow: {
-    gap: space.sm,
-  },
   cell: {
-    flex: 1 / COLUMNS,
+    // An exact quarter (not flex): a partial last row stays on the grid above.
+    width: `${100 / COLUMNS}%`,
     alignItems: 'center',
     paddingVertical: space.sm,
+    paddingHorizontal: space.xs,
   },
   empty: {
     paddingVertical: space.xxxl,
