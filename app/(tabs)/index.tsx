@@ -1,12 +1,10 @@
 import React, { useCallback, useState, useEffect, useRef } from 'react';
-import { StyleSheet, View, DeviceEventEmitter, EmitterSubscription } from 'react-native';
+import { StyleSheet, View, DeviceEventEmitter } from 'react-native';
 import { useI18n } from '@/src/hooks/useI18n';
 import { useDesign } from '@/src/contexts/ThemeContext';
-import {
-  MonthlyChallengeSection,
-  MonthlyChallengeDetailModal
-} from '@/src/components/challenges';
-import { MonthlyProgressTracker } from '@/src/services/monthlyProgressTracker';
+import { MonthlyChallengeSection } from '@/src/components/challenges';
+import { ChallengeDetail } from '@/src/components/challenges/ChallengeDetail';
+import { DetailRect } from '@/src/components/ui';
 import { MonthlyProgressIntegration } from '@/src/services/monthlyProgressIntegration';
 import { useRouter } from 'expo-router';
 import { useHabits } from '@/src/contexts/HabitsContext';
@@ -34,9 +32,15 @@ export default function HomeScreen() {
   const { actions, state: habitsState } = useHabits();
   const { state: customizationState, actions: customizationActions } = useHomeCustomization();
   const [showCustomizationModal, setShowCustomizationModal] = useState(false);
-  const [selectedChallenge, setSelectedChallenge] = useState<MonthlyChallenge | null>(null);
-  const [selectedChallengeProgress, setSelectedChallengeProgress] = useState<MonthlyChallengeProgress | null>(null);
-  const [showChallengeDetail, setShowChallengeDetail] = useState(false);
+  // The challenge detail grows out of its card (E17; replaces the old window).
+  // Origin in the window → relative to this screen. The detail keeps itself live.
+  const rootRef = useRef<View>(null);
+  const [pageSize, setPageSize] = useState({ width: 0, height: 0 });
+  const [challengeDetail, setChallengeDetail] = useState<{
+    challenge: MonthlyChallenge;
+    progress: MonthlyChallengeProgress;
+    origin: DetailRect;
+  } | null>(null);
 
   // The customize button of the top row (migration E3; was the tab header)
   useEffect(() => {
@@ -81,79 +85,25 @@ export default function HomeScreen() {
 
 
 
-  // Load progress for selected challenge and setup real-time updates
-  useEffect(() => {
-    let progressListener: EmitterSubscription | null = null;
-
-    const loadChallengeProgress = async () => {
-      if (selectedChallenge) {
-        try {
-          console.log(`🔄 [HOME] Loading progress for selected challenge: ${selectedChallenge.id}`);
-          const progress = await MonthlyProgressTracker.getChallengeProgress(selectedChallenge.id);
-          if (progress) {
-            console.log(`✅ [HOME] Selected challenge progress loaded:`, {
-              completionPercentage: progress.completionPercentage,
-              daysActive: progress.daysActive
-            });
-            setSelectedChallengeProgress(progress);
-          }
-        } catch (error) {
-          console.error('[HOME] Failed to load selected challenge progress:', error);
-        }
-      }
-    };
-
-    // Setup real-time listener for selected challenge
-    if (selectedChallenge) {
-      progressListener = DeviceEventEmitter.addListener(
-        'monthly_progress_updated',
-        async (eventData: any) => {
-          if (eventData.challengeId === selectedChallenge.id) {
-            try {
-              console.log(`📈 [HOME] Real-time update for selected challenge modal:`, eventData);
-              const updatedProgress = await MonthlyProgressTracker.getChallengeProgress(selectedChallenge.id);
-              if (updatedProgress) {
-                console.log(`✅ [HOME] Modal progress updated: ${updatedProgress.daysActive} active days`);
-                setSelectedChallengeProgress(updatedProgress);
-              }
-            } catch (error) {
-              console.error('[HOME] Failed to update selected challenge progress:', error);
-            }
-          }
-        }
-      );
-    }
-
-    // Load progress initially
-    loadChallengeProgress();
-
-    return () => {
-      if (progressListener) {
-        console.log(`🛑 [HOME] Cleaning up selected challenge progress listener`);
-        progressListener.remove();
-      }
-    };
-  }, [selectedChallenge?.id]);
-
   const handleStreakPress = () => {
     // Navigate to journal tab for now
     router.push('/(tabs)/journal');
   };
 
-  const handleChallengePress = (challenge: MonthlyChallenge) => {
-    setSelectedChallenge(challenge);
-    setShowChallengeDetail(true);
-  };
-
-  const handleViewAllChallenges = () => {
-    // Navigate to achievements screen via stack navigation
-    router.push('/achievements');
-  };
-
-  const handleCloseChallengeDetail = () => {
-    setShowChallengeDetail(false);
-    setSelectedChallenge(null);
-    setSelectedChallengeProgress(null);
+  const handleOpenChallenge = (
+    challenge: MonthlyChallenge,
+    progress: MonthlyChallengeProgress,
+    origin: DetailRect
+  ) => {
+    const root = rootRef.current;
+    if (!root) return;
+    root.measureInWindow((px, py) =>
+      setChallengeDetail({
+        challenge,
+        progress,
+        origin: { ...origin, x: origin.x - px, y: origin.y - py },
+      })
+    );
   };
 
   // One check at a time per habit: the storage toggle reads, then writes — two
@@ -190,10 +140,10 @@ export default function HomeScreen() {
     switch (componentId) {
       case 'monthlyChallenges':
         return (
-          <MonthlyChallengeSection 
+          <MonthlyChallengeSection
             key={componentId}
-            onChallengePress={handleChallengePress}
-            onViewAllPress={handleViewAllChallenges}
+            onOpen={handleOpenChallenge}
+            detailOpen={challengeDetail !== null}
           />
         );
       default:
@@ -208,7 +158,16 @@ export default function HomeScreen() {
   // New events must be declared in src/utils/appEvents.ts (typed event bus).
 
   return (
-    <View style={[styles.container, { backgroundColor: c.canvas }]}>
+    <View
+      ref={rootRef}
+      style={[styles.container, { backgroundColor: c.canvas }]}
+      onLayout={e => {
+        const { width, height } = e.nativeEvent.layout;
+        setPageSize(prev =>
+          prev.width === width && prev.height === height ? prev : { width, height }
+        );
+      }}
+    >
       <HomePage
         actions={
           <>
@@ -237,20 +196,21 @@ export default function HomeScreen() {
         onCustomizeClosed={() => setShowCustomizationModal(false)}
       />
 
-      {/* AdMob Banner - Fixed at bottom */}
+      {challengeDetail && pageSize.width > 0 && (
+        <ChallengeDetail
+          challenge={challengeDetail.challenge}
+          progress={challengeDetail.progress}
+          origin={challengeDetail.origin}
+          size={pageSize}
+          bottomInset={BANNER_ROOM}
+          onClosed={() => setChallengeDetail(null)}
+        />
+      )}
+
+      {/* AdMob Banner - Fixed at bottom — stays above the detail (as on Habits) */}
       <View style={[styles.bannerContainer, { backgroundColor: c.canvas }]}>
         <AdBanner />
       </View>
-
-
-      {/* Monthly Challenge Detail Modal */}
-      <MonthlyChallengeDetailModal
-        challenge={selectedChallenge}
-        progress={selectedChallengeProgress}
-        visible={showChallengeDetail}
-        onClose={handleCloseChallengeDetail}
-      />
-
     </View>
   );
 }

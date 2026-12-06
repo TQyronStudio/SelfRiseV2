@@ -134,7 +134,7 @@ interface HomePageProps {
   actions: ReactNode;
   /** Visible section ids in the user's order. */
   sections: string[];
-  /** Sections not yet in the new look (E11c–E11e replace them). */
+  /** Sections the Home tab draws itself (the monthly challenge, which owns its detail). */
   renderSection: (id: string) => ReactNode;
   /** Room kept at the bottom for the ad banner. */
   bottomInset: number;
@@ -569,7 +569,7 @@ function HomeContent({
                   {OWN_SECTIONS.has(id) ? (
                     renderOwn(id)
                   ) : (
-                    <View style={styles.legacy}>{renderSection(id)}</View>
+                    <View style={styles.external}>{renderSection(id)}</View>
                   )}
                 </Rise>
               </ScrollCard>
@@ -746,10 +746,9 @@ const styles = StyleSheet.create({
     marginTop: space.lg,
     justifyContent: 'center',
   },
-  legacy: {
-    // The old cards keep their own 16 pt side margin until E11c–E11e replace
-    // them: pull them out to the edge the page's padding moved them from.
-    marginHorizontal: -(SCREEN_PADDING - 16),
+  external: {
+    // Sections drawn by the Home tab (the monthly challenge card, E17) — in the
+    // new look already, on the page's own padding like every other card.
     marginTop: space.lg,
   },
   compact: {

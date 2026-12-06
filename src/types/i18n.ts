@@ -1262,6 +1262,64 @@ export interface TranslationKeys {
     // Section title
     title: string;
 
+    card: {
+      overline: string;
+      count: string;
+      day: string;
+      done: string;
+      loadingLabel: string;
+      preparingTitle: string;
+      preparingText: string;
+      errorTitle: string;
+      errorText: string;
+      retry: string;
+      retrying: string;
+    };
+    detail: {
+      daysLeft_one: string;
+      daysLeft_other: string;
+      done: string;
+      pace: {
+        done: string;
+        onTrack_one: string;
+        onTrack_other: string;
+        behind_one: string;
+        behind_other: string;
+        out_one: string;
+        out_other: string;
+        outSafe: string;
+        outFar: string;
+        inARow_one: string;
+        inARow_other: string;
+        level: string;
+      };
+      requirements: string;
+      milestone: string;
+      reached: string;
+      calendar: string;
+      less: string;
+      more: string;
+      reward: string;
+      earned: string;
+      starChallenge_one: string;
+      starChallenge_other: string;
+      streak_one: string;
+      streak_other: string;
+      streakHint: string;
+      levelRises_one: string;
+      levelRises_other: string;
+      topLevel: string;
+      warmUp: string;
+      starUp: string;
+      levels: string;
+      categoryName: {
+        habits: string;
+        journal: string;
+        goals: string;
+        consistency: string;
+      };
+    };
+
     // States
     loading: string;
     preparing: string;
@@ -2623,6 +2681,7 @@ export interface TranslationKeys {
       frozen: string;
       multiplier: string;
       makeUp: string;
+      stars: string;
     };
     rules: {
       pace: {
@@ -2646,6 +2705,8 @@ export interface TranslationKeys {
         text: string;
       };
       makeUp: { title: string; text: string; };
+      stars: { title: string; text: string };
+      warmUp: { title: string; text: string };
     };
     allRules: string;
     howItWorksIntro: string;

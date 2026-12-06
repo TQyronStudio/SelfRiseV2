@@ -772,7 +772,11 @@ export class MonthlyProgressTracker {
       // Use SQLite when enabled
       if (FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage) {
         const challenges = await this.storage.getActiveChallenges();
-        const challenge = challenges.find(c => c.id === challengeId);
+        // A challenge finished this month is no longer active, but Home and its
+        // detail still show it as Done (E17) — read it by id.
+        const challenge =
+          challenges.find(c => c.id === challengeId) ??
+          (await this.storage.getChallengeById(challengeId));
         if (!challenge) return null;
 
         // Convert challenge to progress format with ALL required fields
@@ -2302,6 +2306,42 @@ export class MonthlyProgressTracker {
       console.error('MonthlyProgressTracker.getAllSnapshots error:', error);
       return [];
     }
+  }
+
+  /**
+   * The daily snapshots of one challenge inside its own month — the calendar of
+   * the challenge detail (E17). Same source as the old MonthlyProgressCalendar;
+   * the date range keeps a neighbouring month's day out (e.g. October 31 in a
+   * November challenge).
+   *
+   * SQLite reads the challenge's own rows: getAllSnapshots() covers only ACTIVE
+   * challenges, so a finished challenge's calendar would come back empty.
+   */
+  public static async getChallengeSnapshots(
+    challenge: Pick<MonthlyChallenge, 'id' | 'startDate' | 'endDate'>
+  ): Promise<DailyProgressSnapshot[]> {
+    try {
+      const all =
+        FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage
+          ? await this.storage.getDailySnapshots(challenge.id)
+          : await this.getAllSnapshots();
+      return this.withinChallenge(all, challenge);
+    } catch (error) {
+      console.error('MonthlyProgressTracker.getChallengeSnapshots error:', error);
+      return [];
+    }
+  }
+
+  private static withinChallenge(
+    all: DailyProgressSnapshot[],
+    challenge: Pick<MonthlyChallenge, 'id' | 'startDate' | 'endDate'>
+  ): DailyProgressSnapshot[] {
+    return all.filter(
+      s =>
+        s.challengeId === challenge.id &&
+        s.date >= challenge.startDate &&
+        s.date <= challenge.endDate
+    );
   }
 
   /**

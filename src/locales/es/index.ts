@@ -1543,6 +1543,66 @@ const es: Partial<TranslationKeys> = {
     // Section title
     title: 'Desafío Mensual',
 
+    // The Home card (E17, new look) — the card's states before its challenge (L-7)
+    card: {
+      overline: 'Reto de {{month}}',
+      count: '{{done}} de {{target}}',
+      day: 'Día {{day}} de {{days}}',
+      done: 'Hecho',
+      loadingLabel: 'Cargando el reto de este mes',
+      preparingTitle: 'Tu reto está en camino',
+      preparingText: 'Se prepara a partir de tu actividad reciente y aparecerá aquí solo.',
+      errorTitle: 'El reto de este mes no se cargó',
+      errorText: 'Tu progreso está a salvo. Inténtalo de nuevo en un momento.',
+      retry: 'Intentar de nuevo',
+      retrying: 'Cargando…',
+    },
+    // The detail — one page grown out of the card (E17, R-36)
+    detail: {
+      daysLeft_one: 'Último día',
+      daysLeft_other: 'Quedan {{count}} días',
+      done: 'Hecho',
+      pace: {
+        done: 'Hecho. El resto del mes es tuyo.',
+        onTrack_one: 'Vas bien. Faltan {{left}} en {{count}} día.',
+        onTrack_other: 'Vas bien. Faltan {{left}} en {{count}} días.',
+        behind_one: 'Vas un poco atrás. Faltan {{left}} en {{count}} día: con unos {{perDay}} al día lo logras.',
+        behind_other: 'Vas un poco atrás. Faltan {{left}} en {{count}} días: con unos {{perDay}} al día lo logras.',
+        out_one: 'El reto completo ya no se puede lograr este mes. {{toKeep}} más en {{count}} día mantienen tu nivel de estrellas.',
+        out_other: 'El reto completo ya no se puede lograr este mes. {{toKeep}} más en {{count}} días mantienen tu nivel de estrellas.',
+        outSafe: 'El reto completo ya no se puede lograr este mes, pero tu nivel de estrellas está a salvo.',
+        outFar: 'El reto completo ya no se puede lograr este mes. Cada día que sumes sigue contando.',
+        inARow_one: 'Sigue así: {{count}} día más seguido.',
+        inARow_other: 'Sigue así: {{count}} días más seguidos.',
+        level: 'Ahora {{now}}. La meta es {{target}}.',
+      },
+      requirements: 'Lo que hace falta',
+      milestone: '{{percent}} % · +{{xp}} XP',
+      reached: 'logrado',
+      calendar: 'Tu mes',
+      less: 'Menos',
+      more: 'Más',
+      reward: 'Lo que ganas',
+      earned: 'Lo que ganaste',
+      starChallenge_one: 'Reto de {{count}} estrella',
+      starChallenge_other: 'Reto de {{count}} estrellas',
+      streak_one: '{{count}} mes seguido · +{{percent}} %',
+      streak_other: '{{count}} meses seguidos · +{{percent}} %',
+      streakHint: 'Completa dos meses seguidos y ganarás un bonus.',
+      levelRises_one: 'Complétalo y tu nivel de {{category}} sube a {{count}} estrella.',
+      levelRises_other: 'Complétalo y tu nivel de {{category}} sube a {{count}} estrellas.',
+      topLevel: 'Estás en el nivel más alto. Mantenlo.',
+      warmUp: 'Un reto de calentamiento, fácil a propósito. No sube tu nivel de estrellas.',
+      starUp: 'Tu nivel de {{category}}: {{stars}} estrellas · {{name}}',
+      levels: 'Tus niveles de reto',
+      categoryName: {
+        habits: 'Hábitos',
+        journal: 'Diario',
+        goals: 'Metas',
+        consistency: 'Constancia',
+      },
+    },
+
     // States
     loading: 'Cargando desafío...',
     preparing: '🗓️ Preparando tu desafío mensual...',
@@ -3665,6 +3725,7 @@ const es: Partial<TranslationKeys> = {
       frozen: 'Cómo funciona una racha congelada',
       multiplier: 'Cómo funciona el multiplicador de XP',
       makeUp: 'Cómo se recuperan los días perdidos',
+      stars: 'Cómo funcionan las estrellas del reto',
     },
     rules: {
       pace: {
@@ -3690,6 +3751,14 @@ const es: Partial<TranslationKeys> = {
       makeUp: {
         title: 'Un día extra recupera uno perdido',
         text: '¿Hiciste un hábito un día que no estaba programado? Cubre un día programado que perdiste en la misma semana, de lunes a domingo, uno por uno. El día salvado aparece como un anillo, unido al día que lo recuperó.',
+      },
+      stars: {
+        title: 'Estrellas por área',
+        text: 'Cada área tiene de 1 a 5 estrellas: más estrellas, reto más grande y mayor recompensa. Completar un reto suma una estrella a su área. Dos meses seguidos sin completarlo restan una si el segundo termina por debajo del {{keepPercent}} %.',
+      },
+      warmUp: {
+        title: 'Primero, calentamiento',
+        text: 'Con menos de {{activeDays}} días activos recibes retos de calentamiento fáciles. No cambian tus estrellas, pero tras {{inRow}} seguidos tu área más alta baja una para que los siguientes te encajen.',
       },
     },
     allRules: 'Todas las reglas',

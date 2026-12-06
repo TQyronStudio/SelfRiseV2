@@ -46,7 +46,7 @@
 - **Structured debug tags**: `🔍 [DEBUG]`, `❌ [DEBUG]`, `✅ [DEBUG]` pro easy filtering
 
 ### 💀 **Dead Modal Syndrome**
-- **Modal komponenty MUSÍ** mít vlastní DeviceEventEmitter listeners pro real-time updates
+- **Detail výzvy (od E17 `ChallengeDetail`, dřív modal) MUSÍ** mít vlastní DeviceEventEmitter listeners pro real-time updates
 - **Static data loading** = mrtvé UI - data se načtou při otevření a nikdy neaktualizují
 - **Daily snapshots** se musí vytvářet a ukládat pro calendar/weekly views
 - **Weekly progress calculation** musí být based on real daily data, ne odhady
@@ -54,7 +54,7 @@
 ### 🗑️ **UI Content Restrictions**
 - **NIKDY nezobrazovat baseline values** nebo scaling multipliers uživateli  
 - **VYMAZAT "beginner-friendly" labels** a podobné condescending texty
-- **DUBLOVANÉ progress indikátory** - milestone progress jen na home screen, ne v modalu
+- **DUBLOVANÉ progress indikátory** - od E17 karta na Home ukazuje jen pruh + „46 z 62“ + den měsíce; milníky, tempo a kalendář jsou jen v detailu
 - **Developer info nesmí leak** do user-facing UI (scaling, baselines, atd.)
 
 ### 🔢 **Čísla, která obrazovka slibuje = čísla, která appka platí (E17, 2026-12-06)**
@@ -79,6 +79,75 @@ import { CHALLENGE_MILESTONES, KEEP_LEVEL_SHARE } from '@/src/constants/gamifica
 
 **Proč:** detail výzvy jmenuje částky a hranice předem („50 % · +100 XP“, „ještě 7 a hvězda ti zůstane“).
 Kdyby obrazovka měla vlastní kopii, stačí změnit službu a appka začne lhát.
+
+### 📱 **Karta na Home a detail na jedné stránce (E17, 2026-12-06)**
+
+Starou kartu, souhrnnou kartu, mřížku hvězd a modal se třemi záložkami (Overview / Calendar / Tips)
+nahradila **jedna karta** (`src/components/challenges/ChallengeCard.tsx`) a **jeden detail**
+(`ChallengeDetail.tsx`), který z karty vyroste (DetailFrame – stejný vzor jako detail návyku).
+`MonthlyChallengeDetailModal`, `MonthlyProgressCalendar` a `MonthlyChallengeCard` jsou smazané.
+Texty karty i detailu jdou přes `challengeWords.ts` → `challengeDisplayText.ts` (i18n Coverage výše).
+
+```typescript
+// ✅ CORRECT – stav karty rozhoduje pravidlo; známá data vždy vyhrají
+const state = challengeCardState({ hasChallenge: !!challenge && !!progress, loading, failed });
+// ❌ WRONG – při každém obnovení vynulovat výzvu a ukázat kostru (karta bliká, Home skáče)
+setChallenge(null); setLoading(true);
+```
+
+**Proč:** `MonthlyChallengeSection` načítá znovu po každé události; kdyby se karta při tom vyprázdnila,
+Home by poskočil při každém splněném návyku.
+
+**Karta (Home):** měsíc v nadpisku, hvězdy, název (zahřívací s předponou), popis na 2 řádky, pruh
+(`challengeShare`), „46 of 62“ / Done a „Day 6 of 31“ (`challengeDay`). Stavy bez výzvy drží tvar
+karty (`ChallengeCardPlaceholder`):
+- **loading** – tichá kostra až po `SKELETON_DELAY_MS` (250 ms; rychlé načtení nic neblikne, žádný shimmer),
+- **preparing** – co se děje a že se karta naplní sama (bez tlačítka),
+- **error** – co se nestalo, že pokrok je v bezpečí, JEDNO tlačítko „Try again“ (při opakování zůstane
+  tvar a tlačítko ukáže „Loading…“); nikdy surový text chyby. Čtečce se oznámí nadpis.
+- Výzva, na kterou karta VIDITELNĚ čekala (kostra, preparing, error – `onShown`), se prolne (`FadeIn`);
+  při běžném startu je prostě tam.
+
+**Detail (shora dolů):** nadpisek, název, popis → prstenec s podílem, hvězdy, jméno úrovně, čip „zbývá
+N dní“ / Done → **věta o tempu** (`challengePace`: done / onTrack / behind / out / outSafe / outFar /
+inARow / level) → požadavky s pruhy a **milníky** 25/50/75 % (`CHALLENGE_MILESTONES`; dosažený =
+`milestonesReached` nebo zaokrouhlený podíl ≥ hranice) → **kalendář měsíce** (pondělí první,
+`calendarDayLevel` = 1:1 port starého barvení, 4 odstíny, legenda Less/More, dnešek v kroužku) →
+**odměna** (`monthReward(baseXPReward, monthsBefore + 1)`, řádek série nebo nápověda, věta pod tím:
+zahřívací / povýšení hvězdy / nejvyšší úroveň / „úroveň stoupne na N hvězd“) → **úrovně oblastí**
+(`StarRatingService`) s odkazem na nápovědu `stars`.
+
+**Dokončená výzva zůstává do konce měsíce („Done“).** Dokončení ji hned archivuje jako `completed`, a
+`getActiveChallenges()` (SQLite) vrací jen `active`. Proto čtení TOHOTO měsíce jdou mimo ten seznam:
+`MonthlyChallengeService.getChallengeForMonthIncludingCompleted` → `SQLiteChallengeStorage.getChallengeForMonthIncludingCompleted`
+(podle sloupce `month`, aktivní přednostně), `MonthlyProgressTracker.getChallengeProgress` sáhne po
+`getChallengeById`, když výzva není aktivní, a `getChallengeSnapshots` čte `getDailySnapshots(id)` přímo.
+Do 6. 12. 2026 karta po restartu tvrdila „výzva je na cestě“ a kalendář dokončené výzvy byl prázdný.
+Hlídá `src/services/__tests__/monthlyChallenge.finished.test.ts`. Měsíc se bere MÍSTNÍ (`today()`), ne UTC.
+
+**Souběžná načtení:** `MonthlyChallengeSection.loadMonthlyChallenge` čísluje požadavky (`loadSeq`) – zapisovat
+smí jen nejnovější, takže pomalé starší „zatím nic“ nikdy nesmaže známou kartu.
+
+**Čtečka obrazovky:** karta je jedno tlačítko s popiskem „měsíc. název. 46 z 62. den 6 z 31“ – ne jen název.
+Detail ukáže řádek série a větu o úrovni až po načtení jejich čísel (žádná věta, která se za chvíli otočí).
+
+**Živé údaje:** `useLiveChallenge` v detailu znovu načte pokrok, snímky dní
+(`monthlyProgressTracker.getChallengeSnapshots(challenge)` – jen dny této výzvy v jejím rozsahu),
+úrovně hvězd a počet měsíců série při `monthly_progress_updated` (jen se shodným `challengeId`),
+`monthly_challenge_completed` a `star_level_changed`. Listenery se uklízejí v návratu `useEffect`.
+
+**Nápověda `stars`** (`help.tsx`, `HELP_TOPIC_RULES.stars = ['stars', 'warmUp']`): čísla v textu
+(`keepPercent`, `activeDays`, `inRow`) dosazuje `ruleParams` z konstant výše – nikdy je nepiš do překladu.
+
+**Testy:** `src/locales/__tests__/challengeCopy.test.ts` – všechny texty karty, detailu a nápovědy se
+vykreslí ve 3 jazycích bez závorek, emoji a „baseline/beginner“, jednotné číslo u 1 dne/hvězdy,
+němčina říká Routinen, nikde slib „příští měsíc N hvězd“.
+
+**Nebezpečné zóny:**
+- Detail se vykresluje v kořeni obrazovky Home **před bannerem**; původ animace = `measureInWindow` karty
+  mínus poloha kořene. Přesunout ho dovnitř scrollu = rozbitá animace i překrývání.
+- Karta je při otevřeném detailu průhledná (`opacity: 0`), aby nebyla vidět dvakrát; zavření ji vrátí.
+- Kalendář barví podle `calendarDailyTarget` primárního požadavku – nepřepisuj na vlastní prahy.
 
 ---
 
@@ -273,6 +342,8 @@ getWeeklySnapshots(challengeId, dates) {
 
 ### 🎨 **4. Calendar Color Adaptation System - Complete Overhaul (August 2025)**
 
+> *Historie. Prahy žijí dál v `calendarDayLevel` (`monthlyChallengeRules.ts`), kalendář je od E17 v `ChallengeDetail`.*
+
 **Problem**: Fixed color logic didn't reflect challenge intensity
 - 18 habits/month challenge: 1 habit = same color as 90 habits/month challenge: 1 habit
 - Used fake `weeklyData / 7` estimates instead of real daily snapshots
@@ -303,6 +374,8 @@ return 'none'; // <10% = No meaningful activity
 
 ### 📅 **5. Weekly Breakdown Enhancement (August 2025)**
 
+> *Historie. Týdenní přehled zmizel s modalem v E17 – kalendář a věta o tempu říkají totéž srozumitelněji.*
+
 **Problem**: % calculation based only on "active days count" was misleading
 
 ```typescript
@@ -330,6 +403,8 @@ const weekProgress = Math.round((weekActualProgress / weeklyTarget) * 100); // N
 **Display Format**: `"5/7 active | 2 some | 2 good | 1 perfect | 119%"`
 
 ### 🏗️ **6. Modal UI Structure Cleanup (August 2025)**
+
+> *Historie. Modal se záložkami nahradil v E17 detail na jedné stránce (viz „Karta na Home a detail“ nahoře).*
 
 **Problem**: UI duplication and poor information hierarchy
 

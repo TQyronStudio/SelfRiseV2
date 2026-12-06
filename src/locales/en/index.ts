@@ -1567,6 +1567,66 @@ const en: TranslationKeys = {
     // Section title
     title: 'Monthly Challenge',
 
+    // The Home card (E17, new look) — the card's states before its challenge (L-7)
+    card: {
+      overline: '{{month}} challenge',
+      count: '{{done}} of {{target}}',
+      day: 'Day {{day}} of {{days}}',
+      done: 'Done',
+      loadingLabel: 'Loading this month’s challenge',
+      preparingTitle: 'Your challenge is on its way',
+      preparingText: 'It’s being put together from your recent activity and shows up here by itself.',
+      errorTitle: 'This month’s challenge didn’t load',
+      errorText: 'Your progress is safe. Try again in a moment.',
+      retry: 'Try again',
+      retrying: 'Loading…',
+    },
+    // The detail — one page grown out of the card (E17, R-36)
+    detail: {
+      daysLeft_one: 'Last day',
+      daysLeft_other: '{{count}} days left',
+      done: 'Done',
+      pace: {
+        done: 'Done. The rest of the month is yours.',
+        onTrack_one: 'You’re on track. {{left}} more in {{count}} day.',
+        onTrack_other: 'You’re on track. {{left}} more in {{count}} days.',
+        behind_one: 'A little behind. {{left}} more in {{count}} day — about {{perDay}} a day gets you there.',
+        behind_other: 'A little behind. {{left}} more in {{count}} days — about {{perDay}} a day gets you there.',
+        out_one: 'The full challenge is out of reach this month. {{toKeep}} more in {{count}} day keeps your star level.',
+        out_other: 'The full challenge is out of reach this month. {{toKeep}} more in {{count}} days keeps your star level.',
+        outSafe: 'The full challenge is out of reach this month, but your star level is safe.',
+        outFar: 'The full challenge is out of reach this month. Every day you add still counts.',
+        inARow_one: 'Keep it going: {{count}} more day in a row.',
+        inARow_other: 'Keep it going: {{count}} more days in a row.',
+        level: 'Now {{now}}. The goal is {{target}}.',
+      },
+      requirements: 'What it takes',
+      milestone: '{{percent}} % · +{{xp}} XP',
+      reached: 'reached',
+      calendar: 'Your month',
+      less: 'Less',
+      more: 'More',
+      reward: 'What you earn',
+      earned: 'What you earned',
+      starChallenge_one: '{{count}}-star challenge',
+      starChallenge_other: '{{count}}-star challenge',
+      streak_one: '{{count}} month in a row · +{{percent}} %',
+      streak_other: '{{count}} months in a row · +{{percent}} %',
+      streakHint: 'Finish two months in a row for a bonus.',
+      levelRises_one: 'Finish it and your {{category}} level rises to {{count}} star.',
+      levelRises_other: 'Finish it and your {{category}} level rises to {{count}} stars.',
+      topLevel: 'You are at the top level. Hold it.',
+      warmUp: 'A warm-up challenge, made easy on purpose. It does not raise your star level.',
+      starUp: 'Your {{category}} level: {{stars}}-star · {{name}}',
+      levels: 'Your challenge levels',
+      categoryName: {
+        habits: 'Habits',
+        journal: 'Journal',
+        goals: 'Goals',
+        consistency: 'Consistency',
+      },
+    },
+
     // States
     loading: 'Loading challenge...',
     preparing: '🗓️ Preparing your monthly challenge...',
@@ -3691,6 +3751,7 @@ const en: TranslationKeys = {
       frozen: 'How a frozen streak works',
       multiplier: 'How the XP multiplier works',
       makeUp: 'How missed days are made up',
+      stars: 'How challenge stars work',
     },
     rules: {
       pace: {
@@ -3716,6 +3777,14 @@ const en: TranslationKeys = {
       makeUp: {
         title: 'An extra day makes up for a missed one',
         text: 'Did a habit on a day it wasn’t planned? It covers a planned day you missed in the same week, Monday to Sunday, one for one. The saved day shows as a ring, linked to the day that made it up.',
+      },
+      stars: {
+        title: 'Stars per area',
+        text: 'Each area has 1 to 5 stars, and more stars mean a bigger challenge and a bigger reward. Finishing adds a star to its area. Two months in a row without finishing take one away when the second ends under {{keepPercent}} %.',
+      },
+      warmUp: {
+        title: 'Warm-ups first',
+        text: 'With fewer than {{activeDays}} active days you get easy warm-ups. They don’t change your stars — but after {{inRow}} in a row, your highest area steps down by one so the next ones fit.',
       },
     },
     allRules: 'All the rules',

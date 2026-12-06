@@ -722,7 +722,24 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
     );
   }
 
-  private async getChallengeById(id: string): Promise<MonthlyChallenge | null> {
+  /**
+   * This month's challenge even after it was finished: the active one first,
+   * else the completed one (E17 — Home keeps showing "Done" for the rest of the
+   * month). Failed challenges are closed only in the next month, never here.
+   */
+  async getChallengeForMonthIncludingCompleted(month: string): Promise<MonthlyChallenge | null> {
+    const row = await this.db.getFirstAsync<{ id: string }>(
+      `SELECT id FROM monthly_challenges
+       WHERE month = ? AND status IN ('active', 'completed')
+       ORDER BY CASE status WHEN 'active' THEN 0 ELSE 1 END, created_at DESC
+       LIMIT 1`,
+      [month]
+    );
+    return row ? this.getChallengeById(row.id) : null;
+  }
+
+  /** Any challenge by id, whatever its status. */
+  async getChallengeById(id: string): Promise<MonthlyChallenge | null> {
     const row = await this.db.getFirstAsync<any>(
       `SELECT
         c.*,

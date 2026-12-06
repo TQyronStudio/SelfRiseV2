@@ -1234,11 +1234,19 @@ celé na obrazovce, plný podklad; „−N XP“ u odznaku jen bez místa akce (
   „dny s…“ / „v řadě“ / úroveň (průměr, skóre), den kalendáře 1:1 se stávajícím kalendářem, stav karty);
   `KEEP_LEVEL_SHARE` ze `starRatingService`, `CHALLENGE_MILESTONES` z `monthlyProgressTracker` (výplata je čte);
   testy proti konstantám appky + negativní zkouška.
-- [ ] **E17b – karta na Home:** nová tvář karty + stavy (kostra po 250 ms, „na cestě“, chyba s „Zkusit znovu“),
+- [x] **E17b – karta na Home (2026-12-06):** nová tvář karty + stavy (kostra po 250 ms, „na cestě“, chyba s „Zkusit znovu“),
   známá data vyhrají, prolnutí po čekání; nové texty EN/DE/ES.
-- [ ] **E17c – detail:** jedna stránka z karty (`DetailFrame`), živě přes `monthly_progress_updated` (průběh i
+- [x] **E17c – detail (2026-12-06):** jedna stránka z karty (`DetailFrame`), živě přes `monthly_progress_updated` (průběh i
   denní snímky), kalendář ve 4 odstínech, odměna ze `baseXPReward` + série měsíců, hvězdy ze `StarRatingService`,
   „i“ téma `stars`; smazat `MonthlyChallengeDetailModal`, `MonthlyProgressCalendar`, `MonthlyChallengeCard`.
+  *Ověřeno na simulátoru: karta, detail (tempo, milníky, kalendář, odměna, úrovně), nápověda hvězd s čísly
+  70 % / 20 / 3, zavření zpět na kartu, chybový stav + opakování. Průvodce: sekce „Karta na Home a detail“.
+  Na telefonu čeká na Petra.*
+  *Z nezávislé revize opraveno: dokončená výzva po restartu zmizela z Home („na cestě“) a její kalendář byl
+  prázdný (služby četly jen aktivní výzvy); souběžná načtení; popisek pro čtečku; prolnutí jen po viditelném
+  čekání; řádek série až po načtení. **Otázka pro Petra:** start appky hledá jen AKTIVNÍ výzvu – kdo výzvu
+  dokončí do 10. dne a appku restartuje, dostane druhou výzvu na týž měsíc. Oprava = správce životního cyklu
+  počítá i dokončenou výzvu měsíce (sahá na generování, proto čeká na souhlas).*
 - [ ] **E17d – úklid:** texty „bonusů“ šablon (`bonus1–3`, `bonusXPConditions`) a staré stavové texty z locales;
   průvodce `Monthly-Challenges.md` (detail, tempo, stavy karty).
 

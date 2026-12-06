@@ -2464,6 +2464,11 @@ export class MonthlyChallengeService {
    */
   static async getChallengeForMonthIncludingCompleted(month: string): Promise<MonthlyChallenge | null> {
     try {
+      // SQLite: getAllStoredChallenges() holds only ACTIVE rows, so a challenge
+      // finished this month must be read by month (E17 "Done" on Home).
+      if (FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage) {
+        return await this.storage.getChallengeForMonthIncludingCompleted(month);
+      }
       const allChallenges = await this.getAllStoredChallenges();
       return allChallenges.find(challenge =>
         challenge.userBaselineSnapshot.month === month

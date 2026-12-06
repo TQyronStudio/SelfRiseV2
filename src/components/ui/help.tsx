@@ -8,7 +8,8 @@
  * - The texts are the `help.rules.*` keys: the same ones the "How SelfRise
  *   works" page will show (E22, plan 7.10) — one text, two places. "All the
  *   rules" (`help.allRules`) joins the sheet when that page exists.
- * - Topics come one by one with their screens (7.10): makeUp now (E6).
+ * - Topics come one by one with their screens (7.10): makeUp (E6), multiplier
+ *   (E9), journalDay + frozen (E12), pace (E15), stars (E17).
  */
 import React, { createContext, ReactNode, useContext, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -16,11 +17,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { space } from '@/src/design/tokens';
-import { MAX_DEBT_DAYS, XP_MULTIPLIERS, XP_REWARDS } from '@/src/constants/gamification';
+import {
+  KEEP_LEVEL_SHARE,
+  MAX_DEBT_DAYS,
+  WARM_UP_ACTIVE_DAYS,
+  WARMUPS_FOR_STEP_DOWN,
+  XP_MULTIPLIERS,
+  XP_REWARDS,
+} from '@/src/constants/gamification';
 import { AppText, PressableScale } from './primitives';
 import { BottomSheet } from './sheets';
 
-export type HelpTopic = 'makeUp' | 'multiplier' | 'journalDay' | 'frozen' | 'pace';
+export type HelpTopic = 'makeUp' | 'multiplier' | 'journalDay' | 'frozen' | 'pace' | 'stars';
 
 /** Which rules a topic shows (keys under help.rules). */
 export const HELP_TOPIC_RULES: Record<HelpTopic, string[]> = {
@@ -33,6 +41,9 @@ export const HELP_TOPIC_RULES: Record<HelpTopic, string[]> = {
   frozen: ['frozen'],
   // E15: a goal's pace (new host for help.goals.predictions, whose card goes), 7.10
   pace: ['pace'],
+  // E17: challenge stars per area + warm-ups (new host for
+  // help.challenges.starDifficulty, whose card goes), 7.10
+  stars: ['stars', 'warmUp'],
 };
 
 /** Numbers a rule's text prints — from the app's constants, never written into the text. */
@@ -57,6 +68,10 @@ function ruleParams(id: string): Record<string, string | number> {
       };
     case 'frozen':
       return { maxDays: MAX_DEBT_DAYS };
+    case 'stars':
+      return { keepPercent: Math.round(KEEP_LEVEL_SHARE * 100) };
+    case 'warmUp':
+      return { activeDays: WARM_UP_ACTIVE_DAYS, inRow: WARMUPS_FOR_STEP_DOWN };
     default:
       return {};
   }

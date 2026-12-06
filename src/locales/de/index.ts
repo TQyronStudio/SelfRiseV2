@@ -1543,6 +1543,66 @@ const de: Partial<TranslationKeys> = {
     // Section title
     title: 'Monatliche Herausforderung',
 
+    // The Home card (E17, new look) — the card's states before its challenge (L-7)
+    card: {
+      overline: '{{month}}-Herausforderung',
+      count: '{{done}} von {{target}}',
+      day: 'Tag {{day}} von {{days}}',
+      done: 'Geschafft',
+      loadingLabel: 'Die Herausforderung dieses Monats wird geladen',
+      preparingTitle: 'Deine Herausforderung ist unterwegs',
+      preparingText: 'Sie wird aus deiner letzten Aktivität zusammengestellt und erscheint hier von selbst.',
+      errorTitle: 'Die Herausforderung dieses Monats wurde nicht geladen',
+      errorText: 'Dein Fortschritt ist sicher. Versuch es gleich noch einmal.',
+      retry: 'Erneut versuchen',
+      retrying: 'Wird geladen…',
+    },
+    // The detail — one page grown out of the card (E17, R-36)
+    detail: {
+      daysLeft_one: 'Letzter Tag',
+      daysLeft_other: 'Noch {{count}} Tage',
+      done: 'Geschafft',
+      pace: {
+        done: 'Geschafft. Der Rest des Monats gehört dir.',
+        onTrack_one: 'Du liegst im Plan. Noch {{left}} in {{count}} Tag.',
+        onTrack_other: 'Du liegst im Plan. Noch {{left}} in {{count}} Tagen.',
+        behind_one: 'Etwas im Rückstand. Noch {{left}} in {{count}} Tag – mit etwa {{perDay}} pro Tag schaffst du es.',
+        behind_other: 'Etwas im Rückstand. Noch {{left}} in {{count}} Tagen – mit etwa {{perDay}} pro Tag schaffst du es.',
+        out_one: 'Die volle Herausforderung ist diesen Monat nicht mehr zu schaffen. Noch {{toKeep}} in {{count}} Tag und deine Sterne-Stufe bleibt.',
+        out_other: 'Die volle Herausforderung ist diesen Monat nicht mehr zu schaffen. Noch {{toKeep}} in {{count}} Tagen und deine Sterne-Stufe bleibt.',
+        outSafe: 'Die volle Herausforderung ist diesen Monat nicht mehr zu schaffen, aber deine Sterne-Stufe ist sicher.',
+        outFar: 'Die volle Herausforderung ist diesen Monat nicht mehr zu schaffen. Jeder weitere Tag zählt trotzdem.',
+        inARow_one: 'Bleib dran: noch {{count}} Tag in Folge.',
+        inARow_other: 'Bleib dran: noch {{count}} Tage in Folge.',
+        level: 'Jetzt {{now}}. Das Ziel ist {{target}}.',
+      },
+      requirements: 'Was es braucht',
+      milestone: '{{percent}} % · +{{xp}} XP',
+      reached: 'erreicht',
+      calendar: 'Dein Monat',
+      less: 'Weniger',
+      more: 'Mehr',
+      reward: 'Was du bekommst',
+      earned: 'Was du bekommen hast',
+      starChallenge_one: '{{count}}-Stern-Herausforderung',
+      starChallenge_other: '{{count}}-Sterne-Herausforderung',
+      streak_one: '{{count}} Monat in Folge · +{{percent}} %',
+      streak_other: '{{count}} Monate in Folge · +{{percent}} %',
+      streakHint: 'Schaffe zwei Monate in Folge für einen Bonus.',
+      levelRises_one: 'Schaffst du sie, steigt deine Stufe für {{category}} auf {{count}} Stern.',
+      levelRises_other: 'Schaffst du sie, steigt deine Stufe für {{category}} auf {{count}} Sterne.',
+      topLevel: 'Du bist auf der höchsten Stufe. Halte sie.',
+      warmUp: 'Eine Aufwärm-Herausforderung, bewusst leicht. Sie erhöht deine Sterne-Stufe nicht.',
+      starUp: 'Deine Stufe für {{category}}: {{stars}} Sterne · {{name}}',
+      levels: 'Deine Herausforderungs-Stufen',
+      categoryName: {
+        habits: 'Routinen',
+        journal: 'Tagebuch',
+        goals: 'Ziele',
+        consistency: 'Beständigkeit',
+      },
+    },
+
     // States
     loading: 'Lade...',
     preparing: '🗓️ Vorbereitung...',
@@ -3665,6 +3725,7 @@ const de: Partial<TranslationKeys> = {
       frozen: 'So funktioniert eine eingefrorene Serie',
       multiplier: 'So funktioniert der XP-Multiplikator',
       makeUp: 'So werden verpasste Tage ausgeglichen',
+      stars: 'So funktionieren die Sterne der Herausforderung',
     },
     rules: {
       pace: {
@@ -3690,6 +3751,14 @@ const de: Partial<TranslationKeys> = {
       makeUp: {
         title: 'Ein zusätzlicher Tag gleicht einen verpassten aus',
         text: 'Du hast eine Routine an einem ungeplanten Tag erledigt? Sie gleicht einen verpassten geplanten Tag derselben Woche aus, Montag bis Sonntag, eins zu eins. Der gerettete Tag erscheint als Ring, verbunden mit dem Tag, der ihn nachgeholt hat.',
+      },
+      stars: {
+        title: 'Sterne pro Bereich',
+        text: 'Jeder Bereich hat 1 bis 5 Sterne; mehr Sterne heißen eine größere Herausforderung und eine größere Belohnung. Geschafft gibt es einen Stern dazu. Zwei Monate in Folge ohne Abschluss kosten einen, wenn der zweite unter {{keepPercent}} % endet.',
+      },
+      warmUp: {
+        title: 'Erst Aufwärmen',
+        text: 'Mit weniger als {{activeDays}} aktiven Tagen bekommst du leichte Aufwärm-Herausforderungen. Sie ändern deine Sterne nicht – nach {{inRow}} in Folge geht aber dein stärkster Bereich um einen zurück, damit die nächsten passen.',
       },
     },
     allRules: 'Alle Regeln',
