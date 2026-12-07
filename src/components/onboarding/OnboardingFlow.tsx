@@ -1,87 +1,111 @@
-import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
-import { useTutorial } from '@/src/contexts/TutorialContext';
-import { FirstHabitScreen } from './FirstHabitScreen';
-import { FirstGoalScreen } from './FirstGoalScreen';
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import { router } from 'expo-router';
+import { ONBOARDING_CHECK_SCREEN, useTutorial } from '@/src/contexts/TutorialContext';
+import { useHabits } from '@/src/contexts/HabitsContext';
+import { useDesign } from '@/src/contexts/ThemeContext';
+import { HABIT_ICON_MAP, IoniconName } from '@/src/constants/habitIcons';
 import { FirstCheckCard } from './FirstCheckCard';
-import { WelcomeScreen } from './WelcomeScreen';
-import { OnboardingPreferencesModal } from '@/src/components/tutorial/OnboardingPreferencesModal';
+import { WelcomeStep } from './WelcomeStep';
+import { HabitStep } from './HabitStep';
+import { GoalStep } from './GoalStep';
+import { GratitudeStep } from './GratitudeStep';
+import { DayState } from './parts';
+import { Sky, SkyStage, skyStyles } from './sky';
 
 /**
- * The 3-screen onboarding that replaces the 25-step coach-mark tutorial.
+ * The onboarding (E21, technical-guides:Tutorial.md): welcome → habit → goal →
+ * gratitude on the sky, then the check over the real Habits list.
  *
- * NOT A <Modal>, on purpose. The whole first-launch freeze protection rests on
- * RN modals never overlapping (a native prompt plus an RN modal locks up iOS),
- * so screens 1 and 2 are a plain full-screen view layered over the navigator.
+ * NOT A <Modal>, on purpose (rule 1): a plain full-screen view over the navigator;
+ * windows (layer 4) stay above it. The check step must NOT cover the app — the
+ * user taps the real check of the habit they just made.
  *
- * Screen 3 is deliberately different: it must NOT cover the app, because the
- * user is meant to see the habit and goal they just created and tap the real
- * checkbox. It renders as a bottom card that leaves the app usable, and the
- * pointing is done by that checkbox pulsing rather than by an overlay working
- * out where it sits — which is what made the old tutorial fragile.
- *
- * `elevation` accompanies `zIndex` because on Android elevation wins sibling
- * draw order; that is exactly why the old overlay failed to dim the tab bar.
+ * E21b IN PROGRESS (2026-12-07): the check step and its ending are still the
+ * previous FirstCheckCard / DayOneCelebration; the new ending (trophies at once,
+ * the reminders question last) replaces them next. Until then the reminders
+ * question is not asked during onboarding.
  */
 export function OnboardingFlow() {
-  const { state, actions, showOnboardingWelcome, showOnboardingPrefs, onboardingHabitId } =
-    useTutorial();
+  const { state, actions, showOnboardingWelcome, isFirstLaunch, onboardingHabitId } = useTutorial();
+  const { state: habitsState } = useHabits();
+  const { c } = useDesign();
   const screen = state.onboardingScreen;
+  const [nudged, setNudged] = useState(false);
+  // What this run made (the habit is read from the store via its id, it survives a kill).
+  const [goal, setGoal] = useState<DayState['goal']>(null);
+  const [gratitude, setGratitude] = useState(false);
 
-  // The language/theme/notification gate. It used to be rendered by
-  // TutorialOverlay; with that gone, every piece of onboarding UI mounts here.
-  if (showOnboardingPrefs) {
-    return (
-      <OnboardingPreferencesModal
-        visible
-        onComplete={actions.completeOnboardingPrefs}
-      />
-    );
-  }
+  useEffect(() => setNudged(false), [screen, showOnboardingWelcome]);
 
-  // Sits between the preferences gate and screen 1, so it is a flag rather
-  // than a fourth numbered screen — the dots stay honest about three tasks.
+  // The check happens on the real Habits tab.
+  useEffect(() => {
+    if (screen === ONBOARDING_CHECK_SCREEN) router.navigate('/(tabs)/habits' as never);
+  }, [screen]);
+
+  const habit = onboardingHabitId
+    ? habitsState.habits.find(h => h.id === onboardingHabitId) ?? null
+    : null;
+  const day: DayState = {
+    habit: habit
+      ? { icon: (HABIT_ICON_MAP[habit.icon] ?? 'ellipse-outline') as IoniconName, color: c.habit[habit.color] }
+      : null,
+    goal,
+    gratitude,
+    checked: false,
+  };
+
   if (showOnboardingWelcome) {
-    return <WelcomeScreen onContinue={actions.completeOnboardingWelcome} />;
+    return (
+      <View style={skyStyles.takeover} accessibilityViewIsModal>
+        <Sky stage={0} />
+        <WelcomeStep isFirstLaunch={isFirstLaunch} onContinue={actions.completeOnboardingWelcome} />
+      </View>
+    );
   }
 
   if (screen === null) return null;
 
-  // Screen 3 positions itself along the bottom and must leave the app usable
-  // (its ending, after the check or "later", takes the full screen itself).
-  if (screen === 3) {
+  if (screen === ONBOARDING_CHECK_SCREEN) {
     return (
       <FirstCheckCard
         onboardingHabitId={onboardingHabitId}
-        onDone={actions.nextOnboardingScreen}
+        onDone={() => void actions.finishOnboarding(null)}
       />
     );
   }
 
-  const styles = StyleSheet.create({
-    takeover: {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      zIndex: 9999,
-      ...Platform.select({ android: { elevation: 9999 }, default: {} }),
-    },
-  });
-
   return (
-    <View style={styles.takeover} accessibilityViewIsModal>
+    <View style={skyStyles.takeover} accessibilityViewIsModal>
+      <Sky stage={screen as SkyStage} nudged={nudged} />
       {screen === 1 && (
-        <FirstHabitScreen
-          onCreated={actions.nextOnboardingScreen}
-          onSkip={actions.skipOnboarding}
+        <HabitStep
+          day={day}
+          onPick={() => setNudged(true)}
+          onSkip={() => void actions.skipOnboardingStep()}
+          onCreated={() => void actions.nextOnboardingScreen()}
         />
       )}
       {screen === 2 && (
-        <FirstGoalScreen
-          onCreated={actions.nextOnboardingScreen}
-          onSkip={actions.skipOnboarding}
+        <GoalStep
+          day={day}
+          onPick={() => setNudged(true)}
+          onSkip={() => void actions.skipOnboardingStep()}
+          onCreated={created => {
+            setGoal(created);
+            void actions.nextOnboardingScreen();
+          }}
+        />
+      )}
+      {screen === 3 && (
+        <GratitudeStep
+          day={day}
+          onSkip={() => void actions.skipOnboardingStep()}
+          onSaved={() => {
+            setGratitude(true);
+            void actions.nextOnboardingScreen();
+          }}
+          onUnavailable={() => void actions.nextOnboardingScreen()}
         />
       )}
     </View>

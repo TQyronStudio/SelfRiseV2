@@ -490,7 +490,7 @@ function Label({ text }: { text: string }) {
   );
 }
 
-function Swatch({
+export function Swatch({
   color,
   label,
   selected,
@@ -523,7 +523,7 @@ function Swatch({
   );
 }
 
-function DayToggle({
+export function DayToggle({
   letter,
   label,
   on,

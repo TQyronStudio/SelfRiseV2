@@ -1,26 +1,27 @@
 /**
- * Creates the user's first habit/goal without letting the trophy celebration
- * and the next onboarding screen fight each other.
+ * Creates the user's first habit / goal / gratitude and remembers whether that
+ * earned an onboarding trophy, so the ending can show it (Tutorial.md rule 3:
+ * trophies wait for the ending — no window opens during onboarding).
  *
  * The ordering is the whole point, and it is not obvious:
  *
- *   1. ARM  — before anything exists. The unlock event fires ~100ms after the
- *             entity is created, so a listener attached afterwards misses it.
+ *   1. ARM  — before anything exists: asks the achievement store whether the
+ *             trophy is already owned. The unlock lands ~100 ms after the create,
+ *             so asking afterwards would see it owned and drop it.
  *   2. CREATE
- *   3. WAIT — until the user has dismissed the celebration (or immediately,
- *             when the achievement is already owned, e.g. a restarted flow).
+ *   3. WAIT — remembers the trophy as new if it was not owned. Never waits for a
+ *             window (there is none during onboarding).
  *
- * Getting this wrong has bitten the project twice before (see the history in
- * src/utils/tutorialAchievementGate.ts): once the flow looked frozen, once the
- * celebration never got its turn. Keeping the sequence in one tested function
- * means screens 1 and 2 cannot each rediscover those bugs.
+ * Getting the old version of this wrong bit the project twice (history in
+ * src/utils/tutorialAchievementGate.ts). Keeping the sequence in one tested
+ * function means the three steps cannot each rediscover it.
  */
 export interface TrophyGate {
   wait: () => Promise<void>;
 }
 
 export interface CreateWithTrophyGateOptions<T> {
-  /** Must attach its listeners synchronously — called before `create`. */
+  /** Must start its store query synchronously — called before `create`. */
   arm: () => TrophyGate;
   create: () => Promise<T>;
 }

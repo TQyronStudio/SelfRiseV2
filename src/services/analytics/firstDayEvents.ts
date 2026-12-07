@@ -47,17 +47,26 @@ export const GOAL_TEMPLATE_IDS = [
 ] as const;
 
 export const FIRST_DAY_EVENTS = {
-  // Onboarding, in the order the user meets it.
+  // Onboarding, in the order the user meets it (E21: welcome → habit → goal →
+  // gratitude → check → ending → reminders).
   onb_start: {},
-  onb_language: { language: ['en', 'de', 'es'] },
-  onb_theme: { theme: ['light', 'dark'] },
-  onb_notifications: { choice: ['yes', 'later'], os: ['granted', 'denied', 'none'] },
+  // Sent on "Let's go" with what is selected — the phone's default included;
+  // `changed` = the user picked something else on the welcome.
+  onb_language: { language: ['en', 'de', 'es'], changed: ['yes', 'no'] },
+  onb_theme: { theme: ['light', 'dark', 'system'], changed: ['yes', 'no'] },
   onb_welcome_done: {},
   onb_habit_created: { source: ['preset', 'custom'], preset: [...HABIT_PRESET_IDS, 'none'] },
   onb_goal_created: { source: ['template', 'custom'], template: [...GOAL_TEMPLATE_IDS, 'none'] },
-  // 'check' = ticked the onboarding habit, 'later' = "I'll do it later".
-  onb_complete: { method: ['check', 'later'], duration_s: 'number' },
-  onb_skip: { screen: 'number' },
+  onb_gratitude_saved: {},
+  // "Skip" leaves ONE step and the flow goes on (E21). Its own name rather than
+  // a new meaning of the retired `onb_skip` (= left the whole onboarding), so a
+  // chart never mixes the two.
+  onb_step_skip: { step: ['habit', 'goal', 'gratitude'] },
+  // The ending appeared. 'check' = ticked the onboarding habit, 'later' = "I'll
+  // do it later", 'no_habit' = the habit step was skipped (no check step).
+  onb_complete: { method: ['check', 'later', 'no_habit'], duration_s: 'number' },
+  // The reminders question — the last step, after the ending.
+  onb_notifications: { choice: ['yes', 'later'], os: ['granted', 'denied', 'none'] },
   // "How it all works" tapped on the onboarding ending.
   onb_learn_more: {},
 
@@ -70,7 +79,7 @@ export const FIRST_DAY_EVENTS = {
 
 export const FIRST_DAY_USER_PROPERTIES = {
   /** How the user's onboarding ended. */
-  onb_result: ['in_progress', 'completed', 'skipped'],
+  onb_result: ['in_progress', 'completed'],
   /** What the user chose on the onboarding notification step (not later changes). */
   notif_optin: ['granted', 'denied', 'later'],
 } as const satisfies Record<string, readonly string[]>;

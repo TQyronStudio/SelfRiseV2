@@ -28,7 +28,7 @@ import React, {
 import { Animated as RNAnimated, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
-import { useTutorial } from '@/src/contexts/TutorialContext';
+import { ONBOARDING_CHECK_SCREEN, useTutorial } from '@/src/contexts/TutorialContext';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fonts, space } from '@/src/design/tokens';
@@ -214,7 +214,7 @@ function HabitsListContent({
   // habit is unknown (no id, or deleted), every unticked check pulses — as before.
   const onboardingHabitExists =
     onboardingHabitId !== null && habits.some(h => h.id === onboardingHabitId);
-  const asking = tutorialState.onboardingScreen === 3;
+  const asking = tutorialState.onboardingScreen === ONBOARDING_CHECK_SCREEN;
 
   // --- Actions (stable, so the memoized cards stay still) ---------------------------
   const latest = useRef({

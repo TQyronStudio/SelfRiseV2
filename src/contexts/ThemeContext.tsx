@@ -5,7 +5,7 @@ import { lightColors, darkColors, ThemeColors } from '../constants/colors';
 import { DesignTheme, designThemes } from '../design/tokens';
 
 // Storage key for theme preference
-const THEME_STORAGE_KEY = 'user_theme_preference';
+export const THEME_STORAGE_KEY = 'user_theme_preference';
 
 // Theme mode type
 export type ThemeMode = 'light' | 'dark' | 'system';

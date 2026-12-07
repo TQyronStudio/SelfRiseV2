@@ -5,10 +5,13 @@ import { router } from 'expo-router';
 import { TUTORIAL_STORAGE_KEYS } from '../constants/tutorialStorageKeys';
 import { awaitStartupComplete } from '@/src/services/startup';
 import { FirstDayAnalytics } from '@/src/services/analytics';
+import { clearOnboardingTrophies } from '@/src/utils/tutorialAchievementGate';
 
 /**
- * Onboarding state: a preferences gate, one welcome screen, then three screens
- * that leave the user with a habit, a goal and their first check-off.
+ * Onboarding state (E21, technical-guides:Tutorial.md): a welcome with the
+ * language and look preselected, then four steps — habit, goal, gratitude, the
+ * first check — an ending that shows everything made and earned, and the
+ * reminders question last. "Skip" leaves only the current step.
  *
  * This file used to be 1988 lines because it also drove a 25-step coach-mark
  * tour — step definitions, spotlight targets, per-field validation prompts, and
@@ -24,9 +27,33 @@ import { FirstDayAnalytics } from '@/src/services/analytics';
 // Onboarding screens
 // ---------------------------------------------------------------------------
 
-/** 1 = first habit, 2 = first goal, 3 = first check-off. */
-export type OnboardingScreen = 1 | 2 | 3;
-export const ONBOARDING_TOTAL_SCREENS = 3;
+/** 1 = first habit, 2 = first goal, 3 = gratitude, 4 = first check → ending → reminders. */
+export type OnboardingScreen = 1 | 2 | 3 | 4;
+export const ONBOARDING_TOTAL_SCREENS = 4;
+/** The step over the real Habits list: the onboarding habit's check pulses. */
+export const ONBOARDING_CHECK_SCREEN: OnboardingScreen = 4;
+
+/**
+ * The step after `current`. The last step stays the last: onboarding ends only
+ * through the reminders answer (finishOnboarding), so neither "next" nor "Skip"
+ * can write COMPLETED by accident.
+ */
+export function nextOnboardingScreenOf(current: OnboardingScreen): OnboardingScreen {
+  return current >= ONBOARDING_TOTAL_SCREENS ? current : ((current + 1) as OnboardingScreen);
+}
+
+/** What "Skip" leaves on `screen` (the funnel's `onb_step_skip`), or null where nothing can be skipped. */
+export function skippedStepOf(screen: OnboardingScreen): 'habit' | 'goal' | 'gratitude' | null {
+  return screen === 1 ? 'habit' : screen === 2 ? 'goal' : screen === 3 ? 'gratitude' : null;
+}
+
+/** What the welcome confirmed on "Let's go" — sent to the funnel, nothing else. */
+export interface WelcomeChoice {
+  language: 'en' | 'de' | 'es';
+  theme: 'light' | 'dark' | 'system';
+  languageChanged: boolean;
+  themeChanged: boolean;
+}
 
 /**
  * Which screen to open when onboarding (re)starts.
@@ -34,8 +61,10 @@ export const ONBOARDING_TOTAL_SCREENS = 3;
  * `CURRENT_STEP` is shared with the retired 25-step tutorial, where it counted
  * up to 25. A user who upgrades mid-tour therefore has a saved number that means
  * nothing here — treat anything out of range as "start from the beginning"
- * rather than clamping to screen 3, which would drop them on the finish line
- * having created neither a habit nor a goal.
+ * rather than clamping to the last step, which would drop them on the finish
+ * line having created neither a habit nor a goal. (A '3' saved by the previous
+ * 3-screen version meant the check; it now opens the gratitude, then the check —
+ * nothing is lost.)
  */
 export function resolveOnboardingStartScreen(savedStep: number): OnboardingScreen {
   if (!Number.isFinite(savedStep)) return 1;
@@ -50,10 +79,9 @@ export function resolveOnboardingStartScreen(savedStep: number): OnboardingScree
 
 export interface TutorialState {
   /**
-   * True while onboarding is on screen. This is the single signal the rest of
-   * the app reads: AdBanner hides ads, AchievementContext lets only
-   * first-habit/first-goal celebrations through, HabitItemWithCompletion pulses
-   * the checkbox on the last screen.
+   * True while onboarding is on screen (React state): AdBanner hides ads, the
+   * Habits list pulses the onboarding habit's check on the check step. The trophy
+   * filter reads the STORAGE flags instead (isTutorialActive) — see Tutorial.md.
    */
   isActive: boolean;
   onboardingScreen: OnboardingScreen | null;
@@ -65,30 +93,37 @@ export interface TutorialState {
 
 export interface TutorialContextType {
   state: TutorialState;
-  /** Language + theme + notification opt-in, first launch only. */
-  showOnboardingPrefs: boolean;
   /**
-   * The single welcome screen between the preferences gate and screen 1. Its own
-   * flag rather than a fourth numbered screen, so the progress dots keep telling
-   * the truth about the three tasks.
+   * The welcome before step 1: language and look preselected, two quiet chips to
+   * change them. Its own flag rather than a numbered step, so the day slots keep
+   * telling the truth about the four tasks.
    */
   showOnboardingWelcome: boolean;
   /**
-   * The habit created on screen 1 of THIS run (first launch or a Settings
-   * restart). Screen 3 names it, pulses only its checkbox and waits for its
-   * check. `null` when unknown — screen 3 then falls back to generic wording.
+   * This welcome is the very first launch (not a Settings restart): it enters the
+   * funnel and preselects the look from the phone when none was ever chosen.
+   */
+  isFirstLaunch: boolean;
+  /**
+   * The habit created on step 1 of THIS run (first launch or a Settings
+   * restart). The check step names it, pulses only its check and waits for it.
+   * `null` when the habit step was skipped — then there is no check step.
    */
   onboardingHabitId: string | null;
   actions: {
-    completeOnboardingPrefs: (wantsNotifications: boolean) => Promise<void>;
-    /** Leaves the welcome screen and opens screen 1. */
-    completeOnboardingWelcome: () => Promise<void>;
-    /** Advance the onboarding, finishing it after the last screen. */
+    /** "Let's go" on the welcome: remembers the preferences and opens step 1. */
+    completeOnboardingWelcome: (choice: WelcomeChoice) => Promise<void>;
+    /** A step was done: on to the next one (stays on the last step). */
     nextOnboardingScreen: () => Promise<void>;
-    /** Screen 1 → remember which habit this run created (persisted for resume). */
+    /** "Skip" on steps 1–3: leaves only this step, the flow goes on. */
+    skipOnboardingStep: () => Promise<void>;
+    /** Step 1 → remember which habit this run created (persisted for resume). */
     setOnboardingHabit: (habitId: string) => Promise<void>;
-    /** Leave onboarding early; writes the same SKIPPED flag as finishing does. */
-    skipOnboarding: () => Promise<void>;
+    /**
+     * The reminders answer — the very last step. Asks the OS (only now, over the
+     * onboarding alone; rule 6), then writes COMPLETED. Never strands the user.
+     */
+    finishOnboarding: (wantsReminders: boolean | null) => Promise<void>;
     /** Settings → run onboarding again from the top. */
     restartTutorial: () => Promise<void>;
     /** Settings → clear leftover diagnostics from the retired tour. */
@@ -102,7 +137,6 @@ type TutorialAction =
   | { type: 'START_ONBOARDING'; payload: { screen: OnboardingScreen } }
   | { type: 'SET_ONBOARDING_SCREEN'; payload: { screen: OnboardingScreen } }
   | { type: 'COMPLETE_TUTORIAL' }
-  | { type: 'SKIP_TUTORIAL' }
   | { type: 'RESET_TUTORIAL' };
 
 export const initialState: TutorialState = {
@@ -141,9 +175,6 @@ export function tutorialReducer(state: TutorialState, action: TutorialAction): T
     case 'COMPLETE_TUTORIAL':
       return { ...state, isActive: false, onboardingScreen: null, isCompleted: true };
 
-    case 'SKIP_TUTORIAL':
-      return { ...state, isActive: false, onboardingScreen: null, isSkipped: true };
-
     case 'RESET_TUTORIAL':
       return { ...initialState };
 
@@ -180,8 +211,8 @@ interface TutorialProviderProps {
 
 export function TutorialProvider({ children }: TutorialProviderProps) {
   const [state, dispatch] = useReducer(tutorialReducer, initialState);
-  const [showOnboardingPrefs, setShowOnboardingPrefs] = useState(false);
   const [showOnboardingWelcome, setShowOnboardingWelcome] = useState(false);
+  const [isFirstLaunch, setIsFirstLaunch] = useState(false);
   const [onboardingHabitId, setOnboardingHabitId] = useState<string | null>(null);
 
   const saveProgress = async (screen: number) => {
@@ -192,6 +223,9 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
     }
   };
 
+  // SKIPPED is no longer written (E21): every "Skip" leaves one step and the
+  // flow always reaches the ending. A SKIPPED saved by an older version keeps
+  // its meaning — shouldShowOnboarding / isTutorialActive still read it.
   const markCompleted = async () => {
     try {
       await AsyncStorage.setItem(COMPLETED_KEY, 'true');
@@ -200,16 +234,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
     } catch (error) {
       console.warn('Failed to mark onboarding as completed:', error);
     }
-  };
-
-  const markSkipped = async () => {
-    try {
-      await AsyncStorage.setItem(SKIPPED_KEY, 'true');
-      await AsyncStorage.removeItem(CURRENT_STEP_KEY);
-      await AsyncStorage.removeItem(HABIT_ID_KEY);
-    } catch (error) {
-      console.warn('Failed to mark onboarding as skipped:', error);
-    }
+    await clearOnboardingTrophies();
   };
 
   const shouldShowOnboarding = async (): Promise<boolean> => {
@@ -253,17 +278,12 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
     }
   };
 
-  const skipOnboarding = async (): Promise<void> => {
+  const skipOnboardingStep = async (): Promise<void> => {
+    const step = skippedStepOf(state.onboardingScreen ?? 1);
+    if (step === null) return;
     // Fire-and-forget: analytics must never delay or break the flow.
-    void FirstDayAnalytics.onboardingSkipped(state.onboardingScreen ?? 1);
-    try {
-      await AsyncStorage.removeItem(RESTARTED_KEY);
-      dispatch({ type: 'SKIP_TUTORIAL' });
-      setOnboardingHabitId(null);
-      await markSkipped();
-    } catch (error) {
-      console.warn('Failed to skip onboarding:', error);
-    }
+    void FirstDayAnalytics.stepSkipped(step);
+    await nextOnboardingScreen();
   };
 
   const setOnboardingHabit = async (habitId: string): Promise<void> => {
@@ -277,46 +297,48 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
 
   const nextOnboardingScreen = async (): Promise<void> => {
     const current = state.onboardingScreen ?? 1;
-    if (current >= ONBOARDING_TOTAL_SCREENS) {
-      await completeTutorial();
-      return;
-    }
-    const next = (current + 1) as OnboardingScreen;
+    const next = nextOnboardingScreenOf(current);
+    if (next === current) return;
     dispatch({ type: 'SET_ONBOARDING_SCREEN', payload: { screen: next } });
     await saveProgress(next);
   };
 
-  const completeOnboardingPrefs = async (wantsNotifications: boolean): Promise<void> => {
+  const completeOnboardingWelcome = async (choice: WelcomeChoice): Promise<void> => {
+    // The welcome IS the preferences step now: language and look are applied the
+    // moment a chip is tapped, so "Let's go" only remembers that it happened.
     try {
       await AsyncStorage.setItem(PREFS_KEY, 'true');
+    } catch (error) {
+      console.warn('Failed to remember the onboarding preferences:', error);
+    }
+    void FirstDayAnalytics.languageChosen(choice.language, choice.languageChanged);
+    void FirstDayAnalytics.themeChosen(choice.theme, choice.themeChanged);
+    void FirstDayAnalytics.welcomeDone();
+    setShowOnboardingWelcome(false);
+    setIsFirstLaunch(false);
+    await startOnboardingAt(1);
+  };
 
-      // Close the gate FIRST. The OS permission prompt is a native modal, so our
-      // RN modal must be gone before it appears — never two at once (iOS freeze).
-      setShowOnboardingPrefs(false);
-
-      let remindersOn = false;
-      if (wantsNotifications) {
-        // Awaited, so the welcome screen cannot appear while the OS prompt is up.
+  /** `null` = the question was not asked (e.g. "How it all works"): nothing sent. */
+  const finishOnboarding = async (wantsReminders: boolean | null): Promise<void> => {
+    let remindersOn = false;
+    if (wantsReminders) {
+      try {
+        // Awaited: the OS prompt opens over the last onboarding step alone —
+        // COMPLETED is not written yet, so no trophy or level window can open
+        // meanwhile, and any other window would cover this step (rule 6).
         const { enableAllRemindersAfterOptIn } =
           require('@/src/services/notifications') as typeof import('@/src/services/notifications');
         remindersOn = await enableAllRemindersAfterOptIn();
+      } catch (error) {
+        console.warn('Failed to turn the reminders on:', error);
       }
-      void FirstDayAnalytics.notificationsChosen(wantsNotifications, remindersOn);
-
-      dispatch({ type: 'RESET_TUTORIAL' });
-      setShowOnboardingWelcome(true);
-    } catch (error) {
-      console.warn('Failed to complete onboarding preferences:', error);
-      // Keep going regardless — never strand the user on the gate.
-      setShowOnboardingPrefs(false);
-      setShowOnboardingWelcome(true);
     }
-  };
-
-  const completeOnboardingWelcome = async (): Promise<void> => {
-    void FirstDayAnalytics.welcomeDone();
-    setShowOnboardingWelcome(false);
-    await startOnboardingAt(1);
+    if (wantsReminders !== null) {
+      void FirstDayAnalytics.notificationsChosen(wantsReminders, remindersOn);
+    }
+    // Whatever the OS said, onboarding ends — never strand the user on a question.
+    await completeTutorial();
   };
 
   const restartTutorial = async (): Promise<void> => {
@@ -326,9 +348,11 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
       await AsyncStorage.removeItem(COMPLETED_KEY);
       await AsyncStorage.removeItem(CURRENT_STEP_KEY);
       await AsyncStorage.removeItem(SKIPPED_KEY);
-      // A restart creates a new habit on screen 1; forget the previous run's one.
+      // A restart creates a new habit on step 1; forget the previous run's one,
+      // and the trophies it remembered for its ending.
       await AsyncStorage.removeItem(HABIT_ID_KEY);
       setOnboardingHabitId(null);
+      await clearOnboardingTrophies();
 
       // Lets the Habit/Goal contexts know the first-habit/first-goal
       // achievements are already owned, so they do not re-celebrate.
@@ -339,7 +363,8 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
       router.push('/(tabs)' as any);
       await new Promise(resolve => setTimeout(resolve, 300));
 
-      // Welcome screen included — a restart should feel like the real thing.
+      // Welcome included — a restart should feel like the real thing.
+      setIsFirstLaunch(false);
       setShowOnboardingWelcome(true);
     } catch (error) {
       console.warn('Failed to restart onboarding:', error);
@@ -357,10 +382,11 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
     }
   };
 
-  // Resuming on screen 3 after the app was killed: the habit was remembered in
-  // storage on screen 1, React state starts empty.
+  // Resuming after the app was killed: the habit was remembered in storage on
+  // step 1, React state starts empty. Read on every later step (the slots show it).
   useEffect(() => {
-    if (state.onboardingScreen !== 3 || onboardingHabitId !== null) return;
+    if (state.onboardingScreen === null || state.onboardingScreen < 2) return;
+    if (onboardingHabitId !== null) return;
     let cancelled = false;
     AsyncStorage.getItem(HABIT_ID_KEY)
       .then(id => {
@@ -398,11 +424,13 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
 
         const prefsCompleted = await AsyncStorage.getItem(PREFS_KEY);
         if (prefsCompleted !== 'true') {
-          console.log('🎓 [ONBOARDING] First launch — showing preferences gate');
+          console.log('🎓 [ONBOARDING] First launch — showing the welcome');
           // The single entry point into the first-day funnel: only a first
-          // launch reaches the gate, so updating users never enter it.
+          // launch gets here, so updating users never enter it.
           void FirstDayAnalytics.onboardingStarted();
-          setShowOnboardingPrefs(true);
+          dispatch({ type: 'RESET_TUTORIAL' });
+          setIsFirstLaunch(true);
+          setShowOnboardingWelcome(true);
           return;
         }
 
@@ -436,15 +464,15 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
     <TutorialContext.Provider
       value={{
         state,
-        showOnboardingPrefs,
         showOnboardingWelcome,
+        isFirstLaunch,
         onboardingHabitId,
         actions: {
-          completeOnboardingPrefs,
           completeOnboardingWelcome,
           nextOnboardingScreen,
+          skipOnboardingStep,
           setOnboardingHabit,
-          skipOnboarding,
+          finishOnboarding,
           restartTutorial,
           clearCrashData,
         },

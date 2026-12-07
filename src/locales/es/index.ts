@@ -3584,14 +3584,26 @@ const es: Partial<TranslationKeys> = {
     welcome: {
       title: 'Bienvenido a SelfRise',
       tagline: 'Construye una vida mejor, un pequeño paso cada día.',
-      promise: 'En un momento configuraremos tu primer hábito y tu primera meta. Solo lleva un minuto, y podrás cambiarlo todo más tarde.',
+      promise: 'En un minuto tendrás listo tu primer día: un hábito, una meta y unas pocas palabras buenas. Podrás cambiarlo todo después.',
       cta: 'Vamos',
     },
     progressA11y: 'Paso {{current}} de {{total}}',
+    // E21: "Your first day" — the header and its five slots.
+    day: 'Tu primer día',
+    slots: {
+      start: 'Inicio',
+      habit: 'Hábito',
+      goal: 'Meta',
+      gratitude: 'Gratitud',
+      check: 'Marcar',
+    },
+    customize: 'Hazlo tuyo',
+    languageA11y: 'Idioma: {{value}}. Toca para cambiarlo.',
+    themeA11y: 'Aspecto: {{value}}. Toca para cambiarlo.',
 
     habit: {
       title: '¿Qué quieres hacer con regularidad?',
-      subtitle: 'Elige algo para empezar. Puedes cambiarlo todo más tarde.',
+      subtitle: 'Elige algo lo bastante pequeño para hacerlo hoy. Puedes cambiarlo cuando quieras.',
       customTile: 'Otra cosa',
       nameLabel: 'Nombre del Hábito',
       namePlaceholder: 'ej., Salir a caminar',
@@ -3621,6 +3633,10 @@ const es: Partial<TranslationKeys> = {
       cta: 'Crear Meta',
     },
 
+    gratitude: {
+      hint: 'Unas pocas palabras bastan.',
+    },
+
     done: {
       title: 'Un último paso',
       body: 'Marca tu hábito y observa cómo crece tu XP.',
@@ -3637,6 +3653,9 @@ const es: Partial<TranslationKeys> = {
       statXp: '+{{xp}} XP hoy',
       statLevel: 'Nivel {{level}}',
       statStreak: 'Racha de 1 día',
+      trophiesEarned_one: '1 trofeo ganado',
+      trophiesEarned_other: '{{count}} trofeos ganados',
+      noHabitBody: 'Añade tu primer hábito cuando estés listo. Ese será tu Día 1.',
       cta: '¡Manos a la obra!',
       learnMore: 'Cómo funciona todo →',
     },

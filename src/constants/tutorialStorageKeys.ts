@@ -25,6 +25,12 @@ export const TUTORIAL_STORAGE_KEYS = {
   RECOVERY_STATE: 'onboarding_tutorial_recovery_state',
   RESTARTED: 'onboarding_tutorial_restarted',
   PREFS_COMPLETED: 'onboarding_prefs_completed',
-  /** Id of the habit created on screen 1 — screen 3 names it and waits for its check. */
+  /** Id of the habit created on step 1 — the check step names it and waits for its check. */
   HABIT_ID: 'onboarding_habit_id',
+  /**
+   * JSON list of onboarding trophies (first-habit / first-goal / first-journal)
+   * the user did NOT own before this run created their entity. The ending shows
+   * the ones the store really unlocked (Tutorial.md rule 3). Cleared with HABIT_ID.
+   */
+  NEW_TROPHIES: 'onboarding_new_trophies',
 } as const;

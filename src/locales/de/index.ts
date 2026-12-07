@@ -3584,21 +3584,33 @@ const de: Partial<TranslationKeys> = {
     welcome: {
       title: 'Willkommen bei SelfRise',
       tagline: 'Bau dir ein besseres Leben, jeden Tag ein kleiner Schritt.',
-      promise: 'Gleich richten wir deine erste Gewohnheit und dein erstes Ziel ein. Das dauert eine Minute — und du kannst später alles ändern.',
+      promise: 'In einer Minute steht dein erster Tag: eine Routine, ein Ziel und ein paar gute Worte. Ändern kannst du später alles.',
       cta: 'Los geht\'s',
     },
     progressA11y: 'Schritt {{current}} von {{total}}',
+    // E21: "Your first day" — the header and its five slots.
+    day: 'Dein erster Tag',
+    slots: {
+      start: 'Start',
+      habit: 'Routine',
+      goal: 'Ziel',
+      gratitude: 'Dank',
+      check: 'Abhaken',
+    },
+    customize: 'Mach es zu deinem',
+    languageA11y: 'Sprache: {{value}}. Tippen zum Ändern.',
+    themeA11y: 'Aussehen: {{value}}. Tippen zum Ändern.',
 
     habit: {
       title: 'Was möchtest du regelmäßig tun?',
-      subtitle: 'Wähle etwas zum Starten. Du kannst später alles ändern.',
+      subtitle: 'Wähle etwas so Kleines, dass du es heute schaffst. Du kannst es jederzeit ändern.',
       customTile: 'Etwas anderes',
-      nameLabel: 'Gewohnheitsname',
+      nameLabel: 'Name der Routine',
       namePlaceholder: 'z.B. Spazieren gehen',
       daysLabel: 'An welchen Tagen?',
       colorLabel: 'Farbe wählen',
       iconLabel: 'Symbol wählen',
-      cta: 'Gewohnheit erstellen',
+      cta: 'Routine erstellen',
     },
 
     habitPresets: {
@@ -3621,9 +3633,13 @@ const de: Partial<TranslationKeys> = {
       cta: 'Ziel erstellen',
     },
 
+    gratitude: {
+      hint: 'Ein paar Worte genügen.',
+    },
+
     done: {
       title: 'Noch ein letzter Schritt',
-      body: 'Hake deine Gewohnheit ab und sieh zu, wie deine XP wachsen.',
+      body: 'Hake deine Routine ab und sieh zu, wie deine XP wachsen.',
       askTitleNamed: 'Letzter Schritt: Hake „{{habit}}“ ab',
       askBodyNamed: 'Tippe auf den Kreis daneben, sobald du es heute erledigt hast.',
       later: 'Mache ich später',
@@ -3632,11 +3648,14 @@ const de: Partial<TranslationKeys> = {
       dayOneBodyNoReminders: 'So ist SelfRise: jeden Tag ein kleiner Schritt. Komm morgen wieder und lass deine Serie wachsen.',
       laterTitle: 'Heute beginnt deine Reise 🌱',
       laterBodyNamed: 'Hake „{{habit}}“ ab, sobald du es heute erledigt hast. Das ist dein Tag 1.',
-      laterBody: 'Hake deine Gewohnheit ab, sobald du sie heute erledigt hast. Das ist dein Tag 1.',
+      laterBody: 'Hake deine Routine ab, sobald du sie heute erledigt hast. Das ist dein Tag 1.',
       laterReminder: 'Wir erinnern dich daran.',
       statXp: '+{{xp}} XP heute',
       statLevel: 'Level {{level}}',
       statStreak: 'Serie: 1 Tag',
+      trophiesEarned_one: '1 Trophäe verdient',
+      trophiesEarned_other: '{{count}} Trophäen verdient',
+      noHabitBody: 'Lege deine erste Routine an, wenn du bereit bist. Das ist dein Tag 1.',
       cta: "Packen wir's an",
       learnMore: 'Wie alles funktioniert →',
     },

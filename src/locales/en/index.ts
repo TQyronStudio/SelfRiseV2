@@ -3666,14 +3666,26 @@ const en: TranslationKeys = {
       // The brand slogan ("SelfRise, build a better life") — the same line the
       // marketing videos use, so a new user lands on what they were promised.
       tagline: 'Build a better life, one small step a day.',
-      promise: 'In a moment we\'ll set up your first habit and your first goal. It takes a minute — and you can change anything later.',
+      promise: 'In a minute your first day is set: a habit, a goal and a few good words. You can change anything later.',
       cta: 'Let\'s go',
     },
     progressA11y: 'Step {{current}} of {{total}}',
+    // E21: "Your first day" — the header and its five slots.
+    day: 'Your first day',
+    slots: {
+      start: 'Start',
+      habit: 'Habit',
+      goal: 'Goal',
+      gratitude: 'Gratitude',
+      check: 'First tick',
+    },
+    customize: 'Make it yours',
+    languageA11y: 'Language: {{value}}. Tap to change.',
+    themeA11y: 'Look: {{value}}. Tap to change.',
 
     habit: {
       title: 'What do you want to do regularly?',
-      subtitle: 'Pick one to start with. You can change everything later.',
+      subtitle: 'Pick something small enough to do today. You can change it anytime.',
       customTile: 'Something else',
       nameLabel: 'Habit Name',
       namePlaceholder: 'e.g., Go for a walk',
@@ -3706,6 +3718,10 @@ const en: TranslationKeys = {
     // Screen 3: the ask card (names the habit from screen 1; title/body are the
     // fallback when it is unknown), then a full-screen ending — "Day 1 done"
     // after a real check, or the honest "later" variant without rewards.
+    gratitude: {
+      hint: 'A few words are enough.',
+    },
+
     done: {
       title: 'One last step',
       body: 'Tick off your habit and watch your XP grow.',
@@ -3722,6 +3738,9 @@ const en: TranslationKeys = {
       statXp: '+{{xp}} XP today',
       statLevel: 'Level {{level}}',
       statStreak: '1-day streak',
+      trophiesEarned_one: '1 trophy earned',
+      trophiesEarned_other: '{{count}} trophies earned',
+      noHabitBody: 'Add your first habit whenever you\'re ready. That\'s your Day 1.',
       cta: "Let's do this",
       learnMore: 'How it all works →',
     },

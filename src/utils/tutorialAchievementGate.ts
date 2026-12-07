@@ -1,135 +1,103 @@
-import { DeviceEventEmitter } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { hasAchievement } from '@/src/contexts/TutorialContext';
+import { TUTORIAL_STORAGE_KEYS } from '@/src/constants/tutorialStorageKeys';
+import { ONBOARDING_TROPHIES } from '@/src/services/moments/trophyBatch';
 
 /**
- * Tutorial ↔ achievement-modal handshake for the "create your first habit/goal" steps.
+ * Onboarding trophies wait for the ending (migration E21, plan R-27,
+ * technical-guides:Tutorial.md rule 3).
  *
- * Creating the first habit/goal unlocks `first-habit` / `first-goal`, whose celebration
- * modal the user must dismiss BEFORE the tutorial advances — otherwise the tutorial's
- * own completion modal (a second RN <Modal>) fights it, and on iOS two modals at once
- * freeze the UI.
+ * Creating the first habit / goal / gratitude unlocks `first-habit` /
+ * `first-goal` / `first-journal`. During onboarding no trophy window or note opens
+ * (AchievementContext → routeTrophyBatch is silent); the ending shows them all at
+ * once, as the peak of the flow. This module answers the one question the ending
+ * needs: **which of them did THIS run earn?**
  *
- * The whole difficulty is a single question: **is a modal actually coming?**
+ *   - First run            → none owned before → each one created here is new
+ *   - Restart from Settings → already owned    → nothing to show again
+ *   - Restart, never wrote a gratitude → `first-journal` is new, the others not
  *
- *   - First ever run          → achievement unlocks → modal WILL appear → wait for dismissal
- *   - Restart / already owned → no unlock          → NO modal          → must not wait at all
+ * The lesson of the gate this replaces still holds — it took two shipped bugs:
+ *   1. `isTutorialRestarted()` was once used as the proxy for "is a trophy coming?".
+ *      It answers a different question, so a first run where the unlock silently
+ *      failed waited out a 10 s fallback and looked frozen.
+ *   2. Shortening that fallback to 1.5 s hid the trophy completely.
+ * So: ask the achievement STORE, before the entity exists (the unlock lands
+ * ~100 ms after the create). And the ending asks the store again — a trophy is
+ * shown only when it really unlocked, never because the code expected it.
  *
- * Two earlier attempts got this wrong:
- *   1. `isTutorialRestarted()` was used as the proxy. It answers a different question (the
- *      flag is cleared whenever a tutorial completes), so on a first run where the unlock
- *      silently failed — which is exactly what the goals split-brain caused — the code
- *      waited out a 10s fallback and the tutorial looked frozen.
- *   2. Shortening that fallback to 1.5s "fixed" the freeze by breaking the feature: nobody
- *      dismisses a modal in 1.5s, so the tutorial always jumped ahead and the achievement
- *      modal never got its turn. The user saw no achievement at all.
- *
- * So: ask the achievement store directly (before the entity exists), then confirm against
- * the real unlock event. Timeouts are safety nets only — never pacing devices.
+ * Nothing here waits for a window any more: onboarding never waits on a trophy.
  */
 
-// The unlock pipeline is: create → 100ms → runBatchAchievementCheck → emit. Generous
-// enough for a slow device, short enough that a genuinely failed unlock does not strand
-// the user staring at a dead tutorial.
-const UNLOCK_TIMEOUT_MS = 5000;
+const KEY = TUTORIAL_STORAGE_KEYS.NEW_TROPHIES;
 
-// The user is READING a celebration modal here. This is a crash-safety net, not a deadline.
-const DISMISS_TIMEOUT_MS = 120000;
-
-// Just long enough for the form's close animation when no modal is coming.
-const FORM_CLOSE_MS = 400;
-
-interface PendingEvent {
-  promise: Promise<boolean>;
-  cancel: () => void;
-}
-
-/** Resolves true if the event fires (and matches), false on timeout. Listener attaches immediately. */
-function eventOnce(
-  eventName: string,
-  timeoutMs: number,
-  match?: (payload: any) => boolean
-): PendingEvent {
-  let settle: (fired: boolean) => void = () => {};
-  let done = false;
-
-  const finish = (fired: boolean) => {
-    if (done) return;
-    done = true;
-    clearTimeout(timer);
-    subscription.remove();
-    settle(fired);
-  };
-
-  const subscription = DeviceEventEmitter.addListener(eventName, (payload: any) => {
-    if (match && !match(payload)) return;
-    finish(true);
-  });
-
-  const timer = setTimeout(() => finish(false), timeoutMs);
-
-  const promise = new Promise<boolean>(resolve => {
-    settle = resolve;
-  });
-
-  return { promise, cancel: () => finish(false) };
-}
-
-const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
-
-export interface TutorialAchievementGate {
-  /**
-   * Resolves once the tutorial may advance: after the user dismissed the achievement
-   * modal, or immediately-ish when no modal was ever coming.
-   */
+export interface OnboardingTrophyNote {
+  /** After the create: remembers the trophy if it was not owned before. Never throws. */
   wait: () => Promise<void>;
 }
 
+// One write at a time: two notes in flight must not drop each other's id.
+let writes: Promise<void> = Promise.resolve();
+
+async function readIds(): Promise<string[]> {
+  try {
+    const raw = await AsyncStorage.getItem(KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : [];
+  } catch {
+    return []; // corrupted → nothing remembered, never a crash
+  }
+}
+
+function remember(id: string): Promise<void> {
+  writes = writes.then(async () => {
+    try {
+      const ids = await readIds();
+      if (!ids.includes(id)) await AsyncStorage.setItem(KEY, JSON.stringify([...ids, id]));
+    } catch (error) {
+      console.warn('[ONBOARDING] Could not remember a new trophy:', error);
+    }
+  });
+  return writes;
+}
+
 /**
- * Arm the gate BEFORE creating the habit/goal.
- *
- * Listeners must be attached before the entity is created — the unlock fires ~100ms
- * later, which would otherwise race us and be missed.
+ * Call BEFORE creating the entity: the store is asked now, while the trophy
+ * cannot have unlocked yet. On a failed read the trophy counts as owned — the
+ * ending would rather leave a real trophy out than show one twice.
  */
-export function armTutorialAchievementGate(achievementId: string): TutorialAchievementGate {
-  // Snapshot the lock state now, while the entity does not exist yet.
-  const wasLockedPromise = hasAchievement(achievementId)
+export function armOnboardingTrophy(achievementId: string): OnboardingTrophyNote {
+  const wasLocked = hasAchievement(achievementId)
     .then(owned => !owned)
-    .catch(() => true); // on error assume it can unlock — waiting is safer than skipping
-
-  const unlocked = eventOnce(
-    'achievementUnlocked',
-    UNLOCK_TIMEOUT_MS,
-    payload => payload?.achievement?.id === achievementId
-  );
-  const dismissed = eventOnce('achievementCelebrationClosed', DISMISS_TIMEOUT_MS);
-
+    .catch(() => false);
   return {
     async wait() {
-      const wasLocked = await wasLockedPromise;
-
-      if (!wasLocked) {
-        // Already owned (tutorial restart) — no modal will appear. Do not wait for one.
-        unlocked.cancel();
-        dismissed.cancel();
-        await delay(FORM_CLOSE_MS);
-        return;
-      }
-
-      const didUnlock = await unlocked.promise;
-      if (!didUnlock) {
-        // The achievement should have unlocked but didn't. Something is broken upstream;
-        // log it loudly, but never hold the tutorial hostage to it.
-        console.warn(
-          `⚠️ [TUTORIAL] Expected "${achievementId}" to unlock but no event arrived within ` +
-          `${UNLOCK_TIMEOUT_MS}ms — advancing without its celebration.`
-        );
-        dismissed.cancel();
-        await delay(FORM_CLOSE_MS);
-        return;
-      }
-
-      // A celebration modal is on screen. Let the user actually read and close it.
-      await dismissed.promise;
+      if (await wasLocked) await remember(achievementId);
     },
   };
+}
+
+/**
+ * The trophies this run earned, in catalogue order: remembered as new AND
+ * really unlocked in the store now.
+ */
+export async function getOnboardingTrophies(): Promise<string[]> {
+  await writes;
+  const ids = await readIds();
+  const owned = await Promise.all(
+    ONBOARDING_TROPHIES.map(async id => ids.includes(id) && (await hasAchievement(id)))
+  );
+  return ONBOARDING_TROPHIES.filter((_, i) => owned[i]);
+}
+
+/** Start of a run (restart) and its end: the next run starts with nothing remembered. */
+export async function clearOnboardingTrophies(): Promise<void> {
+  await writes;
+  try {
+    await AsyncStorage.removeItem(KEY);
+  } catch (error) {
+    console.warn('[ONBOARDING] Could not clear the remembered trophies:', error);
+  }
 }

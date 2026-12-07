@@ -23,6 +23,29 @@
 
 ---
 
+## ⚠️ E21 – PŘESTAVBA ÚVODU ROZPRACOVANÁ (stav 2026-12-07, schválil Petr)
+
+Tahle sekce je nadřazená zbytku průvodce, dokud ho E21c celý nepřepíše. Popsaný stav kódu:
+
+- **Průběh:** uvítání (jazyk z telefonu, vzhled „Automaticky“ při první instalaci bez uložené
+  volby; dva tiché štítky) → 1 návyk → 2 cíl → 3 vděčnost → 4 odškrtnutí. Brána předvoleb
+  (`OnboardingPreferencesModal`, RN `<Modal>`) je **smazaná** – výjimka z pravidla 1 neplatí.
+  Nové kroky: `WelcomeStep`, `HabitStep`, `GoalStep`, `GratitudeStep` na nebi (`sky.tsx`, `parts.tsx`).
+- **Pravidlo 3 nově – trofeje úvodu čekají na závěr:** `routeTrophyBatch` během úvodu neotevře
+  nic; `armOnboardingTrophy` (`tutorialAchievementGate.ts`) se před vytvořením zeptá úložiště,
+  neměné trofeje zapíše do `NEW_TROPHIES`, `getOnboardingTrophies()` vrátí jen opravdu odemčené.
+  Na okno trofeje už úvod nikdy nečeká.
+- **„Přeskočit“** opouští jen krok (`skipOnboardingStep`, událost `onb_step_skip`); `SKIPPED`
+  se nezapisuje. `CURRENT_STEP` 1–4 (stará „3“ = vděčnost a pak odškrtnutí).
+- **Konec:** `finishOnboarding(wantsReminders | null)` – dotaz na systémové oznámení až tady
+  (nové pravidlo 6), pak `COMPLETED`.
+- **Ještě postaru (E21b pokračuje):** krok 4 je dosavadní `FirstCheckCard` + `DayOneCelebration`;
+  nový závěr (vše vytvořené a trofeje najednou, `onboardingEndingCopy`) a dotaz na připomínky
+  přijdou místo nich. Do té doby se úvod na připomínky neptá.
+- Vděčnost: skutečné `createGratitude` + brána dluhu deníku (při dluhu se krok tiše přeskočí).
+
+---
+
 ## Proč tenhle systém existuje
 
 Uživatel po prvním spuštění nesmí skončit v prázdné aplikaci. Onboarding má

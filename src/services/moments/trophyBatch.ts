@@ -6,14 +6,16 @@
  * - Epic or legendary in the batch → one big window for the rarest, the others
  *   inside it ("Also unlocked") — momentFor().
  * - Only common / rare → one quiet note next to the level badge.
- * - Onboarding: only `first-habit` and `first-goal` are celebrated (Tutorial.md
- *   rules 1 and 3), and ALWAYS as the window: the onboarding waits for its close
- *   (`achievementCelebrationClosed`), and the badge — where a note would appear —
- *   is hidden while the onboarding runs.
+ * - Onboarding: NOTHING opens (Tutorial.md rule 3, E21). Onboarding trophies wait
+ *   for the ending, which shows them all at once (tutorialAchievementGate.ts);
+ *   anything else unlocked meanwhile stays silent, as it always did. Their XP is
+ *   credited as usual — the badge is hidden during onboarding and its sparks fly
+ *   once the ending closes.
  */
 import { momentFor, MomentTrophy, TrophyMoment } from './moments';
 
-export const ONBOARDING_TROPHIES: readonly string[] = ['first-habit', 'first-goal'];
+/** The trophies the onboarding ending can show, in the order it shows them. */
+export const ONBOARDING_TROPHIES: readonly string[] = ['first-habit', 'first-goal', 'first-journal'];
 
 export function routeTrophyBatch<T extends MomentTrophy>(
   batch: T[],
@@ -22,10 +24,7 @@ export function routeTrophyBatch<T extends MomentTrophy>(
   // One trophy per id (the service may report one twice in a burst).
   const seen = new Set<string>();
   const unique = batch.filter(t => (seen.has(t.id) ? false : (seen.add(t.id), true)));
-  if (!onboardingActive) return momentFor(unique);
-  const allowed = unique.filter(t => ONBOARDING_TROPHIES.includes(t.id));
-  const moment = momentFor(allowed);
-  if (!moment || moment.kind === 'big') return moment;
-  const [headliner, ...also] = moment.items;
-  return headliner ? { id: moment.id, kind: 'big', headliner, also } : null;
+  // Two windows must never meet, and the ending is where onboarding celebrates.
+  if (onboardingActive) return null;
+  return momentFor(unique);
 }

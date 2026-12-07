@@ -1909,6 +1909,20 @@ export interface TranslationKeys {
       cta: string;
     };
     progressA11y: string;
+    /** E21: the "Your first day" header and its five slots. */
+    day: string;
+    slots: {
+      start: string;
+      habit: string;
+      goal: string;
+      gratitude: string;
+      check: string;
+    };
+    /** Opens colour / icon / days under a picked habit tile. */
+    customize: string;
+    /** Which language / look the welcome preselected (screen reader on the quiet chips). */
+    languageA11y: string;
+    themeA11y: string;
     habit: {
       title: string;
       subtitle: string;
@@ -1938,6 +1952,9 @@ export interface TranslationKeys {
       unitLabel: string;
       cta: string;
     };
+    gratitude: {
+      hint: string;
+    };
     done: {
       title: string;
       body: string;
@@ -1954,6 +1971,11 @@ export interface TranslationKeys {
       statXp: string;
       statLevel: string;
       statStreak: string;
+      /** The ending's trophy line — i18next plural (_one / _other). */
+      trophiesEarned_one: string;
+      trophiesEarned_other: string;
+      /** The ending when the habit step was skipped: nothing to tick yet. */
+      noHabitBody: string;
       cta: string;
       learnMore: string;
     };

@@ -1,11 +1,12 @@
 /**
- * The 3-screen onboarding's wiring, not its looks.
+ * The onboarding's wiring, not its looks (E21: welcome → habit → goal →
+ * gratitude → check → ending → reminders).
  *
  * What breaks silently here is state, not pixels:
- *   - `isActive` is what makes AdBanner hide ads, AchievementContext let only
- *     first-habit/first-goal celebrations through, and the habit card pulse its
- *     checkbox on the last screen. Forget to set it and all three regress at
- *     once, with nothing visibly failing.
+ *   - `isActive` is what makes AdBanner hide ads and the Habits list pulse the
+ *     onboarding habit's check on the check step. Forget to set it and both
+ *     regress at once, with nothing visibly failing. (The trophy filter reads
+ *     the storage flags, not this — Tutorial.md "Dvě různé pravdy".)
  *   - `CURRENT_STEP` is shared with the retired 25-step tutorial, so a saved
  *     value can be far out of range for the new flow.
  *
@@ -23,10 +24,13 @@ import {
   initialState,
   resolveOnboardingStartScreen,
   ONBOARDING_TOTAL_SCREENS,
+  ONBOARDING_CHECK_SCREEN,
+  nextOnboardingScreenOf,
+  skippedStepOf,
   TutorialState,
 } from '../TutorialContext';
 
-const onboardingAt = (screen: 1 | 2 | 3): TutorialState =>
+const onboardingAt = (screen: 1 | 2 | 3 | 4): TutorialState =>
   tutorialReducer(initialState, { type: 'START_ONBOARDING', payload: { screen } });
 
 describe('resolveOnboardingStartScreen', () => {
@@ -34,6 +38,13 @@ describe('resolveOnboardingStartScreen', () => {
     expect(resolveOnboardingStartScreen(1)).toBe(1);
     expect(resolveOnboardingStartScreen(2)).toBe(2);
     expect(resolveOnboardingStartScreen(3)).toBe(3);
+    expect(resolveOnboardingStartScreen(4)).toBe(4);
+  });
+
+  it("a '3' from the previous 3-screen version (the check) opens the gratitude — nothing lost", () => {
+    expect(resolveOnboardingStartScreen(3)).toBe(3);
+    expect(skippedStepOf(3)).toBe('gratitude');
+    expect(nextOnboardingScreenOf(3)).toBe(ONBOARDING_CHECK_SCREEN);
   });
 
   it('restarts from screen 1 for a step left over from the 25-step tutorial', () => {
@@ -41,6 +52,7 @@ describe('resolveOnboardingStartScreen', () => {
     // created neither a habit nor a goal.
     expect(resolveOnboardingStartScreen(17)).toBe(1);
     expect(resolveOnboardingStartScreen(25)).toBe(1);
+    expect(resolveOnboardingStartScreen(5)).toBe(1);
   });
 
   it('falls back to screen 1 for junk values', () => {
@@ -58,11 +70,12 @@ describe('START_ONBOARDING', () => {
 
   it('opens on the screen it was asked for', () => {
     expect(onboardingAt(2).onboardingScreen).toBe(2);
-    expect(ONBOARDING_TOTAL_SCREENS).toBe(3);
+    expect(ONBOARDING_TOTAL_SCREENS).toBe(4);
+    expect(ONBOARDING_CHECK_SCREEN).toBe(4);
   });
 
   it('clears a previous completed/skipped verdict when restarted from Settings', () => {
-    const finished = tutorialReducer(onboardingAt(3), { type: 'COMPLETE_TUTORIAL' });
+    const finished = tutorialReducer(onboardingAt(4), { type: 'COMPLETE_TUTORIAL' });
     const restarted = tutorialReducer(finished, {
       type: 'START_ONBOARDING',
       payload: { screen: 1 },
@@ -82,18 +95,24 @@ describe('advancing and leaving', () => {
     expect(state.onboardingScreen).toBe(2);
   });
 
+  it('steps go habit → goal → gratitude → check, and the check stays the last', () => {
+    expect([1, 2, 3, 4].map(s => nextOnboardingScreenOf(s as 1 | 2 | 3 | 4))).toEqual([2, 3, 4, 4]);
+  });
+
+  it('"Skip" leaves one step: habit, goal, gratitude — the check step has none', () => {
+    expect([1, 2, 3, 4].map(s => skippedStepOf(s as 1 | 2 | 3 | 4))).toEqual([
+      'habit',
+      'goal',
+      'gratitude',
+      null,
+    ]);
+  });
+
   it('completing tears down onboarding state', () => {
-    const state = tutorialReducer(onboardingAt(3), { type: 'COMPLETE_TUTORIAL' });
+    const state = tutorialReducer(onboardingAt(4), { type: 'COMPLETE_TUTORIAL' });
     expect(state.isActive).toBe(false);
     expect(state.onboardingScreen).toBeNull();
     expect(state.isCompleted).toBe(true);
-  });
-
-  it('skipping tears down onboarding state', () => {
-    const state = tutorialReducer(onboardingAt(2), { type: 'SKIP_TUTORIAL' });
-    expect(state.isActive).toBe(false);
-    expect(state.onboardingScreen).toBeNull();
-    expect(state.isSkipped).toBe(true);
   });
 
   it('resetting clears the screen so no stale onboarding reappears', () => {

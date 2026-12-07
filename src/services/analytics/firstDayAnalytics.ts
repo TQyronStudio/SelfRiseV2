@@ -9,14 +9,16 @@
  *    be able to delay or break any of it.
  *
  * 2. NEW INSTALLS ONLY. `onboardingStarted()` runs only when the onboarding
- *    preferences gate opens on a first launch (never during a Settings restart),
+ *    welcome opens on a first launch (never during a Settings restart),
  *    and it writes the funnel state (start time + install date). Every funnel
  *    event requires that state, so users who installed before this release — or
  *    anyone restarting onboarding from Settings — never enter the funnel.
  *
  * 3. ONCE PER INSTALL. Each funnel step is sent at most once (a storage flag per
- *    step). After onboarding ends (complete or skip) no further `onb_*` step is
- *    sent, so a later restart from Settings cannot add a second run.
+ *    step). After the ending (`onb_complete`, or the retired `onb_skip` of an
+ *    older version) no further middle step is sent, so a later restart from
+ *    Settings cannot add a second run. The reminders question and "How it all
+ *    works" come AFTER the ending, so only their own once-flag guards them.
  *
  * 4. NO PERSONAL CONTENT. Parameters are checked against the whitelist in
  *    `firstDayEvents.ts` right before sending.
@@ -68,8 +70,9 @@ interface FunnelState {
 type OnboardingStep = Exclude<
   FirstDayEventName,
   | 'onb_start'
+  | 'onb_step_skip'
   | 'onb_complete'
-  | 'onb_skip'
+  | 'onb_notifications'
   | 'onb_learn_more'
   | 'first_habit_check'
   | 'first_journal_entry'
@@ -149,6 +152,7 @@ async function claimOnce(step: string): Promise<boolean> {
   }
 }
 
+/** The ending was reached — or, on an older version, the whole onboarding skipped. */
 async function onboardingEnded(): Promise<boolean> {
   return (await wasSent('onb_complete')) || (await wasSent('onb_skip'));
 }
@@ -178,17 +182,17 @@ function isGoalTemplate(id: string | null): id is GoalTemplateId {
 
 export const FirstDayAnalytics = {
   /**
-   * The onboarding preferences gate opened on a first launch. This is the ONLY
-   * place that enrols an install into the funnel.
+   * The onboarding welcome opened on a first launch. This is the ONLY place that
+   * enrols an install into the funnel.
    */
   onboardingStarted(): Promise<void> {
     return guard('onboardingStarted', async () => {
-      // The gate can also open for an EXISTING user: one who installed before
-      // the gate existed (no PREFS_COMPLETED), restarted onboarding from
-      // Settings and had the app killed mid-way. RESTARTED survives that kill
+      // The first-launch welcome can also open for an EXISTING user: one who
+      // installed before the preferences step existed (no PREFS_COMPLETED),
+      // restarted onboarding from Settings and had the app killed mid-way. RESTARTED survives that kill
       // and is cleared only on complete/skip, so it tells the two apart.
       if ((await AsyncStorage.getItem(TUTORIAL_STORAGE_KEYS.RESTARTED)) === 'true') return;
-      // A force-quit on the gate brings the gate back next launch: keep the
+      // A force-quit on the welcome brings it back next launch: keep the
       // original start, so durations measure the real first contact.
       if (!(await readState())) {
         const now = new Date();
@@ -201,21 +205,33 @@ export const FirstDayAnalytics = {
     });
   },
 
-  languageChosen(language: FirstDayEventParams<'onb_language'>['language']): Promise<void> {
-    return guard('languageChosen', () => onboardingStep('onb_language', { language }));
+  /** @param changed the user picked another language than the preselected one */
+  languageChosen(
+    language: FirstDayEventParams<'onb_language'>['language'],
+    changed: boolean
+  ): Promise<void> {
+    return guard('languageChosen', () =>
+      onboardingStep('onb_language', { language, changed: changed ? 'yes' : 'no' })
+    );
   },
 
-  themeChosen(theme: FirstDayEventParams<'onb_theme'>['theme']): Promise<void> {
-    return guard('themeChosen', () => onboardingStep('onb_theme', { theme }));
+  /** @param changed the user picked another look than the preselected one */
+  themeChosen(theme: FirstDayEventParams<'onb_theme'>['theme'], changed: boolean): Promise<void> {
+    return guard('themeChosen', () =>
+      onboardingStep('onb_theme', { theme, changed: changed ? 'yes' : 'no' })
+    );
   },
 
   /**
+   * The last step, after the ending — so it is guarded only by the funnel and
+   * its own once-flag, not by "the onboarding has ended".
+   *
    * @param wantsReminders the user tapped "yes" on our priming screen
    * @param osGranted what the OS prompt returned (ignored when wantsReminders is false)
    */
   notificationsChosen(wantsReminders: boolean, osGranted: boolean): Promise<void> {
     return guard('notificationsChosen', async () => {
-      if (!(await readState()) || (await onboardingEnded())) return;
+      if (!(await readState())) return;
       if (!(await claimOnce('onb_notifications'))) return;
       const os = !wantsReminders ? 'none' : osGranted ? 'granted' : 'denied';
       await send('onb_notifications', { choice: wantsReminders ? 'yes' : 'later', os });
@@ -249,6 +265,20 @@ export const FirstDayAnalytics = {
     });
   },
 
+  /** The gratitude step saved a real entry. */
+  gratitudeSaved(): Promise<void> {
+    return guard('gratitudeSaved', () => onboardingStep('onb_gratitude_saved', {}));
+  },
+
+  /** "Skip" on one step: the flow goes on to the next one. Once per step. */
+  stepSkipped(step: FirstDayEventParams<'onb_step_skip'>['step']): Promise<void> {
+    return guard('stepSkipped', async () => {
+      if (!(await readState()) || (await onboardingEnded())) return;
+      if (!(await claimOnce(`onb_step_skip_${step}`))) return;
+      await send('onb_step_skip', { step });
+    });
+  },
+
   onboardingCompleted(method: FirstDayEventParams<'onb_complete'>['method']): Promise<void> {
     return guard('onboardingCompleted', async () => {
       const state = await readState();
@@ -269,16 +299,6 @@ export const FirstDayAnalytics = {
       if (!(await readState())) return;
       if (!(await claimOnce('onb_learn_more'))) return;
       await send('onb_learn_more', {});
-    });
-  },
-
-  /** @param screen the onboarding screen (1 or 2) the user skipped from */
-  onboardingSkipped(screen: number): Promise<void> {
-    return guard('onboardingSkipped', async () => {
-      if (!(await readState()) || (await onboardingEnded())) return;
-      if (!(await claimOnce('onb_skip'))) return;
-      await send('onb_skip', { screen });
-      await setProperty('onb_result', 'skipped');
     });
   },
 

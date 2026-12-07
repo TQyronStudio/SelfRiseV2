@@ -23,13 +23,10 @@ describe('routeTrophyBatch()', () => {
     expect(m?.kind === 'quiet' && m.items).toHaveLength(1);
   });
 
-  it('onboarding: only first-habit / first-goal, always as the window', () => {
-    const m = routeTrophyBatch([t('first-habit', 'common'), t('streak', 'rare')], true);
-    expect(m?.kind).toBe('big');
-    if (m?.kind !== 'big') return;
-    expect(m.headliner.id).toBe('first-habit');
-    expect(m.also).toEqual([]);
-    expect(routeTrophyBatch([t('streak', 'rare')], true)).toBeNull();
+  it('onboarding: nothing opens — its trophies wait for the ending (E21, R-27)', () => {
+    expect(routeTrophyBatch([t('first-habit', 'common'), t('streak', 'rare')], true)).toBeNull();
+    expect(routeTrophyBatch([t('first-goal', 'common')], true)).toBeNull();
+    expect(routeTrophyBatch([t('legend', 'legendary')], true)).toBeNull();
   });
 
   it('nothing → nothing', () => {

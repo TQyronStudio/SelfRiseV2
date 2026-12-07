@@ -1,130 +1,118 @@
-// Tutorial ↔ achievement-modal handshake — Regression Suite
+// Onboarding trophies wait for the ending — Regression Suite (E21, R-27)
 //
-// WHY THIS EXISTS (July 14, 2026): the "create your first habit/goal" tutorial steps
-// must hold until the user dismisses the achievement celebration, but must NOT wait at
-// all when no celebration is coming. Two shipped regressions came from confusing those:
+// The ending shows the trophies THIS run earned. Two older bugs shaped the rules:
+// guessing "is a trophy coming?" from the restart flag (a first run with a failed
+// unlock looked frozen), and timing-based shortcuts (the trophy vanished). So the
+// note asks the achievement store before the create, and the ending asks it again.
 //
-//   1. A 10s fallback fired on every first run (the goals split-brain meant `first-goal`
-//      never unlocked) → tutorial looked frozen.
-//   2. "Fixing" that by shortening the fallback to 1.5s meant the tutorial always jumped
-//      ahead before the user could dismiss the modal → the user saw NO achievement at all,
-//      on their very first run, and got no visible XP for it.
-//
-// These tests pin both ends: never wait for a modal that isn't coming, always wait for
-// one that is.
+// These tests pin: a first run shows what it created, a restart does not show
+// trophies again, a failed read never invents a trophy, and nothing ever waits.
 
-import { DeviceEventEmitter } from 'react-native';
-import { armTutorialAchievementGate } from '../tutorialAchievementGate';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  armOnboardingTrophy,
+  clearOnboardingTrophies,
+  getOnboardingTrophies,
+} from '../tutorialAchievementGate';
+import { TUTORIAL_STORAGE_KEYS } from '@/src/constants/tutorialStorageKeys';
 
-// The gate asks the achievement store whether the achievement is already owned.
-const mockHasAchievement = jest.fn();
+// The store, as the note and the ending see it.
+const owned = new Set<string>();
+const mockHasAchievement = jest.fn((id: string) => Promise.resolve(owned.has(id)));
 jest.mock('@/src/contexts/TutorialContext', () => ({
   hasAchievement: (id: string) => mockHasAchievement(id),
 }));
 
-/**
- * The global setup stubs DeviceEventEmitter with inert jest.fn()s — emit() dispatches
- * nothing. This gate IS event plumbing, so give it a working emitter by implementing the
- * shared mock (same object the module under test imports).
- */
-function installWorkingEventEmitter() {
-  const listeners: Record<string, Array<(payload: any) => void>> = {};
+/** The create of the entity: the trophy unlocks in the store. */
+const unlock = (id: string) => owned.add(id);
 
-  (DeviceEventEmitter.addListener as jest.Mock).mockImplementation(
-    (name: string, cb: (payload: any) => void) => {
-      (listeners[name] ??= []).push(cb);
-      return {
-        remove: () => {
-          listeners[name] = (listeners[name] ?? []).filter(l => l !== cb);
-        },
-      };
+describe('onboarding trophies (ending)', () => {
+  beforeEach(async () => {
+    owned.clear();
+    mockHasAchievement.mockClear();
+    await AsyncStorage.clear();
+  });
+
+  it('FIRST RUN: every trophy this run unlocked is shown, in catalogue order', async () => {
+    for (const id of ['first-goal', 'first-journal', 'first-habit']) {
+      const note = armOnboardingTrophy(id);
+      unlock(id);
+      await note.wait();
     }
-  );
-
-  (DeviceEventEmitter.emit as jest.Mock).mockImplementation((name: string, payload?: any) => {
-    [...(listeners[name] ?? [])].forEach(cb => cb(payload));
-  });
-}
-
-/** Did `promise` settle within `ms`? Used to assert "waits" vs "does not wait". */
-async function settledWithin(promise: Promise<unknown>, ms: number): Promise<boolean> {
-  let settled = false;
-  void promise.then(() => {
-    settled = true;
+    expect(await getOnboardingTrophies()).toEqual(['first-habit', 'first-goal', 'first-journal']);
   });
 
-  await jest.advanceTimersByTimeAsync(ms);
-  return settled;
-}
-
-const emitUnlock = (id: string) =>
-  DeviceEventEmitter.emit('achievementUnlocked', { achievement: { id }, xpAwarded: 50 });
-const emitDismiss = () => DeviceEventEmitter.emit('achievementCelebrationClosed');
-
-describe('armTutorialAchievementGate', () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-    mockHasAchievement.mockReset();
-    installWorkingEventEmitter();
+  it('asks the store BEFORE the create — a trophy unlocking right after still counts as new', async () => {
+    const note = armOnboardingTrophy('first-habit');
+    unlock('first-habit'); // lands before wait() is even called
+    await note.wait();
+    expect(mockHasAchievement).toHaveBeenCalledWith('first-habit');
+    expect(await getOnboardingTrophies()).toEqual(['first-habit']);
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
+  it('RESTART: trophies the user already owned are not shown again', async () => {
+    owned.add('first-habit');
+    owned.add('first-goal');
+    for (const id of ['first-habit', 'first-goal']) {
+      const note = armOnboardingTrophy(id);
+      await note.wait();
+    }
+    expect(await getOnboardingTrophies()).toEqual([]);
   });
 
-  it('FIRST RUN: waits for the user to dismiss the celebration, however long that takes', async () => {
-    mockHasAchievement.mockResolvedValue(false); // not owned yet → it will unlock
-
-    const gate = armTutorialAchievementGate('first-goal');
-    const waiting = gate.wait();
-
-    emitUnlock('first-goal');
-
-    // The user is reading the modal. The tutorial must NOT run ahead — this is exactly
-    // the 1.5s regression that hid the achievement from the user.
-    expect(await settledWithin(waiting, 10000)).toBe(false);
-
-    // Only the user's dismissal releases it.
-    emitDismiss();
-    await expect(waiting).resolves.toBeUndefined();
+  it('RESTART: a trophy never earned before (first gratitude) is new', async () => {
+    owned.add('first-habit');
+    const habit = armOnboardingTrophy('first-habit');
+    await habit.wait();
+    const journal = armOnboardingTrophy('first-journal');
+    unlock('first-journal');
+    await journal.wait();
+    expect(await getOnboardingTrophies()).toEqual(['first-journal']);
   });
 
-  it('RESTART: does not wait at all when the achievement is already owned', async () => {
-    mockHasAchievement.mockResolvedValue(true); // already unlocked → no modal will appear
-
-    const gate = armTutorialAchievementGate('first-goal');
-    const waiting = gate.wait();
-
-    // Only the short form-close delay — no dead waiting on a modal that isn't coming.
-    expect(await settledWithin(waiting, 500)).toBe(true);
-    await expect(waiting).resolves.toBeUndefined();
+  it('an unlock that never happened is not shown (no invented trophy)', async () => {
+    const note = armOnboardingTrophy('first-goal');
+    await note.wait(); // create done, but the store never unlocked it
+    expect(await getOnboardingTrophies()).toEqual([]);
   });
 
-  it('BROKEN UNLOCK: advances instead of stranding the user when the unlock never fires', async () => {
-    mockHasAchievement.mockResolvedValue(false); // expected to unlock...
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
-
-    const gate = armTutorialAchievementGate('first-goal');
-    const waiting = gate.wait();
-
-    // ...but nothing ever unlocks (the split-brain scenario). The gate must give up.
-    expect(await settledWithin(waiting, 3000)).toBe(false); // still within the unlock window
-    expect(await settledWithin(waiting, 4000)).toBe(true); // window elapsed → advance
-    expect(warn).toHaveBeenCalled();
-
-    warn.mockRestore();
+  it('a failed store read counts as owned: never shown, wait() still resolves', async () => {
+    mockHasAchievement.mockImplementationOnce(() => Promise.reject(new Error('disk')));
+    const note = armOnboardingTrophy('first-habit');
+    unlock('first-habit');
+    await expect(note.wait()).resolves.toBeUndefined();
+    expect(await getOnboardingTrophies()).toEqual([]);
   });
 
-  it('ignores unlock events for a different achievement', async () => {
-    mockHasAchievement.mockResolvedValue(false);
+  it('survives an app kill: the remembered list lives in storage', async () => {
+    const note = armOnboardingTrophy('first-habit');
+    unlock('first-habit');
+    await note.wait();
+    expect(JSON.parse((await AsyncStorage.getItem(TUTORIAL_STORAGE_KEYS.NEW_TROPHIES))!)).toEqual([
+      'first-habit',
+    ]);
+  });
 
-    const gate = armTutorialAchievementGate('first-goal');
-    const waiting = gate.wait();
+  it('two notes in flight keep both ids', async () => {
+    const a = armOnboardingTrophy('first-habit');
+    const b = armOnboardingTrophy('first-goal');
+    unlock('first-habit');
+    unlock('first-goal');
+    await Promise.all([a.wait(), b.wait()]);
+    expect(await getOnboardingTrophies()).toEqual(['first-habit', 'first-goal']);
+  });
 
-    emitUnlock('first-habit'); // not ours — must not satisfy the gate
-    emitDismiss();
+  it('clear → the next run starts with nothing remembered', async () => {
+    const note = armOnboardingTrophy('first-habit');
+    unlock('first-habit');
+    await note.wait();
+    await clearOnboardingTrophies();
+    expect(await getOnboardingTrophies()).toEqual([]);
+  });
 
-    // Still waiting on OUR unlock; it never comes, so only the timeout releases it.
-    expect(await settledWithin(waiting, 3000)).toBe(false);
+  it('a corrupted list is read as empty, never a crash', async () => {
+    await AsyncStorage.setItem(TUTORIAL_STORAGE_KEYS.NEW_TROPHIES, '{nope');
+    owned.add('first-habit');
+    expect(await getOnboardingTrophies()).toEqual([]);
   });
 });

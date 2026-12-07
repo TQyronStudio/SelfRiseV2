@@ -116,6 +116,15 @@ všech jejich testů (nemockuje se globálně) a rozbil je.
 
 ---
 
+## ⚠️ E21 (2026-12-07): změny trychtýře úvodu
+
+Platí přednostně před tabulkou níže, dokud ji E21c nepřepíše: `onb_language` / `onb_theme` se posílají
+při „Let's go“ na uvítání i s výchozí hodnotou + `changed: yes/no` (vzhled nově i `system`);
+`onb_gratitude_saved` (krok vděčnosti); `onb_step_skip { step: habit/goal/gratitude }` – jednou za krok,
+tok jde dál; staré `onb_skip` se už neposílá (starý příznak dál ukončuje trychtýř); `onb_complete`
+má i `method: no_habit`; `onb_notifications` přichází **po** `onb_complete` (hlídá ho jen trychtýř
+a jeho vlastní příznak); `onb_result` už nemá `skipped`. Úvod se zatím na připomínky neptá (E21b).
+
 ## Události
 
 Soubor pravdy: `src/services/analytics/firstDayEvents.ts` (`FIRST_DAY_EVENTS`).

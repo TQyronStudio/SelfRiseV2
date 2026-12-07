@@ -328,6 +328,7 @@ platí až po Petrově potvrzení.
 | D-6 | Jak vyvolat přelom měsíce pro zkoušku momentů výzvy | E18 | ✅ ladicí řádek v Nastavení jen ve vývoji |
 | D-7 | Konečná sada zvuků | E2, E27 | ✅ Petr 2026-11-22: zatím syntetizované návrhy z `assets/sounds/`, upravit se dají později |
 | D-8 | O-6: laboratoř po vydání ponechat / smazat | E26 | ✅ ponechat do E30 (uživatel ji nevidí) |
+| D-9 | Druhá výzva v týž měsíc: start appky hledá jen AKTIVNÍ výzvu, kdo dokončí do 10. dne a appku restartuje, dostane druhou (E17c). Oprava sahá na generování výzev | nic (oprava mimo převod vzhledu) | **Probrat s Petrem po E21, před E22** (Petr 2026-12-07: „zahrň do plánu, ať to probereme“). Návrh: správce životního cyklu počítá i dokončenou výzvu měsíce |
 | D-9 | Klíč „násobič oznámen pro toto připravení“ (AsyncStorage) | E9 | ✅ plyne z laboratoře (oznámení jednou na připravení); nový klíč bez migrace |
 | D-10 | Parametr trasy `/how-it-works?section=<oddíl>` | E22 | ✅ plyne z laboratoře („Všechna pravidla“ otevře oddíl) |
 | D-11 | `WarmUpErrorModal` → pruh `ProblemNote` | E11/E12 | ✅ plyne z laboratoře (kolo 49) |
@@ -1413,6 +1414,30 @@ brána trofejí (`createWithTrophyGate`), `onboardingFlow.test.ts`.
 bez ní) a přečíst je – přeskočitelný krok nesmí nechat větu, která tvrdí, že se stal (P53).
 **Petr ověří:** čistá instalace na iOS i Androidu, obě větve (s návykem / „později“), trychtýř v Analytics.
 
+**Schváleno Petrem 2026-12-07** (návrh změn `Tutorial.md`): průběh uvítání → návyk → cíl → vděčnost →
+odškrtnutí → závěr → připomínky; pravidlo 3 nově „trofeje úvodu čekají na závěr“ (před vytvořením dotaz do
+úložiště, neměné trofeje se pamatují v novém klíči, závěr ukáže jen opravdu odemčené; žádné okno ani tiché
+oznámení trofeje během úvodu); `COMPLETED` až po odpovědi na připomínky, `SKIPPED` nový tok nezapisuje,
+`CURRENT_STEP` 1–4 (návyk, cíl, vděčnost, odškrtnutí); výjimka brány z pravidla 1 pryč; nové pravidlo 6
+(systémové okno oznámení jen nad posledním krokem úvodu). „Přeskočit“ opouští jen krok; vzhled nové instalace
+předvybraný „Automaticky“; trychtýř: nová událost přeskočení kroku (staré `onb_skip` se přestane posílat),
+`onb_language`/`onb_theme` při „Let's go“ s `changed`, `onb_notifications` na konci, nová událost vděčnosti,
+`onb_complete` rozliší „bez návyku“. Závěr se zvukem a hmatem (přepínač Zvuky).
+
+- [x] **E21a – pravidla a data (2026-12-07):** trofeje na závěr (brána → zápis kandidátů, filtr trofejí během úvodu tichý),
+  kroky 1–4 + přeskočení kroku + připomínky na konci v `TutorialContext`, události trychtýře, texty všech
+  závěrů (test P53). Testy s negativní zkouškou.
+- [ ] **E21b – nové obrazovky:** nebe, uvítání s předvolbami, návyk, cíl, vděčnost (`createGratitude`),
+  výzva k odškrtnutí, závěr, připomínky – napojené místo starých; `OnboardingPreferencesModal` pryč.
+  *Stav 2026-12-07: hotové a napojené uvítání, návyk, cíl, vděčnost (`sky.tsx`, `parts.tsx`, `*Step.tsx`);
+  brána předvoleb, `WelcomeScreen`, `FirstHabitScreen`, `FirstGoalScreen` smazané. **Zbývá:** nová výzva
+  k odškrtnutí + závěr (`onboardingEndingCopy`, `getOnboardingTrophies`, XP z `getTodayXP`, zvuk/hmat) a krok
+  připomínek (`finishOnboarding(true/false)`) místo `FirstCheckCard`/`DayOneCelebration`; ověřit na simulátoru
+  (zatím neověřeno). Do té doby se úvod na připomínky neptá.*
+- [ ] **E21c – ověření a úklid:** simulátor oběma větvemi (Maestro, snímky), nezávislá revize, staré soubory
+  a texty pryč, průvodci `Tutorial.md`, `Analytics.md`, `Startup-Orchestrator.md`, `PREVOD.md`.
+- [ ] **E21d – probrat s Petrem D-9** (druhá výzva v týž měsíc, kap. 4.5) – před začátkem E22.
+
 ---
 
 ### E22 – Zbylé obrazovky a okna
@@ -1768,7 +1793,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E18 – výzva: momenty | ✅ kód 2026-12-06. **E18a** události nesou fakta oken (`starOutcome`, `multiplierActivated`, podíl u milníku; rekapitulace uložená před událostí). **E18b** `ChallengeDoneWindow`, `MonthRecapWindow`, milníky jako jedno tiché oznámení; posluchače v `ChallengeMomentsLayer` (kořen appky), 4 staré modaly pryč, změna hvězd ani 1,5× výzvy vlastní okno nemají; ladicí řádky D-6 v Nastavení; ověřeno na simulátoru (šest momentů). Revize: série v rekapitulaci se počítala vždy 0 → opraveno. **E18c** průvodci, úklid textů. **Čeká na Petrův telefon** (s E14–E17). Otevřená otázka: druhá výzva po dokončení do 10. dne (životní cyklus, čeká na Petra). | | |
 | E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
 | E20 – Nastavení | ✅ kód 2026-12-06. **E20a** pravidlo `reminderChange.ts` (uložit + naplánovat, při chybě vše zpět) s testem; 8 `Alert.alert` → `ProblemNote` / klidný `ConfirmSheet` „Otevřít nastavení“; po udělení oprávnění se připomínka rovnou zapne. **E20b** `SettingsPage` podle laboratoře (náhledy vzhledu, jazyk jedním řádkem, nový řádek Zvuky, verze dole), listy přes `SheetHost`, vývojářské řádky v `DevSettings`. **E20c** simulátor iOS (oba vzhledy, EN/DE, odepřené → povolené oprávnění, čas uložen i naplánován); revize našla znovunačtení sekce při přepnutí jazyka a souběh dvou změn → opraveno (jedna změna najednou, Android dialog imperativně, list času bez tažení); 24 nepoužitých textů pryč; průvodci `Notifications.md`, `Design-System.md`, `Tutorial.md`, `Gamification-Events.md`, `PREVOD.md`. **Čeká na Petrův telefon** (Android výběr času, zvuky vyp/zap, odepřené oprávnění). | | |
-| E21 – úvod | ☐ | | |
+| E21 – úvod | ◐ 2026-12-07: E21a hotová (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů – testy s negativní zkouškou); E21b rozpracovaná – nové uvítání, návyk, cíl, vděčnost napojené, závěr a připomínky zbývají. Simulátor zatím neověřen. | | |
 | E22 – zbylé obrazovky | ☐ | | |
 | E23 – opona | ☐ | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ☐ | | |

@@ -77,3 +77,84 @@ export function endingCopyKeys(
     showRewards: false,
   };
 }
+
+// ---------------------------------------------------------------------------
+// The whole ending (E21): every text it can say, from the facts of THIS run
+// ---------------------------------------------------------------------------
+
+/** What really happened in this run — the ending says nothing beyond it (P53). */
+export interface EndingFacts {
+  /** 'done' only after a real check of the onboarding habit. */
+  ending: ScreenThreeEnding;
+  /** The onboarding habit's name, or null when the habit step was skipped. */
+  habitName: string | null;
+  /** The afternoon reminder is already on (a restart) — only then may a line promise one. */
+  remindersOn: boolean;
+  /** Today's XP from the XP ledger; null while loading (no flash of 0). */
+  xpToday: number | null;
+  /** The current level; null while loading. */
+  level: number | null;
+  /** Onboarding trophies this run really unlocked. */
+  trophies: number;
+}
+
+export interface CopyLine {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
+export interface EndingCopy {
+  title: CopyLine;
+  body: CopyLine;
+  reminderLine: CopyLine | null;
+  /** The reward pills — only what was really earned. */
+  stats: CopyLine[];
+  /** "3 trophies earned", or null without any. */
+  trophyLine: CopyLine | null;
+  /** The 🔥 of a 1-day streak: only after a real check. */
+  flame: boolean;
+}
+
+/**
+ * The texts of the onboarding ending. Pure, so the test can list EVERY variant
+ * and read it: a skippable step must never leave a sentence claiming it happened.
+ *
+ * - No habit → no "Day 1 done", no streak, no "tick off …": the no-habit body.
+ * - "Later" → the honest variant: the task that makes Day 1, no streak.
+ * - XP and level are real (the ledger), whichever ending: trophies and the
+ *   gratitude earn them without a check. "Level 0" is no reward and stays out.
+ */
+export function onboardingEndingCopy(facts: EndingFacts): EndingCopy {
+  // A check needs a habit: 'done' without one cannot happen, and must not say so.
+  const done = facts.ending === 'done' && facts.habitName !== null;
+  const keys = endingCopyKeys(done ? 'done' : 'later', facts.remindersOn, facts.habitName !== null);
+
+  const body: CopyLine =
+    facts.habitName === null
+      ? { key: 'onboarding.done.noHabitBody' }
+      : done
+        ? { key: keys.bodyKey }
+        : { key: keys.bodyKey, params: { habit: facts.habitName } };
+
+  const stats: CopyLine[] = [];
+  if (facts.xpToday !== null && facts.xpToday > 0) {
+    stats.push({ key: 'onboarding.done.statXp', params: { xp: facts.xpToday } });
+  }
+  if (facts.level !== null && facts.level > 0) {
+    stats.push({ key: 'onboarding.done.statLevel', params: { level: facts.level } });
+  }
+  if (done) stats.push({ key: 'onboarding.done.statStreak' });
+
+  return {
+    title: { key: keys.titleKey },
+    body,
+    reminderLine:
+      facts.habitName !== null && keys.reminderLineKey ? { key: keys.reminderLineKey } : null,
+    stats,
+    trophyLine:
+      facts.trophies > 0
+        ? { key: 'onboarding.done.trophiesEarned', params: { count: facts.trophies } }
+        : null,
+    flame: done,
+  };
+}

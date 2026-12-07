@@ -79,7 +79,7 @@ describe('development sessions', () => {
 
 describe('who enters the funnel', () => {
   it('sends nothing for an install that never opened the onboarding gate (updating users)', async () => {
-    await FirstDayAnalytics.languageChosen('de');
+    await FirstDayAnalytics.languageChosen('de', false);
     await FirstDayAnalytics.welcomeDone();
     await FirstDayAnalytics.habitCreated('water');
     await FirstDayAnalytics.onboardingCompleted('check');
@@ -120,37 +120,72 @@ describe('who enters the funnel', () => {
 describe('a complete first run', () => {
   it('sends every step once, in order, with only whitelisted values', async () => {
     await FirstDayAnalytics.onboardingStarted();
-    await FirstDayAnalytics.languageChosen('de');
-    await FirstDayAnalytics.themeChosen('dark');
-    await FirstDayAnalytics.notificationsChosen(true, true);
+    await FirstDayAnalytics.languageChosen('de', false);
+    await FirstDayAnalytics.themeChosen('system', true);
     await FirstDayAnalytics.welcomeDone();
     await FirstDayAnalytics.habitCreated('water');
     await FirstDayAnalytics.goalCreated('read_books');
+    await FirstDayAnalytics.gratitudeSaved();
     await FirstDayAnalytics.habitChecked();
     await FirstDayAnalytics.onboardingCompleted('check');
+    // The reminders question comes AFTER the ending (E21).
+    await FirstDayAnalytics.notificationsChosen(true, true);
 
     expect(sentEvents()).toEqual([
       'onb_start',
       'onb_language',
       'onb_theme',
-      'onb_notifications',
       'onb_welcome_done',
       'onb_habit_created',
       'onb_goal_created',
+      'onb_gratitude_saved',
       'first_habit_check',
       'onb_complete',
+      'onb_notifications',
     ]);
-    expect(paramsOf('onb_language')).toEqual({ language: 'de' });
-    expect(paramsOf('onb_theme')).toEqual({ theme: 'dark' });
+    expect(paramsOf('onb_language')).toEqual({ language: 'de', changed: 'no' });
+    expect(paramsOf('onb_theme')).toEqual({ theme: 'system', changed: 'yes' });
     expect(paramsOf('onb_notifications')).toEqual({ choice: 'yes', os: 'granted' });
     expect(paramsOf('onb_habit_created')).toEqual({ source: 'preset', preset: 'water' });
     expect(paramsOf('onb_goal_created')).toEqual({ source: 'template', template: 'read_books' });
+    expect(paramsOf('onb_gratitude_saved')).toEqual({});
     expect(paramsOf('first_habit_check')).toEqual({ in_onboarding: 1, min_since_start: 0 });
     expect(paramsOf('onb_complete')).toEqual({ method: 'check', duration_s: expect.any(Number) });
     expect(userProperties()).toEqual([
       'onb_result=in_progress',
-      'notif_optin=granted',
       'onb_result=completed',
+      'notif_optin=granted',
+    ]);
+  });
+
+  it('every step skipped: one onb_step_skip per step, then the ending without a habit', async () => {
+    await FirstDayAnalytics.onboardingStarted();
+    await FirstDayAnalytics.welcomeDone();
+    await FirstDayAnalytics.stepSkipped('habit');
+    await FirstDayAnalytics.stepSkipped('goal');
+    await FirstDayAnalytics.stepSkipped('gratitude');
+    await FirstDayAnalytics.stepSkipped('goal'); // a resume after a kill: still once
+    await FirstDayAnalytics.onboardingCompleted('no_habit');
+    await FirstDayAnalytics.notificationsChosen(false, false);
+
+    expect(sentEvents()).toEqual([
+      'onb_start',
+      'onb_welcome_done',
+      'onb_step_skip',
+      'onb_step_skip',
+      'onb_step_skip',
+      'onb_complete',
+      'onb_notifications',
+    ]);
+    const skips = FirebaseAnalytics.logEvent.mock.calls
+      .filter(call => call[0] === 'onb_step_skip')
+      .map(call => call[1].step);
+    expect(skips).toEqual(['habit', 'goal', 'gratitude']);
+    expect(paramsOf('onb_complete').method).toBe('no_habit');
+    expect(userProperties()).toEqual([
+      'onb_result=in_progress',
+      'onb_result=completed',
+      'notif_optin=later',
     ]);
   });
 
@@ -193,16 +228,27 @@ describe('notification choice', () => {
 });
 
 describe('the funnel ends once', () => {
-  it('a skip ends it: later steps and a completion are not sent', async () => {
+  it('the ending ends it: later middle steps and skips are not sent', async () => {
     await FirstDayAnalytics.onboardingStarted();
     await FirstDayAnalytics.welcomeDone();
-    await FirstDayAnalytics.onboardingSkipped(2);
-    await FirstDayAnalytics.habitCreated('read');
     await FirstDayAnalytics.onboardingCompleted('later');
+    await FirstDayAnalytics.habitCreated('read');
+    await FirstDayAnalytics.stepSkipped('goal');
+    await FirstDayAnalytics.onboardingCompleted('check');
 
-    expect(sentEvents()).toEqual(['onb_start', 'onb_welcome_done', 'onb_skip']);
-    expect(paramsOf('onb_skip')).toEqual({ screen: 2 });
-    expect(userProperties()).toEqual(['onb_result=in_progress', 'onb_result=skipped']);
+    expect(sentEvents()).toEqual(['onb_start', 'onb_welcome_done', 'onb_complete']);
+  });
+
+  it('an older install that skipped the whole onboarding (retired onb_skip) stays ended', async () => {
+    await FirstDayAnalytics.onboardingStarted();
+    await AsyncStorage.setItem(FIRST_DAY_STORAGE_KEYS.ONCE_PREFIX + 'onb_skip', '1');
+    FirebaseAnalytics.logEvent.mockClear();
+
+    await FirstDayAnalytics.welcomeDone();
+    await FirstDayAnalytics.stepSkipped('habit');
+    await FirstDayAnalytics.onboardingCompleted('no_habit');
+
+    expect(FirebaseAnalytics.logEvent).not.toHaveBeenCalled();
   });
 
   it('restarting onboarding from Settings after finishing sends nothing new', async () => {
@@ -210,14 +256,18 @@ describe('the funnel ends once', () => {
     await FirstDayAnalytics.welcomeDone();
     await FirstDayAnalytics.habitCreated('water');
     await FirstDayAnalytics.onboardingCompleted('check');
+    await FirstDayAnalytics.notificationsChosen(false, false);
     FirebaseAnalytics.logEvent.mockClear();
 
-    // Restart: welcome → habit → goal → card, all over again.
+    // Restart: welcome → habit → goal → gratitude → ending → reminders, all over again.
+    await FirstDayAnalytics.languageChosen('en', true);
     await FirstDayAnalytics.welcomeDone();
     await FirstDayAnalytics.habitCreated('read');
     await FirstDayAnalytics.goalCreated('save_money');
+    await FirstDayAnalytics.stepSkipped('gratitude');
+    await FirstDayAnalytics.gratitudeSaved();
     await FirstDayAnalytics.onboardingCompleted('check');
-    await FirstDayAnalytics.onboardingSkipped(1);
+    await FirstDayAnalytics.notificationsChosen(true, true);
 
     expect(FirebaseAnalytics.logEvent).not.toHaveBeenCalled();
   });
@@ -260,7 +310,7 @@ describe('first habit check', () => {
 
   it('knows whether it happened during or after onboarding', async () => {
     await FirstDayAnalytics.onboardingStarted();
-    await FirstDayAnalytics.onboardingSkipped(1);
+    await FirstDayAnalytics.onboardingCompleted('later');
     await FirstDayAnalytics.habitChecked();
 
     expect(paramsOf('first_habit_check').in_onboarding).toBe(0);
