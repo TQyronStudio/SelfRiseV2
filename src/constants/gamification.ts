@@ -40,6 +40,13 @@ export const WARMUPS_FOR_STEP_DOWN = 3;
 /** Fewer active days than this in the last 30 → a warm-up challenge (UserActivityTracker). */
 export const WARM_UP_ACTIVE_DAYS = 20;
 
+/**
+ * The fixed reward of a warm-up challenge (always 1★). No full challenge pays
+ * this (they start at 5000), so it also marks a warm-up in rows stored before
+ * SQLite kept the generation reason (SQLiteChallengeStorage).
+ */
+export const WARM_UP_BASE_XP = 400;
+
 export const XP_REWARDS = {
   // Habit System XP
   HABIT: {

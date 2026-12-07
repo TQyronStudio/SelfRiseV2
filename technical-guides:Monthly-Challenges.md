@@ -1070,28 +1070,57 @@ generátor (`generateChallengeForCurrentMonth`) se ptaly jen na AKTIVNÍ výzvu.
 
 ### **🔴 Month-End Challenge Closure (Failure Path)**
 
-> ⚠️ **Zjištěno 2026-12-07 (čeká na rozhodnutí Petra):** v běžné appce se tohle uzavření NESPUSTÍ.
-> `closePreviousChallenge()` hledá „předchozí“ výzvu přes `getCurrentChallenge()`, který vrací jen výzvu
-> AKTUÁLNÍHO měsíce – výzva z minulého měsíce se nenajde, zůstane v SQLite `active` a hvězdy, série ani
-> okno konce měsíce se nezmění (na simulátoru: listopadová výzva v prosinci pořád `active`). Test
-> `monthlyChallengeLifecycle.closure.test.ts` to nechytí, protože `getCurrentChallenge` podvrhne.
-> Popis níže je zamýšlené chování.
-
 Když měsíc skončí a výzva nebyla splněna na 100%, systém ji automaticky uzavře při dalším spuštění aplikace.
 
-**Kdy se spouští:**
-- Při startupu aplikace, když `MonthlyChallengeLifecycleManager.handleMonthTransition()` detekuje přechod měsíce
-- Metoda `closePreviousChallenge()` se volá PŘED generováním nové výzvy
+```ts
+// ✅ CORRECT – otevřené výzvy DŘÍVĚJŠÍCH měsíců (seznam aktivních, měsíc < aktuální)
+MonthlyChallengeService.getOpenChallengesBefore(currentMonth)
+// ❌ WRONG – vrací jen výzvu AKTUÁLNÍHO měsíce, minulou nikdy nenajde
+MonthlyChallengeService.getCurrentChallenge()
+```
 
-**Flow:**
-1. Načíst předchozí výzvu a její progress
+**Proč (D-13, Petr 2026-12-07):** do 7. 12. 2026 uzavření hledalo „předchozí“ výzvu přes
+`getCurrentChallenge()` – a v běžné appce se tak **nikdy nespustilo**: nesplněná výzva zůstala navždy
+`active`, hvězdy, série ani okno konce měsíce se nezměnily. Starý test to nechytil, protože právě tohle
+hledání podvrhoval; dnes jede přes skutečné hledání (podvrhuje jen uložený seznam). Hlídá
+`monthlyChallengeLifecycle.closure.test.ts` (minulý měsíc i při existující výzvě tohoto měsíce – start i
+pravidelná kontrola, tichý backlog, archiv před hvězdami, druhá výzva splněného měsíce, souběh).
+
+**Kdy se spouští:**
+- Na startu (`performStartupLifecycleCheck`) a při pravidelné kontrole (`checkMonthTransition`) –
+  **vždy, ještě než se ptá, jestli tenhle měsíc výzvu má.** Kdo už prosincovou výzvu dostal, má listopad
+  pořád uzavřít.
+- Start i pravidelná kontrola sdílejí jeden běh (`closingPrevious`) – měsíc se nikdy neuzavře dvakrát.
+
+**Co se uzavře a jak:**
+- **Minulý měsíc** (`previousMonth(aktuální)`) → plné uzavření (`closeUnfinishedMonth`), viz flow níže.
+- **Starší měsíce** (zásoba z doby chyby, nebo měsíce bez otevření appky) → **tiše** (`closeQuietly`):
+  archiv `failed` se skutečným % a 0 XP, ale **žádné okno, žádná změna hvězd ani série** – nikdo nepřijde
+  naráz o hvězdy za měsíce, na které si nevzpomene (Petr 2026-12-07). Splněná na 100 % zůstane, jak je.
+- **Měsíc, kde už je splněná výzva** (druhá výzva z doby před opravou D-9, `hasCompletedChallengeInMonth`)
+  → taky jen tiše: za měsíc, který uživatel vyhrál, žádná hvězda dolů.
+- Pořadí od nejstaršího, takže jediné ukázané okno je za minulý měsíc.
+
+**Flow plného uzavření (minulý měsíc):**
+1. Načíst progress výzvy
 2. Pokud `progress.isCompleted === true` → skip (už bylo zpracováno při dosažení 100%)
 3. Pokud `isCompleted === false` → failure path:
-   - `StarRatingService.updateStarRatingForCompletion()` s reálným `completionPercentage`
+   - **NEJDŘÍV archiv** (`failed`, skutečné %, 0 XP) – pak už výzva není otevřená, takže když další krok
+     selže (posluchač okna, zápis, zabitá appka), příští start měsíc NEuzavře podruhé (hvězdy ani okno
+     se nezopakují; chybějící krok je menší zlo než dvojitý trest)
+   - `StarRatingService.updateStarRatingForCompletion()` s reálným `completionPercentage` a `isWarmUp`
    - `GamificationService.updateMonthlyStreak(category, false)` → reset streak na 0
-   - Emit `monthly_challenge_failed` event s `MonthlyChallengeFailureResult`
-   - Archive challenge
-4. Generovat novou výzvu pro aktuální měsíc
+   - Uložit rekapitulaci a emit `monthly_challenge_failed` s `MonthlyChallengeFailureResult`
+4. Až potom se řeší výzva aktuálního měsíce (jedna na měsíc – viz výše)
+
+**Zahřívací výzva po přečtení z SQLite (D-13):** řádek dřív vždy vracel `generationReason: 'scheduled'`,
+takže zahřívací výzva po restartu ztratila označení (karta bez „zahřívací“, splnění i uzavření podle
+pravidel plné výzvy). Důvod se dnes ukládá do JSON `generation_context`; starší řádky pozná
+`storedGenerationReason` podle pevné odměny zahřívací výzvy (`WARM_UP_BASE_XP` = 400 XP a 1★ – plná
+výzva začíná na 5000). Hlídá `src/services/storage/__tests__/sqliteChallengeStorage.warmUp.test.ts`.
+
+**Ověřeno na simulátoru (2026-12-07):** listopadová výzva (74 %) v prosinci → při startu okno „November
+challenge · 74 % · level stays“ s prosincovou výzvou, v databázi `failed`; po restartu se okno neukáže znovu.
 
 **Star Impact podle procenta:**
 | Procento | Klasifikace | Dopad na hvězdy |

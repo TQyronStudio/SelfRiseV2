@@ -131,7 +131,7 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
   let streakSpy: jest.SpyInstance;
   let archiveSpy: jest.SpyInstance;
   let addXPSpy: jest.SpyInstance;
-  let getCurrentSpy: jest.SpyInstance;
+  let storedSpy: jest.SpyInstance;
   let getProgressSpy: jest.SpyInstance;
 
   beforeEach(() => {
@@ -143,8 +143,12 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
     streakSpy = jest.spyOn(GamificationService, 'updateMonthlyStreak').mockResolvedValue(undefined as any);
     addXPSpy = jest.spyOn(GamificationService, 'addXP').mockResolvedValue({ success: true } as any);
     archiveSpy = jest.spyOn(MonthlyChallengeService, 'archiveCompletedChallenge').mockResolvedValue(undefined);
-    getCurrentSpy = jest.spyOn(MonthlyChallengeService, 'getCurrentChallenge');
+    // The STORED list (what SQLite's getActiveChallenges returns), not the
+    // lookup on top of it: D-13 was that very lookup (getCurrentChallenge only
+    // ever returned the current month), so the test must run the real one.
+    storedSpy = jest.spyOn(MonthlyChallengeService as any, 'getAllStoredChallenges');
     getProgressSpy = jest.spyOn(MonthlyProgressTracker, 'getChallengeProgress');
+    jest.spyOn(MonthlyChallengeService, 'hasCompletedChallengeInMonth').mockResolvedValue(false);
   });
 
   afterEach(() => {
@@ -152,7 +156,7 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
   });
 
   async function closeWith(challenge: MonthlyChallenge, progress: any): Promise<void> {
-    getCurrentSpy.mockResolvedValue(challenge);
+    storedSpy.mockResolvedValue([challenge]);
     getProgressSpy.mockResolvedValue(progress);
     await (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07');
   }
@@ -269,5 +273,160 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
 
     expect(starSpy).not.toHaveBeenCalled();
     expect(archiveSpy).not.toHaveBeenCalled();
+  });
+  // D-13 (2026-12-07): the closure never ran in the real app — it looked for the
+  // "previous" challenge through getCurrentChallenge(), which only returns the
+  // CURRENT month's. Last month's challenge stayed 'active' for good.
+  describe('closing what earlier months left open (D-13)', () => {
+    function inMonth(month: string, templateId = 'habits_consistency_master'): MonthlyChallenge {
+      const challenge = buildChallenge(templateId, AchievementCategory.HABITS, 'scheduled_habit_completions', 3);
+      challenge.id = `open_${month}`;
+      challenge.startDate = `${month}-01`;
+      challenge.userBaselineSnapshot.month = month;
+      return challenge;
+    }
+
+    test("last month's challenge is closed even when this month already has its own", async () => {
+      const june = inMonth('2026-06');
+      const july = inMonth('2026-07');
+      storedSpy.mockResolvedValue([july, june]);
+      getProgressSpy.mockResolvedValue(buildProgress(june, 40));
+
+      await (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07');
+
+      expect(starSpy).toHaveBeenCalledTimes(1);
+      expect(starSpy.mock.calls[0]![0]).toMatchObject({ challengeId: 'open_2026-06' });
+      expect(archiveSpy).toHaveBeenCalledTimes(1);
+      expect(archiveSpy).toHaveBeenCalledWith('open_2026-06', expect.objectContaining({ status: 'failed' }));
+      expect(mockEmit.mock.calls.filter(c => c[0] === 'monthly_challenge_failed')).toHaveLength(1);
+    });
+
+    test('older months are closed quietly: archived with their result, no window, stars kept', async () => {
+      const march = inMonth('2026-03');
+      const april = inMonth('2026-04');
+      const june = inMonth('2026-06');
+      storedSpy.mockResolvedValue([june, march, april]);
+      getProgressSpy.mockImplementation(async (id: string) =>
+        buildProgress(id === 'open_2026-03' ? march : id === 'open_2026-04' ? april : june,
+          id === 'open_2026-03' ? 20 : id === 'open_2026-04' ? 65 : 40)
+      );
+
+      await (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07');
+
+      // Only last month touches the stars, the streak and the window.
+      expect(starSpy).toHaveBeenCalledTimes(1);
+      expect(starSpy.mock.calls[0]![0]).toMatchObject({ challengeId: 'open_2026-06' });
+      expect(streakSpy).toHaveBeenCalledTimes(1);
+      const failed = mockEmit.mock.calls.filter(c => c[0] === 'monthly_challenge_failed');
+      expect(failed).toHaveLength(1);
+      expect(failed[0]![1]).toMatchObject({ challengeId: 'open_2026-06' });
+      // Every open month is archived as failed with its real percentage, oldest first.
+      expect(archiveSpy.mock.calls.map(c => [c[0], c[1].completionPercentage])).toEqual([
+        ['open_2026-03', 20],
+        ['open_2026-04', 65],
+        ['open_2026-06', 40],
+      ]);
+      expect(archiveSpy.mock.calls.every(c => c[1].status === 'failed' && c[1].xpEarned === 0)).toBe(true);
+      expect(addXPSpy).not.toHaveBeenCalled();
+    });
+
+    test('an old month finished at 100 % is left alone', async () => {
+      const april = inMonth('2026-04');
+      storedSpy.mockResolvedValue([april]);
+      getProgressSpy.mockResolvedValue(buildProgress(april, 100, true));
+
+      await (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07');
+
+      expect(archiveSpy).not.toHaveBeenCalled();
+      expect(starSpy).not.toHaveBeenCalled();
+    });
+
+    test('the month is archived before stars, streak and recap — a failing step never closes it twice', async () => {
+      const june = inMonth('2026-06');
+      storedSpy.mockResolvedValue([june]);
+      getProgressSpy.mockResolvedValue(buildProgress(june, 40));
+      // A recap listener that throws (or the app killed after the star write).
+      mockEmit.mockImplementation((name: string) => {
+        if (name === 'monthly_challenge_failed') throw new Error('listener failed');
+      });
+      try {
+        await (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07');
+
+        expect(archiveSpy).toHaveBeenCalledWith('open_2026-06', expect.objectContaining({ status: 'failed' }));
+        expect(archiveSpy.mock.invocationCallOrder[0]!).toBeLessThan(starSpy.mock.invocationCallOrder[0]!);
+        expect(archiveSpy.mock.invocationCallOrder[0]!).toBeLessThan(streakSpy.mock.invocationCallOrder[0]!);
+      } finally {
+        mockEmit.mockReset(); // never leak the throwing listener into the next test
+      }
+    });
+
+    test('a leftover second challenge of a month the user completed costs no star (pre-D-9 data)', async () => {
+      const june = inMonth('2026-06');
+      storedSpy.mockResolvedValue([june]);
+      getProgressSpy.mockResolvedValue(buildProgress(june, 10));
+      (MonthlyChallengeService.hasCompletedChallengeInMonth as jest.Mock).mockResolvedValue(true);
+
+      await (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07');
+
+      expect(starSpy).not.toHaveBeenCalled();
+      expect(streakSpy).not.toHaveBeenCalled();
+      expect(mockEmit.mock.calls.find(c => c[0] === 'monthly_challenge_failed')).toBeUndefined();
+      expect(archiveSpy).toHaveBeenCalledWith('open_2026-06', expect.objectContaining({ status: 'failed' }));
+    });
+
+    test('the periodic check closes last month too, although this month has its challenge', async () => {
+      jest.useFakeTimers({ now: new Date(2026, 6, 20, 9, 0), doNotFake: ['setTimeout', 'setImmediate', 'nextTick'] });
+      try {
+        const june = inMonth('2026-06');
+        const july = inMonth('2026-07');
+        storedSpy.mockResolvedValue([july, june]);
+        jest.spyOn(MonthlyChallengeService, 'getChallengeForMonthIncludingCompleted').mockResolvedValue(july);
+        jest.spyOn(MonthlyChallengeLifecycleManager as any, 'setState').mockResolvedValue(undefined);
+        getProgressSpy.mockResolvedValue(buildProgress(june, 40));
+
+        await (MonthlyChallengeLifecycleManager as any).checkMonthTransition();
+
+        expect(archiveSpy).toHaveBeenCalledWith('open_2026-06', expect.objectContaining({ status: 'failed' }));
+        expect(starSpy).toHaveBeenCalledTimes(1);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    test('start-up and the periodic check at once close the month only once', async () => {
+      const june = inMonth('2026-06');
+      storedSpy.mockResolvedValue([june]);
+      getProgressSpy.mockResolvedValue(buildProgress(june, 40));
+
+      await Promise.all([
+        (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07'),
+        (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07'),
+      ]);
+
+      expect(starSpy).toHaveBeenCalledTimes(1);
+      expect(mockEmit.mock.calls.filter(c => c[0] === 'monthly_challenge_failed')).toHaveLength(1);
+    });
+
+    test('the app start closes last month although this month already has its challenge', async () => {
+      jest.useFakeTimers({ now: new Date(2026, 6, 14, 9, 0), doNotFake: ['setTimeout', 'setImmediate', 'nextTick'] });
+      try {
+        const june = inMonth('2026-06');
+        const july = inMonth('2026-07');
+        storedSpy.mockResolvedValue([july, june]);
+        jest.spyOn(MonthlyChallengeService, 'getChallengeForMonthIncludingCompleted').mockResolvedValue(july);
+        jest.spyOn(MonthlyChallengeLifecycleManager as any, 'setState').mockResolvedValue(undefined);
+        jest.spyOn(MonthlyChallengeLifecycleManager, 'getLifecycleStatus').mockResolvedValue({ currentState: 'active' } as any);
+        const generate = jest.spyOn(MonthlyChallengeService, 'generateChallengeForCurrentMonth');
+        getProgressSpy.mockResolvedValue(buildProgress(june, 40));
+
+        await (MonthlyChallengeLifecycleManager as any).performStartupLifecycleCheck();
+
+        expect(archiveSpy).toHaveBeenCalledWith('open_2026-06', expect.objectContaining({ status: 'failed' }));
+        expect(mockEmit.mock.calls.filter(c => c[0] === 'monthly_challenge_failed')).toHaveLength(1);
+        expect(generate).not.toHaveBeenCalled();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 });

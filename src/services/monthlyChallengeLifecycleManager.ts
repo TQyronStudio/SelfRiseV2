@@ -11,6 +11,7 @@ import { UserActivityTracker } from './userActivityTracker';
 import { StarRatingService } from './starRatingService';
 import { GamificationService } from './gamificationService';
 import { saveMonthRecap } from './monthRecapStore';
+import { previousMonth } from './monthlyStreak';
 import {
   MonthlyChallenge,
   MonthlyChallengeGenerationResult,
@@ -169,6 +170,11 @@ export class MonthlyChallengeLifecycleManager {
       this.log(`Current lifecycle state: ${currentStatus.currentState}`);
       this.log(`Current month: ${currentMonth}`);
       
+      // Close what earlier months left open FIRST — whether or not this month
+      // already has its challenge (D-13: a user who got December's challenge
+      // still has November's to close).
+      await this.closePreviousChallenge(currentMonth);
+
       // Check if we need to handle month transition
       const existingChallenge = await this.challengeOfMonth(currentMonth);
 
@@ -208,10 +214,10 @@ export class MonthlyChallengeLifecycleManager {
     const dayOfMonth = today.getDate();
 
     try {
-      // ── STEP 1: Close the previous month's challenge if it wasn't completed ──
-      await this.closePreviousChallenge(newMonth);
+      // (Earlier months are closed by the callers — performStartupLifecycleCheck
+      // and checkMonthTransition — before they ask whether this month has one.)
 
-      // ── STEP 2: Generate new challenge for the current month ──
+      // ── Generate new challenge for the current month ──
       // Check if we have a preview for this month
       const preview = await this.getPreviewForMonth(newMonth);
 
@@ -239,27 +245,79 @@ export class MonthlyChallengeLifecycleManager {
     }
   }
 
+  /** The closing run in progress — start-up and the periodic check share it. */
+  private static closingPrevious: Promise<void> | null = null;
+
   /**
-   * Close the previous month's challenge if it wasn't completed at 100%.
+   * Close every challenge an earlier month left open (D-13, Petr 2026-12-07).
+   *
+   * Until 2026-12-07 this looked the challenge up through getCurrentChallenge(),
+   * which only returns the CURRENT month's — so an unfinished month was never
+   * closed: no star change, no streak reset, no month recap, and the challenge
+   * stayed 'active' for good.
+   *
+   * - Last month's challenge: the full closure (stars, streak, recap window).
+   * - Anything older (a backlog from those months, or months the app was not
+   *   opened) — and a second challenge of a month the user DID complete (made
+   *   before D-9 was fixed): closed quietly — archived as failed with its real percentage, but
+   *   no window and no star change, so nobody loses stars at once for months
+   *   they no longer remember.
+   * Oldest first, so the one recap shown is last month's. Never throws: the new
+   * month's challenge must still come.
+   */
+  private static closePreviousChallenge(newMonth: string): Promise<void> {
+    if (!this.closingPrevious) {
+      this.closingPrevious = this.closeOpenChallengesBefore(newMonth).finally(() => {
+        this.closingPrevious = null;
+      });
+    }
+    return this.closingPrevious;
+  }
+
+  private static async closeOpenChallengesBefore(newMonth: string): Promise<void> {
+    try {
+      const open = await MonthlyChallengeService.getOpenChallengesBefore(newMonth);
+      const lastMonth = previousMonth(newMonth);
+      for (const challenge of open) {
+        const month = challenge.userBaselineSnapshot.month;
+        if (month === lastMonth && !(await MonthlyChallengeService.hasCompletedChallengeInMonth(month))) {
+          await this.closeUnfinishedMonth(challenge);
+        } else {
+          await this.closeQuietly(challenge);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to close earlier challenges:', error);
+    }
+  }
+
+  /** An old month's challenge: archived with its real result, nothing shown, stars kept. */
+  private static async closeQuietly(challenge: MonthlyChallenge): Promise<void> {
+    try {
+      const progress = await MonthlyProgressTracker.getChallengeProgress(challenge.id);
+      if (progress?.isCompleted) {
+        this.log(`Old challenge already completed (${challenge.title}), leaving it`);
+        return;
+      }
+      await MonthlyChallengeService.archiveCompletedChallenge(challenge.id, {
+        status: 'failed',
+        completionPercentage: progress?.completionPercentage ?? 0,
+        xpEarned: 0,
+      });
+      this.log(`🗃️ Quietly closed old challenge: ${challenge.title} (${challenge.userBaselineSnapshot.month})`);
+    } catch (error) {
+      console.error(`Failed to close old challenge ${challenge.id}:`, error);
+    }
+  }
+
+  /**
+   * Close last month's challenge if it wasn't completed at 100%.
    * This handles the failure path: star rating update, streak reset, failure modal event.
    * If the challenge was already completed (100% during the month), this is a no-op.
    */
-  private static async closePreviousChallenge(newMonth: string): Promise<void> {
+  private static async closeUnfinishedMonth(previousChallenge: MonthlyChallenge): Promise<void> {
     try {
-      // Get the challenge that's currently stored (from the previous month)
-      const previousChallenge = await MonthlyChallengeService.getCurrentChallenge();
-
-      if (!previousChallenge) {
-        this.log('No previous challenge found to close');
-        return;
-      }
-
-      // Check if it belongs to a previous month (not the current one)
       const challengeMonth = previousChallenge.userBaselineSnapshot.month;
-      if (challengeMonth === newMonth) {
-        this.log('Challenge belongs to current month, not closing');
-        return;
-      }
 
       // Get progress for the previous challenge
       const progress = await MonthlyProgressTracker.getChallengeProgress(previousChallenge.id);
@@ -287,6 +345,17 @@ export class MonthlyChallengeLifecycleManager {
       const previousStreak = await MonthlyChallengeService.getCompletedMonthsInRowBefore(
         previousChallenge.startDate.substring(0, 7)
       );
+
+      // Archive FIRST (N-3.17 real final stats): the archived challenge is no
+      // longer open, so a step below that fails (a listener, a write, the app
+      // killed) can never make the next start close the month again — the star
+      // change and the recap must happen once. A miss of a step is the lesser harm.
+      await MonthlyChallengeService.archiveCompletedChallenge(previousChallenge.id, {
+        status: 'failed',
+        completionPercentage,
+        xpEarned: 0, // no XP for a failed challenge
+      });
+      this.log(`🗃️ Archived failed challenge: ${previousChallenge.title}`);
 
       // 1. Update star rating (handles partial/failure/demotion logic)
       const completionData = {
@@ -355,14 +424,6 @@ export class MonthlyChallengeLifecycleManager {
       await saveMonthRecap(failureResult);
       DeviceEventEmitter.emit('monthly_challenge_failed', failureResult);
       this.log(`📢 Emitted monthly_challenge_failed event`);
-
-      // 6. Archive the failed challenge with its real final stats (N-3.17)
-      await MonthlyChallengeService.archiveCompletedChallenge(previousChallenge.id, {
-        status: 'failed',
-        completionPercentage,
-        xpEarned: 0, // no XP for a failed challenge
-      });
-      this.log(`🗃️ Archived failed challenge: ${previousChallenge.title}`);
 
       await this.setState(ChallengeLifecycleState.FAILED);
 
@@ -1072,6 +1133,7 @@ export class MonthlyChallengeLifecycleManager {
   
   private static async checkMonthTransition(): Promise<void> {
     const currentMonth = formatDateToString(new Date()).substring(0, 7);
+    await this.closePreviousChallenge(currentMonth);
     if (!(await this.challengeOfMonth(currentMonth))) {
       await this.handleMonthTransition(currentMonth);
     }

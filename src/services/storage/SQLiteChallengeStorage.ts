@@ -14,10 +14,24 @@ import type {
   UserChallengeRatings
 } from '../../types/gamification';
 import type { DailyProgressSnapshot, WeeklyBreakdown } from '../monthlyProgressTracker';
+import { WARM_UP_BASE_XP } from '../../constants/gamification';
 
 // Type alias for backward compatibility
 type ChallengeLifecycleStatus = any;
 type WeeklyProgressData = WeeklyBreakdown;
+
+/**
+ * Why a stored challenge was made. Rows saved before 2026-12-07 do not carry the
+ * reason; a warm-up is then known by its fixed reward (1★, WARM_UP_BASE_XP —
+ * no full challenge pays that).
+ */
+export function storedGenerationReason(
+  generationContext: { generationReason?: MonthlyChallenge['generationReason'] },
+  row: { base_xp_reward: number; star_level: number }
+): MonthlyChallenge['generationReason'] {
+  if (generationContext.generationReason) return generationContext.generationReason;
+  return row.base_xp_reward === WARM_UP_BASE_XP && row.star_level === 1 ? 'warm_up' : 'scheduled';
+}
 
 // ========================================
 // STORAGE INTERFACE
@@ -147,7 +161,13 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
           (challenge as any).completedAt ? new Date((challenge as any).completedAt).getTime() : null,
           (challenge as any).expiredAt ? new Date((challenge as any).expiredAt).getTime() : null,
           Date.now(),
-          JSON.stringify((challenge as any).metadata?.generationContext || challenge.userBaselineSnapshot || {}),
+          // The generation reason rides in the context JSON (no column of its own):
+          // without it a warm-up came back as 'scheduled' — no warm-up title and
+          // the star rules of a full challenge (D-13, 2026-12-07).
+          JSON.stringify({
+            ...((challenge as any).metadata?.generationContext || challenge.userBaselineSnapshot || {}),
+            generationReason: challenge.generationReason,
+          }),
           JSON.stringify((challenge as any).bonusXPConditions || []),
           JSON.stringify((challenge as any).tags || [])
         ]
@@ -592,7 +612,7 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
       },
       scalingFormula: 'baseline * 1.0',
       isActive: row.status === 'active',
-      generationReason: 'scheduled',
+      generationReason: storedGenerationReason(generationContext, row),
       categoryRotation: [],
       // Guard against legacy rows where template_id was backfilled with the
       // challenge UUID (pre-N-3.4) — a UUID must not masquerade as a template

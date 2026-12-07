@@ -22,6 +22,7 @@ import {
 import { generateUUID } from '../utils/uuid';
 import { FEATURE_FLAGS } from '../config/featureFlags';
 import { completedMonthsInRowBefore } from './monthlyStreak';
+import { WARM_UP_BASE_XP } from '../constants/gamification';
 import { sqliteChallengeStorage } from './storage/SQLiteChallengeStorage';
 
 export class MonthlyChallengeService {
@@ -1216,7 +1217,7 @@ export class MonthlyChallengeService {
       description: template.description, // First month description will be appended in components
       startDate: startDateStr,
       endDate: endDateStr,
-      baseXPReward: 400, // Fixed first-month XP (between 1★ and 2★)
+      baseXPReward: WARM_UP_BASE_XP, // Fixed first-month XP
       starLevel: 1,
       category,
       requirements,
@@ -2409,6 +2410,42 @@ export class MonthlyChallengeService {
     } catch (error) {
       console.error(`Failed to get challenge (including completed) for month ${month}:`, error);
       return null;
+    }
+  }
+
+  /**
+   * Challenges of months before `month` that are still open (never closed),
+   * oldest first — what the lifecycle closes at the turn of a month (D-13).
+   * Never throws: nothing readable = nothing to close.
+   */
+  static async getOpenChallengesBefore(month: string): Promise<MonthlyChallenge[]> {
+    try {
+      const stored = await this.getAllStoredChallenges();
+      return stored
+        .filter(c => c.isActive && c.userBaselineSnapshot.month < month)
+        .sort((a, b) => a.userBaselineSnapshot.month.localeCompare(b.userBaselineSnapshot.month));
+    } catch (error) {
+      console.error(`Failed to read open challenges before ${month}:`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Did the user complete a challenge in `month`? Before D-9 was fixed a month
+   * could get a second challenge after the first was done — that leftover must
+   * not cost a star for a month the user won. Never throws (false).
+   */
+  static async hasCompletedChallengeInMonth(month: string): Promise<boolean> {
+    try {
+      if (FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage) {
+        const results = await this.storage.getMonthResults();
+        return results.some(r => r.month === month && r.status === 'completed');
+      }
+      const stored = await this.getAllStoredChallenges();
+      return stored.some(c => c.userBaselineSnapshot.month === month && !c.isActive);
+    } catch (error) {
+      console.error(`Failed to read completed challenges of ${month}:`, error);
+      return false;
     }
   }
 
