@@ -195,11 +195,10 @@ interface ModalRendererProps {
 export function ModalQueueOutlet() {
   const { currentModal, closeCurrentModal } = useModalQueue();
   if (!currentModal) return null;
-  // Above the onboarding takeover (zIndex / elevation 9999 in OnboardingFlow,
-  // WelcomeScreen, DayOneCelebration, FirstCheckCard): React Native stacks by
-  // zIndex (iOS) / elevation (Android), not by sibling order. The onboarding
-  // waits for its first trophy window to be CLOSED — hidden under the takeover
-  // it could not be (review 2026-11-24).
+  // Above the onboarding takeover (zIndex / elevation 9999 — onboarding's sky and
+  // its ask card): React Native stacks by zIndex (iOS) / elevation (Android), not
+  // by sibling order. Onboarding opens no trophy window (they wait for its
+  // ending), so a window here would cover a step — Tutorial.md rule 6.
   return (
     <View style={outletStyles.layer} pointerEvents="box-none">
       <ModalRenderer currentModal={currentModal} onClose={closeCurrentModal} />

@@ -34,7 +34,7 @@ export function GoalStep({
   day: DayState;
   onPick: () => void;
   onSkip: () => void;
-  onCreated: (goal: { icon: IoniconName; color: string }) => void;
+  onCreated: (goal: { title: string; icon: IoniconName; color: string }) => void;
 }) {
   const { c } = useDesign();
   const { t } = useI18n();
@@ -89,7 +89,7 @@ export function GoalStep({
       });
       // Which template the user started from — never the goal's title.
       void FirstDayAnalytics.goalCreated(selected);
-      onCreated({ icon, color: c.habit[goalLook(category).color] });
+      onCreated({ title: title.trim(), icon, color: c.habit[goalLook(category).color] });
     } catch (error) {
       console.warn('[ONBOARDING] Failed to create the first goal:', error);
       setProblem(t('common.errors.goals.failedToSave'));

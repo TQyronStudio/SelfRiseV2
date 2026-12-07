@@ -1427,15 +1427,21 @@ předvybraný „Automaticky“; trychtýř: nová událost přeskočení kroku 
 - [x] **E21a – pravidla a data (2026-12-07):** trofeje na závěr (brána → zápis kandidátů, filtr trofejí během úvodu tichý),
   kroky 1–4 + přeskočení kroku + připomínky na konci v `TutorialContext`, události trychtýře, texty všech
   závěrů (test P53). Testy s negativní zkouškou.
-- [ ] **E21b – nové obrazovky:** nebe, uvítání s předvolbami, návyk, cíl, vděčnost (`createGratitude`),
-  výzva k odškrtnutí, závěr, připomínky – napojené místo starých; `OnboardingPreferencesModal` pryč.
-  *Stav 2026-12-07: hotové a napojené uvítání, návyk, cíl, vděčnost (`sky.tsx`, `parts.tsx`, `*Step.tsx`);
-  brána předvoleb, `WelcomeScreen`, `FirstHabitScreen`, `FirstGoalScreen` smazané. **Zbývá:** nová výzva
-  k odškrtnutí + závěr (`onboardingEndingCopy`, `getOnboardingTrophies`, XP z `getTodayXP`, zvuk/hmat) a krok
-  připomínek (`finishOnboarding(true/false)`) místo `FirstCheckCard`/`DayOneCelebration`; ověřit na simulátoru
-  (zatím neověřeno). Do té doby se úvod na připomínky neptá.*
-- [ ] **E21c – ověření a úklid:** simulátor oběma větvemi (Maestro, snímky), nezávislá revize, staré soubory
-  a texty pryč, průvodci `Tutorial.md`, `Analytics.md`, `Startup-Orchestrator.md`, `PREVOD.md`.
+- [x] **E21b – nové obrazovky (2026-12-07):** nebe, uvítání s předvolbami (jazyk a vzhled jako tiché štítky),
+  návyk, cíl, vděčnost (`createGratitude`), výzva k odškrtnutí nad skutečnými Návyky (`OnboardingAsk`), závěr
+  s tím, co uživatel vytvořil, a všemi trofejemi najednou (`OnboardingEnding`, `settleOnboardingTrophies`,
+  XP z `getTodayXP`, `feel`), krok připomínek (`finishOnboarding(true/false)`, kdo je má zapnuté, toho se
+  neptá); `OnboardingPreferencesModal`, `FirstCheckCard`, `DayOneCelebration`, `OnbScreenContainer`,
+  `OnbTile(Grid)`, `gridLayout` a počítání odškrtnutí podle počtu smazané.
+- [x] **E21c – ověření a úklid (2026-12-07):** simulátor iPhone 17 Pro Max (čistá instalace EN světlý celou
+  cestou, restart bez návyku a cíle, restart DE tmavý, obnovení po zabití na kroku 4, „How it all works“,
+  ukázková data s 6 návyky). Nalezeno a opraveno: černé hodiny na nebi (světlý stavový řádek), návyk pod
+  kartou výzvy při restartu / na malém telefonu (`askArea` – seznam ho posune nad kartu, test + negativní
+  zkouška), pole vděčnosti se jmenovalo jako tlačítko, trofeje v pořadí kroků. Nezávislá revize: karta výzvy
+  ležela nad panelem „⋯“ a potvrzením smazání → schová se pod panelem a mimo záložku Návyky (ověřeno na
+  simulátoru); pojistky: čtení faktů závěru max. 4 s, opakovaný pokus o posun, ohlášení karty čtečce.
+  Průvodci `Tutorial.md` (celý přepsán), `Analytics.md`, `Notifications.md`, `Startup-Orchestrator.md`,
+  `PREVOD.md`. Neověřeno: Android, iPhone SE, tablet.
 - [ ] **E21d – probrat s Petrem D-9** (druhá výzva v týž měsíc, kap. 4.5) – před začátkem E22.
 
 ---
@@ -1793,7 +1799,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E18 – výzva: momenty | ✅ kód 2026-12-06. **E18a** události nesou fakta oken (`starOutcome`, `multiplierActivated`, podíl u milníku; rekapitulace uložená před událostí). **E18b** `ChallengeDoneWindow`, `MonthRecapWindow`, milníky jako jedno tiché oznámení; posluchače v `ChallengeMomentsLayer` (kořen appky), 4 staré modaly pryč, změna hvězd ani 1,5× výzvy vlastní okno nemají; ladicí řádky D-6 v Nastavení; ověřeno na simulátoru (šest momentů). Revize: série v rekapitulaci se počítala vždy 0 → opraveno. **E18c** průvodci, úklid textů. **Čeká na Petrův telefon** (s E14–E17). Otevřená otázka: druhá výzva po dokončení do 10. dne (životní cyklus, čeká na Petra). | | |
 | E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
 | E20 – Nastavení | ✅ kód 2026-12-06. **E20a** pravidlo `reminderChange.ts` (uložit + naplánovat, při chybě vše zpět) s testem; 8 `Alert.alert` → `ProblemNote` / klidný `ConfirmSheet` „Otevřít nastavení“; po udělení oprávnění se připomínka rovnou zapne. **E20b** `SettingsPage` podle laboratoře (náhledy vzhledu, jazyk jedním řádkem, nový řádek Zvuky, verze dole), listy přes `SheetHost`, vývojářské řádky v `DevSettings`. **E20c** simulátor iOS (oba vzhledy, EN/DE, odepřené → povolené oprávnění, čas uložen i naplánován); revize našla znovunačtení sekce při přepnutí jazyka a souběh dvou změn → opraveno (jedna změna najednou, Android dialog imperativně, list času bez tažení); 24 nepoužitých textů pryč; průvodci `Notifications.md`, `Design-System.md`, `Tutorial.md`, `Gamification-Events.md`, `PREVOD.md`. **Čeká na Petrův telefon** (Android výběr času, zvuky vyp/zap, odepřené oprávnění). | | |
-| E21 – úvod | ◐ 2026-12-07: E21a hotová (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů – testy s negativní zkouškou); E21b rozpracovaná – nové uvítání, návyk, cíl, vděčnost napojené, závěr a připomínky zbývají. Simulátor zatím neověřen. | | |
+| E21 – úvod | ✅ kód 2026-12-07. **E21a** pravidla a data (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů). **E21b** nové uvítání, návyk, cíl, vděčnost, výzva nad Návyky, závěr a připomínky na konci; staré obrazovky a brána předvoleb pryč. **E21c** simulátor iOS (EN/DE, světlý/tmavý, s návykem i bez, obnovení po zabití, restart s 6 návyky); opraveno: stavový řádek na nebi, návyk pod kartou výzvy (`askArea`), karta nad panely (revize); průvodci přepsáni. **Zbývá E21d** (probrat D-9). **Čeká na Petrův telefon** (Android, malý iPhone, systémový dotaz na oznámení na čisté instalaci). | | |
 | E22 – zbylé obrazovky | ☐ | | |
 | E23 – opona | ☐ | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ☐ | | |

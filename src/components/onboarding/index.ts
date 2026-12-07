@@ -1,16 +1,7 @@
 export { OnboardingFlow } from './OnboardingFlow';
-export { OnbScreenContainer, ONB_MAX_CONTENT_WIDTH } from './OnbScreenContainer';
-export type { OnbScreenContainerProps } from './OnbScreenContainer';
-export { OnbTile } from './OnbTile';
-export { getOnbTileColumns } from './gridLayout';
-export type { OnbTileProps } from './OnbTile';
-export { OnbTileGrid } from './OnbTileGrid';
-export { chunkIntoRows } from './gridLayout';
-export type { OnbTileGridProps, OnbTileGridItem } from './OnbTileGrid';
 export { createWithTrophyGate } from './createWithTrophyGate';
 export type { TrophyGate } from './createWithTrophyGate';
 export { parseGoalTarget, isGoalDraftComplete, GOAL_TARGET_MAX } from './goalDraft';
 export type { GoalDraft } from './goalDraft';
-export { FirstCheckCard } from './FirstCheckCard';
-export { countChecksOn, hasNewCheckSince } from './checkDetection';
-export type { CompletionLike } from './checkDetection';
+export { isHabitCheckedOn } from './checkDetection';
+export type { HabitCompletionLike } from './checkDetection';

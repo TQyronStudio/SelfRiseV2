@@ -25,10 +25,18 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { Animated as RNAnimated, StyleSheet, View } from 'react-native';
+import {
+  Animated as RNAnimated,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { ONBOARDING_CHECK_SCREEN, useTutorial } from '@/src/contexts/TutorialContext';
+import { askRevealScroll, useOnboardingAskTop } from '@/src/components/onboarding/askArea';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fonts, space } from '@/src/design/tokens';
@@ -210,7 +218,7 @@ function HabitsListContent({
     };
   }, []);
 
-  // Onboarding: screen 3 names one habit, and only its check pulses. When that
+  // Onboarding: step 4 names one habit, and only its check pulses. When that
   // habit is unknown (no id, or deleted), every unticked check pulses — as before.
   const onboardingHabitExists =
     onboardingHabitId !== null && habits.some(h => h.id === onboardingHabitId);
@@ -267,6 +275,50 @@ function HabitsListContent({
 
   // --- Scroll (native-driven, scrollChoreography) ------------------------------------
   const { frame, onScroll, onLayout } = usePageScrollFrame(bottomInset, true);
+
+  // Onboarding step 4: the ask card stands over this list. The habit to tick is
+  // scrolled above it once (askArea — a restart appends the new habit after the
+  // old ones; a small phone has little room), and the list gets room at its end
+  // to make that possible.
+  const askTop = useOnboardingAskTop();
+  const { height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const revealedFor = useRef<string | null>(null);
+  const askRoom = asking && askTop !== null ? Math.max(0, windowHeight - askTop) : 0;
+  useEffect(() => {
+    if (!asking) revealedFor.current = null;
+    if (!asking || askTop === null || !onboardingHabitExists || onboardingHabitId === null) return;
+    if (revealedFor.current === onboardingHabitId) return;
+    const id = onboardingHabitId;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let cancelled = false;
+    // After the tab's entrance and the room above have been laid out; a row not
+    // measured yet is tried again (a few times), never silently given up on at once.
+    const attempt = (left: number) => {
+      timer = setTimeout(() => {
+        const card = cardRefs.current.get(id);
+        const retry = () => {
+          if (!cancelled && left > 1) attempt(left - 1);
+        };
+        if (!card) return retry();
+        card.measureInWindow((_x, y, _w, height) => {
+          if (cancelled) return;
+          if (height <= 0) return retry();
+          revealedFor.current = id;
+          const delta = askRevealScroll(y, height, askTop, insets.top);
+          if (delta !== 0) {
+            scrollRef.current?.scrollTo({ y: Math.max(0, frame.getScrollY() + delta), animated: true });
+          }
+        });
+      }, 450);
+    };
+    attempt(4);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [asking, askTop, onboardingHabitExists, onboardingHabitId, insets.top, frame]);
 
   const dateLine = parseDate(today).toLocaleDateString(locale, {
     weekday: 'long',
@@ -356,6 +408,7 @@ function HabitsListContent({
   return (
     <ScrollFrameProvider value={frame}>
       <RNAnimated.ScrollView
+        ref={scrollRef}
         style={styles.flex}
         onLayout={onLayout}
         onScroll={onScroll}
@@ -365,7 +418,7 @@ function HabitsListContent({
           contentColumn,
           {
             paddingHorizontal: SCREEN_PADDING,
-            paddingBottom: bottomInset + space.xxl,
+            paddingBottom: bottomInset + space.xxl + askRoom,
           },
         ]}
       >

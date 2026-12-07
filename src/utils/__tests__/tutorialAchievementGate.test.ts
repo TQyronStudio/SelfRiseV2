@@ -13,6 +13,7 @@ import {
   armOnboardingTrophy,
   clearOnboardingTrophies,
   getOnboardingTrophies,
+  settleOnboardingTrophies,
 } from '../tutorialAchievementGate';
 import { TUTORIAL_STORAGE_KEYS } from '@/src/constants/tutorialStorageKeys';
 
@@ -114,5 +115,31 @@ describe('onboarding trophies (ending)', () => {
     await AsyncStorage.setItem(TUTORIAL_STORAGE_KEYS.NEW_TROPHIES, '{nope');
     owned.add('first-habit');
     expect(await getOnboardingTrophies()).toEqual([]);
+  });
+
+  describe('the ending waits briefly for an unlock still on its way', () => {
+    it('a trophy remembered but not unlocked yet is shown once it lands', async () => {
+      const note = armOnboardingTrophy('first-journal');
+      await note.wait(); // remembered as new; the store has not unlocked it yet
+      setTimeout(() => unlock('first-journal'), 120);
+      expect(await settleOnboardingTrophies(1000, 50)).toEqual(['first-journal']);
+    });
+
+    it('a failed unlock is not shown, and the wait has an end', async () => {
+      const note = armOnboardingTrophy('first-goal');
+      await note.wait(); // never unlocks
+      const started = Date.now();
+      expect(await settleOnboardingTrophies(200, 50)).toEqual([]);
+      expect(Date.now() - started).toBeLessThan(1000);
+    });
+
+    it('nothing pending: answers at once, without a single pause', async () => {
+      const note = armOnboardingTrophy('first-habit');
+      unlock('first-habit');
+      await note.wait();
+      const started = Date.now();
+      expect(await settleOnboardingTrophies(5000, 1000)).toEqual(['first-habit']);
+      expect(Date.now() - started).toBeLessThan(500);
+    });
   });
 });

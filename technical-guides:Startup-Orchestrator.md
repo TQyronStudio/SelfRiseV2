@@ -20,7 +20,7 @@
 
 **Historický bug**: externí tester zamrzl na prvním spuštění aplikace. Příčina: na
 iOS se **dvě modální okna zobrazila přes sebe** (systémový ATT prompt + naše RN
-uvítací brána) → aplikace zamrzla natvrdo.
+uvítací brána, dnes uvítání úvodu) → aplikace zamrzla natvrdo.
 
 Původní řešení (`src/utils/startupGate.ts`) znalo **napevno jen 2 úkoly** (`att`,
 `consent`) — byla to záplata na dvě konkrétní okna, ne systém. Jakmile by přibylo
@@ -29,7 +29,7 @@ princip by se rozbil.
 
 **Startup Orchestrator** (od 2026-07-14, `src/services/startup/`) je obecný
 dirigent: drží frontu startovních oken a pouští je **striktně jedno po druhém**.
-Naše UI (uvítací brána, tutoriál) čeká za bariérou, dokud fronta nedoběhne.
+Naše UI (úvod: uvítání a kroky) čeká za bariérou, dokud fronta nedoběhne.
 `startupGate.ts` byl smazán.
 
 > ✅ **Ověřeno auditem 2026-07-20** (super audit Fáze 10) — všechna 3 kritická
@@ -164,7 +164,7 @@ export const mujStep: StartupStep = {
 // Naše RN UI se NIKDY nesmí zobrazit, dokud běží systémová okna.
 // src/contexts/TutorialContext.tsx
 await awaitStartupComplete();   // bariéra s pamětí (latching)
-await autoStartTutorial();      // uvítací brána i tutoriál až tady
+await autoStartTutorial();      // uvítání i kroky úvodu až tady
 ```
 
 **Vlastnosti bariéry**:
@@ -291,7 +291,7 @@ nemá žádné nativní importy — pipeline i app-ready gate se injektují.
 - ATT flow + UMP souhlas (včetně „Manage options" / partneři)
 - Pořadí ATT → UMP → analytics → `app_open`
 - Zapnutí Crashlytics po consent flow (privacy-first pořadí)
-- Uvítací brána (jazyk/theme) a tutoriál (autostart + resume) za bariérou
+- Úvod (uvítání s jazykem/vzhledem, autostart + resume) za bariérou
 - ModalQueue invariant: **jedno okno na obrazovce v jeden okamžik**
 - Fail-open princip: jeden rozbitý krok nikdy nesmí zablokovat spuštění appky
 
@@ -300,7 +300,8 @@ nemá žádné nativní importy — pipeline i app-ready gate se injektují.
 ## Device scénáře (po každé změně startu)
 
 1. **Čistá instalace** → ATT → UMP (i „Manage options", i pomalé klikání) →
-   uvítací brána → tutoriál. **Nikdy dvě okna přes sebe.**
+   uvítání úvodu → kroky (dotaz na oznámení až v posledním kroku úvodu).
+   **Nikdy dvě okna přes sebe.**
 2. **Force-quit během ATT promptu** → další start pokračuje správně.
 3. **Letadlový režim** → UMP `prepare()` vyprší → fail-open, appka plně funkční
    offline (local-first).

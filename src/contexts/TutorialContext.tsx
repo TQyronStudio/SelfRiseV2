@@ -110,6 +110,12 @@ export interface TutorialContextType {
    * `null` when the habit step was skipped — then there is no check step.
    */
   onboardingHabitId: string | null;
+  /**
+   * True once `onboardingHabitId` is known for this run (set on step 1, or read
+   * back from storage after a kill — found or not). Until then the check step
+   * must not decide "no habit" and jump to the ending.
+   */
+  onboardingHabitResolved: boolean;
   actions: {
     /** "Let's go" on the welcome: remembers the preferences and opens step 1. */
     completeOnboardingWelcome: (choice: WelcomeChoice) => Promise<void>;
@@ -214,6 +220,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
   const [showOnboardingWelcome, setShowOnboardingWelcome] = useState(false);
   const [isFirstLaunch, setIsFirstLaunch] = useState(false);
   const [onboardingHabitId, setOnboardingHabitId] = useState<string | null>(null);
+  const [onboardingHabitResolved, setOnboardingHabitResolved] = useState(false);
 
   const saveProgress = async (screen: number) => {
     try {
@@ -272,6 +279,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
       await AsyncStorage.removeItem(RESTARTED_KEY);
       dispatch({ type: 'COMPLETE_TUTORIAL' });
       setOnboardingHabitId(null);
+      setOnboardingHabitResolved(false);
       await markCompleted();
     } catch (error) {
       console.warn('Failed to complete onboarding:', error);
@@ -288,6 +296,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
 
   const setOnboardingHabit = async (habitId: string): Promise<void> => {
     setOnboardingHabitId(habitId);
+    setOnboardingHabitResolved(true);
     try {
       await AsyncStorage.setItem(HABIT_ID_KEY, habitId);
     } catch (error) {
@@ -352,6 +361,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
       // and the trophies it remembered for its ending.
       await AsyncStorage.removeItem(HABIT_ID_KEY);
       setOnboardingHabitId(null);
+      setOnboardingHabitResolved(false);
       await clearOnboardingTrophies();
 
       // Lets the Habit/Goal contexts know the first-habit/first-goal
@@ -386,17 +396,23 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
   // step 1, React state starts empty. Read on every later step (the slots show it).
   useEffect(() => {
     if (state.onboardingScreen === null || state.onboardingScreen < 2) return;
-    if (onboardingHabitId !== null) return;
+    if (onboardingHabitResolved) return;
     let cancelled = false;
     AsyncStorage.getItem(HABIT_ID_KEY)
       .then(id => {
-        if (!cancelled && id) setOnboardingHabitId(id);
+        if (cancelled) return;
+        if (id) setOnboardingHabitId(id);
+        setOnboardingHabitResolved(true);
       })
-      .catch(error => console.warn('Failed to read the onboarding habit:', error));
+      .catch(error => {
+        console.warn('Failed to read the onboarding habit:', error);
+        // Unknown = no habit: the ending without one is honest, a dead wait is not.
+        if (!cancelled) setOnboardingHabitResolved(true);
+      });
     return () => {
       cancelled = true;
     };
-  }, [state.onboardingScreen, onboardingHabitId]);
+  }, [state.onboardingScreen, onboardingHabitResolved]);
 
   // -------------------------------------------------------------------------
   // Auto-start on first launch
@@ -467,6 +483,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
         showOnboardingWelcome,
         isFirstLaunch,
         onboardingHabitId,
+        onboardingHabitResolved,
         actions: {
           completeOnboardingWelcome,
           nextOnboardingScreen,

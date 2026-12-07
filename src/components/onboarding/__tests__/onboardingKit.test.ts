@@ -2,54 +2,14 @@
  * Stage C — the shared onboarding building blocks.
  *
  * Rendering these would mean standing up the theme, i18n, safe-area and
- * tutorial providers to assert layout maths and data shape, so the parts worth
- * protecting are tested directly instead:
- *   - the grid's row chunking (an off-by-one here silently drops a preset)
+ * tutorial providers to assert data shape, so the part worth protecting is
+ * tested directly instead:
  *   - the goal template data, which stage A moved out of GoalTemplatesModal —
  *     the source guard below is what stops the hardcoded English units from
  *     creeping back in
  */
-import { chunkIntoRows, getOnbTileColumns } from '../gridLayout';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-
-describe('getOnbTileColumns', () => {
-  it.each([320, 360, 375, 390, 393, 412, 430, 440])('%i dp phone gets two columns', (width) => {
-    // Three columns left ~80 dp per label and broke words mid-way ("Somet / hing else").
-    expect(getOnbTileColumns(width)).toBe(2);
-  });
-
-  it.each([600, 744, 800, 1280])('%i dp large screen gets three columns', (width) => {
-    expect(getOnbTileColumns(width)).toBe(3);
-  });
-});
-
-describe('chunkIntoRows', () => {
-  it('fills complete rows', () => {
-    expect(chunkIntoRows([1, 2, 3, 4], 2)).toEqual([[1, 2], [3, 4]]);
-  });
-
-  it('leaves the last row short rather than dropping items', () => {
-    // Six presets in three columns is exact; seven (with "Something else")
-    // must not lose the seventh.
-    expect(chunkIntoRows([1, 2, 3, 4, 5, 6, 7], 3)).toEqual([[1, 2, 3], [4, 5, 6], [7]]);
-  });
-
-  it('keeps every item, whatever the column count', () => {
-    const items = Array.from({ length: 7 }, (_, i) => i);
-    for (const columns of [2, 3]) {
-      expect(chunkIntoRows(items, columns).flat()).toEqual(items);
-    }
-  });
-
-  it('handles an empty list', () => {
-    expect(chunkIntoRows([], 2)).toEqual([]);
-  });
-
-  it('never loops forever on a nonsense column count', () => {
-    expect(chunkIntoRows([1, 2], 0)).toEqual([[1, 2]]);
-  });
-});
 
 describe('goal template data', () => {
   const source = readFileSync(

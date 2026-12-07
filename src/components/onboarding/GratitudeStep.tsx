@@ -37,7 +37,8 @@ export function GratitudeStep({
 }: {
   day: DayState;
   onSkip: () => void;
-  onSaved: () => void;
+  /** The words as saved — the ending quotes them. */
+  onSaved: (text: string) => void;
   /** Writing is locked by a journal debt: on to the next step. */
   onUnavailable: () => void;
 }) {
@@ -84,7 +85,7 @@ export function GratitudeStep({
         create: () => actions.createGratitude({ content: trimmed, date: todayString(), type: 'gratitude' }),
       });
       void FirstDayAnalytics.gratitudeSaved();
-      onSaved();
+      onSaved(trimmed);
     } catch (error) {
       console.warn('[ONBOARDING] Failed to save the gratitude:', error);
       setProblem(t('common.errors.gratitude.failedToSave'));
@@ -107,7 +108,8 @@ export function GratitudeStep({
       <SkyInput
         value={text}
         onChangeText={setText}
-        accessibilityLabel={t('journal.input.addGratitudeTitle')}
+        // The question itself — not the button's words (two "Add gratitude" for a screen reader).
+        accessibilityLabel={prompts[index % prompts.length] ?? ''}
         multiline
         autoFocus
         maxLength={MAX_ENTRY}

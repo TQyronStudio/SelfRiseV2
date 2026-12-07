@@ -316,8 +316,11 @@ Messages are selected **randomly** from this pool:
 **Problém, který to řeší**: testeři vůbec nezjistili, že aplikace umí připomínky.
 Obě notifikace jsou totiž ve výchozím stavu **vypnuté** (opt-in) a schované v Nastavení.
 
-**Kde to je**: poslední (3.) krok uvítací brány `OnboardingPreferencesModal`
-(jazyk → vzhled → **notifikace**), tedy jen při úplně prvním spuštění.
+**Kde to je** (od E21, 2026-12-07): **poslední krok úvodu**, hned za jeho závěrem
+(`OnboardingEnding.tsx`, fáze připomínek) — až když uživatel ví, co by mu appka
+připomínala (má vlastní návyk a první den za sebou). Do E21 to byl 3. krok uvítací
+brány `OnboardingPreferencesModal` na začátku (smazaná). Kdo má připomínky už
+zapnuté (restart úvodu), toho se úvod neptá.
 
 #### ⚠️ ZÁSADNÍ PRAVIDLO: systémový dotaz je JEDNORÁZOVÝ
 
@@ -333,27 +336,26 @@ v Nastavení mu bude i později fungovat. Tohle je standard u špičkových apli
 #### Flow
 
 ```
-uvítací brána: jazyk → vzhled → 🔔 notifikace
-                                    │
-                    ┌───────────────┴───────────────┐
-              [Ano, chci]                       [Teď ne]
-                    │                               │
-        zavřít bránu (RN modal)                     │
-                    │                               │
-        systémový dotaz OS  ← až TEĎ                │
-                    │                               │
-        granted? → zapnout OBĚ připomínky           │
-                   + naplánovat                     │
-                    │                               │
-                    └───────────────┬───────────────┘
-                                    ▼
-                            tutoriál (Welcome)
+úvod: … → závěr („Let's do this") → 🔔 krok připomínek (nebe, žádný RN <Modal>)
+                                        │
+                        ┌───────────────┴───────────────┐
+                  [Yes, remind me]                  [Not now]
+                        │                               │
+            systémový dotaz OS  ← až TEĎ                │
+            (nad krokem připomínek, úvod běží)          │
+                        │                               │
+            granted? → zapnout OBĚ připomínky           │
+                       + naplánovat                     │
+                        └───────────────┬───────────────┘
+                                        ▼
+                          COMPLETED → aplikace (Návyky)
 ```
 
-**Kritické pořadí**: bránu (RN modal) je nutné zavřít **PŘED** systémovým dotazem —
-dva modaly naráz = iOS deadlock. Zajištěno v `TutorialContext.completeOnboardingPrefs`:
-`setShowOnboardingPrefs(false)` → `await enableAllRemindersAfterOptIn()` → START_TUTORIAL.
-Tutoriál je `await`ovaný, takže Welcome modal nemůže naskočit přes otevřený OS dotaz.
+**Kritické pořadí** (`TutorialContext.finishOnboarding`): `await
+enableAllRemindersAfterOptIn()` **před** `completeTutorial()`. Dokud úvod běží,
+neotevře se žádné okno (trofeje i level-up jsou ztlumené), takže se systémový dotaz
+nepotká s ničím a nic nezakryje krok (@technical-guides:Tutorial.md pravidlo 6).
+Úvod skončí, ať OS odpoví jakkoliv.
 
 #### Implementace
 
@@ -367,8 +369,8 @@ Tutoriál je `await`ovaný, takže Welcome modal nemůže naskočit přes otevř
 Kryto testy `src/services/notifications/__tests__/notificationOptIn.test.ts` (6 testů).
 
 **Vztah ke Startup Orchestratoru**: tenhle dotaz **není** krok pipeline. Ochranu ale
-dědí automaticky — uvítací brána se zobrazuje až po `awaitStartupComplete()`, takže
-se nikdy nepotká s ATT ani UMP souhlasem. Viz @technical-guides:Startup-Orchestrator.md
+dědí automaticky — úvod se zobrazuje až po `awaitStartupComplete()`, takže se nikdy
+nepotká s ATT ani UMP souhlasem. Viz @technical-guides:Startup-Orchestrator.md
 
 ---
 

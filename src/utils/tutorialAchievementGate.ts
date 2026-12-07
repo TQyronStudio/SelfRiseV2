@@ -92,6 +92,25 @@ export async function getOnboardingTrophies(): Promise<string[]> {
   return ONBOARDING_TROPHIES.filter((_, i) => owned[i]);
 }
 
+/**
+ * What the ending shows. The unlock lands ~100 ms after the create, and the ending
+ * can come straight after the last create (the gratitude, no habit to tick): a
+ * trophy remembered as new but not unlocked YET is waited for, briefly. Past
+ * `maxWaitMs` the ending shows what really unlocked — a failed unlock never holds
+ * it and is never shown (rule 3: only what the store confirms).
+ */
+export async function settleOnboardingTrophies(maxWaitMs = 1500, stepMs = 250): Promise<string[]> {
+  let waited = 0;
+  for (;;) {
+    const shown = await getOnboardingTrophies();
+    const remembered = await readIds();
+    const pending = ONBOARDING_TROPHIES.some(id => remembered.includes(id) && !shown.includes(id));
+    if (!pending || waited >= maxWaitMs) return shown;
+    await new Promise(resolve => setTimeout(resolve, stepMs));
+    waited += stepMs;
+  }
+}
+
 /** Start of a run (restart) and its end: the next run starts with nothing remembered. */
 export async function clearOnboardingTrophies(): Promise<void> {
   await writes;

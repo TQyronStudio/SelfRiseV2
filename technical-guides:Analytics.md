@@ -9,7 +9,7 @@
 
 **🔧 KDY TOHLE POUŽÍVAT:**
 - Přidáváš, měníš nebo mažeš jakoukoliv analytickou událost
-- Saháš na úvod (`TutorialContext`, `src/components/onboarding/`, bránu předvoleb)
+- Saháš na úvod (`TutorialContext`, `src/components/onboarding/`)
   — volají se z něj události trychtýře
 - Měníš předvolby návyků (`habitPresets.ts`) nebo šablony cílů (`goalTemplates.ts`)
   — jejich id jsou na whitelistu
@@ -69,22 +69,23 @@ obalená `guard()`: chybu zaloguje a spolkne.
 ### Pravidlo 3: Do trychtýře vstupují jen nové instalace — na jediném místě
 
 ```typescript
-// ✅ CORRECT (TutorialContext.tsx, autoStart, větev brány předvoleb)
+// ✅ CORRECT (TutorialContext.tsx, autoStart, větev prvního spuštění — bez PREFS_COMPLETED)
 void FirstDayAnalytics.onboardingStarted();   // jediný zápis stavu trychtýře
-setShowOnboardingPrefs(true);
+setIsFirstLaunch(true);
+setShowOnboardingWelcome(true);
 
 // ❌ WRONG: zapsat stav trychtýře jinde (např. při restartu ze Settings)
 ```
 
-**Proč**: brána předvoleb se ukáže jen při úplně prvním spuštění. Uživatelé, kteří
+**Proč**: tahle větev (uvítání s volbou jazyka a vzhledu, do E21 „brána předvoleb“) běží jen při úplně prvním spuštění. Uživatelé, kteří
 appku měli před touto verzí, ji už neuvidí, takže do trychtýře nikdy nevstoupí —
 jinak by jim po aktualizaci naskočilo „první odškrtnutí" a trychtýř by lhal. Všechny
 ostatní události trychtýře bez stavu (`analytics_first_day_state`) nic nepošlou.
 
-**Past, kterou `onboardingStarted()` hlídá sám:** bránu může uvidět i stávající
-uživatel — kdo appku měl dřív, než brána existovala (nemá `PREFS_COMPLETED`), dal
-restart úvodu ze Settings a appku mu systém v půlce zabil. Při dalším startu
-autoStart otevře bránu. Proto `onboardingStarted()` nic nezapíše, když je nastavený
+**Past, kterou `onboardingStarted()` hlídá sám:** do té větve se může dostat i stávající
+uživatel — kdo appku měl dřív, než `PREFS_COMPLETED` existoval, dal restart úvodu ze
+Settings a appku mu systém v půlce zabil. Při dalším startu autoStart vezme větev
+prvního spuštění. Proto `onboardingStarted()` nic nezapíše, když je nastavený
 `TUTORIAL_STORAGE_KEYS.RESTARTED` (přežije zabití appky, maže se až dokončením nebo
 přeskočením úvodu).
 
@@ -93,7 +94,8 @@ přeskočením úvodu).
 ```typescript
 // claimOnce(step): příznak se zapíše PŘED odesláním → raději ztratit jednu
 // událost při pádu než počítat krok dvakrát
-// onboardingEnded(): po onb_complete / onb_skip se další onb_* krok nepošle
+// onboardingEnded(): po onb_complete (nebo starém onb_skip) se další onb_* krok nepošle
+//   — výjimky: onb_notifications a onb_learn_more (patří až za závěr)
 ```
 
 **Proč**: restart úvodu ze Settings projde uvítáním, návykem i cílem znovu. Bez
@@ -116,46 +118,44 @@ všech jejich testů (nemockuje se globálně) a rozbil je.
 
 ---
 
-## ⚠️ E21 (2026-12-07): změny trychtýře úvodu
-
-Platí přednostně před tabulkou níže, dokud ji E21c nepřepíše: `onb_language` / `onb_theme` se posílají
-při „Let's go“ na uvítání i s výchozí hodnotou + `changed: yes/no` (vzhled nově i `system`);
-`onb_gratitude_saved` (krok vděčnosti); `onb_step_skip { step: habit/goal/gratitude }` – jednou za krok,
-tok jde dál; staré `onb_skip` se už neposílá (starý příznak dál ukončuje trychtýř); `onb_complete`
-má i `method: no_habit`; `onb_notifications` přichází **po** `onb_complete` (hlídá ho jen trychtýř
-a jeho vlastní příznak); `onb_result` už nemá `skipped`. Úvod se zatím na připomínky neptá (E21b).
-
 ## Události
 
 Soubor pravdy: `src/services/analytics/firstDayEvents.ts` (`FIRST_DAY_EVENTS`).
 
 | Událost | Kdy | Parametry | Odkud |
 |---|---|---|---|
-| `onb_start` | brána předvoleb se poprvé ukázala | – | `TutorialContext` autoStart |
-| `onb_language` | potvrzení jazyka | `language`: en/de/es | `OnboardingPreferencesModal.handleConfirm` |
-| `onb_theme` | potvrzení vzhledu | `theme`: light/dark | `OnboardingPreferencesModal.handleConfirm` |
-| `onb_notifications` | volba u notifikací | `choice`: yes/later, `os`: granted/denied/none | `TutorialContext.completeOnboardingPrefs` |
+| `onb_start` | úplně první spuštění, uvítání se ukázalo | – | `TutorialContext` autoStart |
+| `onb_language` | „Let's go" na uvítání (i s výchozí hodnotou) | `language`: en/de/es, `changed`: yes/no | `TutorialContext.completeOnboardingWelcome` |
+| `onb_theme` | „Let's go" na uvítání (i s výchozí hodnotou) | `theme`: light/dark/system, `changed`: yes/no | `TutorialContext.completeOnboardingWelcome` |
 | `onb_welcome_done` | odchod z uvítání | – | `TutorialContext.completeOnboardingWelcome` |
-| `onb_habit_created` | první návyk | `source`: preset/custom, `preset`: id/none | `FirstHabitScreen.handleCreate` |
-| `onb_goal_created` | první cíl | `source`: template/custom, `template`: id/none | `FirstGoalScreen.handleCreate` |
-| `onb_complete` | úvod došel na závěr | `method`: check/later, `duration_s` | `FirstCheckCard` |
-| `onb_learn_more` | „How it all works" na závěru | – | `FirstCheckCard.handleLearnMore` |
-| `onb_skip` | přeskočení | `screen`: 1/2 | `TutorialContext.skipOnboarding` |
+| `onb_habit_created` | první návyk | `source`: preset/custom, `preset`: id/none | `HabitStep` |
+| `onb_goal_created` | první cíl | `source`: template/custom, `template`: id/none | `GoalStep` |
+| `onb_gratitude_saved` | vděčnost v kroku 3 | – | `GratitudeStep` |
+| `onb_step_skip` | „Přeskočit" na kroku (tok jde dál) | `step`: habit/goal/gratitude | `TutorialContext.skipOnboardingStep` |
+| `onb_complete` | úvod došel na závěr | `method`: check/later/no_habit, `duration_s` | `OnboardingFlow` (`reachEnding`) |
+| `onb_notifications` | odpověď v kroku připomínek (po závěru) | `choice`: yes/later, `os`: granted/denied/none | `TutorialContext.finishOnboarding` |
+| `onb_learn_more` | „How it all works" na závěru | – | `OnboardingFlow` |
 | `first_habit_check` | vůbec první odškrtnutí návyku | `in_onboarding`: 0/1, `min_since_start` | `HabitsContext.toggleCompletion` |
 | `first_journal_entry` | vůbec první zápis do deníku | `day` (dny od instalace) | `GratitudeContext.createGratitude` |
 | `day_return` | první aktivace appky v den 1–7 | `day`: 1–7 | `useDayReturnTracking` (`app/_layout.tsx`) |
 | `reminder_open` | ťuknutí na připomínku (**všichni uživatelé**) | `type`: afternoon/evening | `useNotificationLifecycle` |
 
 **Upřesnění, na kterých záleží:**
-- `onb_complete` se posílá ve chvíli, kdy se ukáže **závěr** úvodu: `check` 1,2 s
-  po odškrtnutí návyku z obrazovky 1 (závěr „Day 1 done"), `later` po „I'll do it
-  later". Kolik lidí první den opravdu odškrtne, je tedy přímo podíl `check`.
-- `onb_learn_more` přichází **po** `onb_complete`, proto ho neblokuje pojistka
-  „po konci úvodu už žádný `onb_*`" — jen stav trychtýře a jednou za instalaci.
-- `duration_s` a `min_since_start` se měří od **první** brány; force-quit na bráně
-  start nepřepíše.
-- `onb_theme` posílá zaškrtnutou volbu v bráně (výchozí `light`, když uživatel nic
-  nezmění).
+- `onb_complete` se posílá jednou, ve chvíli, kdy se ukáže **závěr** úvodu: `check`
+  1,2 s po odškrtnutí návyku z kroku 1, `later` po „I'll do it later", `no_habit`,
+  když uživatel návyk přeskočil (není co odškrtnout). Kolik lidí první den opravdu
+  odškrtne, je tedy přímo podíl `check`.
+- `onb_notifications` a `onb_learn_more` přicházejí **po** `onb_complete` (krok
+  připomínek a odkaz jsou až na závěru), proto je neblokuje pojistka „po konci úvodu
+  už žádný `onb_*`" — jen stav trychtýře a jejich vlastní příznak „jednou za instalaci".
+  „How it all works" úvod ukončí bez otázky na připomínky → `onb_notifications` nepřijde.
+- `onb_step_skip` jednou za krok (`onb_step_skip_<krok>`); staré `onb_skip` (= opustil
+  celý úvod) se už neposílá a nesmí dostat nový význam — jeho starý příznak dál
+  ukončuje trychtýř.
+- `onb_language` / `onb_theme` nesou i výchozí hodnotu (jazyk z telefonu, vzhled
+  Automaticky) — `changed: no` říká, kolik lidí předvolbu nechá.
+- `duration_s` a `min_since_start` se měří od **prvního** uvítání; force-quit start
+  nepřepíše.
 - `reminder_open` se počítá i ze **studeného startu**: ťuknutí, které appku spustilo,
   posluchač nedostane, proto se při startu čte `getLastNotificationResponse()`.
   Stejné ťuknutí z obou cest se počítá jednou (klíč `identifier|date`).
@@ -180,8 +180,8 @@ Soubor pravdy: `src/services/analytics/firstDayEvents.ts` (`FIRST_DAY_EVENTS`).
 
 | Štítek | Hodnoty | Kdy |
 |---|---|---|
-| `onb_result` | in_progress / completed / skipped | `onb_start`, `onb_complete`, `onb_skip` |
-| `notif_optin` | granted / denied / later | volba v bráně (**ne** pozdější změna v Nastavení) |
+| `onb_result` | in_progress / completed | `onb_start`, `onb_complete` (staré `skipped` se už nezapisuje) |
+| `notif_optin` | granted / denied / later | odpověď v kroku připomínek úvodu (**ne** pozdější změna v Nastavení) |
 
 Na štítcích stojí hlavní otázka měření: **„mají lidé s povolenými notifikacemi
 lepší návratnost?"** — ve Firebase porovnání retence podle štítku.
@@ -353,13 +353,14 @@ potřebuje připojení k počítači, takže pro běžné ověření stačí Rea
 
 1. **Čistá instalace, EN telefon** → DebugView ukáže `onb_start` … `onb_complete`
    v pořadí, `first_habit_check` s `in_onboarding = 1`.
-2. **„Teď ne" u notifikací** → `onb_notifications { choice: later, os: none }`,
-   štítek `notif_optin = later`.
-3. **Přeskočit na obrazovce 2** → `onb_skip { screen: 2 }`, pak žádný `onb_*`.
-3a. **„I'll do it later" na obrazovce 3** → `onb_complete { method: later }`;
-   „How it all works" na závěru → `onb_learn_more`.
+2. **„Not now" v kroku připomínek** → po `onb_complete` přijde
+   `onb_notifications { choice: later, os: none }`, štítek `notif_optin = later`.
+3. **Přeskočit cíl** → `onb_step_skip { step: goal }`, úvod pokračuje vděčností;
+   přeskočit návyk → na konci `onb_complete { method: no_habit }`.
+3a. **„I'll do it later" na kroku 4** → `onb_complete { method: later }`;
+   „How it all works" na závěru → `onb_learn_more`, `onb_notifications` nepřijde.
 4. **Restart úvodu ze Settings** → žádná nová `onb_*` událost — ani když se appka
-   během restartu zabije a při dalším startu ukáže bránu.
+   během restartu zabije a při dalším startu ukáže uvítání.
 5. **Druhý den** otevřít appku (i jen přepnout z pozadí) → `day_return { day: 1 }`,
    podruhé ten den už nic.
 6. **Ťuknutí na připomínku při zavřené appce** → `reminder_open` jednou.

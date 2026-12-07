@@ -1,19 +1,19 @@
 # 🎓 SelfRise V2 — Onboarding Technical Guide
 
 **🏃 CO TOHLE OBSAHUJE:**
-- **5 kritických pravidel** — bez nich zamrzá iOS, mizí trofeje nebo uživatel skončí v prázdné aplikaci
-- **Průběh onboardingu** — brána předvoleb → uvítání → 3 obrazovky, a kde se to spouští
+- **6 kritických pravidel** — bez nich zamrzá iOS, mizí trofeje, úvod zakryje sám sebe nebo uživatel skončí v prázdné aplikaci
+- **Průběh úvodu (E21)** — uvítání → návyk → cíl → vděčnost → odškrtnutí → závěr → připomínky
 - **Stav a úložiště** — klíče AsyncStorage a jejich sémantika, na které visí půlka aplikace
-- **Brána trofejí** — pořadí nabít → vytvořit → počkat
-- **Obrazovky 1–3** — co dělají a proč zrovna takhle
-- **Lokalizace, theme, zařízení, přístupnost** — závazné vzory
+- **Trofeje úvodu** — čekají na závěr; nabít → vytvořit → zapamatovat
+- **Kroky 1–4 a závěr** — co dělají a proč zrovna takhle
+- **Nebe úvodu, lokalizace, zařízení, přístupnost** — závazné vzory
 - **Nebezpečné zóny** — přesně ty způsoby, jak si tenhle systém rozbít
 
 **🔧 KDY TOHLE POUŽÍVAT:**
-- Saháš na `src/components/onboarding/`, `TutorialContext` nebo bránu předvoleb
+- Saháš na `src/components/onboarding/`, `TutorialContext` nebo `tutorialAchievementGate`
 - Přidáváš cokoliv, co se má zobrazit při prvním spuštění
 - Měníš `TUTORIAL_STORAGE_KEYS` nebo cokoliv, co je čte
-- Řešíš „během úvodu vyskočila cizí trofej / appka zamrzla / úvod naskočil moc brzy"
+- Řešíš „během úvodu vyskočilo okno / appka zamrzla / úvod naskočil moc brzy / návyk není vidět"
 - Přidáváš texty do `onboarding.*` nebo nový jazyk
 
 > Soubor se jmenuje `Tutorial.md`, protože tak se subsystém jmenuje i v kódu:
@@ -23,83 +23,64 @@
 
 ---
 
-## ⚠️ E21 – PŘESTAVBA ÚVODU ROZPRACOVANÁ (stav 2026-12-07, schválil Petr)
-
-Tahle sekce je nadřazená zbytku průvodce, dokud ho E21c celý nepřepíše. Popsaný stav kódu:
-
-- **Průběh:** uvítání (jazyk z telefonu, vzhled „Automaticky“ při první instalaci bez uložené
-  volby; dva tiché štítky) → 1 návyk → 2 cíl → 3 vděčnost → 4 odškrtnutí. Brána předvoleb
-  (`OnboardingPreferencesModal`, RN `<Modal>`) je **smazaná** – výjimka z pravidla 1 neplatí.
-  Nové kroky: `WelcomeStep`, `HabitStep`, `GoalStep`, `GratitudeStep` na nebi (`sky.tsx`, `parts.tsx`).
-- **Pravidlo 3 nově – trofeje úvodu čekají na závěr:** `routeTrophyBatch` během úvodu neotevře
-  nic; `armOnboardingTrophy` (`tutorialAchievementGate.ts`) se před vytvořením zeptá úložiště,
-  neměné trofeje zapíše do `NEW_TROPHIES`, `getOnboardingTrophies()` vrátí jen opravdu odemčené.
-  Na okno trofeje už úvod nikdy nečeká.
-- **„Přeskočit“** opouští jen krok (`skipOnboardingStep`, událost `onb_step_skip`); `SKIPPED`
-  se nezapisuje. `CURRENT_STEP` 1–4 (stará „3“ = vděčnost a pak odškrtnutí).
-- **Konec:** `finishOnboarding(wantsReminders | null)` – dotaz na systémové oznámení až tady
-  (nové pravidlo 6), pak `COMPLETED`.
-- **Ještě postaru (E21b pokračuje):** krok 4 je dosavadní `FirstCheckCard` + `DayOneCelebration`;
-  nový závěr (vše vytvořené a trofeje najednou, `onboardingEndingCopy`) a dotaz na připomínky
-  přijdou místo nich. Do té doby se úvod na připomínky neptá.
-- Vděčnost: skutečné `createGratitude` + brána dluhu deníku (při dluhu se krok tiše přeskočí).
-
----
-
 ## Proč tenhle systém existuje
 
-Uživatel po prvním spuštění nesmí skončit v prázdné aplikaci. Onboarding má
-jediný cíl: **odejít z něj s návykem, cílem a prvním odškrtnutím.**
+Uživatel po prvním spuštění nesmí skončit v prázdné aplikaci. Úvod má jediný cíl:
+**odejít z něj se svým prvním dnem** — návykem, cílem, pár slovy vděčnosti
+a prvním odškrtnutím. Každý krok jde přeskočit; žádný nesmí lhát o tom, co se stalo.
 
-Druhý důvod je obranný. Onboarding je jediné místo, kde se potkává nativní
-okno (ATT, souhlas s reklamou, povolení notifikací), naše RN okno a oslavné
-okno trofeje. **Dva modály přes sebe zmrazí iOS natvrdo** — proto je celý
-systém postavený tak, aby se nikdy nepotkaly.
+Druhý důvod je obranný. Úvod je jediné místo, kde se potkává nativní okno (ATT,
+souhlas s reklamou, povolení oznámení), naše vrstvy a okna trofejí. **Dvě okna
+přes sebe zmrazí iOS natvrdo** a okno nad krokem úvodu ho zakryje — proto je
+celý systém postavený tak, aby se nikdy nepotkaly.
 
 ```
-brána předvoleb  →  uvítání  →  obrazovka 1  →  obrazovka 2  →  obrazovka 3
-(jazyk, téma,       (jedna       (návyk)         (cíl)          (odškrtnutí)
- notifikace)         stránka)     ●○○             ○●○            ○○●
+uvítání → 1 návyk → 2 cíl → 3 vděčnost → 4 odškrtnutí → závěr → připomínky
+(nebe)    (nebe)    (nebe)   (nebe)       (karta nad     (nebe)   (nebe)
+                                           Návyky)
 ```
 
-Brána a uvítání **nejsou číslované obrazovky** — tečky ukazují tři úkoly, ne
-pět kroků. Brána běží jen při úplně prvním spuštění.
+Návrh je 1:1 z Design Labu (`src/screens/design-lab/OnboardingConcept.tsx`,
+rozhodnutí plán R-27, převod E21). Uvítání není číslovaný krok — řada „Tvůj první
+den" ukazuje start (už získaný, endowed progress) a čtyři úkoly.
 
 ---
 
-## 🚨 5 KRITICKÝCH PRAVIDEL (bez nich systém NEFUNGUJE)
+## 🚨 6 KRITICKÝCH PRAVIDEL (bez nich systém NEFUNGUJE)
 
-### Pravidlo 1: V onboardingu není žádný RN `<Modal>`
+### Pravidlo 1: V úvodu není žádný RN `<Modal>`
 
 ```tsx
-// ❌ FATAL: obrazovka jako modál
+// ❌ FATAL: krok jako modál
 <Modal visible={screen === 1}>
-  <FirstHabitScreen />
+  <HabitStep />
 </Modal>
-// → potká se s oslavným oknem trofeje nebo se systémovým promptem → ZAMRZNUTÍ iOS
+// → potká se se systémovým promptem nebo oknem → ZAMRZNUTÍ iOS
 
-// ✅ CORRECT: plnohodnotné view nad navigátorem (OnboardingFlow.tsx)
-<View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-               zIndex: 9999, elevation: 9999 }}>
-  <FirstHabitScreen />
+// ✅ CORRECT: plnohodnotné view nad navigátorem (OnboardingFlow.tsx, sky.tsx skyStyles.takeover)
+<View style={skyStyles.takeover} accessibilityViewIsModal>
+  <Sky stage={1} />
+  <HabitStep … />
 </View>
 ```
 
 **Proč**: celá ochrana proti zamrznutí stojí na tom, že se RN modály nikdy
-nepotkají. Jediné modály, které ve flow smějí být: **brána předvoleb** a
-**oslavná okna trofejí** (řídí je `ModalQueueContext`, jedno v jeden okamžik).
+nepotkají. Od E21 nemá úvod **žádnou výjimku** — brána předvoleb
+(`OnboardingPreferencesModal`) je smazaná, jazyk a vzhled jsou na uvítání.
 
 **`elevation` není zbytečné.** Na Androidu přebíjí `zIndex` v pořadí kreslení
-sourozenců — bez něj se přes obrazovku prokreslí spodní lišta.
+sourozenců — bez něj se přes nebe prokreslí spodní lišta a přes kartu výzvy karty
+seznamu. Vrstva oken (`WINDOW_LAYER_Z`) je vždy výš — hlídá
+`windowLayerAboveOnboarding.test.ts`.
 
 ### Pravidlo 2: Start až za `awaitStartupComplete()`
 
 ```typescript
-// ❌ WRONG: onboarding hned po namontování
+// ❌ WRONG: úvod hned po namontování
 useEffect(() => { autoStart(); }, []);
 // → naskočí přes ještě zobrazený ATT / consent prompt → ZAMRZNUTÍ
 
-// ✅ CORRECT (TutorialContext.tsx:421-432)
+// ✅ CORRECT (TutorialContext.tsx, efekt s autoStart)
 const run = async () => {
   await awaitStartupComplete();   // bariéra Startup Orchestratoru
   if (cancelled) return;
@@ -109,499 +90,402 @@ const timer = setTimeout(run, 300);  // + čas na inicializaci kontextů a navig
 ```
 
 **Proč**: `awaitStartupComplete()` doběhne, teprve až fronta startovních oken
-dojede. Na dalších spuštěních je to prakticky okamžité, protože se nic
-nezobrazuje. Detaily v @technical-guides:Startup-Orchestrator.md.
+dojede. Detaily v @technical-guides:Startup-Orchestrator.md.
 
-### Pravidlo 3: Bránu trofejí nabít PŘED vytvořením, přejít až po `wait()`
+### Pravidlo 3: Trofeje úvodu čekají na závěr — nabít PŘED vytvořením
 
 ```typescript
-// ❌ WRONG: nabít až po vytvoření
+// ❌ WRONG: zeptat se úložiště až po vytvoření
 await habitActions.createHabit(data);
-const gate = armTutorialAchievementGate('first-habit');
-await gate.wait();
-// → odemčení přijde ~100 ms po vytvoření, posluchač ho promešká → čeká se naprázdno
+const note = armOnboardingTrophy('first-habit');
+// → odemčení přijde ~100 ms po vytvoření, trofej už vypadá „vlastněná" a v závěru chybí
 
-// ❌ WRONG: nečekat na zavření oslavy
-const gate = armTutorialAchievementGate('first-habit');
-await habitActions.createHabit(data);
-void gate.wait();          // ← přechod na další obrazovku PŘES otevřenou oslavu
-onCreated();
+// ❌ WRONG: okno trofeje uprostřed úvodu
+// → zakryje krok (okna jsou nad nebem) a s nativním promptem zamrazí iOS
 
-// ✅ CORRECT (createWithTrophyGate.ts)
+// ✅ CORRECT (createWithTrophyGate.ts + tutorialAchievementGate.ts)
 await createWithTrophyGate({
-  arm: () => armTutorialAchievementGate('first-habit'),  // 1. NABÍT
-  create: () => habitActions.createHabit(data),          // 2. VYTVOŘIT
-});                                                       // 3. POČKAT (uvnitř)
-onCreated();
+  arm: () => armOnboardingTrophy('first-habit'),   // 1. NABÍT: vlastní ji už? (dotaz hned)
+  create: () => habitActions.createHabit(data),    // 2. VYTVOŘIT
+});                                                // 3. ZAPAMATOVAT jako novou (NEW_TROPHIES)
 ```
 
-**Proč**: uživatel musí oslavné okno zavřít dřív, než onboarding přejde dál —
-jinak se dvě okna perou. **Při restartu ze Settings ale žádné okno nepřijde**
-(trofej už vlastní), takže `wait()` nesmí čekat vůbec. Rozlišuje se dotazem do
-úložiště trofejí *před* vytvořením, ne odhadem z příznaku restartu.
+**Proč**: během úvodu `routeTrophyBatch` vrátí `null` (žádné okno ani poznámka).
+Závěr ukáže trofeje **tohoto běhu** najednou jako vrchol: `settleOnboardingTrophies()`
+vrátí zapamatované **a v úložišti opravdu odemčené** (na odemčení, které je ještě
+na cestě, krátce počká — max. 1,5 s). Restart ze Settings: trofeje už vlastní →
+nic se nezapamatuje → v závěru žádné znovu. Selhané čtení = „vlastní" (radši
+trofej vynechat než ukázat dvakrát).
 
-Časové limity v `tutorialAchievementGate.ts` jsou **záchranné brzdy, ne tempo**.
-V hlavičce toho souboru jsou popsané dva dřívější pokusy, které tohle spletly —
-přečti si je, než na to sáhneš.
+V hlavičce `tutorialAchievementGate.ts` jsou dvě dřívější chyby (odhad z příznaku
+restartu, časové zkratky) — přečti si je, než na to sáhneš.
 
 ### Pravidlo 4: Sémantika storage flagů se nemění
 
 ```typescript
 // ✅ Jediná povolená sémantika
-dokončení onboardingu  → COMPLETED = 'true'
-přeskočení             → SKIPPED   = 'true'
-rozdělaná obrazovka    → CURRENT_STEP = '1' | '2' | '3'
+dokončení úvodu        → COMPLETED = 'true'  (až po odpovědi na připomínky / „Jak to funguje")
+rozdělaný krok         → CURRENT_STEP = '1' | '2' | '3' | '4'
+SKIPPED                → už se NEZAPISUJE; stará hodnota 'true' dál znamená „úvod skončil"
 
 // ❌ WRONG: „uklidím to a zavedu jeden čistý příznak"
 await AsyncStorage.setItem('onboarding_state', 'done');
-// → filtr trofejí i potlačení level-up modálu tiše přestanou platit
+// → filtr trofejí i potlačení level-up okna tiše přestanou platit
 ```
 
-**Proč**: na těch flagech visí věci, které s onboardingem nesouvisejí na první
-pohled:
+**Proč**: na těch flagech visí věci, které s úvodem na první pohled nesouvisejí:
 
 | Kdo | Co dělá | Čte |
 |---|---|---|
-| `AchievementContext.tsx:339-348` | propustí jen `first-habit` a `first-goal`, ostatní oslavy potlačí | `isTutorialActive()` |
-| `XpAnimationContext.tsx:11-14` | potlačí **modál** level-upu | `COMPLETED` / `SKIPPED` |
-| `HabitsContext.tsx:202`, `GoalsContext.tsx:165` | při restartu neslaví trofej znovu | `isTutorialRestarted()` |
+| `AchievementContext.tsx` → `routeTrophyBatch` | během úvodu neotevře žádné okno trofeje | `isTutorialActive()` |
+| `XpAnimationContext.tsx` | potlačí **okno** level-upu | `COMPLETED` / `SKIPPED` |
+| `HabitsContext.tsx`, `GoalsContext.tsx` | při restartu jen jiný log | `isTutorialRestarted()` |
+| `AdBanner` | skryje reklamu | React `state.isActive` |
 
 Klíče jsou v `src/constants/tutorialStorageKeys.ts` jako **single source of
-truth** právě proto, že to jsou obyčejné řetězce — překlep by neodhalil ani
-`tsc`, ani žádný test, a projevil by se až jako zamrznutí na telefonu.
+truth** — překlep by neodhalil ani `tsc`, ani test.
+
+**`COMPLETED` až po posledním kroku** (`finishOnboarding`): závěr i otázka na
+připomínky ještě patří úvodu, takže za nimi nemůže vyskočit žádné okno.
 
 ### Pravidlo 5: `CURRENT_STEP` mimo rozsah → začít od 1, nikdy neořezávat
 
 ```typescript
 // ❌ WRONG: ořezání do rozsahu
-const screen = Math.min(Math.max(savedStep, 1), 3);
-// → uživatel, který upgradoval uprostřed starého flow, má uloženo třeba 17
-//   a skončí rovnou na obrazovce 3 — bez návyku a bez cíle
+const screen = Math.min(Math.max(savedStep, 1), 4);
+// → hodnota ze starého 25krokového průvodce (třeba 17) posadí uživatele na odškrtnutí bez návyku
 
-// ✅ CORRECT (TutorialContext.tsx:40-45)
-export function resolveOnboardingStartScreen(savedStep: number): OnboardingScreen {
-  if (!Number.isFinite(savedStep)) return 1;
-  const step = Math.trunc(savedStep);
-  if (step < 1 || step > ONBOARDING_TOTAL_SCREENS) return 1;
-  return step as OnboardingScreen;
-}
+// ✅ CORRECT (TutorialContext.tsx resolveOnboardingStartScreen)
+if (step < 1 || step > ONBOARDING_TOTAL_SCREENS) return 1;
 ```
 
-**Proč**: `CURRENT_STEP` je sdílený klíč, který dřív počítal do 25. Nesmyslná
-hodnota znamená „nevíme, kde jsi" — a jediná bezpečná odpověď je začít znovu.
-Ořezání na 3 by uživatele posadilo na cílovou čáru s prázdnou aplikací, což je
-přesně to, čemu má celý onboarding zabránit.
+**Proč**: nesmyslná hodnota znamená „nevíme, kde jsi" — jediná bezpečná odpověď
+je začít znovu. Stará „3" (dřív odškrtnutí) dnes znamená vděčnost a pak
+odškrtnutí — uživatel jen napíše pár slov navíc.
+
+### Pravidlo 6: Systémová otázka na oznámení jen nad posledním krokem
+
+```typescript
+// ❌ WRONG: povolení oznámení na začátku úvodu nebo po COMPLETED
+await requestPermissions();   // v uvítání → nativní okno přes naše nebe; po COMPLETED → může
+                              //   se potkat s level-up oknem, které už nic nepotlačuje
+
+// ✅ CORRECT (TutorialContext.tsx finishOnboarding)
+if (wantsReminders) remindersOn = await enableAllRemindersAfterOptIn(); // nad krokem připomínek
+…
+await completeTutorial();   // COMPLETED až potom
+```
+
+**Proč**: okna (vrstva 4) jsou nad nebem úvodu — kdyby se během kroku cokoliv
+otevřelo, krok zmizí pod ním. Nativní prompt proto smí přijít jen nad krokem
+připomínek, kdy úvod ještě běží (nic jiného se neotevře), a úvod skončí,
+ať systém odpoví jakkoliv — nikdy nenechat uživatele viset na otázce.
 
 ---
 
-## Kde se onboarding spouští
+## Kde se úvod spouští
 
-`TutorialContext.tsx:379-433`, v tomto pořadí:
+`TutorialContext.tsx`, efekt `autoStart`, v tomto pořadí:
 
-1. `awaitStartupComplete()` (pravidlo 2)
-2. `setTimeout(…, 300)` — kontexty a navigace se stihnou inicializovat
-3. `shouldShowOnboarding()` — nic, když je `COMPLETED` nebo `SKIPPED`
-4. `router.push('/(tabs)')` + 300 ms — ať se to zjeví nad domovskou obrazovkou
-5. rozhodnutí, co zobrazit:
+1. `awaitStartupComplete()` (pravidlo 2) + 300 ms
+2. `shouldShowOnboarding()` — nic, když je `COMPLETED` nebo `SKIPPED`
+3. `router.push('/(tabs)')` + 300 ms — ať se to zjeví nad domovskou obrazovkou
+4. rozhodnutí:
 
 | Podmínka | Co se stane |
 |---|---|
-| `CURRENT_STEP > 1` | pokračuje se na rozdělané obrazovce, **uvítání se přeskočí** |
-| `PREFS_COMPLETED ≠ 'true'` | brána předvoleb |
-| jinak | uvítání |
+| `CURRENT_STEP > 1` | pokračuje se na rozdělaném kroku, **uvítání se přeskočí** |
+| `PREFS_COMPLETED ≠ 'true'` | **první spuštění**: `onb_start`, `isFirstLaunch`, uvítání |
+| jinak (restart ze Settings) | uvítání |
 
-Namontováno je to na **jediném místě**: `app/_layout.tsx:99`, jako poslední
-sourozenec, aby kreslilo přes navigátor.
+`completeOnboardingWelcome(choice)` zapíše `PREFS_COMPLETED`, pošle analytiku
+jazyka a vzhledu a spustí krok 1.
+
+Namontováno je to na **jediném místě**: `app/_layout.tsx` (`<OnboardingFlow />`),
+jako sourozenec navigátoru — **mimo obrazovku navigace**. Proto v úvodu nejde
+použít nic, co volá `useIsFocused` (např. `StreakFlame`; závěr má vlastní `Flame`).
 
 ---
 
 ## Stav
 
-### ⚠️ Dvě různé pravdy o tom, „jestli onboarding běží"
-
-Vypadají zaměnitelně. Nejsou.
+### ⚠️ Dvě různé pravdy o tom, „jestli úvod běží"
 
 ```typescript
-// A) React stav — platí, JEN když je onboarding právě vidět
+// A) React stav — platí, JEN když je úvod právě vidět
 const { state } = useTutorial();
-state.isActive        // AdBanner, zvýraznění zaškrtávátka
-state.onboardingScreen // 1 | 2 | 3 | null
+state.isActive          // AdBanner
+state.onboardingScreen  // 1 | 2 | 3 | 4 | null  (4 = odškrtnutí, závěr i připomínky)
 
 // B) Storage flagy — async, čte se i zvenčí React stromu
 await isTutorialActive()
-// vrací true, kdykoliv NENÍ ani COMPLETED ani SKIPPED
-// → TEDY I PŘEDTÍM, NEŽ ONBOARDING VŮBEC ZAČNE
+// true, kdykoliv NENÍ ani COMPLETED ani SKIPPED → I PŘEDTÍM, NEŽ ÚVOD ZAČNE
 ```
 
-**Filtr trofejí (`AchievementContext`) stojí na B, ne na A.** Kdo změní zápis
-flagů, rozbije filtr, aniž by se ho dotkl. To je důvod pravidla 4.
+**Ticho trofejí (`AchievementContext`) stojí na B, ne na A.** Kdo změní zápis
+flagů, rozbije ho, aniž by se ho dotkl. To je důvod pravidla 4.
+
+Další stav v `useTutorial()`:
+
+| Pole | Význam |
+|---|---|
+| `showOnboardingWelcome`, `isFirstLaunch` | uvítání je vidět; jde o úplně první spuštění |
+| `onboardingHabitId` | návyk z kroku 1 **tohoto běhu** (po zabití appky se načte z `HABIT_ID`) |
+| `onboardingHabitResolved` | už víme, jestli návyk je — bez toho by krok 4 po zabití appky rozhodl „žádný návyk" dřív, než se id načte |
 
 ### Klíče (`tutorialStorageKeys.ts`)
 
 | Klíč | Význam |
 |---|---|
-| `COMPLETED` | onboarding doběhl do konce |
-| `SKIPPED` | uživatel ho opustil |
-| `CURRENT_STEP` | číslo rozdělané obrazovky (1–3) |
-| `PREFS_COMPLETED` | brána předvoleb proběhla |
-| `RESTARTED` | běží znovu ze Settings (trofeje už vlastněné) |
-| `HABIT_ID` | id návyku z obrazovky 1 **tohoto běhu** — obrazovka 3 ho jmenuje a čeká na jeho odškrtnutí. Zapisuje `setOnboardingHabit()`, maže dokončení, přeskočení i restart (od 2026-10-11) |
+| `COMPLETED` | úvod doběhl (píše jen `finishOnboarding` → `completeTutorial`) |
+| `SKIPPED` | **starý** „úvod opuštěn" — už se nepíše, čte se dál |
+| `CURRENT_STEP` | rozdělaný krok 1–4 |
+| `PREFS_COMPLETED` | uvítání s volbou jazyka a vzhledu proběhlo (= nejde o první spuštění) |
+| `RESTARTED` | běží znovu ze Settings |
+| `HABIT_ID` | id návyku z kroku 1 tohoto běhu; maže dokončení i restart |
+| `NEW_TROPHIES` | trofeje, které tento běh získal poprvé (pravidlo 3); maže dokončení i restart |
 | `SESSION`, `SESSION_TIMESTAMP`, `CRASH_LOG`, `ERROR_COUNT`, `RECOVERY_STATE` | **nikdy se nezapisují**, jen maže `clearCrashData()` |
 
 ---
 
-## Principy návrhu (tyhle drží kvalitu, ne funkčnost)
+## Průběh a kroky
 
-### Předvolba je startovní hodnota, ne zámek
+| Krok | Soubor | Obsah |
+|---|---|---|
+| Uvítání | `WelcomeStep.tsx` | logo, slogan, slib prvního dne, „Let's go". Jazyk (z telefonu, `resolveDeviceLanguage`) a vzhled (při první instalaci bez uložené volby **Automaticky**) jsou **předvybrané** a pod tlačítkem jako dva tiché štítky — nikdo nemusí odpovídat na otázku, změna platí hned. |
+| 1 návyk | `HabitStep.tsx` | 6 předvoleb + „Něco jiného"; jedno ťuknutí vyplní název, ikonu, barvu a slunce se pohne. Název editovatelný v náhledu, „Přizpůsobit" otevře barvy (`Swatch`), ikony a dny (`DayToggle`) z formuláře návyku. Validace `habitFormErrors` (stejná pravidla jako formulář, min. 2 znaky). |
+| 2 cíl | `GoalStep.tsx` | šablony cílů jako dlaždice (`useGoalTemplates`), číslo a jednotka hned vedle; vždy počet, **bez data**. Validace `goalDraft.ts` = pravidla formuláře cíle. |
+| 3 vděčnost | `GratitudeStep.tsx` | skutečné výzvy deníku a skutečné `createGratitude` (první zápis s XP a trofejí). Brána dluhu deníku (`blockingDebtDays`) platí i tady: při dluhu se krok **tiše přeskočí**. |
+| 4 odškrtnutí | `OnboardingAsk.tsx` | karta nad skutečnou záložkou Návyky (viz níže) |
+| Závěr | `OnboardingEnding.tsx` | vrchol + otázka na připomínky (viz níže) |
 
-```tsx
-// ❌ WRONG: ťuknu na dlaždici a mám hotovo, nic nejde změnit
-<OnbTileGrid items={presets} onSelect={createHabitImmediately} />
+Každý krok 1–3 má nahoře „Přeskočit" (`skipOnboardingStep` — opustí **jen krok**,
+`onb_step_skip`) a řadu „Tvůj první den" (`DaySlots`), která se plní uživatelovými
+vlastními věcmi (ikona a barva jeho návyku a cíle, srdce vděčnosti, fajfka).
 
-// ✅ CORRECT (FirstHabitScreen.tsx:160-194): pod mřížkou skutečné ovládací prvky
-<OnbTileGrid items={tiles} selectedId={selectedId} onSelect={handleSelect} />
-{selectedId !== null && (
-  <>
-    <TextInput value={name} onChangeText={setName} />
-    <ColorPicker selectedColor={color} onColorSelect={setColor} />
-    <IconPicker selectedIcon={icon} onIconSelect={setIcon} />
-    <DayPicker selectedDays={days} onDayToggle={toggleDay} />
-  </>
-)}
-```
-
-Jsou to **ty samé komponenty**, co používá normální formulář. Jeden ťuk vyplní
-název, ikonu a barvu — a všechno zůstane editovatelné.
-
-Formulář se zobrazí až po výběru: prázdná pole nad dlaždicemi by dělala
-z obrazovky práci dřív, než si uživatel cokoliv vybral.
-
-### „Přeskočit" je na každé obrazovce
-
-`OnbScreenContainer.tsx:157-164`. Nikdo nesmí být rukojmí úvodu.
-
-### Hloubka je dobrovolná, ne delší úvod
-
-Kdo chce vědět víc, jde na obrazovku **„Jak SelfRise funguje"**
-(`app/how-it-works.tsx`, podrobně v @technical-guides:Help-Tooltips.md).
-
-```tsx
-// ❌ WRONG: rozcestník na poslední kartě
-<Button title="Rozumím" />
-<Button title="Projít si, jak to funguje" />
-// → rozhodnutí přesně v momentě odměny, a „čti návod" soupeří s „jdi to používat"
-
-// ✅ CORRECT (DayOneCelebration.tsx): hlavní akce + tichý druhotný odkaz
-<TouchableOpacity style={styles.cta}>…Let's do this…</TouchableOpacity>
-<TouchableOpacity style={styles.learnMore}>…Jak to celé funguje →…</TouchableOpacity>
-```
-
-**Proč**: závěr úvodu je moment odměny — uživatel právě odškrtl první návyk.
-(Prohodit důraz ve prospěch „Jak to funguje" Petr zvažoval 2026-10-11 a zůstalo
-se u tohohle; kolik lidí odkaz použije, ukazuje událost `onb_learn_more`.)
-Postavit tam volbu je přesně to, čeho se celé přepracování zbavovalo. Odkaz
-je nabídka, ne rozhodnutí.
-
-Odkaz **nejdřív zavře onboarding** (`onDone()`) a teprve pak naviguje. Jinak by
-závěr zůstal viset za čtenářem a čekal na zavření, až se vrátí.
-
-**Odpověď na „chtěla bych delší tutoriál" je tahle obrazovka, ne delší úvod.**
-
-### Výzva na obrazovce 3 nepřekrývá aplikaci
-
-Ostatní obrazovky aplikaci zakrývají. Výzva obrazovky 3 **nesmí** — celý smysl je,
-že uživatel vidí svůj návyk a ťukne na skutečné zaškrtávátko. (Závěr, který přijde
-po odškrtnutí nebo „později", už celou obrazovku zakrývá — viz Obrazovky.)
+### Krok 4: výzva nepřekrývá aplikaci
 
 ```tsx
 // ❌ WRONG: karta uvnitř celoobrazovkového překryvu
-<View style={styles.takeover}><FirstCheckCard /></View>
+<View style={skyStyles.takeover}><OnboardingAsk /></View>
 // → zablokuje přesně to ťuknutí, o které si říká
 
-// ✅ CORRECT (FirstCheckCard.tsx:189): karta u spodního okraje, klikatelná appka
+// ✅ CORRECT (OnboardingAsk.tsx): karta nad lištou, zbytek appky klikatelný
 <View style={styles.root} pointerEvents="box-none">
 ```
 
-Ukazuje se **pulzováním samotného zaškrtávátka**
-(`HabitItemWithCompletion` → `HabitCompletionButton highlight`), ne overlayem,
-který by dopočítával souřadnice. Pulzuje **jen návyk z obrazovky 1**
-(`onboardingHabitId`); když ho úvod nezná (žádné id, nebo uživatel návyk mezitím
-smazal), pulzují všechny neodškrtnuté jako dřív.
+- Karta jmenuje **návyk z kroku 1** (`askTitleNamed`, název zkrácený na 40 znaků
+  `quotedHabitName` — němčina má sloveso až za názvem). Pulzuje **jen jeho**
+  zaškrtávátko (`HabitsListView` → `HabitCard highlight`).
+- **Návyk musí být nad kartou** (`askArea.ts`): karta ohlásí svůj horní okraj,
+  `HabitsListView` jednou posune ten návyk do volného místa (`askRevealScroll`)
+  a seznam dostane dole místo navíc. Bez toho při restartu (nový návyk je až za
+  starými) nebo na malém telefonu ležel návyk pod kartou a ťuknutí trefilo jiný
+  (nalezeno na simulátoru, E21c).
+- **Karta je jen nad samotným seznamem**: schová se, když je otevřený panel
+  (`useOverlayCovered` — „⋯" návyku, potvrzení smazání, složení návyku, detail)
+  nebo když uživatel odejde ze záložky Návyky (`usePathname() !== '/habits'`).
+  Kreslí se nad vším (zIndex 9999), takže by jinak zakryla tlačítka panelu —
+  i „Smazat" (revize E21c). Schovaná karta dál hlídá odškrtnutí.
+- Odškrtnutí se pozná na **tom návyku** (`isHabitCheckedOn`) — bez základní
+  hodnoty; večerní restart s jinými odškrtnutými návyky nic nespustí.
+- **Pauza 1,2 s** (`ENDING_AFTER_CHECK_MS`) před závěrem: odškrtnutí a XP se stihnou
+  ukázat. Odškrtnutí zpět během pauzy závěr zruší; „Mache ich später / I'll do it
+  later" během pauzy (už odškrtnuto) vede na závěr „done".
+- **Bez návyku** (přeskočen, nebo mezitím smazán) se nic neodškrtává → rovnou závěr
+  (`onb_complete` s `no_habit`). Rozhoduje se až po `onboardingHabitResolved`
+  a načtení návyků — nikdy ne závodem.
 
-### Validace kopíruje pravidla normálního formuláře
+### Závěr: slunce vyšlo
 
-`goalDraft.ts` má stejná pravidla jako `GoalForm`: celé číslo, > 0, ≤ `MAX_GOAL_VALUE`
-(sdílená konstanta v `src/constants/goals.ts`).
-Cíl vytvořený v onboardingu a upravený potom v normálním formuláři nesmí
-poslouchat dvě různá pravidla.
+Dvě fáze na nebi, jeden překryv (`OnboardingEnding.tsx`):
 
-### Sdílí se data, ne vzhled
+1. **Vrchol** — co uživatel **sám** vytvořil (jeho návyk, cíl a jeho slova
+   v uvozovkách), **všechny trofeje tohoto běhu najednou**, skutečné XP dnes
+   (`getTodayXP`) a úroveň, po odškrtnutí plamen a série 1 den. Tělo se ukáže až
+   po načtení faktů (žádné probliknutí „0 XP", žádná trofej naskočená pozdě; čtení,
+   které visí, závěr nedrží déle než 4 s — pak se ukáže, co je známo);
+   pak `feel('trophyWindow')` (s trofejemi) nebo `feel('dayDone')` a ohlášení
+   pro čtečku obrazovky.
+2. **Připomínky** — zvonek, `notifications.priming.*`; „Yes, remind me" →
+   `finishOnboarding(true)` (systémový prompt, pravidlo 6), „Not now" →
+   `finishOnboarding(false)`. **Kdo má připomínky už zapnuté** (restart), toho se
+   úvod neptá znovu → `finishOnboarding(null)`.
 
-`goalTemplates.ts` drží 11 šablon. `GoalTemplatesModal` (záložka Cíle) je
-ukazuje jako **široké řádky**, onboarding jako **kompaktní dlaždice**. Jedna
-komponenta pro obojí by změnila vzhled Cílů.
+Každá věta závěru jde přes `onboardingEndingCopy(facts)` (`firstCheckCopy.ts`):
+
+```typescript
+// ❌ WRONG: „Day 1 done" bez odškrtnutí, nebo „tick off …" bez návyku
+// → oslava za nic; věta o kroku, který uživatel přeskočil
+
+// ✅ CORRECT: texty jen z faktů tohoto běhu
+onboardingEndingCopy({ ending, habitName, remindersOn, xpToday, level, trophies })
+// done jen s návykem; bez návyku noHabitBody; XP/úroveň jen > 0; série jen po odškrtnutí;
+// připomínku slíbí jen tomu, kdo ji opravdu dostane
+```
+
+„How it all works →" (tichý odkaz) úvod **nejdřív ukončí** (`finishOnboarding(null)`,
+otázka na připomínky se nepoloží) a pak otevře `/how-it-works` — jinak by závěr
+visel za čtenářem. **Odpověď na „chtěl bych delší tutoriál" je tahle stránka,
+ne delší úvod** (@technical-guides:Help-Tooltips.md).
+
+Cíl a slova vděčnosti žijí jen v paměti běhu (`OnboardingFlow`): po zabití appky
+závěr ukáže návyk (uložený) a trofeje (zapamatované), cíl a citát ne. Přijatelné —
+data samotná jsou uložená normálně.
+
+XP úvodu: odznak úrovně je během úvodu schovaný, jeho jiskry počkají a rozletí se
+po zavření úvodu (`LevelBadgeLayer`, E7); okno level-upu je potlačené (pravidlo 4).
 
 ---
 
-## Obrazovky
+## Nebe úvodu (vzhled)
 
-| | Soubor | Obsah |
-|---|---|---|
-| Brána | `OnboardingPreferencesModal.tsx` | jazyk → téma → notifikace. Zavírá se **před** systémovým promptem (`TutorialContext.tsx:295`) — nikdy dva modály. |
-| Uvítání | `WelcomeScreen.tsx` | jedna stránka, tři řádky, jedno tlačítko. Je to **příznak**, ne čtvrtá obrazovka, aby tečky mluvily pravdu. |
-| 1 | `FirstHabitScreen.tsx` | 6 předvoleb + „Něco jiného". CTA se rozsvítí při neprázdném názvu a aspoň jednom dni. |
-| 2 | `FirstGoalScreen.tsx` | 11 šablon + „Něco jiného". Číslo a jednotka na jednom řádku — „12 knih" je jedna odpověď. **Bez výběru data** (volitelné, kalendář uprostřed flow je překážka). |
-| 3 | `FirstCheckCard.tsx` + `DayOneCelebration.tsx` | **výzva** u spodního okraje jmenuje návyk z obrazovky 1 („Last step: tick off „…"") + tichý odkaz „I'll do it later" → **závěr přes celou obrazovku**: po odškrtnutí „Day 1 done 🔥" (XP dnes, úroveň, série 1), po „později" „Your journey starts today 🌱" (bez odměn, s úkolem). Hlavní tlačítko „Let's do this", tichý odkaz na „Jak SelfRise funguje". |
+Nebe je **vlastní svět v obou vzhledech** (`sky.tsx`): barvy pevné, bílý text
+ověřený na každé fázi (nejhůř 5,2 : 1), slunce nikdy za textem — tělo končí nad
+patičkou, slunce vychází jen v pásu patičky za bílým tlačítkem, tiché odkazy stojí
+na tmavém kopci. Fáze `SkyStage`: 0 noc (uvítání) → 1–3 kroky → 3 závěr „later" /
+bez návyku → 4 den (závěr „done", připomínky). Ťuknutí na dlaždici slunce
+povytáhne (`nudged`).
 
-**`CUSTOM_HABIT_DEFAULTS.scheduledDays = ALL_DAYS`**: dny jsou jediné povinné
-pole bez výchozí hodnoty; prázdné by uživatele zastavila validace.
-
-**Obrazovka 3 v detailu (od 2026-10-11, podle Petrova testu):**
-
-| Fáze | Kdy | Co se ukáže |
-|---|---|---|
-| Výzva | dokud návyk z obrazovky 1 není dnes odškrtnutý | karta dole: `askTitleNamed`/`askBodyNamed` (s názvem), jinak `title`/`body`; tichý odkaz `later` |
-| Závěr „done" | 1,2 s po odškrtnutí (`ENDING_AFTER_CHECK_MS`) | celá obrazovka: `dayOneTitle` + odměny + `dayOneBodyReminders` / `…NoReminders` |
-| Závěr „later" | po ťuknutí na „I'll do it later" | celá obrazovka: `laterTitle` + `laterBodyNamed` / `laterBody` (+ `laterReminder`) — **bez odměn** |
-
-```tsx
-// ❌ WRONG: „Day 1 done" i bez odškrtnutí
-onLater={() => setEnding('done')}
-// → oslava za nic: uživatel se hned první den naučí, že odškrtnutí nic neznamená
-
-// ❌ WRONG: výzva bez únikové cesty
-// → kdo návyk ještě nesplnil (ráno „Jít běhat"), musí odškrtnout naprázdno, nebo zůstane rukojmím
-
-// ✅ CORRECT (FirstCheckCard.tsx): poctivé dvě varianty téhož motivujícího závěru
-const checked = habit ? isHabitCheckedOn(completions, habit.id, today) : hasNewCheckSince(…);
-```
-
-- **Který návyk**: ten, který vytvořila obrazovka 1 **tohoto běhu**
-  (`setOnboardingHabit()` → React stav `onboardingHabitId` + klíč `HABIT_ID`, po
-  zabití appky se načte zpět). Při restartu ze Settings vzniká nový návyk, takže
-  úvod vždy ví, co jmenovat — **žádný pomocný „falešný" návyk** (rozhodnutí Petra
-  2026-10-11: propsal by se do XP, trofejí, statistik, výzev i měření).
-- **Odškrtnutí se pozná na tom návyku** (`isHabitCheckedOn`) — bez základní hodnoty:
-  návyk je nový, takže každé jeho odškrtnutí je první. Večerní restart s jinými už
-  odškrtnutými návyky tím nic nespustí.
-- **Náhradní cesta**: když návyk neznáme (smazaný, ztracený stav), obecné texty a
-  **základní hodnota** (`countChecksOn` při zobrazení → čeká se, až počet
-  **naroste**), jako dřív.
-- **Pauza 1,2 s** před závěrem: odškrtnutí se stihne ukázat dřív, než
-  je závěr zakryje. Odškrtnutí zpět během pauzy závěr zruší. Ťuknutí na „later"
-  během pauzy (už odškrtnuto) vede na závěr „done" — odškrtnutí se počítá.
-- **Dlouhý název** se do vět vkládá zkrácený na 40 znaků (`quotedHabitName`) — ne
-  přes limit řádků, protože němčina má sloveso až za názvem („Hake „…“ ab").
-- **Závěr je pohled přes celou obrazovku, ne `<Modal>`** (pravidlo 1). Zakrývá
-  appku, takže za ním nejde nic získat — úvod proto stačí zapsat jako dokončený až
-  **při zavření závěru** (`onDone` → `completeTutorial`). Po zabití appky na závěru
-  se vrátí výzva; je-li návyk už odškrtnutý, naváže hned závěr „done".
-- **Odměny jen po odškrtnutí**: XP dnes (z XP záznamů, ne dopočítané), úroveň a
-  „série 1 den" (jen pro známý návyk — nový návyk odškrtnutý dnes má sérii přesně 1).
-  Modál level-upu je během úvodu potlačený, takže tady uživatel svou úroveň poprvé vidí.
-- **Připomínku slibuje jen tomu, kdo ji dostane** (`afternoonReminderEnabled`);
-  do načtení nastavení platí varianta bez slibu.
-- **Čtečka obrazovky**: závěr se na iOS ohlásí přes `announceForAccessibility`;
-  reduce-motion vynechá náběhovou animaci.
+- **Stavový řádek je na nebi světlý** (`<StatusBar style="light" />` v každém
+  překryvu nebe; po odmontování se vrátí ten kořenový podle vzhledu). Bez toho
+  byly hodiny černé na tmavém nebi (nalezeno na simulátoru, E21c).
+- Karta výzvy (krok 4) **není nebe** — je to `Surface` aplikace ve světlém/tmavém vzhledu.
+- Pohyb na native driveru; reduce-motion postaví slunce rovnou na místo, plamen
+  závěru ukáže statický snímek.
+- **Klávesnice**: `TaskFrame` drží tlačítko nad klávesnicí (`useKeyboardLift`,
+  `LiftedFooter`) a pole, do kterého se píše, odroluje nad něj (`SkyInput`). Bez
+  toho na malém displeji CTA zmizí a krok je slepá ulička.
+- **Tablety**: obsah ve sloupci `ONB_MAX_CONTENT_WIDTH = 560`.
 
 ---
 
 ## Analytika úvodu (trychtýř prvního dne)
 
-Od 2026-10-10 úvod posílá anonymní kroky trychtýře (`onb_start` … `onb_complete` /
-`onb_skip`). Pravidla, seznam událostí a místa volání:
-@technical-guides:Analytics.md
-
-Co z toho platí pro práci na úvodu:
+Pravidla, seznam událostí a místa volání: @technical-guides:Analytics.md
 
 ```typescript
-// ✅ CORRECT: vypálit a zapomenout, posílat id dlaždice
-void FirstDayAnalytics.habitCreated(selectedId);
-onCreated();
+// ✅ CORRECT: vypálit a zapomenout, posílat id dlaždice / šablony
+void FirstDayAnalytics.habitCreated(selected);
 
 // ❌ WRONG: čekat na analytiku nebo posílat text od uživatele
 await FirstDayAnalytics.habitCreated(name);
 ```
 
-- **Nikdy `await`** — přechody úvodu nesmí na analytice čekat (pravidlo 1 a 2
-  tohoto průvodce stojí na přesném pořadí oken).
-- **Do trychtýře vstupuje jen větev brány předvoleb** v autoStartu. Restart ze
-  Settings ani obnovení po zabití appky nový průchod nezakládají.
-- **Nová obrazovka nebo krok úvodu** = nová událost ve whitelistu
-  `src/services/analytics/firstDayEvents.ts`, jinak trychtýř krok neuvidí.
-- **Nová předvolba návyku nebo šablona cíle** = přidat id do `HABIT_PRESET_IDS` /
-  `GOAL_TEMPLATE_IDS` (test na to upozorní).
+- **Nikdy `await`** — přechody úvodu nesmí na analytice čekat.
+- **Do trychtýře vstupuje jen první spuštění** (`onb_start` v `autoStart`). Restart
+  ze Settings ani obnovení po zabití appky nový průchod nezakládají.
+- `onb_complete` jednou za běh (`check` | `later` | `no_habit`); `onb_notifications`
+  až po něm (krok připomínek je za závěrem); `onb_step_skip {step}` jednou za krok;
+  `onb_skip` je vyřazená (její starý příznak dál ukončí trychtýř).
+- **Nový krok úvodu** = nová událost ve whitelistu `firstDayEvents.ts`.
+  **Nová předvolba / šablona** = id do `HABIT_PRESET_IDS` / `GOAL_TEMPLATE_IDS`.
 
 ---
 
 ## Restart ze Settings
 
-`SettingsPage.tsx` (`restart`, po potvrzení v `ConfirmSheet`) → `restartTutorial()` + `clearCrashData()`. Selhání = `ProblemNote` `settings.tutorialResetFailed` + Zkusit znovu (E20; `ProblemNote` není RN `<Modal>`, takže pravidlo níže neporušuje).
+`SettingsPage.tsx` (`restart`, po potvrzení v `ConfirmSheet`) → `restartTutorial()` +
+`clearCrashData()`. Selhání = `ProblemNote` `settings.tutorialResetFailed` + Zkusit znovu.
 
-**Žádná hláška „úspěšně restartováno".** `restartTutorial()` odnaviguje na taby
-a otevře onboarding — potvrzením je ten onboarding. Nastavit tu stav modálu
-znamená natáhnout RN `<Modal>` na obrazovce, ze které uživatel právě odešel:
-zůstane „otevřený" po celý onboarding a vyskočí, až na Settings příště přijde.
-Settings je záložka, takže se neodmontuje. Viz pravidlo 1 (nikdy dva modály).
+**Žádná hláška „úspěšně restartováno".** Potvrzením je samotný úvod.
 
-`restartTutorial()` (`TutorialContext.tsx:322-350`) smaže `COMPLETED`,
-`CURRENT_STEP`, `SKIPPED` → nastaví `RESTARTED='true'` → `router.push('/(tabs)')`
-+ 300 ms → **uvítání** (restart má působit jako to pravé).
-
-`RESTARTED` říká kontextům návyků a cílů, že trofeje už uživatel vlastní.
-Maže se při dokončení i přeskočení.
+`restartTutorial()` smaže `COMPLETED`, `CURRENT_STEP`, `SKIPPED`, `HABIT_ID`,
+`NEW_TROPHIES` → `RESTARTED='true'` → taby → **uvítání** (restart má působit jako
+to pravé). Trofeje, které uživatel vlastní, se v závěru neukážou znovu (pravidlo 3);
+připomínky, které má zapnuté, se znovu nenabízejí.
 
 ---
 
 ## Lokalizace
 
-**EN, DE, ES.** Texty onboardingu pod `onboarding.*`, brána pod
-`tutorial.languageSetup.*` a `tutorial.themeSetup.*`.
+**EN, DE, ES.** Texty úvodu pod `onboarding.*` (krok připomínek `notifications.priming.*`).
+Němčina říká návyku **Routine**.
 
-**Jazyk při prvním spuštění** (od 2026-10-10): první z jazyků telefonu, který appka
-umí, jinak angličtina — `resolveDeviceLanguage()` v `src/config/deviceLanguage.ts`,
-volaný z detektoru v `src/config/i18n.ts`. Prochází **celý** seznam preferovaných
-jazyků jako iOS/Android (český telefon s němčinou na druhém místě dostane němčinu).
-i18next výsledek hned uloží, takže od druhého spuštění platí uložená volba a
-stávající uživatelé (mají uloženou angličtinu) změnu nevidí. Krok jazyka v bráně
-zůstává — jen je rovnou předvybraný správně.
+**Jazyk při prvním spuštění**: první z jazyků telefonu, který appka umí, jinak
+angličtina — `resolveDeviceLanguage()` (`src/config/deviceLanguage.ts`).
 
 **Podtitul uvítání = slogan značky** („Build a better life, one small step a day.")
-— stejná věta jako ve videích, aby nový uživatel po instalaci viděl, co mu reklama
-slíbila. Při změně sloganu změň i `onboarding.welcome.tagline` ve všech 3 jazycích.
+— stejná věta jako ve videích. Při změně sloganu změň `onboarding.welcome.tagline`
+ve všech 3 jazycích.
 
-```typescript
-// ✅ CORRECT: název se překládá v okamžiku vytvoření
-setName(t(preset.nameKey));   // FirstHabitScreen.tsx:85
-
-// ❌ WRONG: natvrdo psaný anglický řetězec v konstantě
-{ id: 'read', name: 'Read', ... }
-```
-
-Návyk se uloží v jazyce, který si uživatel vybral. Pozdější změna jazyka už
-vytvořená data nepřepisuje — od té chvíle jsou to uživatelova data.
-
-**Měna** `goals.units.currency`: EN `$`, DE `€`, ES `€`. Německá šablona dá
-„Bücher" a eura.
+Návyk a cíl se uloží v jazyce, který byl zvolený při vytvoření; pozdější změna
+jazyka už data nepřepisuje. Měna `goals.units.currency`: EN `$`, DE/ES `€`.
 
 | Test | Co ohlídá |
 |---|---|
-| `localeParity.test.ts` | DE a ES mají **přesně** klíče co EN — chybějící i přebývající |
-| `onboardingCopy.test.ts` | délku textů |
-| `helpTooltipKeys.test.ts` | každý `helpKey` z kódu existuje ve všech 3 jazycích |
-
-`localeParity` je **jediná** pojistka na úplnost DE/ES: oba soubory jsou
-`Partial<TranslationKeys>` s ~30 přetypováními `as any`, takže `tsc` neohlídá nic.
-
-`onboardingCopy` drží texty krátké, s rezervou pro delší němčinu a španělštinu.
-**Když limit padne, zkrať text — nezvyšuj číslo.**
+| `localeParity.test.ts` | DE a ES mají **přesně** klíče co EN |
+| `onboardingCopy.test.ts` | délku textů — **když limit padne, zkrať text, nezvyšuj číslo** |
+| `onboardingEnding.test.ts` | každou kombinaci závěru v EN/DE/ES (žádná věta o přeskočeném kroku) |
 
 ---
 
-## Theme, zařízení, přístupnost
+## Přístupnost
 
-```typescript
-// ❌ WRONG: StyleSheet na úrovni modulu
-const styles = StyleSheet.create({ card: { backgroundColor: '#FFFFFF' } });
-
-// ✅ CORRECT: uvnitř komponenty, barvy z useTheme()
-export function OnbTile() {
-  const { colors } = useTheme();
-  const styles = StyleSheet.create({
-    card: { backgroundColor: colors.cardBackgroundElevated },
-  });
-}
-```
-
-- **2-tier systém**: stránka `backgroundSecondary`, karty
-  `cardBackgroundElevated`, texty `textPrimary` / `textSecondary`.
-- Zakázáno: natvrdo psané barvy, stíny v tmavém režimu, čistě černé pozadí.
-- Typografie přes `Fonts` + `scaleFont()`. Žádné holé číselné `fontSize`.
-- Breakpointy z `src/utils/responsive.ts` — `getScreenSize()`, `scaleFont()`,
-  `getCardPadding()`, `isTablet()`. Nevymýšlet vlastní.
-- Mřížka: **2 sloupce** na telefonu, **3** od šířky okna 600 dp (`getOnbTileColumns(width)`
-  v `gridLayout.ts`, šířka z `useWindowDimensions()`). ⚠️ Ne podle `getScreenSize()` — `isTablet()`
-  hlásí TABLET i na většině telefonů a 3 sloupce dělily slova („Somet / hing else", do 7.0.2).
-- **Tablety**: obsah do sloupce `ONB_MAX_CONTENT_WIDTH = 560`. Dlaždice přes
-  celý iPad vypadají rozbitě.
-- Orientace zamčená na portrait (`app.json:6`) — platí na telefonech. Android 16 zámek na
-  obrazovkách ≥ 600 dp ignoruje; onboarding to zvládá díky sloupci 560 dp (ověřeno i po otočení,
-  @technical-guides:Large-Screens.md).
-
-**Klávesnice** — klasický zdroj chyb:
-
-```tsx
-// ✅ CORRECT (OnbScreenContainer.tsx:133)
-behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-```
-
-Na iOS klávesnice view překrývá, na Androidu okno zmenší. Jedna hodnota pro
-obojí způsobí dvojitý posun. Bez toho zmizí CTA pod klávesnicí na malých
-displejích a flow se stane slepou uličkou.
-
-**Přístupnost:**
-- Dlaždice: `accessibilityRole="button"` + `accessibilityLabel`. **Viditelný
-  popisek je zároveň ten přístupnostní** — druhý řetězec by se jen rozešel
-  s prvním. Výběr hlásí `accessibilityState`, ten si OS lokalizuje sám.
-- Tečky postupu: `accessibilityRole="progressbar"` + `onboarding.progressA11y`.
-- Dotykové cíle min. 44 pt (CTA má 48).
-- **Reduce-motion** (`useAccessibility()`): dlaždice vynechá stisk-scale,
-  zaškrtávátko dostane **statický kroužek místo pulzu**. Zvýraznění nesmí
-  zmizet, jen se přestane hýbat.
+- Překryv nebe má `accessibilityViewIsModal`; nadpis kroku `accessibilityRole="header"`.
+- Dlaždice: viditelný popisek = přístupnostní, výběr hlásí `accessibilityState`.
+- Řada „Tvůj první den": `progressbar` + `onboarding.progressA11y`.
+- **Pole a tlačítko nesmí mít stejný název** — pole vděčnosti se jmenuje otázkou
+  kroku, ne „Add gratitude" (čtečka i Maestro jinak trefí pole místo tlačítka).
+- Karta výzvy i závěr se při objevení ohlásí (`announceForAccessibility`); medaile trofejí mají název.
+- Dotykové cíle min. 44 pt; tiché odkazy `minHeight: 44`.
 
 ---
 
 ## ⚠️ NEBEZPEČNÉ ZÓNY (nejčastější způsoby, jak to rozbít)
 
-1. **⛔ Obrazovka onboardingu jako `<Modal>`** — pravidlo 1. Vypadá to
-   přirozeně („je to přece překryv"), a je to přesně ta příčina zamrzání iOS.
-2. **⛔ Přejmenování / „úklid" storage klíčů** — pravidlo 4. Tiše vypne filtr
-   trofejí i potlačení level-up modálu. `tsc` ani testy nic nenajdou.
-3. **⛔ Nabití brány trofejí až po vytvoření** — pravidlo 3. Posluchač
-   promešká odemčení a čeká se naprázdno do timeoutu.
-4. **`void gate.wait()` místo `await`** — přechod proběhne přes otevřenou
-   oslavu. V testu se to neprojeví, dokud se mikrofronta pořádně nevyprázdní
-   (`await new Promise(r => setImmediate(r))`, ne `await Promise.resolve()`).
-5. **Zabalení obrazovky 3 do překryvu** — zablokuje ťuknutí, o které si říká.
-6. **Nová startovní obrazovka mimo `OnboardingFlow`** — dvě místa, která
-   rozhodují, co se zobrazí, se dřív nebo později neshodnou.
-7. **`StyleSheet.create` na úrovni modulu** — nedostane se k `colors` a
-   nepřizpůsobí se tmavému režimu.
-8. **Zvýšení limitu v `onboardingCopy.test.ts`** místo zkrácení textu — tak
-   vznikl 25krokový průvodce, který nikdo nedočetl.
-9. **`await` analytiky v toku úvodu** nebo zápis stavu trychtýře mimo bránu
-   předvoleb — viz sekce Analytika úvodu a @technical-guides:Analytics.md.
-10. **Závěr obrazovky 3 jako `<Modal>`** nebo **„Day 1 done" bez odškrtnutí** —
-    první zamrazí iOS při souběhu s oslavou trofeje, druhé oslavuje nic. Závěr je
-    pohled přes celou obrazovku a „later" má vlastní poctivou variantu.
-11. **Odebrat „I'll do it later"** — bez únikové cesty je uživatel úvodu rukojmím
-    a kdo návyk ještě nesplnil, odškrtne naprázdno.
+1. **⛔ Krok úvodu jako `<Modal>`** — pravidlo 1. Vypadá to přirozeně, a je to
+   přesně ta příčina zamrzání iOS.
+2. **⛔ Přejmenování / „úklid" storage klíčů** — pravidlo 4. Tiše vypne ticho
+   trofejí i potlačení level-up okna.
+3. **⛔ Nabití trofeje až po vytvoření** — pravidlo 3. Trofej v závěru chybí.
+4. **⛔ Otevřít během úvodu jakékoliv okno** (trofej, level, systémový prompt mimo
+   krok připomínek) — okna jsou nad nebem a krok zmizí pod nimi (pravidlo 6).
+5. **⛔ Zapsat `COMPLETED` dřív než po kroku připomínek** — za závěrem by se
+   otevřela okna a prompt by se potkal s level-up oknem.
+6. **Zabalit krok 4 do překryvu** — zablokuje ťuknutí, o které si říká.
+7. **Vyhodit `askArea`** — návyk se na malém telefonu / při restartu schová pod kartu.
+8. **Rozhodnout „bez návyku" bez `onboardingHabitResolved`** — po zabití appky by
+   úvod přeskočil odškrtnutí, které uživatel ještě má udělat.
+9. **`StreakFlame` (nebo cokoliv s `useIsFocused`) v úvodu** — úvod stojí mimo
+   obrazovku navigace, `useIsFocused` tam spadne.
+10. **Věta závěru mimo `onboardingEndingCopy`** — dřív nebo později bude tvrdit
+    něco, co se nestalo („Day 1 done" bez odškrtnutí).
+11. **Odebrat „I'll do it later" nebo „Přeskočit"** — bez únikové cesty je
+    uživatel rukojmím a kdo návyk ještě nesplnil, odškrtne naprázdno.
+12. **Nová startovní obrazovka mimo `OnboardingFlow`** — dvě místa, která
+    rozhodují, co se zobrazí, se dřív nebo později neshodnou.
+13. **`await` analytiky v toku úvodu** — viz Analytika.
+14. **Karta výzvy viditelná pod panelem nebo na jiné stránce** — je nad vším,
+    zakryje tlačítka panelu (i smazání). Drží ji `useOverlayCovered` + `usePathname`.
 
 ---
 
 ## Testování
 
 ```typescript
-// src/contexts/__tests__/onboardingFlow.test.ts
-✅ reducer: start, přechod, dokončení, přeskočení, restart
-✅ resolveOnboardingStartScreen — rozsah, junk, hodnota ze starého flow (pravidlo 5)
+// src/contexts/__tests__/
+✅ onboardingFlow.test.ts            — reducer, rozsah 1–4, stará „3", další krok / přeskočení (pravidlo 5)
+✅ windowLayerAboveOnboarding.test.ts — vrstva oken nad každým zIndex/elevation úvodu
+
+// src/utils/__tests__/
+✅ tutorialAchievementGate.test.ts — první běh / restart / selhané čtení / krátké čekání na odemčení
+
+// src/services/moments/__tests__/trophyBatch.test.ts — během úvodu žádné okno
 
 // src/components/onboarding/__tests__/
-✅ onboardingKit.test.ts — chunkIntoRows, sdílené bloky
-✅ firstHabit.test.ts    — předvolby návyků
-✅ firstGoal.test.ts     — parseGoalTarget, isGoalDraftComplete (hranice 0, `GOAL_TARGET_MAX`, "12abc")
-✅ firstCheck.test.ts    — detekce odškrtnutí (počet i konkrétní návyk, VČETNĚ večerního restartu) + texty výzvy a závěru („Day 1 done" jen po odškrtnutí, připomínku slíbí jen tomu, kdo ji dostane)
+✅ firstHabit.test.ts, firstGoal.test.ts — předvolby, goalDraft
+✅ firstCheck.test.ts       — isHabitCheckedOn (včetně večerního restartu) + texty výzvy
+✅ onboardingEnding.test.ts — všechny varianty závěru v EN/DE/ES
+✅ askArea.test.ts          — posun návyku nad kartu výzvy
+✅ onboardingKit.test.ts    — data šablon cílů
 
-// src/locales/__tests__/
-✅ localeParity.test.ts   — úplnost DE/ES v obou směrech
-✅ onboardingCopy.test.ts — délka textů
+// src/services/analytics/__tests__/firstDayEvents + firstDayAnalytics — trychtýř prvního dne
+// src/locales/__tests__/ — localeParity, onboardingCopy
 ```
 
-`goalDraft.ts`, `checkDetection.ts` a `gridLayout.ts` jsou **záměrně bez
-importů** — jinak by test kvůli tvrzení „šest dlaždic udělá tři řádky" vtáhl
-`@expo/vector-icons`, theme a i18n. Reducer se testuje bez montování provideru
-(ten potřebuje AsyncStorage, router a startovní bránu), proto jsou
-`tutorialReducer` a `initialState` exportované.
+`goalDraft.ts`, `checkDetection.ts`, `firstCheckCopy.ts` a výpočet v `askArea.ts`
+jsou **záměrně bez importů aplikace** — testují se bez montování providerů.
 
 **Spuštění vyžaduje Node ≥ 22.5:**
 
@@ -613,47 +497,47 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npm test
 
 ## Co se NESMÍ rozbít
 
-- Onboarding vždy skončí návykem, cílem a odškrtnutím — nebo vědomým „Přeskočit" /
-  „I'll do it later"
-- Nikdy dva modály přes sebe (nativní × RN × oslava trofeje)
-- Filtr trofejí: během onboardingu projde jen `first-habit` a `first-goal`
-- Potlačení level-up **modálu**. XP během úvodu: odznak úrovně je při úvodu schovaný, jeho jiskry počkají a rozletí se
-  po zavření úvodu (E7, `LevelBadgeLayer`) – souhrnná lišta už není
-- Skrytí reklam po dobu onboardingu
-- Obnovení po zabití aplikace — pokračuje na rozdělané obrazovce
-- Restart ze Settings neslaví trofeje podruhé a nečeká na okno, které nepřijde
+- Úvod vždy skončí — každý krok jde přeskočit, odškrtnutí odložit, připomínky odmítnout
+- Nikdy dvě okna přes sebe a nikdy okno přes krok úvodu
+- Závěr neříká nic, co se nestalo; trofeje jen opravdu odemčené a jen poprvé
+- Potlačení level-up **okna** během úvodu; skrytí reklam
+- Obnovení po zabití aplikace — pokračuje na rozdělaném kroku (krok 4: výzva,
+  a je-li návyk odškrtnutý, rovnou závěr)
+- Návyk k odškrtnutí je vždy vidět nad kartou výzvy
 - Všechno vytvořené jde okamžitě upravit
 
 ---
 
-## Device scénáře (po každé změně onboardingu)
+## Device scénáře (po každé změně úvodu)
 
-1. **Čistá instalace** → ATT → souhlas → brána → uvítání → 3 obrazovky.
-   **Nikdy dvě okna přes sebe.** Trofeje za první návyk a cíl vyskočí a čeká se
-   na jejich zavření.
-2. **Zabití aplikace na obrazovce 2** → další start pokračuje na 2, bez uvítání.
-3. **Restart ze Settings večer**, když už je dnes něco odškrtnuté → výzva na
-   obrazovce 3 jmenuje **nově vytvořený** návyk a závěr naskočí až po jeho
-   odškrtnutí (ne kvůli starým). Pulzuje jen on.
-3a. **Obrazovka 3 oběma cestami**: odškrtnout → po ~1 s „Day 1 done 🔥" s XP,
-   úrovní a sérií; podruhé „I'll do it later" → „Your journey starts today 🌱"
-   bez odměn. Text o připomínce jen tomu, kdo v bráně připomínky povolil.
-3b. **Zabít appku na závěru** → po spuštění výzva; když je návyk odškrtnutý,
-   hned naváže závěr „done". Zabít až po „Let's do this" → úvod se už neukáže.
-4. **Světlý i tmavý režim × EN/DE/ES** — němčina u cíle ukáže „Bücher" a €.
-   Čistá instalace na německém / španělském telefonu otevře bránu rovnou v tom
-   jazyce; na českém telefonu anglicky.
-5. **Malý displej** — CTA nesmí zmizet pod klávesnicí u „Něco jiného".
-6. **Tablet** — dlaždice se neroztáhnou přes celou šířku.
-7. **Na obrazovce 3 otevřít „+ Přidat návyk"** — formulář jde scrollovat, uložit
-   i zavřít tlačítkem zpět (obrazovka 3 nechává aplikaci schválně použitelnou).
+1. **Čistá instalace** → ATT → souhlas → uvítání (jazyk z telefonu, vzhled
+   Automaticky) → návyk → cíl → vděčnost → odškrtnutí → závěr se třemi trofejemi,
+   XP, úrovní a plamenem → připomínky. **Nikdy okno přes krok.** Stavový řádek bílý.
+2. **Zabití aplikace na kroku 2 / na kroku 4** → další start pokračuje tam, bez
+   uvítání; na kroku 4 výzva (a po odškrtnutí rovnou závěr).
+3. **Restart ze Settings**, když už je dnes něco odškrtnuté a je víc návyků →
+   výzva jmenuje **nový** návyk, seznam ho posune nad kartu, pulzuje jen on;
+   závěr bez trofejí (už vlastní); s připomínkami zapnutými se na ně neptá.
+4. **Přeskočit návyk** (i cíl) → po vděčnosti rovnou závěr „Your journey starts
+   today 🌱" s textem bez návyku, bez plamene a série.
+5. **„I'll do it later"** → závěr „later" s úkolem; **„How it all works →"** →
+   úvod skončí a otevře se stránka.
+6. **Světlý i tmavý vzhled × EN/DE/ES** — změna jazyka i vzhledu na uvítání platí
+   hned; karta výzvy ve vzhledu aplikace, nebe stejné.
+7. **Malý displej (iPhone SE)** — tlačítko nad klávesnicí, návyk nad kartou výzvy.
+8. **Tablet** — sloupec 560, dlaždice se neroztáhnou.
+9. **Android** — karta výzvy nad kartami seznamu (elevation), nebe přes lištu.
 
----
-
-**GOLDEN RULE**: *„Žádný modál. Start až za bariérou. Nabít → vytvořit →
-počkat. Flagy se nepřejmenovávají. Předvolba je startovní hodnota, ne zámek."*
+Ověřeno 2026-12-07 na iPhone 17 Pro Max (simulátor): scénáře 1, 2 (krok 4), 3, 4,
+5, 6 (EN světlý, DE tmavý). Android, iPhone SE a tablet zatím ne.
 
 ---
 
-*Tento průvodce je závazná reference pro veškerou práci na onboardingu.
+**GOLDEN RULE**: *„Žádný modál, žádné okno přes krok. Start až za bariérou.
+Nabít → vytvořit → zapamatovat, trofeje až v závěru. Flagy se nepřejmenovávají.
+Závěr říká jen to, co se stalo."*
+
+---
+
+*Tento průvodce je závazná reference pro veškerou práci na úvodu.
 Popisuje stav kódu — když se kód změní, změň i tenhle soubor.*
