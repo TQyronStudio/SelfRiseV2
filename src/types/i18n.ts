@@ -354,7 +354,6 @@ export interface TranslationKeys {
     levelOverview: string;
     levelsLoading: string;
     goBack: string;
-    howItWorks: string;
     backNavigation: string;
     habitStats: {
       activeHabits: string;
@@ -2444,14 +2443,31 @@ export interface TranslationKeys {
       makeUp: { title: string; text: string; };
       stars: { title: string; text: string };
       warmUp: { title: string; text: string };
+      habitXp: { title: string; text: string };
+      long: { title: string; text: string };
+      goalXp: { title: string; text: string };
+      goalMilestones: { title: string; text: string };
+      badge: { title: string; text: string };
+      chapters: { title: string; text: string };
+      made: { title: string; text: string };
+      challengeXp: { title: string; text: string };
+      rarity: { title: string; text: string };
     };
     allRules: string;
-    howItWorksIntro: string;
-    sections: {
-      habits: string;
-      journal: string;
-      goals: string;
-      progress: string;
+    page: {
+      title: string;
+      intro: string;
+      footer: string;
+      and: string;
+      sections: {
+        habits: string;
+        journal: string;
+        goals: string;
+        levels: string;
+        multiplier: string;
+        challenge: string;
+        trophies: string;
+      };
     };
     habits: {
       scheduling: { title: string; content: string; };

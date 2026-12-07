@@ -16,7 +16,8 @@ import { join } from 'path';
 import en from '../en';
 import de from '../de';
 import es from '../es';
-import { HOW_IT_WORKS_SECTIONS, allHowItWorksTopicKeys } from '../../constants/helpTopics';
+import { RULE_SECTIONS, HELP_TOPICS, allRuleIds, parseRuleSection } from '../../constants/helpTopics';
+import { ruleParams } from '../../constants/helpRuleParams';
 
 const ROOT = join(__dirname, '../../..');
 const SEARCH_DIRS = [join(ROOT, 'src'), join(ROOT, 'app')];
@@ -73,51 +74,81 @@ describe('help tooltip keys', () => {
 });
 
 /**
- * The "How SelfRise works" screen builds itself from HOW_IT_WORKS_SECTIONS, so a
- * key renamed in the locales — or a section added without its heading — shows up
- * as a raw key string on screen and nothing else notices. The tooltip scan above
- * cannot catch it: these keys live in a constant, not in a `helpKey=` prop.
+ * "How SelfRise works" (E22) and the help sheets show the same `help.rules.*`
+ * texts, built from RULE_SECTIONS / HELP_TOPICS. A key renamed in the locales, a
+ * section without its heading, or a {{value}} the text asks for but ruleParams
+ * never supplies shows up as a raw key or a raw "{{days}}" on screen — and
+ * nothing else notices: these keys live in constants, not in a `helpKey=` prop.
  */
-describe('how-it-works screen keys', () => {
-  it('has sections and topics to check', () => {
+describe('rules page and help sheet keys', () => {
+  const ids = allRuleIds();
+
+  it('has sections and rules to check', () => {
     // A guard on the guard: an emptied constant would make everything below
     // pass while asserting nothing.
-    expect(HOW_IT_WORKS_SECTIONS.length).toBeGreaterThanOrEqual(3);
-    expect(allHowItWorksTopicKeys().length).toBeGreaterThanOrEqual(6);
+    expect(RULE_SECTIONS.length).toBe(7);
+    expect(ids.length).toBeGreaterThanOrEqual(17);
   });
 
-  it('never lists the same topic twice', () => {
-    const keys = allHowItWorksTopicKeys();
-    expect(keys).toEqual([...new Set(keys)]);
+  it('never lists the same rule twice', () => {
+    expect(ids).toEqual([...new Set(ids)]);
+  });
+
+  it('every rule a help sheet opens is on the page, in the section "All the rules" opens', () => {
+    for (const topic of Object.values(HELP_TOPICS)) {
+      const section = RULE_SECTIONS.find(s => s.id === topic.section);
+      expect(section).toBeDefined();
+      for (const rule of topic.rules) expect(section!.rules).toContain(rule);
+    }
+  });
+
+  it('opens a linked section only for a known id', () => {
+    expect(parseRuleSection('challenge')).toBe('challenge');
+    expect(parseRuleSection(['journal'])).toBe('journal');
+    expect(parseRuleSection('nope')).toBeNull();
+    expect(parseRuleSection(undefined)).toBeNull();
   });
 
   for (const [name, locale] of Object.entries({ en, de, es } as Record<string, any>)) {
     describe(name, () => {
+      it('has the page title, intro, footer and its "and"', () => {
+        for (const key of ['title', 'intro', 'footer', 'and']) {
+          expect(typeof locale.help?.page?.[key]).toBe('string');
+          expect(locale.help.page[key].trim()).toBeTruthy();
+        }
+      });
+
       it('has a heading for every section', () => {
-        const broken = HOW_IT_WORKS_SECTIONS.filter(section => {
-          const heading = resolve(locale, section.titleKey);
+        const broken = RULE_SECTIONS.filter(section => {
+          const heading = locale.help?.page?.sections?.[section.id];
           return typeof heading !== 'string' || !heading.trim();
-        }).map(section => section.titleKey);
+        }).map(section => section.id);
         expect(broken).toEqual([]);
       });
 
-      it('has a title and content for every topic', () => {
-        const broken = allHowItWorksTopicKeys().filter(key => {
-          const entry = resolve(locale, key);
-          return (
-            !entry ||
-            typeof entry.title !== 'string' ||
-            typeof entry.content !== 'string' ||
-            !entry.title.trim() ||
-            !entry.content.trim()
-          );
-        });
+      it('has a title and text for every rule, and every {{value}} is supplied', () => {
+        const and = locale.help.page.and;
+        const broken: string[] = [];
+        for (const id of ids) {
+          const entry = locale.help?.rules?.[id];
+          if (!entry?.title?.trim() || !entry?.text?.trim()) {
+            broken.push(`${id} (missing)`);
+            continue;
+          }
+          const values = ruleParams(id, and);
+          for (const field of ['title', 'text']) {
+            for (const [, value] of (entry[field] as string).matchAll(/\{\{(\w+)\}\}/g)) {
+              if (values[value!] === undefined) broken.push(`${id}.${field}: {{${value}}}`);
+            }
+          }
+        }
         expect(broken).toEqual([]);
       });
 
-      it('has the screen intro', () => {
-        expect(typeof locale.help?.howItWorksIntro).toBe('string');
-        expect(locale.help?.howItWorksIntro?.trim()).toBeTruthy();
+      it('lists the long streaks with its own "and"', () => {
+        expect(ruleParams('long', locale.help.page.and).days).toMatch(
+          new RegExp(`, \\d+ ${locale.help.page.and} \\d+$`)
+        );
       });
     });
   }

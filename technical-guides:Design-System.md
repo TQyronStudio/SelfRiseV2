@@ -104,6 +104,11 @@ style={{ fontFamily: 'Figtree-Regular', fontWeight: '600' }}
 (`SelfRiseIcons`) musí mít PostScript název — bez něj iOS kreslí ikony jako „?“ (P78). Písma se
 načítají při startu (`app/_layout.tsx`) a chyba písma start nezablokuje (systémové písmo jako náhrada).
 
+**Výška řádku jde jen přes `typeStyle()`** (`AppText` ho používá). Na iOS přidá výšce řádku hodnotu těsně
+nad mřížkou pixelů (`src/design/textGrid.ts`): React Native 0.83 jinak u odstavce dole v dlouhé stránce
+(rámeček přes y = 2048 na 3× displeji) zaokrouhlí výšku o vlásek pod potřebnou a iOS poslední řádek
+nezalomí, ale ořízne (RN #58970, P81). Ručně psaná celá výška řádku (`lineHeight: 22`) tu rezervu nemá.
+
 ### Pravidlo 5: Žádný `Modal` z `react-native`
 
 ```tsx
@@ -195,6 +200,8 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 7. **Ruční písmo ikon** → písmo se mění jen skriptem `scripts/build-icon-font.py` (P78).
 8. **`withAlpha()` na průhlednou barvu** (`primarySoft`…) → výjimka; průhlednost se skládá jen z plné barvy.
 9. **Ruční vibrace** → stejný okamžik se cítí jinak na dvou místech (pravidlo 3).
+10. **Ručně psaná `lineHeight` mimo `typeStyle()`** → na iOS může odstavec dole v dlouhé stránce ztratit
+    poslední řádek (natlačený a uříznutý vpravo, pod ním prázdno) – P81, `src/design/textGrid.ts`.
 
 ## Testování
 
@@ -205,6 +212,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `src/design/__tests__/habitPalette.test.ts` | barva návyku má stejný odstín v obou režimech |
 | `src/design/__tests__/ratchet.test.ts` | převedené soubory jen z tokenů, bez `measureLabPerf` a bez RN `Modal` |
 | `src/design/__tests__/tokens.test.ts` | `withAlpha`, `onHabitColor`, `getDaypart` |
+| `src/design/__tests__/textGrid.test.ts` | výška řádku každé varianty má na 1×/2×/3× rezervu na zaokrouhlení Yogy (P81) |
 | `src/constants/__tests__/feel.test.ts` | zvuk jen u vzácných oken, krátké vzory, vypínače |
 | `src/services/__tests__/feelService.test.ts` | přehrávač: vzor v čase, jeden přehrávač na zvuk, vypínače, chyba zvuku |
 | `src/components/ui/__tests__/rollingNumberLogic.test.ts` | sloupce číslic a okraje celého čísla |

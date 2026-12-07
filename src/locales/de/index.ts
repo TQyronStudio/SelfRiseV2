@@ -437,7 +437,6 @@ const de: Partial<TranslationKeys> = {
     levelOverview: 'Level-Übersicht',
     levelsLoading: 'Level werden geladen...',
     goBack: 'Zurück',
-    howItWorks: 'So funktioniert SelfRise',
     backNavigation: 'Startseite',
     habitStats: {
       activeHabits: 'Aktive Gewohnheiten',
@@ -3401,14 +3400,59 @@ const de: Partial<TranslationKeys> = {
         title: 'Erst Aufwärmen',
         text: 'Mit weniger als {{activeDays}} aktiven Tagen bekommst du leichte Aufwärm-Herausforderungen. Sie ändern deine Sterne nicht – nach {{inRow}} in Folge geht aber dein stärkster Bereich um einen zurück, damit die nächsten passen.',
       },
+      habitXp: {
+        title: 'Jeder Haken bringt XP',
+        text: '{{planned}} XP für einen geplanten Tag, {{extra}} XP für einen zusätzlichen.',
+      },
+      long: {
+        title: 'Lange Serien bringen XP',
+        text: 'Bei {{days}} Tagen in Folge.',
+      },
+      goalXp: {
+        title: 'Fortschritt zahlt sich aus',
+        text: 'Jeder Eintrag bringt {{perLog}} XP. Ein Ziel zahlt bis zu {{perDay}}-mal am Tag XP, Meilensteine eingeschlossen.',
+      },
+      goalMilestones: {
+        title: 'Meilensteine bringen mehr',
+        text: '25, 50 und 75 % bringen {{m25}}, {{m50}} und {{m75}} XP. Ein geschafftes Ziel bringt mindestens {{done}} XP.',
+      },
+      badge: {
+        title: 'Ein Abzeichen, auf jedem Bildschirm',
+        text: 'Deine XP landen im Level-Abzeichen oben. Tipp darauf, um dein Level, die XP von heute und den Rest bis zum nächsten zu sehen.',
+      },
+      chapters: {
+        title: 'Sechs Kapitel',
+        text: 'Die Level sind in sechs Kapitel mit eigener Farbe geteilt. Ein neues Kapitel wird gefeiert – insgesamt fünfmal.',
+      },
+      made: {
+        title: 'Eine Herausforderung im Monat, für dich gemacht',
+        text: 'Sie kommt aus einem Bereich – Routinen, Tagebuch, Ziele oder Beständigkeit – und richtet sich danach, wie es bisher lief.',
+      },
+      challengeXp: {
+        title: 'Meilensteine und Monate in Folge',
+        text: '25, 50 und 75 % bringen {{m25}}, {{m50}} und {{m75}} XP. Geschaffte Monate in Folge erhöhen die Belohnung.',
+      },
+      rarity: {
+        title: 'Vier Seltenheiten',
+        text: 'Gewöhnliche und seltene Trophäen kommen leise neben dem Abzeichen; epische und legendäre bekommen den großen Moment. Sie bringen {{common}}, {{rare}}, {{epic}} und {{legendary}} XP.',
+      },
     },
     allRules: 'Alle Regeln',
-    howItWorksIntro: 'Alles hier unten macht die App fur dich, ohne dass du es auf dem Bildschirm siehst. Das Offensichtliche steht nicht dabei.',
-    sections: {
-      habits: 'Gewohnheiten',
-      journal: 'Mein Journal',
-      goals: 'Ziele',
-      progress: 'XP und Fortschritt',
+    // "How SelfRise works" (E22): the page around the rules above
+    page: {
+      title: 'So funktioniert SelfRise',
+      intro: 'Die Regeln hinter deinen XP, Serien und Sternen – was im Hintergrund passiert.',
+      footer: 'Alles, was du auf dem Bildschirm siehst, funktioniert so, wie es aussieht.',
+      and: 'und',
+      sections: {
+        habits: 'Routinen',
+        journal: 'Tagebuch',
+        goals: 'Ziele',
+        levels: 'XP und Level',
+        multiplier: 'XP-Multiplikator',
+        challenge: 'Monatliche Herausforderung',
+        trophies: 'Trophäen',
+      },
     },
     habits: {
       scheduling: {

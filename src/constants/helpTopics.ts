@@ -1,81 +1,92 @@
 /**
- * What the "How SelfRise works" screen shows, and in what order.
+ * The rules the app explains, once (E22, from the Design Lab's HowItWorksConcept /
+ * labHelp, kola 47–48): which rules the "How SelfRise works" page shows in which
+ * section, and which of them a quiet "i" opens where the rule acts.
  *
- * ONLY KEYS LIVE HERE — NEVER COPIES OF THE TEXT. Every entry points at the
- * same `help.*` key the in-app `?` tooltips already use, so the screen and the
- * tooltip can never drift apart. Duplicating the copy would give us two places
- * to edit and no way to notice when only one of them changed.
+ * ONE TEXT, TWO PLACES. A rule's words live in `help.rules.<id>.{title,text}`;
+ * the page shows every rule, a help sheet the one or two that belong where the
+ * user is. Nothing here holds text — only ids — so the two can never drift.
  *
  * ADMISSION TEST — "if the user does not know this, does it cost them
- * something?" Mechanics the app applies invisibly get in; labels for buttons
- * that already say what they do stay out.
+ * something?" Only what happens out of sight gets in (XP, make-up days, the
+ * frozen streak, the multiplier, challenge stars…); what a screen already shows
+ * is not repeated. Pages like this grow until nobody reads them.
  *
- *   ✅ makeupFunction   — without it you think you lost a streak unfairly
- *   ✅ selfRiseStreak   — without it your streak silently breaks at 2 entries
- *   ❌ home.quickActions      — the buttons are labelled with what they do
- *   ❌ home.recommendations   — self-evident once you look at the card
- *
- * The two excluded topics keep their tooltips; they are just not worth a
- * paragraph on a page somebody chose to read. This bar exists because pages
- * like this grow until nobody reads them — which is exactly how the 25-step
- * tutorial this app used to ship died.
- *
- * Deliberately import-free so the grouping can be asserted in tests without
- * pulling in the theme, i18n and navigation stacks.
+ * Import-free, so the locale guard test (helpTooltipKeys.test.ts) can check every
+ * key in all three languages without the theme or navigation.
  */
-/**
- * Every key below is relative to `help.` — the screen and the test both add
- * that prefix. Keeping one convention means the guard test can check section
- * headings and topics the same way.
- */
-export interface HelpSection {
-  /** Stable id — React key and test anchor, never shown. */
-  id: string;
-  /** Key under `help.`, resolving to the section heading string. */
-  titleKey: string;
-  /**
-   * Keys under `help.`, each resolving to an object with `title` and
-   * `content`. Order is reading order, not importance order.
-   */
-  topicKeys: string[];
+
+/** The page's sections, in the order a user meets them. */
+export type RuleSectionId =
+  | 'habits'
+  | 'journal'
+  | 'goals'
+  | 'levels'
+  | 'multiplier'
+  | 'challenge'
+  | 'trophies';
+
+export type RuleId =
+  | 'makeUp'
+  | 'habitXp'
+  | 'three'
+  | 'bonus'
+  | 'frozen'
+  | 'long'
+  | 'goalXp'
+  | 'goalMilestones'
+  | 'pace'
+  | 'badge'
+  | 'chapters'
+  | 'harmony'
+  | 'made'
+  | 'stars'
+  | 'warmUp'
+  | 'challengeXp'
+  | 'rarity';
+
+export interface RuleSection {
+  /** Stable id — React key, `?section=` value and `help.page.sections.<id>`. */
+  id: RuleSectionId;
+  /** Rule ids under `help.rules`, in reading order. */
+  rules: RuleId[];
 }
 
-export const HOW_IT_WORKS_SECTIONS: HelpSection[] = [
-  {
-    id: 'habits',
-    titleKey: 'sections.habits',
-    topicKeys: [
-      'habits.scheduling',
-      'habits.bonusConversion',
-      'habits.makeupFunction',
-    ],
-  },
-  {
-    id: 'journal',
-    titleKey: 'sections.journal',
-    topicKeys: [
-      'journal.selfRiseStreak',
-      'journal.debtRecovery',
-    ],
-  },
-  {
-    id: 'goals',
-    titleKey: 'sections.goals',
-    topicKeys: [
-      'goals.overview',
-      'goals.predictions',
-    ],
-  },
-  {
-    id: 'progress',
-    titleKey: 'sections.progress',
-    topicKeys: [
-      'home.xpSystem',
-    ],
-  },
+export const RULE_SECTIONS: readonly RuleSection[] = [
+  { id: 'habits', rules: ['makeUp', 'habitXp'] },
+  { id: 'journal', rules: ['three', 'bonus', 'frozen', 'long'] },
+  { id: 'goals', rules: ['goalXp', 'goalMilestones', 'pace'] },
+  { id: 'levels', rules: ['badge', 'chapters'] },
+  { id: 'multiplier', rules: ['harmony'] },
+  { id: 'challenge', rules: ['made', 'stars', 'warmUp', 'challengeXp'] },
+  { id: 'trophies', rules: ['rarity'] },
 ];
 
-/** Every topic key on the screen, flattened — used by the i18n guard test. */
-export function allHowItWorksTopicKeys(): string[] {
-  return HOW_IT_WORKS_SECTIONS.flatMap(section => section.topicKeys);
+/** The topics a quiet "i" opens (plan 7.10) — each with its hosts in the app. */
+export type HelpTopic = 'makeUp' | 'multiplier' | 'journalDay' | 'frozen' | 'pace' | 'stars';
+
+/** Which rules a topic's sheet shows, and the page section "All the rules" opens at. */
+export const HELP_TOPICS: Record<HelpTopic, { rules: RuleId[]; section: RuleSectionId }> = {
+  // E6: the habit detail's legend
+  makeUp: { rules: ['makeUp'], section: 'habits' },
+  // E9: the harmony row in the level panel (new host for the old home.xpSystem tooltip)
+  multiplier: { rules: ['harmony'], section: 'multiplier' },
+  // E12: the journal day and the frozen streak
+  journalDay: { rules: ['three', 'bonus'], section: 'journal' },
+  frozen: { rules: ['frozen'], section: 'journal' },
+  // E15: a goal's pace
+  pace: { rules: ['pace'], section: 'goals' },
+  // E17: challenge stars per area + warm-ups
+  stars: { rules: ['stars', 'warmUp'], section: 'challenge' },
+};
+
+/** Every rule on the page, in order. */
+export function allRuleIds(): RuleId[] {
+  return RULE_SECTIONS.flatMap(section => section.rules);
+}
+
+/** `?section=` from a link → a known section, anything else → none (the page opens at the top). */
+export function parseRuleSection(value: unknown): RuleSectionId | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return RULE_SECTIONS.some(section => section.id === raw) ? (raw as RuleSectionId) : null;
 }

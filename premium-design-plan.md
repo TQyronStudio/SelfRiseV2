@@ -1187,6 +1187,14 @@ s touto kapitolou kontroluje každá obrazovka. Pravidla se po schválení přes
 29. **Ověřit vykreslený text, ne jen existenci klíče** – `journal.stats.daysWithEntries` existuje ve všech
     jazycích, a přesto uživatel čte syrový zápis ICU (kolo 20). Test textů má volat `t()` s parametry
     a hledat `{`, `}` a název klíče ve výsledku.
+81. **Odstavec, který na iOS přijde o poslední řádek, není chyba textu.** Na 3× displeji (React
+    Native 0.83, Fabric) text, jehož rámeček v dlouhé stránce překročí y = 2048 (4096…), Yoga zaokrouhlí
+    o krok float pod potřebnou výšku a TextKit poslední řádek nezalomí, ale ořízne – slova se natlačí
+    na řádek nad ním, uříznutá vpravo, pod nimi prázdno (RN #58970, opraveno až v 0.88.1). Řešení
+    jednou pro všechny texty: `typeStyle` dává na iOS výšku řádku těsně nad mřížkou pixelů
+    (`src/design/textGrid.ts`, test `textGrid.test.ts`) – v appce i v laboratoři. Celá výška řádku
+    (22, 20…) nemá žádnou rezervu; nepsat ji ručně do `Text` mimo `typeStyle`. Zjištěno na stránce
+    „Jak SelfRise funguje" (E22a, 2026-12-07); po přechodu na RN ≥ 0.88.1 lze odstranit.
 
 ### 10.8 Deník
 30. **Sheet s textovým polem se zvedá o skutečný překryv klávesnice se stránkou** (změřit stránku

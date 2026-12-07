@@ -17,65 +17,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { space } from '@/src/design/tokens';
-import {
-  KEEP_LEVEL_SHARE,
-  MAX_DEBT_DAYS,
-  WARM_UP_ACTIVE_DAYS,
-  WARMUPS_FOR_STEP_DOWN,
-  XP_MULTIPLIERS,
-  XP_REWARDS,
-} from '@/src/constants/gamification';
+import { HELP_TOPICS, HelpTopic } from '@/src/constants/helpTopics';
+import { ruleParams } from '@/src/constants/helpRuleParams';
 import { AppText, PressableScale } from './primitives';
 import { BottomSheet } from './sheets';
 
-export type HelpTopic = 'makeUp' | 'multiplier' | 'journalDay' | 'frozen' | 'pace' | 'stars';
-
-/** Which rules a topic shows (keys under help.rules). */
-export const HELP_TOPIC_RULES: Record<HelpTopic, string[]> = {
-  makeUp: ['makeUp'],
-  // E9: the harmony multiplier (new host for the old home.xpSystem tooltip, 7.10)
-  multiplier: ['harmony'],
-  // E12: the journal day (new host for help.journal.selfRiseStreak) and the
-  // frozen streak (new host for help.journal.debtRecovery), 7.10
-  journalDay: ['three', 'bonus'],
-  frozen: ['frozen'],
-  // E15: a goal's pace (new host for help.goals.predictions, whose card goes), 7.10
-  pace: ['pace'],
-  // E17: challenge stars per area + warm-ups (new host for
-  // help.challenges.starDifficulty, whose card goes), 7.10
-  stars: ['stars', 'warmUp'],
-};
-
-/** Numbers a rule's text prints — from the app's constants, never written into the text. */
-function ruleParams(id: string): Record<string, string | number> {
-  const J = XP_REWARDS.JOURNAL;
-  switch (id) {
-    case 'harmony':
-      return {
-        days: XP_MULTIPLIERS.HARMONY_STREAK_DAYS_REQUIRED,
-        factor: `${XP_MULTIPLIERS.HARMONY_STREAK_MULTIPLIER}×`,
-        hours: XP_MULTIPLIERS.HARMONY_STREAK_DURATION,
-        cooldownDays: Math.round(XP_MULTIPLIERS.HARMONY_STREAK_COOLDOWN / 24),
-      };
-    case 'three':
-      return { perEntry: J.FIRST_ENTRY };
-    case 'bonus':
-      return {
-        star: J.FIRST_BONUS_MILESTONE,
-        flame: J.FIFTH_BONUS_MILESTONE,
-        crown: J.TENTH_BONUS_MILESTONE,
-        each: J.BONUS_ENTRY,
-      };
-    case 'frozen':
-      return { maxDays: MAX_DEBT_DAYS };
-    case 'stars':
-      return { keepPercent: Math.round(KEEP_LEVEL_SHARE * 100) };
-    case 'warmUp':
-      return { activeDays: WARM_UP_ACTIVE_DAYS, inRow: WARMUPS_FOR_STEP_DOWN };
-    default:
-      return {};
-  }
-}
+export type { HelpTopic };
+export { ruleParams };
 
 /**
  * The page that hosts help sheets (E12 review fix). A BottomSheet is not a
@@ -171,11 +119,11 @@ export function HelpSheet({
           contentContainerStyle={styles.sheet}
           showsVerticalScrollIndicator={false}
         >
-          {HELP_TOPIC_RULES[topic].map((id, i) => (
+          {HELP_TOPICS[topic].rules.map((id, i) => (
             <View key={id} style={i > 0 ? styles.next : undefined}>
-              <AppText variant="titleSm">{t(`help.rules.${id}.title`, ruleParams(id))}</AppText>
+              <AppText variant="titleSm">{t(`help.rules.${id}.title`, ruleParams(id, t('help.page.and')))}</AppText>
               <AppText variant="body" tone="muted" style={styles.text}>
-                {t(`help.rules.${id}.text`, ruleParams(id))}
+                {t(`help.rules.${id}.text`, ruleParams(id, t('help.page.and')))}
               </AppText>
             </View>
           ))}

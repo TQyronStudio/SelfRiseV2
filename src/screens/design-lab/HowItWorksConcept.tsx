@@ -28,6 +28,8 @@
  * (labHelp.tsx, kolo 48) reads THESE texts — one source for the page and the
  * help sheet (the old `help.*` texts are rewritten, not kept beside them); the
  * i18n guard test for HOW_IT_WORKS_SECTIONS moves to the new keys.
+ * Done in E22a. Trap: a paragraph far down this long page drew one line short
+ * on a 3x iPhone (RN #58970) — typeStyle's grid-safe line height fixes it (P81).
  */
 import React, { useRef } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';

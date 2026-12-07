@@ -2,36 +2,61 @@
 
 ## Overview
 
-Nápověda má **dvě podoby a jediný zdroj textu** — všechno žije pod klíči `help.*`:
+Nápověda má **dvě podoby a jediný zdroj textu** — pravidlo žije jednou pod
+`help.rules.<id>.{title,text}` (E22a, 2026-12-07):
 
 | Podoba | Kde | Odpovídá na |
 |---|---|---|
-| **Bublinka** `HelpTooltip` | ikonka „?" u konkrétního prvku | „co je *tohle*?" |
-| **Obrazovka „Jak SelfRise funguje"** | `app/how-it-works.tsx` | „jak ta aplikace funguje?" |
+| **Tiché „i“** (`HelpLink` → spodní okno) | u místa, kde pravidlo působí | „co je *tohle*?" — 1–2 pravidla |
+| **Stránka „Jak SelfRise funguje"** | `app/how-it-works.tsx` → `src/screens/help/HowItWorksScreen.tsx` | „jak to celé funguje?" — všech 17 pravidel |
 
-🚨 **Text se NIKDY nekopíruje.** Obrazovka renderuje ty samé klíče, které
-používají bublinky (`src/constants/helpTopics.ts`). Duplikát by znamenal dvě
-místa k úpravě a žádný způsob, jak poznat, že se změnilo jen jedno.
+🚨 **Text se NIKDY nekopíruje.** Stránka i okno „i“ renderují ty samé klíče
+`help.rules.*` (seznam v `src/constants/helpTopics.ts`). Duplikát by znamenal
+dvě místa k úpravě a žádný způsob, jak poznat, že se změnilo jen jedno.
 
-Systém je navržen tak, aby pomáhal uživatelům tam, kde může být funkcionalita nejasná, ale nepřeplňoval interface zbytečnými informacemi.
+🚨 **Číslo se NIKDY nepíše do textu.** Každé číslo v pravidle je interpolace
+`{{…}}` z konstanty appky (`src/constants/helpRuleParams.ts` → `ruleParams(id, and)`).
+Změní-li se odměna v kódu, změní se i věta — stránka nemůže lhát o tom, co appka platí.
 
 ---
 
 ## Obrazovka „Jak SelfRise funguje"
 
-**Proč existuje:** bublinky se vytahují po jedné, u prvku, na který se člověk
-zrovna dívá. Na otázku „jak to celé funguje?" neodpovídaly — a uživatel, který
-si to chce nastudovat předem, neměl kam jít. Přesně proto přicházely žádosti
-o delší onboarding. Správná odpověď je **dobrovolná hloubka**, ne delší povinný
-úvod.
+**Proč existuje:** okno „i“ se otevírá po jednom, u prvku, na který se člověk
+zrovna dívá. Na otázku „jak to celé funguje?" neodpovídá — a uživatel, který
+si to chce nastudovat předem, neměl kam jít. Správná odpověď je **dobrovolná
+hloubka**, ne delší povinný úvod (25krokový tutoriál umřel přesně na tomhle).
 
 **Kudy se tam dostane:**
 1. Nastavení → „Jak SelfRise funguje"
-2. Poslední karta onboardingu → tichý odkaz pod hlavním tlačítkem
+2. Závěr úvodu → tichý odkaz (`OnboardingFlow`)
+3. „Všechna pravidla" v okně „i“ → stránka otevřená na oddílu tématu (E22b)
 
-**Nikdy se nikomu nevnucuje.** Na poslední kartě je to **druhotný odkaz, ne
-rozcestník** — hlavní akce zůstává „Rozumím". Ta karta je moment odměny;
-rozhodnutí navíc tam nepatří.
+**Nikdy se nikomu nevnucuje.** V závěru úvodu je to **druhotný odkaz, ne
+rozcestník** — hlavní akce zůstává jeho tlačítko.
+
+### Vzhled (z laboratoře `HowItWorksConcept.tsx`, kolo 47)
+
+- Plátno, horní řádek s křížkem (`router.back()`), nadpis, úvodní věta, sedm oddílů
+  jako `Surface` s ikonou v barvě oblasti, pravidla oddělená `Divider`, tichá patička.
+- **Čtyři tiché obrázky** (týden s nahrazeným dnem, cesta bonusů deníku, sedm dní
+  harmonie, šest kapitol úrovní) — skryté pro čtečku obrazovky, větu nese text.
+- Žádný vlastní `StatusBar` — stránka je na plátně, kořenový stavový řádek podle
+  režimu sedí (dřív trasa vnucovala světlý → bílé hodiny na světlé stránce).
+- Jen barvy z tokenů (`useDesign()`), kapitoly z `tier` tokenů s odstínem pro režim.
+
+### `?section=<oddíl>` (D-10)
+
+```tsx
+// ✅ CORRECT – neznámá hodnota otevře stránku nahoře
+router.push(`/how-it-works?section=${HELP_TOPICS[topic].section}`);
+const focus = parseRuleSection(useLocalSearchParams().section); // RuleSectionId | null
+// ❌ WRONG – přetypovat parametr a doufat
+const focus = params.section as RuleSectionId;
+```
+**Proč:** odkaz může přijít zvenku (deep link `selfrisev2://how-it-works?section=…`);
+`parseRuleSection` pustí jen známý oddíl. Stránka po rozložení oddílu odroluje
+na jeho `onLayout` po 320 ms; při omezeném pohybu skočí bez animace.
 
 ### Tiché „i“ (`HelpLink`) otevírá sheet na úrovni STRÁNKY (`HelpHost`, E12 2026-11-25)
 
@@ -45,59 +70,72 @@ v kartě Dnes oříznutý a nešel zavřít (revize E12). Hostitele mají Deník
 (`HabitDetail`); panel úrovně používá vlastní `onOpen`. Bez hostitele kreslí `HelpLink` sheet sám (jen
 tam, kde je jeho rodičem celá stránka).
 
-### Co na obrazovku smí — vstupní test
+### Co na stránku smí — vstupní test
 
 > **„Když to uživatel neví, stojí ho to něco?"**
 
-```
-✅ habits.makeupFunction  — bez toho si myslí, že o sérii přišel nespravedlivě
-✅ journal.selfRiseStreak — bez toho mu série tiše spadne u 2 zápisů
-❌ home.quickActions      — tlačítka mají popisky, které říkají, co dělají
-❌ home.recommendations   — zřejmé, jakmile se na kartu podívá
-```
-
-Vyřazená témata **si bublinku ponechávají** — jen nestojí za odstavec na
-stránce, kterou si někdo vybral číst. Výjimka je převod designu (plán 7.10): když
-zaniká karta, která bublinu nesla, zaniká i bublina. Tak skončily
-`home.quickActions` (E11b) a `home.recommendations` (E11e, 2026-11-25 – karta „Pro tebe“ vysvětluje
-sama sebe).
-
-**Proč ta laťka:** stránky „jak to funguje" bobtnají, dokud je nikdo nečte.
-Přesně tak umřel 25krokový tutoriál, který aplikace dřív měla.
+Jen to, co se děje mimo dohled: XP, nahrazené dny, zmrzlá série, násobič, hvězdy
+výzvy, vzácnost trofejí… Co obrazovka sama ukazuje, se neopakuje. Stránky „jak to
+funguje" bobtnají, dokud je nikdo nečte.
 
 ### Struktura
 
-`src/constants/helpTopics.ts` drží **jen klíče**, ne texty. Všechny jsou
-relativní k `help.` — obrazovka i test si prefix přidávají samy.
+`src/constants/helpTopics.ts` drží **jen id**, žádný text, a je **bez importů**
+(test ho čte bez theme, i18n a navigace):
 
 ```typescript
-HOW_IT_WORKS_SECTIONS = [
-  { id: 'habits',   titleKey: 'sections.habits',   topicKeys: [...] },
-  { id: 'journal',  titleKey: 'sections.journal',  topicKeys: [...] },
-  { id: 'goals',    titleKey: 'sections.goals',    topicKeys: [...] },
-  { id: 'progress', titleKey: 'sections.progress', topicKeys: [...] },
+RULE_SECTIONS = [            // pořadí, v jakém je uživatel potká
+  { id: 'habits',     rules: ['makeUp', 'habitXp'] },
+  { id: 'journal',    rules: ['three', 'bonus', 'frozen', 'long'] },
+  { id: 'goals',      rules: ['goalXp', 'goalMilestones', 'pace'] },
+  { id: 'levels',     rules: ['badge', 'chapters'] },
+  { id: 'multiplier', rules: ['harmony'] },
+  { id: 'challenge',  rules: ['made', 'stars', 'warmUp', 'challengeXp'] },
+  { id: 'trophies',   rules: ['rarity'] },
 ]
+HELP_TOPICS = {              // témata „i“ (plán 7.10) → pravidla okna + oddíl stránky
+  makeUp:     { rules: ['makeUp'],          section: 'habits' },
+  multiplier: { rules: ['harmony'],         section: 'multiplier' },
+  journalDay: { rules: ['three', 'bonus'],  section: 'journal' },
+  frozen:     { rules: ['frozen'],          section: 'journal' },
+  pace:       { rules: ['pace'],            section: 'goals' },
+  stars:      { rules: ['stars', 'warmUp'], section: 'challenge' },
+}
 ```
 
-Soubor je **záměrně bez importů**, aby šlo seskupení testovat bez theme, i18n
-a navigace.
+Texty: `help.page.{title,intro,footer,and,sections.<oddíl>}` a
+`help.rules.<id>.{title,text}`. `help.page.and` je spojka seznamu („7, 21 a 365")
+v jazyce uživatele.
 
 ### Testování
 
-`src/locales/__tests__/helpTooltipKeys.test.ts` hlídá obojí:
+`src/locales/__tests__/helpTooltipKeys.test.ts` hlídá:
 
 ```
-✅ každý helpKey použitý v kódu existuje ve všech 3 jazycích
-✅ každá sekce obrazovky má nadpis ve všech 3 jazycích
-✅ každé téma obrazovky má title i content ve všech 3 jazycích
-✅ žádné téma není na obrazovce dvakrát
-✅ obě sady mají „guard on the guard" — prázdná konstanta test neprojde
+✅ 7 oddílů, aspoň 17 pravidel, žádné pravidlo dvakrát
+✅ každé pravidlo tématu „i“ leží v oddílu, který „Všechna pravidla" otevře
+✅ parseRuleSection pustí jen známý oddíl
+✅ v každém jazyce: nadpis, úvod, patička, spojka, nadpis každého oddílu
+✅ v každém jazyce: title + text každého pravidla, a každé {{…}} dodá ruleParams
+✅ seznam dlouhých sérií používá spojku jazyka
 ```
 
 ⚠️ **Parity test tohle nechytí.** `localeParity` hlídá jen symetrii EN↔DE/ES —
-klíč přejmenovaný stejně ve všech třech jazycích mu projde. A `tsc` taky ne:
-klíče jsou obyčejné řetězce v konstantě. Bez tohohle testu by se chyba objevila
-až na obrazovce jako vypsaný název klíče.
+chybějící parametr ve všech třech jazycích mu projde a uživatel by četl syrové `{{value}}`.
+
+### ⚠️ Nebezpečné zóny
+
+- **Dlouhá stránka na iOS (3×):** odstavec, jehož rámeček překročí y = 2048, ztrácel
+  poslední řádek (slova natlačená a uříznutá vpravo, pod nimi prázdno) — chyba React
+  Native #58970. Řeší ji `typeStyle` (výška řádku těsně nad mřížkou pixelů,
+  `src/design/textGrid.ts`). **Text mimo `AppText`/`typeStyle` s ručně psanou celou
+  výškou řádku ji tu znovu otevře.**
+- **Nové pravidlo** = id v `RuleId` + v `RULE_SECTIONS` + texty ve 3 jazycích + případná
+  čísla v `ruleParams`. Test ohlásí, co chybí.
+
+> ⏳ **Níže je katalog starých bublinek `HelpTooltip` (`help.habits.*`, `help.journal.*`…).**
+> Platí jen pro místa, která ještě nečtou `help.rules`; E22b je převede podle plánu 7.10
+> a tuhle část přepíše.
 
 ## Aktuální Implementace Tooltips
 

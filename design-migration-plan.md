@@ -1478,6 +1478,22 @@ předvybraný „Automaticky“; trychtýř: nová událost přeskočení kroku 
 **Petr ověří:** stránka pravidel (i z nápovědy na oddílu), každé „i“, pruh chyby (vyvolat laděním),
 „nenalezeno“.
 
+- [x] **E22a – stránka „Jak SelfRise funguje“ (2026-12-07):** `HowItWorksScreen` podle laboratoře (sedm
+  oddílů, 17 pravidel, čtyři tiché obrázky skryté pro čtečku, `?section=` přes `parseRuleSection` s posunem
+  na oddíl); `helpTopics.ts` jen id (`RULE_SECTIONS`, `HELP_TOPICS`), čísla z konstant přes
+  `helpRuleParams.ts`; texty `help.page.*` + `help.rules.*` v EN/DE/ES, staré `help.sections`,
+  `help.howItWorksIntro`, `screens.howItWorks` pryč; test klíčů přepsán (3 negativní zkoušky). Trasa už
+  nevnucuje světlý stavový řádek (na světlé stránce byly bílé hodiny). **Nalezeno na simulátoru:** odstavec
+  dole v dlouhé stránce ztrácel poslední řádek – chyba React Native #58970 (Yoga, 3× iOS, opravena až
+  v 0.88.1) → `typeStyle` dává na iOS výšku řádku těsně nad mřížkou pixelů (`src/design/textGrid.ts`,
+  test + negativní zkouška), platí pro všechny texty appky i laboratoře (P81). Průvodci `Help-Tooltips.md`,
+  `Design-System.md`, `PREVOD.md`.
+- [ ] **E22b – tiché „i“ a „Všechna pravidla“:** okno nápovědy → stránka na oddílu; zbylá místa staré
+  bubliny podle 7.10; staré texty `help.*` pryč; průvodce.
+- [ ] **E22c – chyby a systémové obrazovky:** `ProblemNote` místo `ErrorModal`, stráž bez `Alert.alert`,
+  „nenalezeno“, chyba databáze, stavové řádky.
+- [ ] **E22d – ověření a úklid** (simulátor, oba vzhledy, DE; nezávislá revize).
+
 ---
 
 ### E23 – Spuštění appky: opona (R-9)
@@ -1801,7 +1817,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
 | E20 – Nastavení | ✅ kód 2026-12-06. **E20a** pravidlo `reminderChange.ts` (uložit + naplánovat, při chybě vše zpět) s testem; 8 `Alert.alert` → `ProblemNote` / klidný `ConfirmSheet` „Otevřít nastavení“; po udělení oprávnění se připomínka rovnou zapne. **E20b** `SettingsPage` podle laboratoře (náhledy vzhledu, jazyk jedním řádkem, nový řádek Zvuky, verze dole), listy přes `SheetHost`, vývojářské řádky v `DevSettings`. **E20c** simulátor iOS (oba vzhledy, EN/DE, odepřené → povolené oprávnění, čas uložen i naplánován); revize našla znovunačtení sekce při přepnutí jazyka a souběh dvou změn → opraveno (jedna změna najednou, Android dialog imperativně, list času bez tažení); 24 nepoužitých textů pryč; průvodci `Notifications.md`, `Design-System.md`, `Tutorial.md`, `Gamification-Events.md`, `PREVOD.md`. **Čeká na Petrův telefon** (Android výběr času, zvuky vyp/zap, odepřené oprávnění). | | |
 | E21 – úvod | ✅ kód 2026-12-07. **E21a** pravidla a data (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů). **E21b** nové uvítání, návyk, cíl, vděčnost, výzva nad Návyky, závěr a připomínky na konci; staré obrazovky a brána předvoleb pryč. **E21c** simulátor iOS (EN/DE, světlý/tmavý, s návykem i bez, obnovení po zabití, restart s 6 návyky); opraveno: stavový řádek na nebi, návyk pod kartou výzvy (`askArea`), karta nad panely (revize); průvodci přepsáni. **E21d** ✅ D-9 opraveno (jedna výzva na měsíc) + D-13 (uzavření nesplněného měsíce, zahřívací výzva v SQLite). **Čeká na Petrův telefon** (Android, malý iPhone, systémový dotaz na oznámení na čisté instalaci). | | |
-| E22 – zbylé obrazovky | ☐ | | |
+| E22 – zbylé obrazovky | ◐ **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). Dál E22b nápověda, E22c chyby, E22d ověření. | | |
 | E23 – opona | ☐ | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ☐ | | |
 | E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ☐ | | |

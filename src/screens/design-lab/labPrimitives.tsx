@@ -29,6 +29,8 @@ import React, {
 } from 'react';
 import {
   Animated as RNAnimated,
+  PixelRatio,
+  Platform,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -83,6 +85,7 @@ import {
   labType,
   LabTypeVariant,
 } from './labTokens';
+import { gridSafeLineHeight } from '@/src/design/textGrid';
 import { LabLang } from './mockCopy';
 import { IntroWindow, useIntroWindow } from './introTimeline';
 import { seenDelay, useCardSeen } from './scrollChoreography';
@@ -177,7 +180,9 @@ export function typeStyle(
   return {
     fontFamily: italic ? labFonts.displayItalic : t.fontFamily,
     fontSize: t.fontSize,
-    lineHeight: t.lineHeight,
+    // iOS: a hair above the pixel grid (RN #58970) — see src/design/textGrid.ts.
+    lineHeight:
+      Platform.OS === 'ios' ? gridSafeLineHeight(t.lineHeight, PixelRatio.get()) : t.lineHeight,
     letterSpacing: t.letterSpacing,
     color,
     ...(t.uppercase ? { textTransform: 'uppercase' as const } : null),

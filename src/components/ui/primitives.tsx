@@ -22,6 +22,8 @@
 import React, { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated as RNAnimated,
+  PixelRatio,
+  Platform,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -73,6 +75,7 @@ import {
   TypeVariant,
   withAlpha,
 } from '@/src/design/tokens';
+import { gridSafeLineHeight } from '@/src/design/textGrid';
 import { IntroWindow, useIntroWindow } from './introTimeline';
 import { seenDelay, useCardSeen } from './scrollChoreography';
 
@@ -120,7 +123,10 @@ export function typeStyle(
   return {
     fontFamily: italic ? fonts.displayItalic : t.fontFamily,
     fontSize: t.fontSize,
-    lineHeight: t.lineHeight,
+    // iOS: a hair above the pixel grid, or wrapped text far down a long page can
+    // draw one line short (RN #58970, fixed in 0.88.1) — see design/textGrid.ts.
+    lineHeight:
+      Platform.OS === 'ios' ? gridSafeLineHeight(t.lineHeight, PixelRatio.get()) : t.lineHeight,
     letterSpacing: t.letterSpacing,
     color,
     ...(t.uppercase ? { textTransform: 'uppercase' as const } : null),

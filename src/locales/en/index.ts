@@ -426,7 +426,6 @@ const en: TranslationKeys = {
     levelOverview: 'Level Overview',
     levelsLoading: 'Loading levels...',
     goBack: 'Go back',
-    howItWorks: 'How SelfRise Works',
     backNavigation: 'Home',
     habitStats: {
       activeHabits: 'Active Habits',
@@ -3457,14 +3456,59 @@ const en: TranslationKeys = {
         title: 'Warm-ups first',
         text: 'With fewer than {{activeDays}} active days you get easy warm-ups. They don’t change your stars — but after {{inRow}} in a row, your highest area steps down by one so the next ones fit.',
       },
+      habitXp: {
+        title: 'Every check earns XP',
+        text: '{{planned}} XP for a planned day, {{extra}} XP for an extra one.',
+      },
+      long: {
+        title: 'Long streaks pay XP',
+        text: 'At {{days}} days in a row.',
+      },
+      goalXp: {
+        title: 'Progress pays',
+        text: 'Each log earns {{perLog}} XP. One goal pays XP up to {{perDay}} times a day, milestones included.',
+      },
+      goalMilestones: {
+        title: 'Milestones pay more',
+        text: 'Reaching 25, 50 and 75 % adds {{m25}}, {{m50}} and {{m75}} XP. Finishing a goal adds at least {{done}} XP.',
+      },
+      badge: {
+        title: 'One badge, every screen',
+        text: 'Your XP lands in the level badge at the top. Tap it to see your level, today’s XP and what is left to the next one.',
+      },
+      chapters: {
+        title: 'Six chapters',
+        text: 'Levels come in six chapters, each with its own colour. A new chapter is celebrated — five times in all.',
+      },
+      made: {
+        title: 'One challenge a month, made for you',
+        text: 'It comes from one area — habits, journal, goals or consistency — and is sized to how you did before.',
+      },
+      challengeXp: {
+        title: 'Milestones and months in a row',
+        text: '25, 50 and 75 % pay {{m25}}, {{m50}} and {{m75}} XP. Finished months in a row raise the reward.',
+      },
+      rarity: {
+        title: 'Four rarities',
+        text: 'Common and rare trophies arrive quietly next to the badge; epic and legendary get the big moment. They pay {{common}}, {{rare}}, {{epic}} and {{legendary}} XP.',
+      },
     },
     allRules: 'All the rules',
-    howItWorksIntro: 'Everything below is something the app does for you that you cannot see on screen. The obvious parts are not here.',
-    sections: {
-      habits: 'Habits',
-      journal: 'My Journal',
-      goals: 'Goals',
-      progress: 'XP and progress',
+    // "How SelfRise works" (E22): the page around the rules above
+    page: {
+      title: 'How SelfRise works',
+      intro: 'The rules behind your XP, streaks and stars — what happens out of sight.',
+      footer: 'Everything you can see on screen works the way it looks.',
+      and: 'and',
+      sections: {
+        habits: 'Habits',
+        journal: 'Journal',
+        goals: 'Goals',
+        levels: 'XP and levels',
+        multiplier: 'XP multiplier',
+        challenge: 'Monthly challenge',
+        trophies: 'Trophies',
+      },
     },
     // Habits screen help
     habits: {

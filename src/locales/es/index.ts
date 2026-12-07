@@ -437,7 +437,6 @@ const es: Partial<TranslationKeys> = {
     levelOverview: 'Descripción General de Niveles',
     levelsLoading: 'Cargando niveles...',
     goBack: 'Atrás',
-    howItWorks: 'Como funciona SelfRise',
     backNavigation: 'Inicio',
     habitStats: {
       activeHabits: 'Hábitos Activos',
@@ -1758,7 +1757,7 @@ const es: Partial<TranslationKeys> = {
     tutorial: 'Tutorial',
     tutorialReset: 'Reiniciar Tutorial',
     tutorialResetDescription: 'Reiniciar el tutorial desde el principio',
-    howItWorks: 'Como funciona SelfRise',
+    howItWorks: 'Cómo funciona SelfRise',
     howItWorksDescription: 'Lo que no se ve a simple vista',
     tutorialResetConfirmTitle: '¿Reiniciar Tutorial?',
     tutorialResetConfirmMessage: 'Esto reiniciará el tutorial desde el principio. Esta acción no se puede deshacer.',
@@ -3401,14 +3400,59 @@ const es: Partial<TranslationKeys> = {
         title: 'Primero, calentamiento',
         text: 'Con menos de {{activeDays}} días activos recibes retos de calentamiento fáciles. No cambian tus estrellas, pero tras {{inRow}} seguidos tu área más alta baja una para que los siguientes te encajen.',
       },
+      habitXp: {
+        title: 'Cada check da XP',
+        text: '{{planned}} XP por un día programado, {{extra}} XP por uno extra.',
+      },
+      long: {
+        title: 'Las rachas largas dan XP',
+        text: 'Al llegar a {{days}} días seguidos.',
+      },
+      goalXp: {
+        title: 'El progreso tiene premio',
+        text: 'Cada registro da {{perLog}} XP. Una meta da XP hasta {{perDay}} veces al día, hitos incluidos.',
+      },
+      goalMilestones: {
+        title: 'Los hitos dan más',
+        text: 'Llegar al 25, 50 y 75 % suma {{m25}}, {{m50}} y {{m75}} XP. Terminar una meta suma al menos {{done}} XP.',
+      },
+      badge: {
+        title: 'Una insignia, en cada pantalla',
+        text: 'Tus XP llegan a la insignia de nivel de arriba. Tócala para ver tu nivel, los XP de hoy y lo que falta para el siguiente.',
+      },
+      chapters: {
+        title: 'Seis capítulos',
+        text: 'Los niveles se agrupan en seis capítulos, cada uno con su color. Cada capítulo nuevo se celebra: cinco veces en total.',
+      },
+      made: {
+        title: 'Un reto al mes, hecho para ti',
+        text: 'Viene de un área —hábitos, diario, metas o constancia— y se ajusta a cómo te fue antes.',
+      },
+      challengeXp: {
+        title: 'Hitos y meses seguidos',
+        text: 'El 25, 50 y 75 % dan {{m25}}, {{m50}} y {{m75}} XP. Los meses completados seguidos aumentan la recompensa.',
+      },
+      rarity: {
+        title: 'Cuatro rarezas',
+        text: 'Los trofeos comunes y raros llegan en silencio junto a la insignia; los épicos y legendarios tienen su gran momento. Dan {{common}}, {{rare}}, {{epic}} y {{legendary}} XP.',
+      },
     },
     allRules: 'Todas las reglas',
-    howItWorksIntro: 'Todo lo de abajo es algo que la app hace por ti sin que se vea en pantalla. Lo evidente no esta aqui.',
-    sections: {
-      habits: 'Habitos',
-      journal: 'Mi Diario',
-      goals: 'Metas',
-      progress: 'XP y progreso',
+    // "How SelfRise works" (E22): the page around the rules above
+    page: {
+      title: 'Cómo funciona SelfRise',
+      intro: 'Las reglas detrás de tus XP, rachas y estrellas: lo que pasa sin que se vea.',
+      footer: 'Todo lo que ves en pantalla funciona tal como parece.',
+      and: 'y',
+      sections: {
+        habits: 'Hábitos',
+        journal: 'Diario',
+        goals: 'Metas',
+        levels: 'XP y niveles',
+        multiplier: 'Multiplicador de XP',
+        challenge: 'Reto mensual',
+        trophies: 'Trofeos',
+      },
     },
     habits: {
       scheduling: {
