@@ -2255,10 +2255,13 @@ export class MonthlyChallengeService {
   static async generateChallengeForCurrentMonth(userId: string = 'local_user', t: TFunction): Promise<MonthlyChallengeGenerationResult> {
     const currentMonth = formatDateToString(new Date()).substring(0, 7); // YYYY-MM
     
-    // Check if challenge already exists for this month
-    const existingChallenge = await this.getChallengeForMonth(currentMonth);
+    // One challenge per month (D-9, Petr 2026-12-07): a challenge finished early
+    // is archived as completed and drops out of the ACTIVE list, but it is still
+    // this month's challenge — never make a second one next to it.
+    const existingChallenge = await this.getChallengeForMonthIncludingCompleted(currentMonth);
     if (existingChallenge) {
       return {
+        alreadyExisted: true,
         challenge: existingChallenge,
         generationMetadata: {
           selectedTemplate: existingChallenge.id,

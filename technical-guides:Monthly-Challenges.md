@@ -1044,7 +1044,38 @@ neřadí okno**. Stupně: 1★ Novice · 2★ Explorer · 3★ Challenger · 4�
 
 ---
 
+### **1️⃣ Jedna výzva na měsíc – i po dokončení (D-9, 2026-12-07)**
+
+Petr: „dvě výzvy měsíční za jeden měsíc je blbost“. Výzva měsíce je JEDNA, ať je aktivní, nebo už dokončená.
+
+```ts
+// ✅ CORRECT – "má tenhle měsíc výzvu?" počítá i dokončenou
+MonthlyChallengeService.getChallengeForMonthIncludingCompleted(month)
+// ❌ WRONG – dokončení výzvu hned archivuje jako 'completed', aktivní seznam ji nevidí
+MonthlyChallengeService.getCurrentChallenge() / getChallengeForMonth(month)
+```
+
+**Proč:** start appky (`performStartupLifecycleCheck`), pravidelná kontrola (`checkMonthTransition`) i
+generátor (`generateChallengeForCurrentMonth`) se ptaly jen na AKTIVNÍ výzvu. Kdo výzvu dokončil do
+10. dne (doba, kdy se ještě generuje) a appku restartoval, dostal druhou výzvu téhož měsíce.
+
+- Správce životního cyklu se ptá přes `challengeOfMonth(month)`; existuje-li výzva, stav je `ACTIVE`
+  (aktivní), nebo `COMPLETED` (dokončená) – žádný přechod měsíce, žádné generování.
+- Generátor vrátí existující výzvu s `alreadyExisted: true`. `generateChallengeFromPreview` pak NIKDY
+  nevolá `initializeChallengeProgress` (ten nuluje pokrok) ani neohlásí „vygenerováno“.
+- Hlídá `src/services/__tests__/monthlyChallenge.onePerMonth.test.ts` (restart 9. den po dokončení,
+  pravidelná kontrola, generátor, pojistka proti vynulování + kontrola, že měsíc bez výzvy ji dostane).
+
+---
+
 ### **🔴 Month-End Challenge Closure (Failure Path)**
+
+> ⚠️ **Zjištěno 2026-12-07 (čeká na rozhodnutí Petra):** v běžné appce se tohle uzavření NESPUSTÍ.
+> `closePreviousChallenge()` hledá „předchozí“ výzvu přes `getCurrentChallenge()`, který vrací jen výzvu
+> AKTUÁLNÍHO měsíce – výzva z minulého měsíce se nenajde, zůstane v SQLite `active` a hvězdy, série ani
+> okno konce měsíce se nezmění (na simulátoru: listopadová výzva v prosinci pořád `active`). Test
+> `monthlyChallengeLifecycle.closure.test.ts` to nechytí, protože `getCurrentChallenge` podvrhne.
+> Popis níže je zamýšlené chování.
 
 Když měsíc skončí a výzva nebyla splněna na 100%, systém ji automaticky uzavře při dalším spuštění aplikace.
 

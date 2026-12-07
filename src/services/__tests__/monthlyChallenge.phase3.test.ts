@@ -73,6 +73,8 @@ jest.mock('../monthlyChallengeService', () => ({
       return rewards[starLevel] || 500;
     }),
     getCurrentChallenge: jest.fn(),
+    // The lifecycle's "does this month have its challenge?" (D-9: completed counts).
+    getChallengeForMonthIncludingCompleted: jest.fn().mockResolvedValue(null),
     generateChallengeForCurrentMonth: jest.fn(),
     archiveCompletedChallenge: jest.fn().mockResolvedValue(undefined),
     getTemplatesForCategory: jest.fn().mockReturnValue([{

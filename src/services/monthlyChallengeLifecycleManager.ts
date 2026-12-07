@@ -170,14 +170,16 @@ export class MonthlyChallengeLifecycleManager {
       this.log(`Current month: ${currentMonth}`);
       
       // Check if we need to handle month transition
-      const existingChallenge = await MonthlyChallengeService.getCurrentChallenge();
-      
-      if (!existingChallenge || existingChallenge.userBaselineSnapshot.month !== currentMonth) {
+      const existingChallenge = await this.challengeOfMonth(currentMonth);
+
+      if (!existingChallenge) {
         this.log('Month transition detected or no current challenge');
         await this.handleMonthTransition(currentMonth);
       } else {
-        this.log('Current challenge exists and is active');
-        await this.setState(ChallengeLifecycleState.ACTIVE);
+        this.log(`This month's challenge exists (${existingChallenge.isActive ? 'active' : 'completed'})`);
+        await this.setState(
+          existingChallenge.isActive ? ChallengeLifecycleState.ACTIVE : ChallengeLifecycleState.COMPLETED
+        );
       }
       
       // Check for preview generation needs (25th+ day)
@@ -396,7 +398,14 @@ export class MonthlyChallengeLifecycleManager {
         result = await MonthlyChallengeService.generateChallengeForCurrentMonth('local_user', t);
       }
       
-      if (result.success && result.challenge) {
+      if (result.success && result.alreadyExisted) {
+        // The month had its challenge already: starting its progress again would
+        // zero what the user has done, so leave it as it is.
+        this.log('This month already has its challenge — nothing generated');
+        await this.setState(
+          result.challenge.isActive ? ChallengeLifecycleState.ACTIVE : ChallengeLifecycleState.COMPLETED
+        );
+      } else if (result.success && result.challenge) {
         await this.setState(ChallengeLifecycleState.ACTIVE);
         await this.emit(ChallengeLifecycleEvent.CHALLENGE_GENERATED, {
           challengeId: result.challenge.id,
@@ -1063,11 +1072,19 @@ export class MonthlyChallengeLifecycleManager {
   
   private static async checkMonthTransition(): Promise<void> {
     const currentMonth = formatDateToString(new Date()).substring(0, 7);
-    const currentChallenge = await MonthlyChallengeService.getCurrentChallenge();
-    
-    if (!currentChallenge || currentChallenge.userBaselineSnapshot.month !== currentMonth) {
+    if (!(await this.challengeOfMonth(currentMonth))) {
       await this.handleMonthTransition(currentMonth);
     }
+  }
+
+  /**
+   * The month's ONE challenge, active or already completed (D-9, Petr
+   * 2026-12-07: one challenge per month). Finishing early archives the
+   * challenge as completed, so the ACTIVE lookup alone (getCurrentChallenge)
+   * came back empty after a restart and days 1–10 generated a second one.
+   */
+  private static challengeOfMonth(month: string): Promise<MonthlyChallenge | null> {
+    return MonthlyChallengeService.getChallengeForMonthIncludingCompleted(month);
   }
   
   private static async performArchivalCheck(): Promise<void> {

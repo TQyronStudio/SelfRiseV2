@@ -665,6 +665,8 @@ export interface MonthlyChallengeGenerationResult {
     warnings: string[];
   };
   success: boolean;
+  /** The month already had its challenge (active or completed) — nothing was made. */
+  alreadyExisted?: true;
   error?: string;
 }
 
