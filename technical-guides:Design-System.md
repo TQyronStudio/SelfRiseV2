@@ -143,7 +143,7 @@ které v laboratoři nikdo neviděl (P80). Text ≥ 4,5 : 1, velký text a znač
 | `rarity`, `tier` | barvy vzácnosti trofejí a šesti stupňů úrovní |
 | `sky`, `sun`, `skyGold`, `getDaypart()` | nebe a slunce hrdiny podle denní doby |
 | `signatureTones` | dvě barvy každé podpisové ikony |
-| `night`, `SPLASH_*` | noční scéna úvodu a spuštění (vždy tmavá) |
+| `night`, `SPLASH_*`, `curtain` | noční scéna úvodu a spuštění (vždy tmavá); barvy opony při spuštění (ocas noci, světlo obzoru, záře za S) |
 | `shadows` | stíny plovoucích vrstev (oznámení, panel, okno trofeje…) |
 | `withAlpha()`, `onHabitColor()` | průhledná verze barvy (jen `#RGB` / `#RRGGBB`, jinak výjimka); čitelný symbol na barvě návyku |
 
@@ -157,6 +157,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `Surface` | karta (povrch, okraj, stín, volitelný přechod) |
 | `PressableScale` | každé ťuknutí: stisk na nativním ovladači + okamžik `feel` (`'tap'` výchozí = jemné ťuknutí z laboratoře, `'press'` pevnější, `null` když si ho volá sám) |
 | `Rise` | nájezd ve svém okně společné časové osy (`IntroProvider`, `useIntroWindow`) |
+| `LaunchProvider`, `LaunchCurtainLayer`, `useLaunch` (`launchCurtain.tsx`) | opona při spuštění (E23): hodiny spuštění v kořeni appky, Domov je čte přes `IntroProvider clock`; okna fronty čekají, dokud je opona nahoře. Import přímo ze souboru (ne z `index`). Pravidla startu: `technical-guides:Startup-Orchestrator.md`, „Výjimka: opona“ |
 | `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree) |
 | `ProgressBar` | pruh, výplň se posouvá (`translateX`), konce se nemačkají |
 | `DayArc`, `MiniArc` | oblouk dne se sluncem; smyčky jen když `ambient` = 1 |
@@ -203,6 +204,8 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 10. **Ručně psaná `lineHeight` mimo `typeStyle()`** → na iOS může odstavec dole v dlouhé stránce ztratit
     poslední řádek (natlačený a uříznutý vpravo, pod ním prázdno) – P81, `src/design/textGrid.ts`.
 11. **Systémový `Alert`** → nejde nastylovat a ukazuje, co dostane (často syrovou chybu); hlídá ho test.
+12. **Vrstva nad oponou** → `zIndex` / `elevation` vyšší než `LAUNCH_CURTAIN_Z` (`src/contexts/windowLayer.ts`)
+    by se kreslila přes noc, která se zvedá ze splashe; hlídá test `launchCurtainLayer.test.ts`.
 
 ## Testování
 
@@ -214,6 +217,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `src/design/__tests__/ratchet.test.ts` | převedené soubory jen z tokenů, bez `measureLabPerf` a bez RN `Modal` |
 | `src/design/__tests__/tokens.test.ts` | `withAlpha`, `onHabitColor`, `getDaypart` |
 | `src/design/__tests__/textGrid.test.ts` | výška řádku každé varianty má na 1×/2×/3× rezervu na zaokrouhlení Yogy (P81) |
+| `src/contexts/__tests__/launchCurtainLayer.test.ts` | opona je nad každou vrstvou appky (i nad okny) |
 | `src/design/__tests__/noSystemAlerts.test.ts` | v `src/` ani `app/` není systémový `Alert` (chyba = `ProblemNote`, otázka = `ConfirmSheet`) |
 | `src/constants/__tests__/feel.test.ts` | zvuk jen u vzácných oken, krátké vzory, vypínače |
 | `src/services/__tests__/feelService.test.ts` | přehrávač: vzor v čase, jeden přehrávač na zvuk, vypínače, chyba zvuku |

@@ -7,8 +7,10 @@
  * apart, and a tap skips everything at once by finishing `t`.
  *
  * Two variants:
- * - `launch`: the app opening behind the launch curtain (R-9). The curtain itself
- *   (the night lifting off the splash) comes with stage E23 — only the clock is here.
+ * - `launch`: the app opening behind the launch curtain (R-9, E23). The curtain
+ *   (src/components/ui/launchCurtain.tsx) and Home share ONE clock: the root's,
+ *   passed in as `clock` — so the night and the day can never drift apart, and a
+ *   tap on the curtain skips both at once.
  * - `settle`: every other entrance — content settles in under a second.
  *
  * Reduce motion: `withTiming` follows the system setting (ReduceMotion.System), so
@@ -84,7 +86,7 @@ export const INTRO_TIMELINES: Record<IntroKind, IntroTimeline> = {
   },
 };
 
-const SKIP_DURATION = 220;
+export const SKIP_DURATION = 220;
 
 interface IntroContextValue {
   t: SharedValue<number>;
@@ -96,22 +98,35 @@ interface IntroContextValue {
 
 const IntroContext = createContext<IntroContextValue | null>(null);
 
+/** A clock run by someone else (the launch curtain's, at the root). */
+export interface IntroClock {
+  t: SharedValue<number>;
+  done: boolean;
+  skip: () => void;
+}
+
 export function IntroProvider({
   kind,
   playKey,
+  clock,
   children,
 }: {
   kind: IntroKind;
   playKey: number;
+  /** Read this clock instead of running an own one (it is started elsewhere). */
+  clock?: IntroClock | undefined;
   children: ReactNode;
 }) {
   const timeline = INTRO_TIMELINES[kind];
-  const t = useSharedValue(0);
-  const [done, setDone] = useState(false);
+  const ownT = useSharedValue(0);
+  const t = clock?.t ?? ownT;
+  const [ownDone, setDone] = useState(false);
+  const external = clock != null;
 
   // Layout effect: the clock restarts before the new page paints, so it never
   // flashes in its finished state for a frame.
   useLayoutEffect(() => {
+    if (external) return;
     setDone(false);
     t.value = 0;
     t.value = withTiming(
@@ -121,9 +136,9 @@ export function IntroProvider({
         if (finished) scheduleOnRN(setDone, true);
       }
     );
-  }, [kind, playKey, t, timeline.total]);
+  }, [external, kind, playKey, t, timeline.total]);
 
-  const skip = useCallback(() => {
+  const ownSkip = useCallback(() => {
     t.value = withTiming(
       1,
       { duration: SKIP_DURATION, easing: Easing.out(Easing.quad) },
@@ -133,6 +148,8 @@ export function IntroProvider({
     );
   }, [t]);
 
+  const done = clock ? clock.done : ownDone;
+  const skip = clock ? clock.skip : ownSkip;
   const value = useMemo(
     () => ({ t, timeline, done, skip }),
     [t, timeline, done, skip]

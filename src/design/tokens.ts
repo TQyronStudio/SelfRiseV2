@@ -573,6 +573,26 @@ export const night = {
   slot: { sun: '#E8A020', heart: '#E0558E', check: '#1E9E5A' },
 } as const;
 
+/**
+ * The launch curtain (E23, from the lab's LaunchCurtain): the night's soft edge,
+ * the first light on its horizon (night.streak, gold → blue) and the glow behind
+ * the S (night.glow). All of it fades in after the first frame, which is the
+ * native splash exactly.
+ */
+export const curtain = {
+  /** The night's tail fades from the splash colour to nothing. */
+  tail: [SPLASH_BACKGROUND, withAlpha(SPLASH_BACKGROUND, 0)] as const,
+  horizon: [
+    withAlpha(night.streak[0], 0),
+    withAlpha(night.streak[0], 0.95),
+    withAlpha(night.streak[1], 0.95),
+    withAlpha(night.streak[1], 0),
+  ] as const,
+  horizonShadow: `0px 0px 18px ${withAlpha(night.streak[0], 0.75)}`,
+  glow: withAlpha(night.glow, 0.1),
+  glowShadow: `0px 0px 80px ${withAlpha(night.glow, 0.55)}`,
+} as const;
+
 // ---------------------------------------------------------------------------
 // Type
 // ---------------------------------------------------------------------------

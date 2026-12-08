@@ -118,7 +118,7 @@ obrazovku v každém snímku rolování. Lišta proto jen posouvá `translateY`.
 | Část | Soubor | Poznámka |
 |---|---|---|
 | Obrazovka (data, okna, pořadí sekcí) | `app/(tabs)/index.tsx` | horní řádek: Síň trofejí, přizpůsobení (`openHomeCustomization`) |
-| Stránka: pozdrav, hrdina, kompaktní lišta, sekce | `src/components/home/HomePage.tsx` | vlastní `IntroProvider kind="settle"` |
+| Stránka: pozdrav, hrdina, kompaktní lišta, sekce | `src/components/home/HomePage.tsx` | `IntroProvider kind="settle"`; pod oponou (první studený start dne, E23) `kind="launch"` na **hodinách opony** (`useLaunch().clock`) + jemné ťuknutí za každý hotový návyk, který stoupající slunce mine. Rozhodne se jednou, při připojení stránky |
 | Pravidla hrdiny | `src/screens/home/homeHeroLogic.ts` | `greetingKey`, `encouragementOf`, `arcOrder`, `finishedTheDay` (test) |
 | Dnešní návyky | `src/components/home/TodayHabits.tsx` | řádek se překreslí jen při změně svého návyku |
 | Rychlé akce | `src/components/home/QuickActions.tsx` | |

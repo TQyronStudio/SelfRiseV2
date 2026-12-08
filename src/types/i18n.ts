@@ -373,6 +373,7 @@ export interface TranslationKeys {
   ui: {
     dismiss: string;
     retrying: string;
+    skipIntro: string;
     continue: string;
     next: string;
     edit: string;

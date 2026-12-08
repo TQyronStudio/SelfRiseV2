@@ -572,6 +572,7 @@ const es: Partial<TranslationKeys> = {
   ui: {
     dismiss: 'Cerrar',
     retrying: 'Reintentando…',
+    skipIntro: 'Saltar la introducción',
     continue: 'Continuar',
     next: 'Siguiente',
     edit: 'Editar',

@@ -20,6 +20,7 @@
 
 import React, { createContext, useContext, useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import { insertModal } from './modalQueueOrdering';
+import { useLaunch } from '../components/ui/launchCurtain';
 import { DeviceEventEmitter, View, StyleSheet, Platform } from 'react-native';
 import { WINDOW_LAYER_Z } from './windowLayer';
 import { TrophyWindow } from '../components/achievements/TrophyWindow';
@@ -194,7 +195,10 @@ interface ModalRendererProps {
 /** The window layer (layer 4): renders the queue head. Mount it once, in the root layout. */
 export function ModalQueueOutlet() {
   const { currentModal, closeCurrentModal } = useModalQueue();
-  if (!currentModal) return null;
+  // E23: a window queued at launch waits for the curtain to finish — it opens
+  // (and plays its entrance) in front of the user, not unseen under the night.
+  const { curtainUp } = useLaunch();
+  if (!currentModal || curtainUp) return null;
   // Above the onboarding takeover (zIndex / elevation 9999 — onboarding's sky and
   // its ask card): React Native stacks by zIndex (iOS) / elevation (Android), not
   // by sibling order. Onboarding opens no trophy window (they wait for its

@@ -5,6 +5,7 @@
 - **Kontrakt `StartupStep`** (`prepare()` vs. `present()`) — jak přidat nové startovní okno
 - **Bariéra `awaitStartupComplete()`** — proč naše UI čeká na systémová okna
 - **App-ready gate** — proč se prompt nesmí spustit moc brzy
+- **Výjimka: opona** (E23) — první studený start dne; start čeká, až doběhne
 - **Inicializace databáze** — retry, idempotence migrací, force-quit bezpečnost
 - **Nebezpečné zóny** — přesně ty způsoby, jak si tenhle systém znovu rozbít
 
@@ -178,7 +179,55 @@ await autoStartTutorial();      // uvítání i kroky úvodu až tady
 
 **Pravidlo**: jakékoliv nové UI, které se zobrazuje při startu, **musí** být za
 touto bariérou. UI reagující na akci uživatele (achievement/level-up modaly přes
-ModalQueue) za ni nepatří — ty vznikají až po startu.
+ModalQueue) za ni nepatří — ty vznikají až po startu. **Jediná výjimka je opona**
+(další oddíl) — a ta jde naopak PŘED celou sekvenci.
+
+---
+
+## Výjimka: opona při spuštění (E23, R-9)
+
+Při **prvním studeném startu dne** se nativní splash (stejná barva, stejné krystalové S,
+stejná velikost) promění v oponu, která se zvedne, a pod ní se poskládá Domov.
+Kód: `src/services/startup/launchCurtain.ts` (rozhodnutí + brána),
+`src/components/ui/launchCurtain.tsx` (hodiny a kresba), zapojení v `app/_layout.tsx`.
+
+```typescript
+// src/services/startup/index.ts
+createStartupOrchestrator([attStep, adConsentStep], {
+  waitForAppReady: curtainThenAppReady(awaitLaunchCurtain, defaultWaitForAppReady),
+});
+```
+
+**Proč výjimka, a proč PŘED sekvencí**: opona je první, co uživatel vidí, a trvá 2,2 s
+(ťuknutím hned). Kdyby šla za bariéru, čekala by na ATT/UMP — splash by visel, dokud
+uživatel neodpoví. Kdyby běžela souběžně, systémové okno by se otevřelo přes zvedající
+se noc (dvě věci přes sebe — přesně to, proti čemu tenhle systém vznikl). Proto:
+**opona → app-ready (aktivní stav + snímek) → ATT → UMP → bariéra → úvod**. Úvod čeká
+za bariérou jako dřív, takže se s oponou nepotká nikdy.
+
+**Kdy hraje** (`decideLaunchCurtain`, test):
+- jen první studený start místního dne — **každý** studený start den označí
+  (`launch_curtain_last_day`), takže v den instalace (první otevření = úvod) opona nehraje;
+- jen když je úvod za uživatelem (`onboarding_tutorial_completed` nebo `…_skipped` = `'true'`);
+- návrat z pozadí nic — rozhoduje se jednou, při připojení `RootLayout`;
+- chyba úložiště = bez opony (nikdy chyba).
+
+**Jak běží**:
+- `SplashScreen.preventAutoHideAsync()` na úrovni modulu `app/_layout.tsx` — splash schovává
+  appka sama, ne expo-router.
+- Rozhodnutí je jedno čtení z úložiště souběžně s písmy a databází (čekání neprodlužuje).
+  Do rozhodnutí se kreslí `null` a splash drží.
+- **S oponou**: opona se kreslí hned (statická; první snímek = splash), splash se schová pod
+  ní (`onLayout` + snímek). Hodiny se spustí, až je opona na obrazovce **a** appka pod ní
+  připojená (písma + databáze) — opona čeká S daty, ne po nich. Ťuknutí před startem hodin
+  se zapamatuje (pak doběhne za 220 ms).
+- **Bez opony**: splash se schová na prvním snímku appky (jako dřív) a brána se otevře hned.
+- **Chyba databáze**: brána se otevře, splash zmizí, opona se zruší (ani po úspěšném
+  „Zkusit znovu“ se už nepřehraje).
+- Snížený pohyb: hodiny skočí na konec — appka je prostě tam.
+- Brána má **pojistku 8 s** (`LAUNCH_GATE_SAFETY_MS`) — fail-open jako všechno tady.
+- Okna fronty (`ModalQueueOutlet`) se nekreslí, dokud je opona nahoře; stavový řádek je
+  světlý. Opona je nad každou vrstvou (`LAUNCH_CURTAIN_Z`, test).
 
 ---
 
@@ -193,8 +242,9 @@ ModalQueue) za ni nepatří — ty vznikají až po startu.
 **Proč**: iOS **tiše zahodí** ATT prompt, když se zavolá moc brzy (během launche
 nebo mimo aktivní stav). Uživatel pak nikdy nedostane možnost odpovědět.
 
-Fonty a databázi řeší `app/_layout.tsx` — dokud nejsou hotové, rendruje `null`
-a sekvence se vůbec nespustí.
+Fonty a databázi řeší `app/_layout.tsx` — dokud nejsou hotové, appka se nepřipojí
+(drží nativní splash, nebo statickou oponu) a sekvence se vůbec nespustí. Před
+app-ready gate se ještě čeká na oponu (předchozí oddíl).
 
 ---
 
@@ -274,6 +324,10 @@ je zabalený v transakci (rollback → další start začne čistě).
 6. **Vlastní instance orchestrátoru** — musí se používat singleton z
    `src/services/startup/index.ts`, jinak si spouštěč a čekatel nerozumí.
 7. **Přiřazení `db` před dokončením migrací** — viz výše (podkopává retry).
+8. **Opona mimo bránu** — vyjmout `awaitLaunchCurtain` z `waitForAppReady` = ATT/UMP přes
+   zvedající se noc. A obráceně: opona za bariérou = splash visí, dokud uživatel neodpoví.
+9. **Druhé schování splashe / zapomenuté schování** — každá cesta (opona, bez opony,
+   chyba databáze) splash schová právě jednou; nová startovní cesta musí taky.
 
 ---
 
@@ -287,6 +341,12 @@ je zabalený v transakci (rollback → další start začne čistě).
 ✅ reklamy + Crashlytics běží i když je consent formulář přeskočen
 ✅ rozšiřitelnost — 3. mock-krok nic nerozbije
 ✅ awaitStartupComplete resolvne i pozdnímu čekateli
+
+// src/services/startup/__tests__/launchCurtain.test.ts (10 testů)
+✅ opona jen 1× denně a nikdy před dokončeným úvodem; chyba úložiště = bez opony
+✅ brána s pamětí + pojistka (fail-open)
+✅ žádný krok se ani nezeptá, dokud opona neskončí; čekání na snímek až po ní
+✅ sdílený orchestrátor má oponu ve své app-ready bráně (zapojení v index.ts)
 
 // src/services/database/__tests__/init.test.ts (6 testů)
 ✅ inicializace, všechny tabulky, WAL, foreign keys, stejná instance, zápis+čtení
@@ -310,6 +370,7 @@ nemá žádné nativní importy — pipeline i app-ready gate se injektují.
 - Úvod (uvítání s jazykem/vzhledem, autostart + resume) za bariérou
 - ModalQueue invariant: **jedno okno na obrazovce v jeden okamžik**
 - Fail-open princip: jeden rozbitý krok nikdy nesmí zablokovat spuštění appky
+- Opona: nikdy přes ATT/UMP/úvod, nikdy dvakrát za den, nikdy při prvním spuštění
 
 ---
 
@@ -322,6 +383,11 @@ nemá žádné nativní importy — pipeline i app-ready gate se injektují.
 3. **Letadlový režim** → UMP `prepare()` vyprší → fail-open, appka plně funkční
    offline (local-first).
 4. **Smazání + reinstalace** → čistý stav, žádný crash, tutoriál se spustí znovu.
+   Opona se ten den neukáže.
+5. **Opona** (druhý den po úvodu, studený start) → splash plynule přejde v oponu (žádné
+   bliknutí, S se nepohne), noc se zvedne, Domov se poskládá. Ťuknutí přeskočí. Druhý
+   studený start téhož dne = bez opony. Návrat z pozadí = bez opony. Snížený pohyb = hned
+   Domov. **Android 12+**: systémový splash kreslí ikonu po svém — ověřit, že S nepovyskočí.
 
 ---
 

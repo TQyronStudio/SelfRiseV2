@@ -2,10 +2,12 @@ import 'react-native-get-random-values';
 
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { LevelBadgeLayer, XpDisplayProvider } from '@/src/components/xp/XpDisplay';
 import { ModalQueueOutlet } from '@/src/contexts/ModalQueueContext';
 import { ChallengeMomentsLayer } from '@/src/components/challenges/ChallengeMomentsLayer';
 import { ProblemNoteLayer, ProblemNoteProvider } from '@/src/components/ui/ProblemNote';
+import { LaunchCurtainLayer, LaunchProvider, useLaunch } from '@/src/components/ui/launchCurtain';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -31,6 +33,8 @@ import { useDayReturnTracking } from '../src/hooks/useDayReturnTracking';
 // Startup Orchestrator — runs the first-launch native modals (ATT → UMP) strictly
 // one-at-a-time so they never collide with each other or the onboarding/tutorial UI.
 import { runStartupSequence } from '../src/services/startup';
+// The launch curtain (E23): decided once per cold start; the sequence waits for it.
+import { readLaunchDecision, settleLaunchCurtain } from '../src/services/startup/launchCurtain';
 // Post-startup unconditional work (order satisfied once the sequence is done):
 import {
   initAnalyticsAfterConsent,
@@ -58,6 +62,12 @@ LogBox.ignoreLogs([
   // (NOTIFICATION_REBUILD_GUIDE.md) — remove after the rebuild ships.
   'Cannot find native module \'ExpoPushTokenManager\'',
 ]);
+
+// The native splash stays until WE hide it (E23): under the launch curtain's first
+// frame (identical to it), or on the app's first frame when there is no curtain —
+// never onto an empty screen while fonts and the database load. Module scope, so
+// it runs before expo-router's own hide on navigation ready.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function LayoutContent() {
   // Initialize notification lifecycle management (unconditional hook)
@@ -91,6 +101,8 @@ function LayoutContent() {
   }, []);
 
   const { isDark } = useTheme();
+  // Light icons while the dark curtain is up (it is drawn over this layout).
+  const { curtainUp } = useLaunch();
 
   return (
     <TutorialProvider>
@@ -112,7 +124,7 @@ function LayoutContent() {
         </Stack>
         {/* Follows the mode (E3): the tabs lost their blue header. Card screens
             that still have one set their own light status bar. */}
-        <StatusBar style={isDark ? 'light' : 'dark'} translucent={true} />
+        <StatusBar style={curtainUp || isDark ? 'light' : 'dark'} translucent={true} />
         {/* Last sibling so it paints over the navigator; a full-screen view, not
             a <Modal>, so it can never collide with a native or RN modal. */}
         {/* Layer 2: the level badge (tabs only; hidden during onboarding). */}
@@ -145,6 +157,9 @@ export default function RootLayout() {
   const fontsReady = fontsLoaded || fontError != null;
   const [dbInitialized, setDbInitialized] = useState(false);
   const [dbInitFailed, setDbInitFailed] = useState(false);
+  // The launch curtain: null while the one storage read decides (in parallel with
+  // fonts and the database — it never adds to the wait).
+  const [curtain, setCurtain] = useState<boolean | null>(null);
 
   // CRITICAL: Database must initialize BEFORE RootProvider (which contains
   // GratitudeProvider and other storage consumers). Retries with backoff;
@@ -183,6 +198,26 @@ export default function RootLayout() {
   }, [fontError]);
 
   useEffect(() => {
+    let alive = true;
+    readLaunchDecision().then(decision => {
+      if (alive) setCurtain(prev => prev ?? decision);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const dbErrorShown = dbInitFailed && !dbInitialized;
+  // The database error screen replaces everything: no curtain over it, no curtain
+  // after a successful retry either; the splash goes, the start may go on.
+  useEffect(() => {
+    if (!dbErrorShown) return;
+    setCurtain(false);
+    settleLaunchCurtain();
+    SplashScreen.hideAsync().catch(() => {});
+  }, [dbErrorShown]);
+
+  useEffect(() => {
     initDatabase();
     // Haptics are non-critical — never block startup or trigger the error UI.
     initHaptics().catch(error => {
@@ -194,20 +229,26 @@ export default function RootLayout() {
     });
   }, [initDatabase]);
 
-  if (dbInitFailed && !dbInitialized) {
+  if (dbErrorShown) {
     return <DatabaseErrorScreen onRetry={initDatabase} fontsReady={fontsLoaded} />;
   }
 
-  if (!fontsReady || !dbInitialized) {
-    // Wait for fonts AND database before showing app
-    return null;
-  }
+  const appReady = fontsReady && dbInitialized;
+  // Until the decision and (without a curtain) fonts AND database are ready, the
+  // native splash stays up — nothing is drawn.
+  if (curtain === null || (!curtain && !appReady)) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <RootProvider>
-        <LayoutContent />
-      </RootProvider>
-    </GestureHandlerRootView>
+    <LaunchProvider curtain={curtain} appReady={appReady}>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        {appReady && (
+          <RootProvider>
+            <LayoutContent />
+          </RootProvider>
+        )}
+        {/* E23: the night lifting off the splash — last, above every layer. */}
+        <LaunchCurtainLayer />
+      </GestureHandlerRootView>
+    </LaunchProvider>
   );
 }

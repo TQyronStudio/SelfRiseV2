@@ -23,8 +23,10 @@
  *   when the sentence does (P79);
  * - finishing the day plays the arc's flare and one success haptic — only on
  *   Home, never while another tab is in front.
- * Not here yet: the launch curtain's ticks (the launch intro comes in its own
- * stage); until then Home enters with the calm "settle" timeline.
+ * - the first cold start of a day (E23): Home mounts under the launch curtain
+ *   and runs on the curtain's own clock (`launch` timeline) — the day assembles
+ *   as the night lifts, and the rising sun gives one soft tick for every habit
+ *   already done. Any other entrance: the calm `settle` timeline.
  */
 import React, {
   ReactNode,
@@ -45,12 +47,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import Animated, {
   Easing,
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
   withDelay,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
@@ -101,6 +105,7 @@ import {
   usePageScrollFrame,
   useScrollRest,
 } from '@/src/components/ui';
+import { useLaunch } from '@/src/components/ui/launchCurtain';
 import { ForYouCard } from './ForYouCard';
 import { HabitStatsCard } from './HabitStatsCard';
 import { HomeCustomizeSheet } from './HomeCustomizeSheet';
@@ -149,8 +154,13 @@ interface HomePageProps {
 
 export function HomePage(props: HomePageProps) {
   // Tabs stay mounted (R-32): the entrance plays once, when Home first mounts.
+  // Under a curtain still to play, on its clock; decided once, at mount (a Home
+  // first opened later — after a deep link — must not read a finished clock).
+  const launch = useLaunch();
+  const [underCurtain] = useState(() => launch.curtainUp);
+  const clock = underCurtain ? launch.clock ?? undefined : undefined;
   return (
-    <IntroProvider kind="settle" playKey={0}>
+    <IntroProvider kind={clock ? 'launch' : 'settle'} playKey={0} clock={clock}>
       <HomeContent {...props} />
     </IntroProvider>
   );
@@ -169,7 +179,7 @@ function HomeContent({
 }: HomePageProps) {
   const { c, mode } = useDesign();
   const { t } = useI18n();
-  const { timeline } = useIntro();
+  const { timeline, t: introT } = useIntro();
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const focused = useIsFocused();
@@ -251,6 +261,18 @@ function HomeContent({
   }, [share, dayProgress]);
   const sunValue = useDerivedValue(() => sunIntro.value * dayProgress.value);
   const countSource = useDerivedValue(() => sunValue.value * total);
+  // Launch only (E23, from the lab): one soft tick for every finished habit the
+  // rising sun passes — while the clock runs, never on a later entrance.
+  const isLaunch = timeline.curtain;
+  const sunTick = useCallback(() => feel('tap'), []);
+  useAnimatedReaction(
+    () => Math.floor(sunValue.value * total + 0.0001),
+    (current, previous) => {
+      if (isLaunch && previous !== null && current > previous && introT.value < 1) {
+        scheduleOnRN(sunTick);
+      }
+    }
+  );
   const goldStyle = useAnimatedStyle(() => ({
     opacity: Math.pow(dayProgress.value, 1.6),
   }));

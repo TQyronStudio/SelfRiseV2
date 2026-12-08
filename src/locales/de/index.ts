@@ -572,6 +572,7 @@ const de: Partial<TranslationKeys> = {
   ui: {
     dismiss: 'Schließen',
     retrying: 'Neuer Versuch…',
+    skipIntro: 'Intro überspringen',
     continue: 'Weiter',
     next: 'Weiter',
     edit: 'Bearbeiten',

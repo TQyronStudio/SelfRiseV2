@@ -208,6 +208,9 @@ export function LaunchCurtain() {
     opacity: bloom.value * (1 - iconOut.value),
     transform: [{ scale: 0.7 + 0.45 * bloom.value }],
   }));
+  // The horizon comes up with the bloom: its glow must not be in the first frame,
+  // which is pixel-identical to the native splash (E23).
+  const horizonStyle = useAnimatedStyle(() => ({ opacity: bloom.value }));
   const iconStyle = useAnimatedStyle(() => ({
     opacity: 1 - iconOut.value,
     transform: [
@@ -240,19 +243,23 @@ export function LaunchCurtain() {
           style={styles.nightTail}
           pointerEvents="none"
         />
-        {/* First light on the horizon — gold into our blue. */}
-        <LinearGradient
-          colors={[
-            'rgba(244, 182, 63, 0)',
-            'rgba(244, 182, 63, 0.95)',
-            'rgba(125, 180, 255, 0.95)',
-            'rgba(125, 180, 255, 0)',
-          ]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={styles.horizon}
+        {/* First light on the horizon — gold into our blue. Not in the first frame. */}
+        <Animated.View
+          style={[styles.horizon, horizonStyle]}
           pointerEvents="none"
-        />
+        >
+          <LinearGradient
+            colors={[
+              'rgba(244, 182, 63, 0)',
+              'rgba(244, 182, 63, 0.95)',
+              'rgba(125, 180, 255, 0.95)',
+              'rgba(125, 180, 255, 0)',
+            ]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={[StyleSheet.absoluteFill, styles.horizonGlow]}
+          />
+        </Animated.View>
         <View style={styles.center} pointerEvents="none">
           <Animated.View style={[styles.glow, glowStyle]} />
           <Animated.View style={iconStyle}>
@@ -286,6 +293,8 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: -1,
     height: 2,
+  },
+  horizonGlow: {
     boxShadow: '0px 0px 18px rgba(244, 182, 63, 0.75)',
   },
   center: {

@@ -561,6 +561,8 @@ const en: TranslationKeys = {
   ui: {
     dismiss: 'Dismiss',
     retrying: 'Trying again…',
+    /** The launch curtain (E23): one tap opens the app straight away. */
+    skipIntro: 'Skip the intro',
     continue: 'Continue',
     next: 'Next',
     edit: 'Edit',

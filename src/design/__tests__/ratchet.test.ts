@@ -139,6 +139,9 @@ const CONVERTED: readonly string[] = [
   'app/+not-found.tsx',
   'src/screens/system/NotFoundScreen.tsx',
   'src/screens/system/DatabaseErrorScreen.tsx',
+  // E23 – the launch curtain
+  'src/components/ui/launchCurtain.tsx',
+  'src/contexts/windowLayer.ts',
   'src/screens/system/useSingleTry.ts',
 ];
 
