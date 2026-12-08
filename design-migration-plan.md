@@ -1497,8 +1497,17 @@ předvybraný „Automaticky“; trychtýř: nová událost přeskočení kroku 
   přes „i“; `HelpTooltip` zbyl jen v kódu, který nic nevolá, a v trase `habit-stats` (O-11) → **E26**
   smaže komponentu, ty soubory a texty `help.habits/journal/goals/home/challenges.starDifficulty` naráz
   (`help.challenges.templates.*` jsou názvy výzev a zůstávají). Průvodci `Help-Tooltips.md`, `PREVOD.md`.
-- [ ] **E22c – chyby a systémové obrazovky:** `ProblemNote` místo `ErrorModal`, stráž bez `Alert.alert`,
-  „nenalezeno“, chyba databáze, stavové řádky.
+- [x] **E22c – chyby a systémové obrazovky (2026-12-08):** poslední živé `ErrorModal` (stránka Návyků:
+  smazání, pozastavení, pořadí, odškrtnutí) → `ProblemNote` s klidnými větami `habits.errors.*` v EN/DE/ES,
+  nikdy `error.message`; odškrtnutí bez „Zkusit znovu“ (opakované přepnutí by napůl uložené vrátilo).
+  Ostatní místa ze seznamu bodu 3 už převedly E12–E15, nebo leží v kódu, který nic nevolá (`HabitForm`
+  → E26). Stráž `noSystemAlerts.test.ts` (import i volání `Alert`, negativní zkouška). „Nenalezeno“ =
+  `NotFoundScreen` (kompas, „Zpět na dnešek“ = `router.replace`), texty `errors.notFound.{title,text,button}`.
+  Chyba databáze = `DatabaseErrorScreen` mimo `_layout.tsx`: vzhled appky bez kontextu (barvy ze systému
+  a tokenů), „Zkouším znovu…“ a obrazovka během pokusu zůstává (dřív prázdná stránka) – `useSingleTry`
+  + test (2 negativní zkoušky). Stavové řádky: nic k opravě (úvod na nebi záměrně světlý, `habit-stats`
+  zaniká v E26). Ráčna o nové soubory. Ověřeno na simulátoru (obě obrazovky, „Zpět na dnešek“ → Home).
+  Průvodci `Home.md`, `Habits.md`, `Startup-Orchestrator.md`, `Design-System.md`, `PREVOD.md`.
 - [ ] **E22d – ověření a úklid** (simulátor, oba vzhledy, DE; nezávislá revize).
 
 ---
@@ -1827,7 +1836,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
 | E20 – Nastavení | ✅ kód 2026-12-06. **E20a** pravidlo `reminderChange.ts` (uložit + naplánovat, při chybě vše zpět) s testem; 8 `Alert.alert` → `ProblemNote` / klidný `ConfirmSheet` „Otevřít nastavení“; po udělení oprávnění se připomínka rovnou zapne. **E20b** `SettingsPage` podle laboratoře (náhledy vzhledu, jazyk jedním řádkem, nový řádek Zvuky, verze dole), listy přes `SheetHost`, vývojářské řádky v `DevSettings`. **E20c** simulátor iOS (oba vzhledy, EN/DE, odepřené → povolené oprávnění, čas uložen i naplánován); revize našla znovunačtení sekce při přepnutí jazyka a souběh dvou změn → opraveno (jedna změna najednou, Android dialog imperativně, list času bez tažení); 24 nepoužitých textů pryč; průvodci `Notifications.md`, `Design-System.md`, `Tutorial.md`, `Gamification-Events.md`, `PREVOD.md`. **Čeká na Petrův telefon** (Android výběr času, zvuky vyp/zap, odepřené oprávnění). | | |
 | E21 – úvod | ✅ kód 2026-12-07. **E21a** pravidla a data (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů). **E21b** nové uvítání, návyk, cíl, vděčnost, výzva nad Návyky, závěr a připomínky na konci; staré obrazovky a brána předvoleb pryč. **E21c** simulátor iOS (EN/DE, světlý/tmavý, s návykem i bez, obnovení po zabití, restart s 6 návyky); opraveno: stavový řádek na nebi, návyk pod kartou výzvy (`askArea`), karta nad panely (revize); průvodci přepsáni. **E21d** ✅ D-9 opraveno (jedna výzva na měsíc) + D-13 (uzavření nesplněného měsíce, zahřívací výzva v SQLite). **Čeká na Petrův telefon** (Android, malý iPhone, systémový dotaz na oznámení na čisté instalaci). | | |
-| E22 – zbylé obrazovky | ◐ **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). **E22b** ✅ 2026-12-08 okno „i“ s obrázkem a „Všechna pravidla“ na oddíl; staré bubliny jen v mrtvém kódu → E26. Dál E22c chyby, E22d ověření. | | |
+| E22 – zbylé obrazovky | ◐ **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). **E22b** ✅ 2026-12-08 okno „i“ s obrázkem a „Všechna pravidla“ na oddíl; staré bubliny jen v mrtvém kódu → E26. **E22c** ✅ 2026-12-08 chyby Návyků v klidném pruhu, stráž bez systémového `Alert`, nové „nenalezeno“ a obrazovka chyby databáze. Dál E22d ověření. | | |
 | E23 – opona | ☐ | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ☐ | | |
 | E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ☐ | | |

@@ -556,9 +556,9 @@ const de: Partial<TranslationKeys> = {
   // Global errors
   errors: {
     notFound: {
-      title: 'Hoppla!',
-      message: 'Seite existiert nicht.',
-      goHome: 'Home',
+      title: 'Diese Seite gibt es nicht',
+      text: 'Der Link ist vielleicht veraltet. Alles andere ist da, wo du es gelassen hast.',
+      button: 'Zurück zu heute',
     },
     database: {
       title: 'Etwas ist schiefgelaufen',
@@ -713,11 +713,10 @@ const de: Partial<TranslationKeys> = {
     days: 'Tage',
     // Error messages
     errors: {
-      failedToSave: 'Gewohnheit konnte nicht gespeichert werden',
-      failedToDelete: 'Gewohnheit konnte nicht gelöscht werden',
-      failedToUpdate: 'Gewohnheit konnte nicht aktualisiert werden',
-      failedToReorder: 'Gewohnheiten konnten nicht neu angeordnet werden',
-      failedToToggle: 'Abschluss konnte nicht umgeschaltet werden',
+      deleteFailed: 'Die Routine wurde nicht gelöscht. Sie ist noch in deiner Liste.',
+      updateFailed: 'Die Änderung wurde nicht gespeichert. Die Routine bleibt, wie sie war.',
+      reorderFailed: 'Die neue Reihenfolge wurde nicht gespeichert.',
+      checkFailed: 'Der Haken wurde nicht gespeichert. Der Tag bleibt, wie er war.',
     },
   } as any,
 

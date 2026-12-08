@@ -202,6 +202,13 @@ Proto vždy přes `getHabitIonicon()` (má i bezpečný fallback pro neznámé u
 Výběr ikon se vykresluje přímo z mapy, takže se objeví sám. Hlídá
 `src/constants/__tests__/habitIcons.test.ts` (pokrytí, platnost názvů, unikátnost).
 
+### Chyba akce na stránce Návyků (E22c, 2026-12-08)
+
+Smazání, pozastavení / obnovení, nové pořadí a odškrtnutí, které se neuloží, ukážou klidnou větu
+`habits.errors.{deleteFailed,updateFailed,reorderFailed,checkFailed}` v pruhu `ProblemNote` nad lištou —
+nikdy `error.message` (ten jde do logu). Odškrtnutí **nemá „Zkusit znovu“**: je to jedno ťuknutí a
+opakovat napůl provedené přepnutí by ho vrátilo.
+
 ### Core Data Models
 ```typescript
 // Core Habit Entity

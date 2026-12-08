@@ -219,6 +219,22 @@ rozbitou databázi a označí ji za zdravou — appka pak hází chyby ve všech
 voláních místo aby ukázala chybovou obrazovku. Při selhání se handle navíc
 best-effort zavírá, aby retry otevřel čistý.
 
+### Obrazovka chyby databáze (`src/screens/system/DatabaseErrorScreen.tsx`, E22c)
+
+```tsx
+// ✅ CORRECT – obrazovka zůstane, dokud pokus neskončí
+if (dbInitFailed && !dbInitialized) return <DatabaseErrorScreen onRetry={initDatabase} fontsReady={fontsLoaded} />;
+// initDatabase NEnuluje dbInitFailed na začátku pokusu
+// ❌ WRONG – setDbInitFailed(false) na začátku pokusu → obrazovka zmizí, uživatel kouká na prázdno
+```
+**Proč:** dřív retry obrazovku hned schoval a během pokusu byla prázdná stránka. Teď tlačítko říká
+„Zkouším znovu…“ (`useSingleTry`: jeden pokus naráz, test `useSingleTry.test.ts`), po úspěchu se
+ukáže appka, po neúspěchu se tlačítko vrátí.
+
+🚨 **Kreslí se PŘED `RootProvider`** — nesmí volat `useDesign()` (tedy ani `AppText`, `Divider`…).
+Barvy z `useColorScheme()` + `palettes` z tokenů, písma až po `fontsLoaded` (nenačtená rodina = chyba
+na iOS), texty `errors.database.*` (i18n je hotové už importem `src/config/i18n`).
+
 ### Pravidlo: každá migrace re-runnable NEBO transakční
 
 ```typescript

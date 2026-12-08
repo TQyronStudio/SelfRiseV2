@@ -9,14 +9,13 @@ import { ProblemNoteLayer, ProblemNoteProvider } from '@/src/components/ui/Probl
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { LogBox, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { LogBox } from 'react-native';
 import { useCallback, useEffect, useState } from 'react';
 
 // Import i18n configuration to initialize internationalization
 import '../src/config/i18n';
 import { RootProvider } from '../src/contexts';
 import { useTheme } from '../src/contexts/ThemeContext';
-import { useI18n } from '../src/hooks/useI18n';
 
 // Initialize Monthly Progress Integration for challenge tracking
 import '../src/services';
@@ -41,6 +40,7 @@ import { finalizeAdsAndDiagnostics } from '../src/services/adConsentService';
 
 // SQLite Database
 import { initializeDatabase } from '../src/services/database/init'; // ENABLED: Development build ready
+import { DatabaseErrorScreen } from '../src/screens/system/DatabaseErrorScreen';
 import { initHaptics } from '../src/services/hapticsService';
 import { initSounds } from '../src/services/feelService';
 // Fonts of the new look (Fraunces, Figtree, the icon font) — design-migration-plan.md E1.
@@ -132,72 +132,6 @@ function LayoutContent() {
   );
 }
 
-// Shown when SQLite cannot be initialized even after retries. The entire data
-// layer depends on the database — continuing without it would cascade errors
-// through every storage call and risk silent data loss, so we stop here and
-// let the user retry instead. (Rendered before RootProvider, so no ThemeContext.
-// i18n works here: useI18n binds to the global i18next instance initialized by
-// the `src/config/i18n` module import above, and re-renders once it's ready.)
-function DatabaseErrorScreen({ onRetry }: { onRetry: () => void }) {
-  const { t } = useI18n();
-  return (
-    <View style={dbErrorStyles.container}>
-      <Text style={dbErrorStyles.title}>{t('errors.database.title')}</Text>
-      <Text style={dbErrorStyles.message}>{t('errors.database.message')}</Text>
-      <TouchableOpacity
-        style={dbErrorStyles.button}
-        onPress={onRetry}
-        accessibilityRole="button"
-        accessibilityLabel={t('errors.database.retry')}
-      >
-        <Text style={dbErrorStyles.buttonText}>{t('errors.database.retry')}</Text>
-      </TouchableOpacity>
-      <Text style={dbErrorStyles.hint}>{t('errors.database.hint')}</Text>
-    </View>
-  );
-}
-
-const dbErrorStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#07051A',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 32,
-  },
-  title: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: 'bold',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  message: {
-    color: '#C7C5D9',
-    fontSize: 15,
-    lineHeight: 22,
-    textAlign: 'center',
-    marginBottom: 28,
-  },
-  button: {
-    backgroundColor: '#6366F1',
-    paddingVertical: 14,
-    paddingHorizontal: 40,
-    borderRadius: 12,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  hint: {
-    color: '#6E6B85',
-    fontSize: 12,
-    lineHeight: 18,
-    textAlign: 'center',
-    marginTop: 24,
-  },
-});
 
 const DB_INIT_MAX_ATTEMPTS = 3;
 
@@ -217,8 +151,9 @@ export default function RootLayout() {
   // on persistent failure shows an explicit error screen instead of letting
   // the app run with a dead data layer ("continue anyway" caused every
   // subsequent storage call to throw).
+  // A retry from DatabaseErrorScreen keeps that screen up ("Trying again…")
+  // until this resolves: success shows the app, failure leaves the screen.
   const initDatabase = useCallback(async () => {
-    setDbInitFailed(false);
     for (let attempt = 1; attempt <= DB_INIT_MAX_ATTEMPTS; attempt++) {
       try {
         await initializeDatabase();
@@ -259,8 +194,8 @@ export default function RootLayout() {
     });
   }, [initDatabase]);
 
-  if (dbInitFailed) {
-    return <DatabaseErrorScreen onRetry={initDatabase} />;
+  if (dbInitFailed && !dbInitialized) {
+    return <DatabaseErrorScreen onRetry={initDatabase} fontsReady={fontsLoaded} />;
   }
 
   if (!fontsReady || !dbInitialized) {

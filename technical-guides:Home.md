@@ -210,6 +210,9 @@ jedna věta z locales (nikdy `error.message`), „Zkusit znovu“ jen když pom�
 nový pruh nahradí starý. Na záložkách sedí nad spodní lištou a místem pro reklamu, na stránkách mimo
 záložky (Historie, Statistiky deníku) jen nad místem pro reklamu (`useSegments`, stejně jako odznak úrovně). Home je první obrazovka, která
 ho používá (chyby záchrany série); další obrazovky ho převezmou ve svých etapách (plán 7.9).
+**Od E22c (2026-12-08) je to jediná podoba chyby akce v appce:** poslední živé `ErrorModal` (stránka
+Návyků) je pryč a test `src/design/__tests__/noSystemAlerts.test.ts` hlídá, že v `src/` ani `app/` není
+systémový `Alert` (import ani volání).
 
 ### Sekce a jejich pořadí (E11e)
 Sedm sekcí pod hrdinou (`defaultHomeComponents` v `src/types/homeCustomization.ts`): rychlé akce,

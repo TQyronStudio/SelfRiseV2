@@ -556,9 +556,9 @@ const es: Partial<TranslationKeys> = {
   // Global errors
   errors: {
     notFound: {
-      title: '¡Ups!',
-      message: 'Esta pantalla no existe.',
-      goHome: '¡Ir a inicio!',
+      title: 'Esta página no está aquí',
+      text: 'Puede que el enlace esté desactualizado. Todo lo demás sigue donde lo dejaste.',
+      button: 'Volver a hoy',
     },
     database: {
       title: 'Algo salió mal',
@@ -713,11 +713,10 @@ const es: Partial<TranslationKeys> = {
     days: 'Días',
     // Error messages
     errors: {
-      failedToSave: 'No se pudo guardar el hábito',
-      failedToDelete: 'No se pudo eliminar el hábito',
-      failedToUpdate: 'No se pudo actualizar el hábito',
-      failedToReorder: 'No se pudieron reordenar los hábitos',
-      failedToToggle: 'No se pudo cambiar el estado de finalización',
+      deleteFailed: 'El hábito no se eliminó. Sigue en tu lista.',
+      updateFailed: 'El cambio no se guardó. El hábito sigue como estaba.',
+      reorderFailed: 'El nuevo orden no se guardó.',
+      checkFailed: 'La marca no se guardó. El día sigue como estaba.',
     },
   } as any,
 

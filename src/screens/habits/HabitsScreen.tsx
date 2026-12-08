@@ -8,7 +8,7 @@ import { HabitsListView } from '@/src/components/habits/list/HabitsListView';
 import { HabitsReorderView } from '@/src/components/habits/list/HabitsReorderView';
 import { HabitDetail } from '@/src/components/habits/detail/HabitDetail';
 import { HabitComposer } from '@/src/components/habits/composer/HabitComposer';
-import { DetailRect } from '@/src/components/ui';
+import { DetailRect, useProblemNote } from '@/src/components/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { AdBanner } from '@/src/components/ads/AdBanner';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -17,7 +17,6 @@ import { useHabitsData } from '@/src/hooks/useHabitsData';
 // useEnhancedGamification removed - XP handled by habitStorage
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
-import { ErrorModal } from '@/src/components/common';
 // XPSourceType removed - XP handled by habitStorage
 
 /** Room for the ad banner at the bottom (banner 50 + its padding). */
@@ -55,8 +54,9 @@ export function HabitsScreen() {
   useFocusEffect(useCallback(() => () => setIsEditMode(false), []));
   const [modalVisible, setModalVisible] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | undefined>();
-  const [showError, setShowError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  // A failed action → one calm sentence above the tab bar, never the raw error
+  // (that goes to the log). E22c, plan 6.0 layer 2b.
+  const { showProblem } = useProblemNote();
 
   // Handle quick action from home screen
   useEffect(() => {
@@ -108,12 +108,8 @@ export function HabitsScreen() {
     try {
       await actions.deleteHabit(habitId);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : t('habits.errors.failedToDelete')
-      );
-      setShowError(true);
+      console.error('Deleting a habit failed', error);
+      showProblem({ message: t('habits.errors.deleteFailed') });
     }
   };
 
@@ -121,12 +117,8 @@ export function HabitsScreen() {
     try {
       await actions.updateHabit(habitId, { isActive });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : t('habits.errors.failedToUpdate')
-      );
-      setShowError(true);
+      console.error('Pausing or resuming a habit failed', error);
+      showProblem({ message: t('habits.errors.updateFailed') });
     }
   };
 
@@ -136,12 +128,8 @@ export function HabitsScreen() {
     try {
       await actions.updateHabitOrder(habitOrders);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : t('habits.errors.failedToReorder')
-      );
-      setShowError(true);
+      console.error('Reordering habits failed', error);
+      showProblem({ message: t('habits.errors.reorderFailed') });
     }
   };
 
@@ -162,12 +150,10 @@ export function HabitsScreen() {
         `✅ Habit completion toggled successfully - XP handled by storage layer`
       );
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : t('habits.errors.failedToToggle')
-      );
-      setShowError(true);
+      // No "Try again": a check is one tap anyway, and repeating a toggle that
+      // half-succeeded would undo it.
+      console.error('Checking a habit failed', error);
+      showProblem({ message: t('habits.errors.checkFailed') });
     }
   };
 
@@ -294,12 +280,6 @@ export function HabitsScreen() {
 
 
 
-      <ErrorModal
-        visible={showError}
-        onClose={() => setShowError(false)}
-        title={t('common.error')}
-        message={errorMessage}
-      />
     </SafeAreaView>
   );
 }

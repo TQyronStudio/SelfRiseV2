@@ -514,11 +514,10 @@ export interface TranslationKeys {
     days: string;
     // Error messages
     errors: {
-      failedToSave: string;
-      failedToDelete: string;
-      failedToUpdate: string;
-      failedToReorder: string;
-      failedToToggle: string;
+      deleteFailed: string;
+      updateFailed: string;
+      reorderFailed: string;
+      checkFailed: string;
     };
   };
 
@@ -1886,8 +1885,8 @@ export interface TranslationKeys {
   errors: {
     notFound: {
       title: string;
-      message: string;
-      goHome: string;
+      text: string;
+      button: string;
     };
     database: {
       title: string;

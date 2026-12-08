@@ -136,6 +136,10 @@ const CONVERTED: readonly string[] = [
   'src/components/ui/rulePictures.tsx',
   'src/components/habits/detail/dayLook.ts',
   'src/design/textGrid.ts',
+  'app/+not-found.tsx',
+  'src/screens/system/NotFoundScreen.tsx',
+  'src/screens/system/DatabaseErrorScreen.tsx',
+  'src/screens/system/useSingleTry.ts',
 ];
 
 interface Violation {

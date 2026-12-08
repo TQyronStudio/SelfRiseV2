@@ -545,13 +545,13 @@ const en: TranslationKeys = {
   // Global errors
   errors: {
     notFound: {
-      title: 'Oops!',
-      message: 'This screen does not exist.',
-      goHome: 'Go to home screen!',
+      title: 'This page isn’t here',
+      text: 'The link may be out of date. Everything else is where you left it.',
+      button: 'Back to today',
     },
     database: {
       title: 'Something went wrong',
-      message: 'SelfRise couldn\'t open its local database. Your data is safe on this device — the app just needs another try to load it.',
+      message: 'SelfRise couldn’t open its local database. Your data is safe on this device — the app just needs another try to load it.',
       retry: 'Try again',
       hint: 'If this keeps happening, restart the app or free up storage space on your device.',
     },
@@ -703,11 +703,11 @@ const en: TranslationKeys = {
     days: 'Days',
     // Error messages
     errors: {
-      failedToSave: 'Failed to save habit',
-      failedToDelete: 'Failed to delete habit',
-      failedToUpdate: 'Failed to update habit',
-      failedToReorder: 'Failed to reorder habits',
-      failedToToggle: 'Failed to toggle completion',
+      // A calm note above the tab bar (ProblemNote) — never the raw error.
+      deleteFailed: 'The habit wasn’t deleted. It’s still in your list.',
+      updateFailed: 'The change wasn’t saved. The habit stays as it was.',
+      reorderFailed: 'The new order wasn’t saved.',
+      checkFailed: 'The check wasn’t saved. The day stays as it was.',
     },
   },
 
