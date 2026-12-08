@@ -1508,7 +1508,12 @@ předvybraný „Automaticky“; trychtýř: nová událost přeskočení kroku 
   + test (2 negativní zkoušky). Stavové řádky: nic k opravě (úvod na nebi záměrně světlý, `habit-stats`
   zaniká v E26). Ráčna o nové soubory. Ověřeno na simulátoru (obě obrazovky, „Zpět na dnešek“ → Home).
   Průvodci `Home.md`, `Habits.md`, `Startup-Orchestrator.md`, `Design-System.md`, `PREVOD.md`.
-- [ ] **E22d – ověření a úklid** (simulátor, oba vzhledy, DE; nezávislá revize).
+- [x] **E22d – ověření a úklid (2026-12-08):** simulátor tmavý vzhled + němčina (stránka, okno „i“ s
+  „Alle Regeln“), světlý + EN (stránka, nenalezeno, chyba databáze). Nalezeno a opraveno: odkaz s jiným
+  oddílem na už otevřenou stránku ji nechal nahoře → stránka si pamatuje polohy oddílů a roluje při každé
+  změně cíle. Nezávislá revize všech tří commitů: žádná chyba; podle ní zpevněna stráž `Alert` (čte
+  syrový text – `//` či `/*` v řetězci ji neoslepí – a pozná i `require`). Vědomě ponecháno: obrazovka
+  chyby databáze bere světlý/tmavý ze systému (uživatelova volba se čte až z databáze).
 
 ---
 
@@ -1836,7 +1841,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
 | E20 – Nastavení | ✅ kód 2026-12-06. **E20a** pravidlo `reminderChange.ts` (uložit + naplánovat, při chybě vše zpět) s testem; 8 `Alert.alert` → `ProblemNote` / klidný `ConfirmSheet` „Otevřít nastavení“; po udělení oprávnění se připomínka rovnou zapne. **E20b** `SettingsPage` podle laboratoře (náhledy vzhledu, jazyk jedním řádkem, nový řádek Zvuky, verze dole), listy přes `SheetHost`, vývojářské řádky v `DevSettings`. **E20c** simulátor iOS (oba vzhledy, EN/DE, odepřené → povolené oprávnění, čas uložen i naplánován); revize našla znovunačtení sekce při přepnutí jazyka a souběh dvou změn → opraveno (jedna změna najednou, Android dialog imperativně, list času bez tažení); 24 nepoužitých textů pryč; průvodci `Notifications.md`, `Design-System.md`, `Tutorial.md`, `Gamification-Events.md`, `PREVOD.md`. **Čeká na Petrův telefon** (Android výběr času, zvuky vyp/zap, odepřené oprávnění). | | |
 | E21 – úvod | ✅ kód 2026-12-07. **E21a** pravidla a data (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů). **E21b** nové uvítání, návyk, cíl, vděčnost, výzva nad Návyky, závěr a připomínky na konci; staré obrazovky a brána předvoleb pryč. **E21c** simulátor iOS (EN/DE, světlý/tmavý, s návykem i bez, obnovení po zabití, restart s 6 návyky); opraveno: stavový řádek na nebi, návyk pod kartou výzvy (`askArea`), karta nad panely (revize); průvodci přepsáni. **E21d** ✅ D-9 opraveno (jedna výzva na měsíc) + D-13 (uzavření nesplněného měsíce, zahřívací výzva v SQLite). **Čeká na Petrův telefon** (Android, malý iPhone, systémový dotaz na oznámení na čisté instalaci). | | |
-| E22 – zbylé obrazovky | ◐ **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). **E22b** ✅ 2026-12-08 okno „i“ s obrázkem a „Všechna pravidla“ na oddíl; staré bubliny jen v mrtvém kódu → E26. **E22c** ✅ 2026-12-08 chyby Návyků v klidném pruhu, stráž bez systémového `Alert`, nové „nenalezeno“ a obrazovka chyby databáze. Dál E22d ověření. | | |
+| E22 – zbylé obrazovky | ✅ kód 2026-12-08. **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). **E22b** ✅ 2026-12-08 okno „i“ s obrázkem a „Všechna pravidla“ na oddíl; staré bubliny jen v mrtvém kódu → E26. **E22c** ✅ 2026-12-08 chyby Návyků v klidném pruhu, stráž bez systémového `Alert`, nové „nenalezeno“ a obrazovka chyby databáze. **E22d** ✅ simulátor (oba vzhledy, EN/DE), revize bez chyb, oprava posunu na oddíl u už otevřené stránky. **Čeká na Petrův telefon:** stránka pravidel, „i“ → Všechna pravidla, nenalezeno. | | |
 | E23 – opona | ☐ | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ☐ | | |
 | E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ☐ | | |

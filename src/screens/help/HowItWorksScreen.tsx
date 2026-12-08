@@ -18,7 +18,7 @@
  *
  * Opened from Settings, the end of onboarding and a help sheet's "All the rules".
  */
-import React, { useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -67,11 +67,20 @@ export function HowItWorksScreen() {
   );
 
   const scrollRef = useRef<ScrollView>(null);
-  const scrolled = useRef(false);
-  const scrollTo = (y: number) => {
-    if (scrolled.current) return;
-    scrolled.current = true;
-    // After the page has slid in: a scroll during the slide reads as a jump.
+  // Where each section sits, and which `?section=` was already scrolled to. A
+  // link can arrive while the page is open (a deep link with another section):
+  // the sections are laid out already, so the scroll must not wait for onLayout.
+  const sectionY = useRef<Partial<Record<RuleSectionId, number>>>({});
+  const scrolledTo = useRef<RuleSectionId | null>(null);
+  const slidIn = useRef(false);
+  const scrollToFocus = useCallback(() => {
+    if (!focus || scrolledTo.current === focus) return;
+    const y = sectionY.current[focus];
+    if (y === undefined) return;
+    scrolledTo.current = focus;
+    // The first time after the page has slid in: a scroll during the slide reads
+    // as a jump. Later links scroll at once.
+    const delay = reducedMotion || slidIn.current ? 0 : FOCUS_AFTER_MS;
     setTimeout(
       () =>
         // The heading lands below the status strip (insets.top), with a little air.
@@ -79,9 +88,16 @@ export function HowItWorksScreen() {
           y: Math.max(0, y - insets.top - space.lg),
           animated: !reducedMotion,
         }),
-      reducedMotion ? 0 : FOCUS_AFTER_MS
+      delay
     );
-  };
+  }, [focus, reducedMotion, insets.top]);
+  useEffect(scrollToFocus, [scrollToFocus]);
+  useEffect(() => {
+    const id = setTimeout(() => {
+      slidIn.current = true;
+    }, FOCUS_AFTER_MS);
+    return () => clearTimeout(id);
+  }, []);
 
   return (
     <View style={[styles.flex, { backgroundColor: c.canvas }]}>
@@ -109,7 +125,8 @@ export function HowItWorksScreen() {
           <View
             key={section.id}
             onLayout={e => {
-              if (section.id === focus) scrollTo(e.nativeEvent.layout.y);
+              sectionY.current[section.id] = e.nativeEvent.layout.y;
+              if (section.id === focus) scrollToFocus();
             }}
           >
             <Surface style={styles.section}>

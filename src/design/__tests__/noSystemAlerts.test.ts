@@ -6,8 +6,9 @@
  * look, cannot be themed and shows whatever text it is handed (often the raw
  * error). The last 14 places went in E11–E20; this keeps them gone.
  *
- * Scans every source file under src/ and app/ except tests. A comment that
- * mentions the old call is fine; an import of Alert or a call is not.
+ * Scans every source file under src/ and app/ except tests, as raw text (no
+ * comment stripping — a "//" or "/*" inside a string would hide code from it).
+ * A comment may say "never an Alert"; it may not spell out the call.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -24,16 +25,15 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-/** The code of a file without its comments, so a note about the old call does not count. */
-function withoutComments(text: string): string {
-  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-}
-
-/** Alert imported from react-native (alone or among other names) or called. */
+/** Alert imported or required from react-native (alone or among other names), or called. */
 export function systemAlertUses(code: string): string[] {
   const found: string[] = [];
-  for (const match of code.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]react-native['"]/g)) {
-    if (/(^|[\s,])Alert([\s,]|$)/.test(match[1] ?? '')) found.push('import Alert');
+  const names = [
+    ...code.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]react-native['"]/g),
+    ...code.matchAll(/\{([^}]*)\}\s*=\s*require\(\s*['"]react-native['"]\s*\)/g),
+  ];
+  for (const match of names) {
+    if (/(^|[\s,])Alert([\s,:]|$)/.test(match[1] ?? '')) found.push('import Alert');
   }
   if (/\bAlert\s*\.\s*(alert|prompt)\s*\(/.test(code)) found.push('Alert.alert / Alert.prompt');
   return found;
@@ -51,6 +51,8 @@ describe('no system alerts', () => {
     expect(systemAlertUses("import { View, Alert } from 'react-native';")).toEqual(['import Alert']);
     expect(systemAlertUses("import {\n  Alert,\n  Text,\n} from 'react-native';")).toEqual(['import Alert']);
     expect(systemAlertUses("RN.Alert.alert('x');")).toEqual(['Alert.alert / Alert.prompt']);
+    expect(systemAlertUses("const { Alert } = require('react-native');")).toEqual(['import Alert']);
+    expect(systemAlertUses("const glob = '**/*.ts'; Alert.alert('x');")).toEqual(['Alert.alert / Alert.prompt']);
     expect(systemAlertUses("import { AlertTriangle } from 'icons'; const a = 'Alert';")).toEqual([]);
   });
 
@@ -58,7 +60,7 @@ describe('no system alerts', () => {
     const offenders = files
       .map(file => ({
         file: path.relative(ROOT, file),
-        uses: systemAlertUses(withoutComments(fs.readFileSync(file, 'utf8'))),
+        uses: systemAlertUses(fs.readFileSync(file, 'utf8')),
       }))
       .filter(entry => entry.uses.length > 0);
     expect(offenders).toEqual([]);

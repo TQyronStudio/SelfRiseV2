@@ -55,8 +55,10 @@ const focus = parseRuleSection(useLocalSearchParams().section); // RuleSectionId
 const focus = params.section as RuleSectionId;
 ```
 **Proč:** odkaz může přijít zvenku (deep link `selfrisev2://how-it-works?section=…`);
-`parseRuleSection` pustí jen známý oddíl. Stránka po rozložení oddílu odroluje
-na jeho `onLayout` po 320 ms; při omezeném pohybu skočí bez animace.
+`parseRuleSection` pustí jen známý oddíl. Stránka si pamatuje polohu každého oddílu
+(`onLayout`) a odroluje, kdykoli se cílový oddíl změní — i když je už otevřená a přijde
+odkaz s jiným oddílem (E22d). Poprvé až po 320 ms (stránka dojede), potom hned; při
+omezeném pohybu bez animace. Nadpis přistane pod stavovým řádkem (`insets.top`).
 
 ### Tiché „i“ (`HelpLink`) otevírá sheet na úrovni STRÁNKY (`HelpHost`, E12 2026-11-25)
 
