@@ -30,7 +30,7 @@ hloubka**, ne delší povinný úvod (25krokový tutoriál umřel přesně na to
 **Kudy se tam dostane:**
 1. Nastavení → „Jak SelfRise funguje"
 2. Závěr úvodu → tichý odkaz (`OnboardingFlow`)
-3. „Všechna pravidla" v okně „i“ → stránka otevřená na oddílu tématu (E22b)
+3. „Všechna pravidla" v okně „i“ → stránka otevřená na oddílu tématu (E22b, 2026-12-08)
 
 **Nikdy se nikomu nevnucuje.** V závěru úvodu je to **druhotný odkaz, ne
 rozcestník** — hlavní akce zůstává jeho tlačítko.
@@ -69,6 +69,26 @@ na jeho `onLayout` po 320 ms; při omezeném pohybu skočí bez animace.
 v kartě Dnes oříznutý a nešel zavřít (revize E12). Hostitele mají Deník (`JournalPage`) a detail návyku
 (`HabitDetail`); panel úrovně používá vlastní `onOpen`. Bez hostitele kreslí `HelpLink` sheet sám (jen
 tam, kde je jeho rodičem celá stránka).
+
+### Okno „i“ (`HelpSheet`, E22b 2026-12-08)
+
+Pravidla tématu (`HELP_TOPICS[topic].rules`) oddělená `Divider`, pod každým jeho obrázek
+(`RulePicture` ze `src/components/ui/rulePictures.tsx` — tentýž, jaký kreslí stránka), dole
+„Všechna pravidla →".
+
+```tsx
+// ✅ CORRECT – okno se nejdřív zavře, pak se otevře stránka
+onPress={() => dismiss(() => router.push(`/how-it-works?section=${section}`))}
+// ❌ WRONG – otevřít stránku pod ještě otevřeným oknem
+onPress={() => router.push(`/how-it-works?section=${section}`)}
+```
+**Proč:** jedna věc naráz — okno by zůstalo viset pod novou stránkou a po návratu by se
+ukázalo znovu (stejné pravidlo jako u panelu úrovně, který se zavře před oknem nápovědy).
+
+🚨 **`rulePictures.tsx` importuje díly `ui` po souborech, ne přes `@/src/components/ui`.**
+`help.tsx` ho importuje a index `ui` re-exportuje `help.tsx` — import přes index by uzavřel
+kruh. Ze stejného důvodu žije vzhled dne kalendáře v `habits/detail/dayLook.ts`, ne v
+`HabitDetail.tsx` (ten importuje `ui`).
 
 ### Co na stránku smí — vstupní test
 
@@ -133,9 +153,13 @@ chybějící parametr ve všech třech jazycích mu projde a uživatel by četl 
 - **Nové pravidlo** = id v `RuleId` + v `RULE_SECTIONS` + texty ve 3 jazycích + případná
   čísla v `ruleParams`. Test ohlásí, co chybí.
 
-> ⏳ **Níže je katalog starých bublinek `HelpTooltip` (`help.habits.*`, `help.journal.*`…).**
-> Platí jen pro místa, která ještě nečtou `help.rules`; E22b je převede podle plánu 7.10
-> a tuhle část přepíše.
+> ⏳ **Níže je katalog starých bublinek `HelpTooltip` (`help.habits.*`, `help.journal.*`…) — HISTORIE.**
+> Od E22b (2026-12-08) je žádná živá obrazovka neukazuje: všech 6 témat plánu 7.10 jede přes
+> `HelpLink`, zbylé bubliny sedí jen v kódu, který nic nevolá (`HabitItemWithCompletion`,
+> `HabitListWithCompletion`, `HabitModal`/`HabitForm`, `QuickActionButtons`,
+> `OptimizedXpProgressBar`) a ve zrušené trase `habit-stats` (O-11). **Nepřidávej nové
+> `HelpTooltip`** — E26 smaže komponentu, tyhle soubory i jejich texty naráz.
+> `help.challenges.templates.*` NEJSOU nápověda (názvy výzev) a zůstávají.
 
 ## Aktuální Implementace Tooltips
 

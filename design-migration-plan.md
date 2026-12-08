@@ -1488,8 +1488,15 @@ předvybraný „Automaticky“; trychtýř: nová událost přeskočení kroku 
   v 0.88.1) → `typeStyle` dává na iOS výšku řádku těsně nad mřížkou pixelů (`src/design/textGrid.ts`,
   test + negativní zkouška), platí pro všechny texty appky i laboratoře (P81). Průvodci `Help-Tooltips.md`,
   `Design-System.md`, `PREVOD.md`.
-- [ ] **E22b – tiché „i“ a „Všechna pravidla“:** okno nápovědy → stránka na oddílu; zbylá místa staré
-  bubliny podle 7.10; staré texty `help.*` pryč; průvodce.
+- [x] **E22b – tiché „i“ a „Všechna pravidla“ (2026-12-08):** okno nápovědy jako v laboratoři – oddělovač
+  mezi pravidly, obrázek pravidla (sdílený `rulePictures.tsx`, stránka i okno kreslí tentýž), „Všechna
+  pravidla →“ zavře okno a otevře stránku na oddílu tématu (ověřeno na simulátoru: Deník → „i“ → oddíl
+  Deník). Posun na oddíl počítá se stavovým řádkem (nadpis už nezajede pod hodiny). Vzhled dne kalendáře
+  `cellLook` přesunut do `habits/detail/dayLook.ts` (jinak kruhový import přes index `ui`). Ráčna
+  doplněna o soubory E22 (našla 2 ruční zaoblení → token). **Staré bubliny:** všech 6 témat 7.10 jede
+  přes „i“; `HelpTooltip` zbyl jen v kódu, který nic nevolá, a v trase `habit-stats` (O-11) → **E26**
+  smaže komponentu, ty soubory a texty `help.habits/journal/goals/home/challenges.starDifficulty` naráz
+  (`help.challenges.templates.*` jsou názvy výzev a zůstávají). Průvodci `Help-Tooltips.md`, `PREVOD.md`.
 - [ ] **E22c – chyby a systémové obrazovky:** `ProblemNote` místo `ErrorModal`, stráž bez `Alert.alert`,
   „nenalezeno“, chyba databáze, stavové řádky.
 - [ ] **E22d – ověření a úklid** (simulátor, oba vzhledy, DE; nezávislá revize).
@@ -1548,10 +1555,13 @@ v `PREVOD.md` (řádek `labFeel.ts`). Zvuky zatím syntetizované návrhy – p�
    `HabitTrendAnalysis`, `PersonalizedRecommendations`, `HomeCustomizationModal`, `StreakHistoryGraph`
    + `streakHistoryGraphLayout.ts` a jejich testy.
 1b. Cíle (E15): `GoalCompletionPredictions`, `ProgressTrendAnalysis`.
-1c. Nápověda a chyby (E22): `HelpTooltip`, `helpTopics.ts` (pokud stránka čte nová témata), texty
-   `help.home.quickActions`, `help.home.recommendations`, `help.goals.overview`, `help.habits.scheduling`
-   a `help.habits.bonusConversion` (EN/DE/ES), `ErrorModal` / `ConfirmationModal` / `BaseModal`, pokud je
-   nic nečte, `WarmUpErrorModal`.
+1c. Nápověda a chyby (E22): `HelpTooltip` a kód, který ho jako jediný drží a nic ho nevolá
+   (`HabitItemWithCompletion`, `HabitListWithCompletion`, `HabitModal`, `HabitForm`, `QuickActionButtons`;
+   `OptimizedXpProgressBar` viz bod 1; `HabitCalendarView` + `HabitStatsAccordionItem` s bodem 1d), texty
+   staré nápovědy `help.habits.*`, `help.journal.*`, `help.goals.*`, `help.home.*`,
+   `help.challenges.starDifficulty` (EN/DE/ES + typy; **`help.challenges.templates.*` zůstávají – názvy
+   výzev**, a `help.rules/page/topics/allRules` jsou živé), `ErrorModal` / `ConfirmationModal` /
+   `BaseModal`, pokud je nic nečte, `WarmUpErrorModal`. `helpTopics.ts` je od E22a živý zdroj – nemazat.
 1d. Trasa návykových statistik (O-11): `app/habit-stats.tsx`, `Stack.Screen name="habit-stats"`
    (`app/_layout.tsx`), `IndividualHabitStatsScreen`, `DailyHabitTrackingScreen`, export v
    `src/screens/habits/index.ts`; smluvený parametr z kap. 2.2 a 3.4.
@@ -1817,7 +1827,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E19 – Síň trofejí | ✅ kód 2026-12-06. **E19a** pravidla `trophyRoom.ts` + `useTrophyRoom` + texty `achievements.room.*`; „kdy“ opraveno (dřív „Unlocked recently“ i po roce). **E19b** `TrophyRoomPage` + `TrophyMedal` podle laboratoře, ověřeno na simulátoru; revize našla únik tajné trofeje na věrnostní cestě → opraveno s testem. **E19c** 12 starých dílů a 26 skupin textů pryč, průvodce `Achievements.md`. **Čeká na Petrův telefon** (zeď na slabším Androidu, sbírka, tajné trofeje). | | |
 | E20 – Nastavení | ✅ kód 2026-12-06. **E20a** pravidlo `reminderChange.ts` (uložit + naplánovat, při chybě vše zpět) s testem; 8 `Alert.alert` → `ProblemNote` / klidný `ConfirmSheet` „Otevřít nastavení“; po udělení oprávnění se připomínka rovnou zapne. **E20b** `SettingsPage` podle laboratoře (náhledy vzhledu, jazyk jedním řádkem, nový řádek Zvuky, verze dole), listy přes `SheetHost`, vývojářské řádky v `DevSettings`. **E20c** simulátor iOS (oba vzhledy, EN/DE, odepřené → povolené oprávnění, čas uložen i naplánován); revize našla znovunačtení sekce při přepnutí jazyka a souběh dvou změn → opraveno (jedna změna najednou, Android dialog imperativně, list času bez tažení); 24 nepoužitých textů pryč; průvodci `Notifications.md`, `Design-System.md`, `Tutorial.md`, `Gamification-Events.md`, `PREVOD.md`. **Čeká na Petrův telefon** (Android výběr času, zvuky vyp/zap, odepřené oprávnění). | | |
 | E21 – úvod | ✅ kód 2026-12-07. **E21a** pravidla a data (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů). **E21b** nové uvítání, návyk, cíl, vděčnost, výzva nad Návyky, závěr a připomínky na konci; staré obrazovky a brána předvoleb pryč. **E21c** simulátor iOS (EN/DE, světlý/tmavý, s návykem i bez, obnovení po zabití, restart s 6 návyky); opraveno: stavový řádek na nebi, návyk pod kartou výzvy (`askArea`), karta nad panely (revize); průvodci přepsáni. **E21d** ✅ D-9 opraveno (jedna výzva na měsíc) + D-13 (uzavření nesplněného měsíce, zahřívací výzva v SQLite). **Čeká na Petrův telefon** (Android, malý iPhone, systémový dotaz na oznámení na čisté instalaci). | | |
-| E22 – zbylé obrazovky | ◐ **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). Dál E22b nápověda, E22c chyby, E22d ověření. | | |
+| E22 – zbylé obrazovky | ◐ **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). **E22b** ✅ 2026-12-08 okno „i“ s obrázkem a „Všechna pravidla“ na oddíl; staré bubliny jen v mrtvém kódu → E26. Dál E22c chyby, E22d ověření. | | |
 | E23 – opona | ☐ | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ☐ | | |
 | E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ☐ | | |

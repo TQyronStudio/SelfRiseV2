@@ -130,6 +130,12 @@ const CONVERTED: readonly string[] = [
   'src/screens/home/homeChartsLogic.ts',
   'src/constants/feel.ts',
   'src/services/feelService.ts',
+  // E22 – "How SelfRise works", the help sheet's pictures, the day look, the text grid
+  'app/how-it-works.tsx',
+  'src/screens/help/HowItWorksScreen.tsx',
+  'src/components/ui/rulePictures.tsx',
+  'src/components/habits/detail/dayLook.ts',
+  'src/design/textGrid.ts',
 ];
 
 interface Violation {

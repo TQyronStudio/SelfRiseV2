@@ -6,20 +6,23 @@
  * - The "i" is in the text's own faint grey with a 44 pt hit area — not a "?"
  *   that reads like a question the user failed.
  * - The texts are the `help.rules.*` keys: the same ones the "How SelfRise
- *   works" page will show (E22, plan 7.10) — one text, two places. "All the
- *   rules" (`help.allRules`) joins the sheet when that page exists.
+ *   works" page shows (E22, plan 7.10) — one text, two places — with the same
+ *   picture (rulePictures.tsx). "All the rules" closes the sheet first, then
+ *   opens that page at the topic's section (`?section=`, D-10).
  * - Topics come one by one with their screens (7.10): makeUp (E6), multiplier
  *   (E9), journalDay + frozen (E12), pace (E15), stars (E17).
  */
 import React, { createContext, ReactNode, useContext, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
-import { space } from '@/src/design/tokens';
+import { radius, space } from '@/src/design/tokens';
 import { HELP_TOPICS, HelpTopic } from '@/src/constants/helpTopics';
 import { ruleParams } from '@/src/constants/helpRuleParams';
-import { AppText, PressableScale } from './primitives';
+import { AppText, Divider, PressableScale } from './primitives';
+import { RulePicture } from './rulePictures';
 import { BottomSheet } from './sheets';
 
 export type { HelpTopic };
@@ -106,27 +109,48 @@ export function HelpSheet({
   bottomInset: number;
   onClosed: () => void;
 }) {
+  const { c } = useDesign();
   const { t } = useI18n();
+  const and = t('help.page.and');
+  const { rules, section } = HELP_TOPICS[topic];
   return (
     <BottomSheet
       bottomInset={bottomInset}
       onClosed={onClosed}
       label={t('common.close')}
     >
-      {() => (
+      {dismiss => (
+        // Long rules (German, large text) scroll instead of pushing the sheet's
+        // top off screen.
         <ScrollView
           style={styles.sheetScroll}
           contentContainerStyle={styles.sheet}
           showsVerticalScrollIndicator={false}
         >
-          {HELP_TOPICS[topic].rules.map((id, i) => (
-            <View key={id} style={i > 0 ? styles.next : undefined}>
-              <AppText variant="titleSm">{t(`help.rules.${id}.title`, ruleParams(id, t('help.page.and')))}</AppText>
+          {rules.map((id, i) => (
+            <View key={id}>
+              {i > 0 && <Divider style={styles.divider} />}
+              <AppText variant="titleSm">{t(`help.rules.${id}.title`, ruleParams(id, and))}</AppText>
               <AppText variant="body" tone="muted" style={styles.text}>
-                {t(`help.rules.${id}.text`, ruleParams(id, t('help.page.and')))}
+                {t(`help.rules.${id}.text`, ruleParams(id, and))}
               </AppText>
+              <RulePicture id={id} style={styles.picture} />
             </View>
           ))}
+          <PressableScale
+            // The sheet closes first, then the page opens — one thing at a time.
+            onPress={() =>
+              dismiss(() => router.push(`/how-it-works?section=${section}` as never))
+            }
+            accessibilityRole="link"
+            accessibilityLabel={t('help.allRules')}
+            style={[styles.all, { backgroundColor: c.primarySoft }]}
+          >
+            <AppText variant="bodyStrong" tone="primary">
+              {t('help.allRules')}
+            </AppText>
+            <Ionicons name="arrow-forward" size={18} color={c.primary} style={styles.allArrow} />
+          </PressableScale>
         </ScrollView>
       )}
     </BottomSheet>
@@ -142,16 +166,30 @@ const styles = StyleSheet.create({
     marginVertical: -12,
   },
   sheetScroll: {
-    maxHeight: 480,
+    maxHeight: 560,
   },
   sheet: {
     paddingHorizontal: space.xl,
     paddingBottom: space.lg,
   },
-  next: {
-    marginTop: space.lg,
+  divider: {
+    marginVertical: space.md,
   },
   text: {
     marginTop: space.xs,
+  },
+  picture: {
+    marginTop: space.md,
+  },
+  all: {
+    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: space.xl,
+    borderRadius: radius.pill,
+  },
+  allArrow: {
+    marginLeft: space.sm,
   },
 });
