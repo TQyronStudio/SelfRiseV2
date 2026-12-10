@@ -387,26 +387,24 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
 - **Režim řazení (E6 bod 3, 2026-11-24)** – `src/components/habits/list/HabitsReorderView.tsx`: nový vzhled řádků
   (číslo pořadí, které se po puštění přeroluje, ikona, jméno, rozvrh / „Paused“, úchyt). **Pravidla řazení jsou
   dál `ReorderableList`** (oddíl „Řazení“ níže) – beze změny. „Hotovo“ je tlačítko horní řady. Starý
-  `HabitListWithCompletion` už Návyky nepoužívají (zaniká v E26).
+  `HabitListWithCompletion` smazal E26.
 
 **Tvorba a úprava návyku (migrace E6 bod 2, 2026-11-24)** – `src/components/habits/composer/HabitComposer.tsx`:
-- **Jeden sheet pro tvorbu i úpravu** (nahrazuje `HabitModal` na obrazovce Návyky; soubor zaniká v E26).
+- **Jeden sheet pro tvorbu i úpravu** (nahradil `HabitModal`; ten i `HabitForm` smazal E26).
   Živý náhled karty, velké pole jména, „Start from an idea“ (`HABIT_PRESETS`, jen u tvorby), barvy, ikony
   jen z `HABIT_ICON_MAP`, dny jako kulaté přepínače + rychlá volba (každý den / pracovní dny / víkend).
 - **Pravidla formuláře jsou jedna kopie:** `src/components/habits/habitFormRules.ts` (`habitFormErrors`,
-  test) – čte je sheet i starý `HabitForm`. Chyba zatřese polem a řekne proč, žádný dialog.
+  test) – čte je sheet i krok návyku v úvodu (`onboarding/HabitStep.tsx`). Chyba zatřese polem a řekne proč, žádný dialog.
 - Nový návyk začíná **každý den** (jeden ťuk vytvoří, den se snadno ubere).
 - Sheet zůstane otevřený, dokud úložiště neodpoví: selhání = řádek `habits.form.errors.submitFailed` a
   zadání zůstane; úspěch = sheet odjede. `HabitsScreen.handleSubmitHabit` proto při chybě **hází** (nezavírá).
 - Popis se posílá vždy (i prázdný) – smazaný popis při úpravě musí přepsat starý.
-- Úvodní obrazovka prvního návyku (`FirstHabitScreen`, `createWithTrophyGate`) používá dál staré
-  `ColorPicker` / `IconPicker` / `DayPicker` – nedotčeno.
 
 **Detail návyku (migrace E6 bod 1, 2026-11-24)** – `src/components/habits/detail/HabitDetail.tsx`:
 - Ťuk na kartu (i „⋯ → Kalendář a statistiky“) **nevede na trasu `habit-stats`**: karta změří svou polohu
   (`measureInWindow`) a detail z ní vyroste (`DetailFrame`); `HabitsScreen` ji přepočte na svůj rámeček.
   Trasa a její soubory (`IndividualHabitStatsScreen`, starý `HabitCalendarView` se „zlatou fajfkou“ a jeho
-  nápověda `help.habits.makeupFunction`) jsou z Návyků nedosažitelné a mažou se v E26.
+  nápověda `help.habits.makeupFunction`) smazal E26 (2026-12-10).
 - Kalendář měsíce: stavy z `dayStatuses()` (stejné párování jako seznam). Splněno ✓ a nahrazení ↺ v barvě
   návyku, bonus ★ se zlatým lemem, **vynechaný = červený × na neutrální dlaždici bez kroužku**, zachráněný =
   kroužek v barvě návyku, pauza ⏸ – každý stav má symbol, nikdy jen barvu. Čárkovaný oblouček spojí den
@@ -634,38 +632,8 @@ function getHabitAgeInfo(habit: Habit): HabitAgeInfo {
 
 ## UI Components Architecture
 
-### HabitCalendarView
-```typescript
-// Full month calendar with Smart Conversion display
-Components:
-- Month navigation (prev/next)
-- Day grid with color coding
-- Legend explaining conversion states
-- Support for makeup completion indicators
-
-Color Coding:
-- Green: Scheduled completion OR makeup completion
-- Gold: Real bonus (not converted)
-- Red: Missed scheduled day (no coverage)
-- Grey + ⏸: Paused day (see "PAUZA NÁVYKU") — never red
-- Blue dot: Underlying schedule indicator
-```
-
-### HabitStatsAccordionItem
-```typescript
-// Collapsible habit statistics with calendar
-Features:
-- Header with completion rate and total days
-- Animated expansion/collapse
-- Embedded HabitCalendarView
-- Inactive habit visual treatment
-- Month navigation within accordion
-
-Stats Display:
-- Completion rate with bonus indication
-- Total completed days count
-- Visual indicators for high performance (>100%)
-```
+Kalendář a statistiky jednoho návyku jsou v detailu návyku (`HabitDetail`, oddíl „Detail návyku“ výše).
+Starý `HabitCalendarView` a `HabitStatsAccordionItem` smazal E26.
 
 ### Statistiky návyků na Home (`HabitStatsCard`, od E11d 2026-11-25)
 Jedna karta se třemi obdobími (7 dní / 30 dní / Rok) nahradila `HabitStatsDashboard` a jeho tři grafy
@@ -695,7 +663,7 @@ Karty `HabitTrendAnalysis` a `HabitPerformanceIndicators` nahradila v E11e jedna
 
 **Kód**: `src/components/common/ReorderableList.tsx` (`ReorderableList` + `ReorderHandle`),
 nastavení a výpočet pořadí `src/components/common/reorderConfig.ts`. Používají ho
-`HabitListWithCompletion` a `GoalListWithDragAndDrop` — **jedno chování pro obě oblasti**.
+`HabitsReorderView`, `GoalsReorderView` a úprava Domů (`HomeCustomizeSheet`) — **jedno chování všude**.
 Knihovna: `react-native-sortables` (čistý JS nad Reanimated 4 + gesture-handler, bez nového buildu).
 
 **Proč vznikl (2026-09-24)**: se starou `react-native-draggable-flatlist` nešlo v režimu řazení

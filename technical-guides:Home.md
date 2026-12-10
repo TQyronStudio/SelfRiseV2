@@ -276,7 +276,7 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
 - `src/hooks/__tests__/useJournalFlame.test.ts` – led / zahřátí jednou / oheň.
 - `src/screens/home/__tests__/homeChartsLogic.test.ts` – míra, srovnání, počítání dne, poctivé srovnání.
 - `src/screens/home/__tests__/homeInsightsLogic.test.ts` – trend jen při růstu, nejsilnější, stojí za pohled.
-- `src/utils/__tests__/homeComponents.test.ts` + `src/screens/home/__tests__/homeLayoutLogic.test.ts` – převod rozložení.
+- `src/utils/__tests__/homeComponents.test.ts` – převod rozložení (starý `homeLayoutLogic` i jeho test smazal E26).
 - `src/design/__tests__/ratchet.test.ts` – nové soubory Home jen s tokeny.
 
 ---

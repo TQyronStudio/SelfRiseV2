@@ -455,7 +455,6 @@ function HomeContent({
                 paddingBottom: bottomInset + space.xxl,
               },
             ]}
-            nativeID="main-content"
           >
             {/* The greeting replaces the old coloured header bar. */}
             <RNAnimated.View style={bigHeaderStyle}>

@@ -31,9 +31,7 @@ describe.each(LANGS)('%s', lang => {
   });
 
   it.each([
-    'home.recommendationCards.goals.timelineCheck.description',
     'journal.stats.best',
-    'journal.stats.bestStreak',
   ])('%s: one day is singular', key => {
     const one = t(key, { count: 1, goalTitle: 'Run' });
     const five = t(key, { count: 5, goalTitle: 'Run' });
@@ -55,11 +53,5 @@ describe.each(LANGS)('%s', lang => {
 
   it('a failed reset does not send the user to a support that does not exist', () => {
     expect(t('journal.rescue.resetFailed.message')).not.toMatch(/support|soporte/i);
-  });
-
-  it('a failed progress delete says delete, not add', () => {
-    const text = t('common.errors.goals.failedToDeleteProgress');
-    clean(text, 'common.errors.goals.failedToDeleteProgress');
-    expect(text).not.toBe(t('common.errors.goals.failedToAddProgress'));
   });
 });

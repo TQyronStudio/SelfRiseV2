@@ -126,7 +126,6 @@ const CONVERTED: readonly string[] = [
   'src/contexts/modalQueueOrdering.ts',
   // Prep for E9 / E11 – lab rules moved with their tests
   'src/services/levels/levelPanelLogic.ts',
-  'src/screens/home/homeLayoutLogic.ts',
   'src/screens/home/homeChartsLogic.ts',
   'src/constants/feel.ts',
   'src/services/feelService.ts',
@@ -143,6 +142,31 @@ const CONVERTED: readonly string[] = [
   'src/components/ui/launchCurtain.tsx',
   'src/contexts/windowLayer.ts',
   'src/screens/system/useSingleTry.ts',
+  // E26 – every screen file already clean (point 3). Still outside, each for a reason:
+  // the onboarding (its own fixed night-sky palette, Tutorial.md "Vzhled úvodu"),
+  // MultiplierActivationModal (old safety-net window), and small lab shapes whose
+  // corners / sizes have no token yet (TrophyRoomPage, TrophyMedal, ChallengeDetail,
+  // SettingsPage, settingsParts, GoalStep, HabitStep) — design-migration-plan.md, E26.
+  'app/(tabs)/goals.tsx',
+  'app/(tabs)/habits.tsx',
+  'app/(tabs)/index.tsx',
+  'app/(tabs)/journal.tsx',
+  'app/(tabs)/settings.tsx',
+  'app/_layout.tsx',
+  'app/achievements.tsx',
+  'app/levels-overview.tsx',
+  'src/components/ads/AdBanner.tsx',
+  'src/components/challenges/ChallengeCard.tsx',
+  'src/components/challenges/ChallengeMoments.tsx',
+  'src/components/challenges/ChallengeMomentsLayer.tsx',
+  'src/components/challenges/MonthlyChallengeSection.tsx',
+  'src/components/common/ReorderableList.tsx',
+  'src/components/gamification/XpAnimationContainer.tsx',
+  'src/components/onboarding/GratitudeStep.tsx',
+  'src/components/onboarding/OnboardingAsk.tsx',
+  'src/components/onboarding/OnboardingFlow.tsx',
+  'src/components/settings/DevSettings.tsx',
+  'src/components/settings/NotificationSettings.tsx',
 ];
 
 interface Violation {

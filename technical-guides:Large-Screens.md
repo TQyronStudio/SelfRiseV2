@@ -54,8 +54,8 @@ const columns = Math.floor(Dimensions.get('window').width / 158);
 
 **Proč**: `Dimensions.get()` je snímek. Na úrovni modulu se nikdy neaktualizuje, v renderu
 nespustí nové vykreslení. `useWindowDimensions()` komponentu po otočení / změně okna překreslí.
-Hlídá to test `no module-level window size` v `__tests__/utils/layout.test.ts` (jediná výjimka:
-`src/utils/responsive.ts`, viz Nebezpečné zóny).
+Hlídá to test `no module-level window size` v `__tests__/utils/layout.test.ts` — bez výjimek
+(poslední, `src/utils/responsive.ts`, smazal E26 spolu s posledním kódem, který ho volal).
 
 ### Pravidlo 2: Obsah obrazovky ve sloupci `contentColumn`
 
@@ -92,7 +92,6 @@ jen čtou živou šířku.
 ```tsx
 // ✅ CORRECT — prvek uvnitř sloupce
 const columns = getColumnCount(windowWidth, 32, 158);        // trofeje
-const { availableWidth, dayWidth } = getGraphMetrics(width); // graf na Domů
 minWidth: getContentWidth(screenWidth) * 0.8,                // karta výzvy
 
 // ❌ WRONG — počítá s 1280 dp, ale sloupec má 640 → přetečení
@@ -109,23 +108,19 @@ na tabletu víc, než se do sloupce vejde. `getContentWidth(w)` = `min(w, 640)`.
 | Soubor | Co dělá |
 |---|---|
 | `src/utils/layout.ts` | `CONTENT_MAX_WIDTH` (640), `MODAL_MAX_WIDTH` (560), `contentColumn`, `getContentWidth`, `getModalWidth`, `getColumnCount` |
-| `src/components/home/streakHistoryGraphLayout.ts` | rozměry grafu na Domů (`getGraphMetrics`) — samostatně kvůli testu |
 | `__tests__/utils/layout.test.ts` | telefony beze změny, tablety ve stropech, hlídač `Dimensions.get` |
 
-**Sloupec `contentColumn` mají**: Domů, Deník, Nastavení (`app/(tabs)/*.tsx`), Návyky
-(tlačítka v `HabitsScreen` + seznam v `HabitListWithCompletion`), Cíle (tlačítka v `GoalsScreen`
-+ seznam v `GoalListWithDragAndDrop`), Síň trofejí (`app/achievements.tsx`), Historie a Statistiky
-deníku, Statistiky návyku a cíle, Přehled úrovní. A celoobrazovková okna (`pageSheet`): formulář
-návyku (`HabitForm`) a cíle (`GoalForm`), šablony cílů (`GoalTemplatesModal`), zápis pokroku
-(`ProgressEntryForm`), úprava zápisu deníku, úprava Domů, warm-up série, detail trofeje a výzvy.
-**Nové celoobrazovkové okno = `contentColumn` na jeho obsah** (hlavička zůstává přes celou šířku).
+**Sloupec `contentColumn` mají** všechny stránky nového vzhledu (stav E26, 2026-12-10): Domů, Návyky
+(seznam i řazení), Deník a jeho Historie a Statistiky, Cíle (seznam, řazení, detail), Síň trofejí,
+Nastavení, Přehled úrovní, Jak to funguje — a spodní okna (`src/components/ui/sheets.tsx`), skladatelé
+návyku a cíle, horní řádek (`TopRow`), lišta záložek a panel úrovně. Aktuální seznam:
+`grep -rl contentColumn src`. **Nová stránka nebo celoobrazovkové okno = `contentColumn` na obsah**
+(hlavička zůstává přes celou šířku).
 
-**Vlastní sloupec už měly dřív** (nesahat): onboarding (`ONB_MAX_CONTENT_WIDTH` = 560
-v `OnbScreenContainer.tsx`) a Jak to funguje (`HowItWorksScreen.tsx`, 640).
+**Vlastní strop má** onboarding (`ONB_MAX_CONTENT_WIDTH` = 560 v `src/components/onboarding/sky.tsx`).
 
-**Živá šířka + strop**: `BaseModal` (výchozí `maxWidth`), oslavné a warm-up modaly deníku,
-modaly výzev, cílů, trofejí, XP notifikace (max. 560), `HelpTooltip` (pozice z živé velikosti),
-výběr cílového data (`TargetDateStepSelectionModal` — po otočení přepočítá šířku aktuálního kroku).
+**Živá šířka + strop**: okno trofeje (`TrophyWindow`, `getModalWidth`), rámec oken (`windowFrame.tsx`,
+max. 380) a poznámka o problému (`ProblemNote`, max. 560).
 
 ---
 
@@ -137,13 +132,10 @@ výběr cílového data (`TargetDateStepSelectionModal` — po otočení přepo�
    `return` (pravidla hooků). Pozor u modalů s `if (!visible) return null`.
 3. **Styly v `createStyles(colors)` mimo komponentu** — šířku jim předej parametrem
    (`createStyles(colors, screenWidth)`), modul ji znát nesmí.
-4. **`src/utils/responsive.ts`** čte velikost jednou při startu (`scaleFont`, `isTablet`,
-   `getResponsiveValue`). Je to **vědomá výjimka**: na tabletu dává v obou orientacích stejné
-   hodnoty (`isTablet` z kratší strany, písmo na stropu 1,3×), na telefonu se orientace nemění.
-   Neplatí to u skládačky (složení/rozložení mění šířku mezi telefonem a tabletem) – písmo zůstane
-   podle stavu při startu; nic se nerozbije, jen velikost písma nesedí.
-   Nepoužívej ho pro šířky obsahu — na to je `layout.ts`. ⚠️ `isTablet()` vrací `true` i na
-   většině Android telefonů (bere fyzické pixely), proto se na něj nesmí věšet tabletový vzhled.
+4. **Písmo podle šířky obrazovky** — žádné. Velikosti písma jsou tokeny designu
+   (`src/design/tokens.ts`). Starý `responsive.ts` (`scaleFont`, `isTablet`) četl velikost jednou
+   při startu a smazal ho E26; nevracej ho. `isTablet()` navíc vracel `true` i na většině Android
+   telefonů (bral fyzické pixely).
 5. **Komentář s `Dimensions.get(`** v kódu — hlídač hledá text, i v komentáři ho chytí.
    Piš „Dimensions snapshot".
 6. **Nový prvek přes celou šířku** (graf, carousel) — počítej z `getContentWidth`, ne z okna.
@@ -156,9 +148,9 @@ výběr cílového data (`TargetDateStepSelectionModal` — po otočení přepo�
 PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest __tests__/utils/layout.test.ts
 ```
 
-Test ověřuje: telefony 320–440 dp mají **stejné** hodnoty jako před 7.0.2 (modaly, sloupce trofejí,
-graf), tablety 600–1366 dp drží stropy a graf se vejde do karty, a že nikde mimo `responsive.ts`
-není `Dimensions.get(`. Ověřeno rozbitím (2026-10-19): strop modalu pod šířku telefonu → 12 pádů,
+Test ověřuje: telefony 320–440 dp mají **stejné** hodnoty jako před 7.0.2 (modaly, sloupce trofejí),
+tablety 600–1366 dp drží stropy a že nikde není `Dimensions.get(`. (Kontroly grafu na Domů odešly
+v E26 se starým grafem.) Ověřeno rozbitím (2026-10-19): strop modalu pod šířku telefonu → 12 pádů,
 graf bez sloupce → 8 pádů, `Dimensions.get` vrácené do `BaseModal` → hlídač spadl.
 
 **Emulátor tabletu** (AVD `Pixel_Tablet_API_36`, Android 16, 2560×1600 @ 320 dpi = 1280×800 dp):
@@ -188,9 +180,9 @@ adb exec-out screencap -p > tablet.png
 |---|---|
 | Telefon (na výšku) | Domů, Návyky, Deník, Cíle, Nastavení, Trofeje, oslava — beze změny proti 7.0.1 |
 | Tablet na výšku (800 dp) | obsah ve sloupci 640 dp uprostřed, modaly ≤ 560 dp |
-| Tablet na šířku (1280 dp) | totéž; graf na Domů celý (30 sloupců), trofeje bez uříznutí |
-| **Otočení za běhu** | spustit na výšku → otočit → graf, trofeje, otevřený modal se přepočítají |
-| Skládačka (složit/rozložit) | změna šířky za běhu; obsah a modaly se přepočítají. ⚠️ Písmo z `responsive.ts` zůstane podle stavu při startu (spuštěno rozložené → na vnějším displeji o něco větší). Neověřeno na zařízení. |
+| Tablet na šířku (1280 dp) | totéž; trofeje bez uříznutí |
+| **Otočení za běhu** | spustit na výšku → otočit → trofeje a otevřené okno se přepočítají |
+| Skládačka (složit/rozložit) | změna šířky za běhu; obsah a okna se přepočítají. Neověřeno na zařízení. |
 
 ---
 

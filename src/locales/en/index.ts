@@ -7,7 +7,6 @@ const en: TranslationKeys = {
     habits: 'Habits',
     journal: 'My Journal',
     goals: 'Goals',
-    achievements: 'Achievements',
     settings: 'Settings',
   },
   
@@ -75,7 +74,6 @@ const en: TranslationKeys = {
       markerDone: 'Done today',
       markerOpen: 'Still to do',
       xpToday: '+{{xp}} XP today',
-      xpTodayLost: '−{{xp}} XP today',
       nothingPlanned: 'Nothing planned today. Enjoy the free day.',
     },
     subline: 'One small step a day.',
@@ -84,186 +82,20 @@ const en: TranslationKeys = {
       afternoon: 'Good afternoon',
       evening: 'Good evening',
     },
-    title: 'Welcome Back!',
     journalStreak: 'My Journal Streak',
-    habitStatistics: 'Habit Statistics',
-    weeklyProgress: 'Weekly Progress',
-    monthlyProgress: 'Monthly Progress',
-    dayDetail: 'Day Detail',
-    // Streak display
-    day: 'day',
-    days: 'days',
-    frozen: 'frozen',
     streakActive: 'Streak active',
     startToday: 'Start today',
-    bestStreak: 'Best',
-    canRecover: 'Recover with ad',
-    streakFrozen: 'Streak Frozen - Warm Up to Continue ❄️🔥',
-    streakFrozenTap_one: '❄️ Streak Frozen: {{count}} day - Tap to warm up',
-    streakFrozenTap_other: '❄️ Streak Frozen: {{count}} days - Tap to warm up',
-    // Streak visualization  
-    recentActivity: 'Recent Activity',
-    completed: 'Completed',
-    bonus: 'Bonus',
     today: 'Today',
-    // Streak history graph
-    journalHistory: 'My Journal History',
-    last30Days: 'Last 30 days - entries per day',
-    todayCount: 'Today',
-    peakDay: 'Peak Day',
-    completeDays: 'Complete',
-    bonusDays: 'Bonus',
     // Habit Statistics Dashboard
     habitStats: {
-      weeklyChart: 'Weekly Habit Completion',
-      monthlyOverview: 'Monthly Overview',
-      performanceIndicators: 'Performance',
-      trendAnalysis: 'Trends - Habits',
-      totalHabits: 'Total Habits',
-      activeHabits: 'Active Habits',
-      completedToday: 'Completed Today',
-      weeklyAverage: 'Weekly Average',
-      monthlyAverage: 'Monthly Average',
       bestDay: 'Best day',
-      improvingTrend: 'Improving trend',
-      decliningTrend: 'Declining trend',
-      steadyProgress: 'Steady progress',
-      noData: 'No habit data available',
-      chartToggle: 'View',
-      week: 'Week',
-      month: 'Month',
     },
-    // Habit Performance Indicators
-    habitPerformance: {
-      noHabitsDescription: 'Add habits to see performance indicators',
-      vsLastWeek: 'vs. {{percent}}% last week',
-      thisWeek: 'This Week',
-      buildingHabit: '{{name}} (building)',
-      monthlyFocus: '{{month}} Focus',
-    },
-    // Habit Trend Analysis
-    habitTrends: {
-      noDataDescription: 'Complete habits for a few weeks to see trend analysis',
-      overallProgress: '🚀 Overall Progress',
-      improvedByPercent: 'Improved by {{percent}}% over 4 weeks. Keep it up!',
-      needsAttention: '⚠️ Needs Attention',
-      droppedByPercent: 'Dropped by {{percent}}% recently. Review your routine.',
-      steadyProgress: '📈 Steady Progress',
-      consistencyStable: 'Consistency stable at {{percent}}% average.',
-      buildingNewHabits: '🌱 Building New Habits',
-      newHabitsProgress: '{{completions}} across {{habits}}! Great start!',
-      newHabitsCompletions_one: '{{count}} completion',
-      newHabitsCompletions_other: '{{count}} completions',
-      newHabitsCount_one: '{{count}} new habit',
-      newHabitsCount_other: '{{count}} new habits',
-      earlyMomentum: '🚀 Early Momentum',
-      earlyMomentumDescription: '{{percent}}% average completion rate in building habits. You\'re establishing strong patterns!',
-      starPerformer: '🏆 Star Performer',
-      streakChampions: '🔥 Streak Champions',
-      streakChampionsDescription_one: '{{count}} habit with 7+ day streaks!',
-      streakChampionsDescription_other: '{{count}} habits with 7+ day streaks!',
-      excellentWeek: '🎯 Excellent Week',
-      excellentWeekDescription: '{{percent}}% completion this week. Amazing!',
-      last4Weeks: 'Last 4 weeks',
-    },
-    // Monthly Habit Overview
-    monthlyOverview: {
-      title: 'Past 30 Days',
-      activeDays: '{{active}}/{{total}} active days',
-      perActiveDay: 'per active day',
-      dailyProgress: 'Daily Progress (Past 30 Days)',
-      topPerformer: '🏆 Top Performer',
-      needsFocus: '💪 Needs Focus',
-      greatMonth: 'Great month! Keep up the excellent work.',
-      reviewHabits: 'Consider reviewing your habits and goals.',
-      noDataDescription: 'Add some habits to see your monthly overview',
-    },
-    // XP Multiplier Section
-    xpMultiplier: {
-      sectionTitle: '⚡ XP Multiplier',
-      activeTitle: '{{multiplier}}x XP Active! {{time}}',
-      harmonyReward: 'Harmony Streak Reward',
-      multiplierActive: 'Multiplier Active',
-      activeDescription: 'All XP gains are multiplied by {{multiplier}} while this multiplier is active',
-      harmonyStreak: 'Harmony Streak: {{current}}/7',
-      readyToActivate: 'Ready to activate 2x XP!',
-      moreDays_one: '{{count}} more day for 2x XP',
-      moreDays_other: '{{count}} more days for 2x XP',
-      activateButton: 'Activate 2x XP',
-      timeRemaining: {
-        hoursMinutes: '({{hours}}h {{minutes}}m remaining)',
-        hoursOnly: '({{hours}}h remaining)',
-        minutesOnly: '({{minutes}}m remaining)',
-        secondsOnly: '({{seconds}}s remaining)',
-      },
-    },
-    // Monthly 30 Day Chart
-    monthly30Day: {
-      title30: 'Past 30 Days Completion',
-      titleCustom: 'Past {{days}} Days Completion',
-      completionRate: '{{completed}}/{{total}} ({{percent}}%)',
-      bonus: '{{count}} bonus',
-      completed: 'Completed',
-      missed: 'Missed',
-      bonusLabel: 'Bonus',
-    },
-    // Weekly Habit Chart
-    weeklyChart: {
-      title7: 'Past 7 Days Completion',
-      titleCustom: 'Past {{days}} Days Completion',
-      completionRate: '{{completed}}/{{total}} ({{percent}}%)',
-      bonus: '{{count}} bonus',
-      completed: 'Completed',
-      missed: 'Missed',
-      bonusLabel: 'Bonus',
-    },
-    // Quick Actions
-    quickActionsTitle: 'Quick Actions',
     quickActions: {
       addHabit: 'Add habit',
       gratitude: 'Gratitude',
       selfPraise: 'Self-praise',
       addGoal: 'Add goal',
     },
-    // Yearly Habit Overview
-    yearlyOverview: {
-      title365: 'Past 365 Days Overview',
-      titleCustom: 'Past {{days}} Days Overview',
-      activeDays: '{{active}}/{{total}} active days',
-      yearlyAverage: 'Yearly Average',
-      dailyAverage: 'Daily Average',
-      perActiveDay: 'per active day',
-      excellentYear: '🔥 Excellent Year',
-      excellentYearDescription: 'Outstanding yearly performance! Keep it up.',
-      roomForImprovement: '📈 Room for Improvement',
-      noDataDescription: 'Add some habits to see your yearly overview',
-      loading: 'Loading yearly statistics...',
-    },
-    // Habit Stats Dashboard
-    habitStatsDashboard: {
-      week: 'Week',
-      month: 'Month',
-      year: 'Year',
-    },
-    // Premium Trophy Icon
-    premiumTrophy: {
-      label: 'Trophies',
-    },
-    // Streak sharing
-    shareStreak: 'Share My Streak',
-    shareSubtitle: 'Show off your journal journey!',
-    sharePreview: 'Message Preview',
-    copyText: 'Copy Text',
-    shareNow: 'Share Now',
-    sharing: 'Sharing...',
-    shareTitle: 'My Journal Streak',
-    shareStreakText: 'I\'m on a {{current}}-day journaling streak! 🔥',
-    shareBestStreak: 'My best streak: {{best}} days',
-    shareBadges: 'Achievements',
-    shareAppPromo: '#Journaling #SelfRise #PersonalGrowth',
-    copiedToClipboard: 'Copied to clipboard!',
-    shareError: 'Failed to share. Please try again.',
-    copyError: 'Failed to copy. Please try again.',
     // Daily Quote
     dailyQuote: 'Daily inspiration',
     quoteCategories: {
@@ -277,10 +109,6 @@ const en: TranslationKeys = {
       consistency: 'Consistency',
       growth: 'Growth',
     },
-    // Personalized Recommendations
-    recommendations: 'For You',
-    noRecommendations: 'Great job! You\'re on track with everything.',
-    journalPrompt: 'Try this prompt',
     // Recommendation Card Content
     recommendationCards: {
       habits: {
@@ -345,97 +173,22 @@ const en: TranslationKeys = {
     customization: {
       hint: 'Drag to change the order. Your day always stays on top.',
       title: 'Customize Home',
-      components: 'Home Components',
-      componentsDescription: 'Choose which sections to show on your home screen',
-      order: 'Position {{order}}',
-      actions: 'Actions',
       resetToDefaults: 'Reset to defaults',
-      resetTitle: 'Reset Home Layout',
-      resetMessage: 'This will restore the default home screen layout. Are you sure?',
       errors: {
         visibilityFailed: 'Your change to Home wasn’t saved.',
       },
       componentNames: {
-        xpProgressBar: 'XP Progress',
-        xpMultiplier: 'XP Multiplier',
         journalStreak: 'Journal streak',
         quickActions: 'Quick actions',
-        recommendations: 'Recommendations',
-        streakHistory: 'Streak History',
-        habitStats: 'Habit Statistics',
-        habitPerformance: 'Performance',
-        habitTrends: 'Trends',
         monthlyChallenges: 'Monthly challenge',
       },
     },
     // Today's Habits
     todayHabits: 'Today’s habits',
-    // Screen labels
-    streakHistoryLoading: 'Loading...',
-    // Level Progress
-    yourProgress: 'Your Progress',
-    currentLevelSummary: 'You\'re currently level {{currentLevel}} out of 100 levels',
-    keepEarningXp: 'Keep earning XP to unlock higher levels!',
-    // Habit Feedback Messages (from habitCalculations.ts)
-    habitFeedback: {
-      buildingMomentum: {
-        title: '🌱 Building Momentum',
-        description: 'Great start with {{habitName}}! Keep going to establish the pattern.',
-      },
-      excellentEarlyProgress: {
-        title: '🚀 Excellent Early Progress',
-        description: '{{completionRate}}% completion! You\'re building a strong foundation.',
-      },
-      goodEarlyPattern: {
-        title: '📈 Good Early Pattern',
-        description: '{{completionRate}}% completion. You\'re on the right track!',
-      },
-      earlyLearningPhase: {
-        title: '💪 Early Learning Phase',
-        description: '{{completionRate}}% completion. Every step counts in building habits!',
-      },
-      exceptionalPerformance: {
-        title: '⭐ Exceptional Performance',
-        description: '{{completionRate}}% completion rate! Your dedication to {{habitName}} is extraordinary.',
-      },
-      outstandingPerformance: {
-        title: '🏆 Outstanding Performance',
-        description: '{{completionRate}}% completion with bonus effort. Excellent consistency!',
-      },
-      strongConsistency: {
-        title: '✅ Strong Consistency',
-        description: '{{completionRate}}% completion rate. Well done maintaining {{habitName}}!',
-      },
-      steadyProgress: {
-        title: '📊 Steady Progress',
-        description: '{{completionRate}}% completion. Consider small adjustments to improve consistency.',
-      },
-      focusOpportunity: {
-        title: '💪 Focus Opportunity',
-        description: '{{completionRate}}% completion for {{habitName}}. Try breaking it into smaller steps.',
-      },
-      progressTracking: {
-        title: '📈 Progress Tracking',
-        description: '{{completionRate}}% completion rate.',
-      },
-    },
   },
 
   // Levels & Navigation screens
   screens: {
-    levelOverview: 'Level Overview',
-    levelsLoading: 'Loading levels...',
-    goBack: 'Go back',
-    backNavigation: 'Home',
-    habitStats: {
-      activeHabits: 'Active Habits',
-      inactiveHabits: 'Inactive Habits',
-      noHabitsFound: 'No habits found',
-      noHabitsSubtext: 'Create some habits first to view their statistics',
-    },
-    goalStats: {
-      loading: 'Loading...',
-    },
     trophyRoom: {
       title: 'Trophy Room',
     },
@@ -447,50 +200,13 @@ const en: TranslationKeys = {
     ok: 'OK',
     cancel: 'Cancel',
     save: 'Save',
-    saving: 'Saving...',
     edit: 'Edit',
     delete: 'Delete',
-    retry: 'Retry',
     tryAgain: 'Try again',
     add: 'Add',
-    create: 'Create',
-    update: 'Update',
-    confirm: 'Confirm',
-    confirmAction: 'Confirm action',
     error: 'Error',
-    success: 'Success',
-    done: 'Done',
-    back: 'Back',
-    next: 'Next',
-    skip: 'Skip',
     close: 'Close',
-    continue: 'Continue',
-    yes: 'Yes',
-    no: 'No',
-    copy: 'Copy',
-    share: 'Share',
     startFresh: 'Start fresh',
-    level: 'Level',
-    totalXP: 'Total XP',
-    achievements: 'Achievements',
-    category: 'Category',
-    rarity: 'Rarity',
-    xpReward: 'XP Reward',
-    // Uppercase labels for celebration badges
-    dayUppercase: 'DAY',
-    daysUppercase: 'DAYS',
-    bonusUppercase: 'BONUS',
-    bonusesUppercase: 'BONUSES',
-    levelUppercase: 'LEVEL',
-    createdLabel: 'Created',
-    daysCount: '{{count}} days',
-    completed: '{{completed}} of {{total}} completed',
-    loading: {
-      default: 'Loading...',
-      levels: 'Loading levels...',
-      habits: 'Loading habits...',
-      progress: 'Loading progress...',
-    },
     dates: {
       today: 'Today',
       yesterday: 'Yesterday',
@@ -498,48 +214,17 @@ const en: TranslationKeys = {
       nextDay: 'Next {{dayName}}',
       lastDay: 'Last {{dayName}}',
     },
-    modals: {
-      errorTitle: 'Error',
-      confirmTitle: 'Confirm Action',
-      confirm: 'Confirm',
-      closeButton: 'Close',
-    },
     errors: {
       goals: {
         failedToSave: 'Failed to save goal',
-        failedToDelete: 'Failed to delete goal',
-        failedToReorder: 'Failed to reorder goals',
-        failedToAddProgress: 'Failed to add progress',
-        failedToDeleteProgress: 'Failed to delete progress',
-        noProgressData: 'No progress data yet. Add some progress to see statistics.',
       },
       habits: {
         failedToSave: 'Failed to save habit',
-        failedToDelete: 'Failed to delete habit',
-        failedToUpdate: 'Failed to update habit',
-        failedToReorder: 'Failed to reorder habits',
-        failedToToggleCompletion: 'Failed to toggle completion',
-        loadingHabits: 'Loading habits...',
-        activeHabits: 'Active Habits',
-        inactiveHabits: 'Inactive Habits',
-        noHabitsFound: 'No habits found',
-        createHabitsFirst: 'Create some habits first to view their statistics',
       },
       gratitude: {
         failedToSave: 'Your entry wasn’t saved. What you wrote is still there.',
       },
-      social: {
-        failedToLoadHeroes: 'Failed to load daily heroes',
-      },
     },
-    celebration: {
-      general_announcement: 'Congratulations on your achievement!',
-      modal: 'Achievement celebration',
-      default_title: 'Congratulations!',
-      default_message: 'Great job!',
-    },
-    help: 'Help',
-    helpNotAvailable: 'Help information not available for this feature.',
   },
 
   // Global errors
@@ -564,12 +249,8 @@ const en: TranslationKeys = {
     /** The launch curtain (E23): one tap opens the app straight away. */
     skipIntro: 'Skip the intro',
     continue: 'Continue',
-    next: 'Next',
-    edit: 'Edit',
-    delete: 'Delete',
     retry: 'Retry',
     dragToReorder: 'Drag to reorder',
-    // Tutorial Completion
   },
 
   // Habits screen
@@ -638,36 +319,20 @@ const en: TranslationKeys = {
       pink: 'Pink',
       teal: 'Teal',
     },
-    title: 'My Habits',
     addHabit: 'Add Habit',
-    editHabit: 'Edit Habit',
-    deleteHabit: 'Delete Habit',
-    activeHabits: 'Active Habits',
-    inactiveHabits: 'Inactive Habits',
     addNewHabit: 'Add New Habit',
     done: 'Done',
     reorder: 'Reorder',
     bonus: 'Bonus',
-    scheduled: 'Scheduled',
-    habitName: 'Habit Name',
-    habitNamePlaceholder: 'Enter habit name...',
-    selectColor: 'Select Color',
-    selectIcon: 'Select Icon',
-    scheduledDays: 'Scheduled Days',
-    markCompleted: 'Mark as Completed',
     accessibility: {
       markComplete: 'Mark habit as complete',
       markIncomplete: 'Mark habit as incomplete',
     },
-    viewCalendar: 'View Calendar',
     confirmDelete: 'Confirm Delete',
     deleteMessage: 'Are you sure you want to delete this habit? This action cannot be undone.',
-    cancel: 'Cancel',
     delete: 'Delete',
-    save: 'Save',
     form: {
       name: 'Habit Name',
-      namePlaceholder: 'Enter habit name...',
       color: 'Select Color',
       icon: 'Select Icon',
       scheduledDays: 'Scheduled Days',
@@ -686,13 +351,6 @@ const en: TranslationKeys = {
       title: 'No habits created yet',
       subtitle: 'Tap + to add your first habit.',
     },
-    emptyStateTracker: {
-      title: 'No active habits',
-      subtitle: 'Create your first habit to start tracking!',
-    },
-    stats: {
-      activeHabits: 'Active Habits',
-    },
     calendar: {
       legendScheduled: 'Scheduled',
       legendCompleted: 'Completed',
@@ -701,8 +359,6 @@ const en: TranslationKeys = {
       bonus: 'Bonus',
       legendPaused: 'Paused',
     },
-    // Habit list summary
-    days: 'Days',
     // Error messages
     errors: {
       // A calm note above the tab bar (ProblemNote) — never the raw error.
@@ -760,11 +416,6 @@ const en: TranslationKeys = {
       days_other: '{{count}} days in a row',
     },
     title: 'My Journal',
-    addGratitude: 'Add Gratitude',
-    addGratitudeButton: '+ Add Gratitude',
-    addSelfPraiseButton: '+ Add Self-Praise',
-    gratitudePlaceholder: 'What are you grateful for today?',
-    minimumRequired: 'Write at least 3 entries to maintain your streak',
     // Empty state — this is where the journal now teaches itself. The retired
     // tutorial spent two steps explaining this screen; nothing else does.
     // A rule ("write at least 3") means nothing to someone who does not yet
@@ -781,8 +432,6 @@ const en: TranslationKeys = {
     statistics: 'Statistics',
     // Daily Progress Display
     progress: {
-      title: 'Today\'s Journal Progress',
-      complete: 'Complete ✓',
       bonusAmazing: 'Every extra entry is a bonus.',
       dailyComplete: 'Today’s three are done — your streak grows.',
       entriesNeeded_one: '{{count}} more entry needed',
@@ -813,72 +462,9 @@ const en: TranslationKeys = {
     streakMilestone365_text: 'Incredible. A whole year of discipline and positive thinking. Look back at the huge journey you\'ve traveled.',
     streakMilestone1000_title: 'LEGENDARY!',
     streakMilestone1000_text: '1000 days. You have reached a goal that proves incredible willpower. You are a SelfRise legend.',
-    streakLost: {
-      title: 'Streak Lost',
-      message: 'Your streak has been broken. What would you like to do?',
-      reset: 'Reset Streak',
-      recover: 'Recover with Ad',
-    },
-    
-    // Celebration announcements for accessibility
-    celebration: {
-      daily_complete_announcement: 'Congratulations! You have completed your daily journal practice!',
-      streak_milestone_announcement: 'Amazing! You have reached a {{days}} day streak milestone!',
-      bonus_milestone_announcement: 'Excellent! You have completed {{count}} bonus journal entries!',
-      epic_crown_announcement: 'Legendary achievement! You have reached the ultimate 10th bonus milestone with royal crown celebration!',
-      daily_complete_modal: 'Daily journal completion celebration',
-      streak_milestone_modal: '{{days}} day streak milestone celebration',
-      bonus_milestone_modal: '{{count}} bonus entries celebration',
-      epic_crown_modal: 'Epic royal crown celebration for 10th bonus milestone achievement',
-      streak_badge_accessibility: '{{days}} day streak achievement badge',
-      bonus_badge_accessibility: '{{count}} bonus {{#eq count 1}}entry{{else}}entries{{/eq}} achievement badge',
-      // Fallback strings for CelebrationModal (when i18n keys are missing)
-      daily_complete_title: 'Congratulations! 🎉',
-      daily_complete_message: 'You\'ve completed your daily journal practice!',
-      level_up_title: 'Level Up! 🎉',
-      level_up_message: 'Congratulations on reaching a new level!',
-      default_title: 'Congratulations!',
-      default_message: 'Great job!',
-      xp_earned: 'XP Earned',
-      rewards_title: 'New Rewards:',
-      milestone_suffix: ' Milestone!',
-      unlocked_prefix: 'You\'ve unlocked',
-      milestone_first: 'First',
-      milestone_fifth: 'Fifth',
-      milestone_tenth: 'Tenth',
-    },
-
-    // Export functionality
-    export: {
-      title: 'Journal Export - {{format}} Format',
-      truncated: '[Content truncated for display]',
-      error: 'Failed to export journal data',
-      modalTitle: 'Export Journal',
-      description: 'Export your journal entries and statistics. The data will be displayed in a popup for you to copy and save.',
-      textFormat: 'Text Format',
-      textFormatDescription: 'Human-readable format perfect for sharing and reading',
-      jsonFormat: 'JSON Format',
-      jsonFormatDescription: 'Structured data format for backup or technical use',
-      exporting: 'Exporting your journal...',
-      formatText: 'Text',
-      formatJson: 'JSON',
-      content: {
-        title: 'My Journal Export',
-        generatedOn: 'Generated on',
-        statistics: 'STATISTICS',
-        totalEntries: 'Total entries',
-        activeDays: 'Active days',
-        averagePerDay: 'Average per day',
-        currentStreak: 'Current streak',
-        longestStreak: 'Longest streak',
-        journalEntries: 'JOURNAL ENTRIES',
-        bonus: 'BONUS',
-      },
-    },
 
     // Error messages
     errors: {
-      searchFailed: 'Search didn’t work this time.',
       deleteFailed: 'The entry wasn’t deleted. It’s still in your journal.',
     },
 
@@ -890,9 +476,7 @@ const en: TranslationKeys = {
     searchResults_one: 'Found {{count}} result for "{{term}}"',
     searchResults_other: 'Found {{count}} results for "{{term}}"',
     noSearchResults: 'No results found for "{{term}}"',
-    emptySearch: 'No journal entries match your search.',
     emptyHistory: 'No journal entries for {{date}}.',
-    loadingStats: 'Loading statistics...',
 
     // Delete confirmation
     deleteConfirm: {
@@ -923,8 +507,6 @@ const en: TranslationKeys = {
       dailyAverage: 'Daily average',
       entriesPerDay: 'entries per active day',
       milestoneBadges: 'Milestone badges',
-      bestStreak_one: 'Best streak: {{count}} day',
-      bestStreak_other: 'Best streak: {{count}} days',
       startToday: 'Start your streak today!',
       personalBest: 'Personal best!',
       best_one: 'Best: {{count}} day',
@@ -949,8 +531,6 @@ const en: TranslationKeys = {
       // Error messages
       emptyError: 'Write a few words first.',
       minLengthError: 'Write at least {{min}} characters.',
-      frozenStreakError_one: 'Your streak is frozen for {{count}} day. Warm it up on the Home screen first, then continue journaling! 🔥',
-      frozenStreakError_other: 'Your streak is frozen for {{count}} days. Warm it up on the Home screen first, then continue journaling! 🔥',
 
       // Fallback placeholder
       defaultPlaceholder: 'What are you grateful for today?',
@@ -990,131 +570,32 @@ const en: TranslationKeys = {
     warmUp: {
       frozenMessage_zero: 'All ads watched — your streak is warming up.',
       title: 'Warm up your streak',
-      frozenDays: 'Frozen Days',
       frozenMessage_one: 'Your streak is frozen. One short ad warms it up again.',
       frozenMessage_other: 'Your streak is frozen. {{count}} short ads — one for each missed day — warm it up again.',
-      streakWarmedUp: 'Streak warmed up! Go to Journal and continue your journey! ✨',
-      warmingUp: 'Warming up: {{current}}/{{total}} 🔥',
-      warmingProgress: 'Warming Progress',
       adsProgress: '{{watched}}/{{total}} ads',
-      loadingAd: 'Loading Ad...',
       warmUpComplete: 'Warm-up complete',
       warmUpButton: 'Warm up ({{current}}/{{total}})',
-      infoText: 'First warm up your frozen streak by watching ads. After your streak is warmed up, you can write journal entries normally without watching more ads.',
-
-      adFailed: {
-        title: 'Ad Failed',
-        message: 'Failed to load ad. Please try again.',
-        ok: 'OK',
-      },
-
-      error: {
-        title: 'Error',
-        message: 'Something went wrong. Please try again.',
-        ok: 'OK',
-      },
-
-      confirmation: {
-        title: 'Watch Ad to Warm Up Streak',
-        message: 'This would show a real advertisement. Continue with ad simulation?',
-        cancel: 'Cancel',
-        confirm: 'Watch Ad',
-      },
 
       startFresh: {
         title: 'Start fresh?',
         message: 'This will permanently reset your current streak to 0. You can start fresh without warming up your frozen streak. This action cannot be undone.',
       },
-
-      modals: {
-        success: {
-          title: 'Success!',
-          message: 'Operation completed successfully.',
-          button: 'OK',
-        },
-        error: {
-          title: 'Error',
-          message: 'Something went wrong. Please try again.',
-          button: 'OK',
-        },
-        confirmation: {
-          title: 'Confirmation',
-          message: 'Are you sure you want to continue?',
-          confirm: 'Confirm',
-          cancel: 'Cancel',
-        },
-        issue: {
-          title: 'Issue Detected',
-          message: 'There seems to be an issue. Choose how to proceed.',
-          primaryAction: 'Try Again',
-          secondaryAction: 'Quick Warm Up',
-        },
-        quickWarmUp: {
-          title: 'Quick Warm Up',
-          message: 'This will warm up your frozen streak without watching ads. Your streak will continue normally. Continue?',
-          confirm: 'Warm Up',
-          cancel: 'Cancel',
-        },
-      },
     },
 
     // Streak rescue modals
     rescue: {
-      congratulations: {
-        title: '🎉 Streak Rescued!',
-        message: 'Congratulations! Your streak has been successfully rescued. You can now write journal entries normally.',
-        continue: 'Continue',
-      },
-      autoFixed: {
-        title: 'Streak Rescued!',
-        message: 'Your streak has been successfully rescued! There was a technical issue but we fixed it automatically.',
-      },
-      issueResolved: {
-        title: 'Issue Resolved',
-        message: 'We apologize for the technical issue. Your streak has been successfully rescued and you can now continue writing entries normally.',
-      },
-      noDebt: {
-        title: 'No Debt',
-        message: 'Your streak appears to be already rescued. Refreshing your streak data...',
-      },
-      technicalIssue: {
-        title: 'Technical Issue',
-        message: 'You watched all required ads but we encountered a technical issue. Your streak rescue is complete, please restart the app if needed.',
-      },
-      technicalIssueRetry: {
-        title: 'Technical Issue',
-        message: 'We encountered a technical issue while completing your streak rescue (attempt {{attempt}}/2). Please try again.',
-      },
-      criticalError: {
-        title: 'Critical Error',
-        message: 'We encountered a critical technical issue. Please restart the app. Your data is safe.',
-      },
       resetFailed: {
-        title: 'Reset Failed',
         message: 'Your streak wasn’t reset. Nothing has changed.',
       },
       adDismissed: {
-        title: 'Ad Not Completed',
         message: 'The ad didn’t finish, so this day is still frozen.',
       },
       adLoadFailed: {
-        title: 'Ad Not Available',
         message: 'No ad is available right now. Your streak stays frozen and safe.',
       },
       adError: {
-        title: 'Ad Error',
         message: 'Something stopped the ad. Your streak stays frozen and safe.',
       },
-    },
-
-    // Fallback messages
-    fallback: {
-      success: 'Success!',
-      operationComplete: 'Operation completed successfully.',
-      error: 'Error',
-      errorMessage: 'Something went wrong. Please try again.',
-      congratulations: '🎉 Congratulations!',
-      debtCleared: 'Your debt has been cleared successfully!',
     },
   },
   
@@ -1205,43 +686,10 @@ const en: TranslationKeys = {
 
     // Error states
     error: 'Error',
-    goalNotFound: 'Goal not found',
-    goalTitleLabel: 'Goal Title',
-    goalTitlePlaceholder: 'Enter your goal...',
-    unitLabel: 'Unit',
-    unitPlaceholder: 'e.g., $, kg, hours...',
-    targetValueLabel: 'Target Value',
-    addProgressButton: 'Add Progress',
-    progressValue: 'Progress Value',
-    progressNote: 'Note',
-    progressNotePlaceholder: 'Add a note about your progress...',
-    completed: 'Completed',
-    progressLabel: 'Progress',
-    confirmDelete: 'Confirm Delete',
     deleteMessage: 'Are you sure you want to delete this goal? This action cannot be undone.',
-    cancel: 'Cancel',
     delete: 'Delete',
-    save: 'Save',
-    selectTargetDate: 'Select Target Date',
-    
-    // Step-by-step date selection
-    selectYear: 'Select Year',
-    selectMonth: 'Select Month', 
-    selectDay: 'Select Day',
-    
-    // Goal Analytics
-    useTemplate: 'Use Template',
     stats: {
       overview: 'Overview',
-      trends: 'Trends',
-      predictions: 'Predictions',
-      sectionStatistics: 'Statistics',
-      labelEntries: 'Entries',
-      labelDaysActive: 'Days Active',
-      labelAvgDaily: 'Avg Daily',
-      labelTimelineStatus: 'Timeline Status',
-      sectionPredictions: 'Predictions',
-      labelEstimatedCompletion: 'Estimated Completion:',
     },
     
     form: {
@@ -1250,15 +698,10 @@ const en: TranslationKeys = {
       unit: 'Unit',
       targetValue: 'Target value',
       category: 'Category',
-      targetDate: 'Target Date (Recommended)',
-      targetDateHint: 'Tap to open step-by-step date selector',
-      targetDatePlaceholder: 'Select target date (optional)',
       placeholders: {
         title: 'Enter your goal title...',
         description: 'Describe your goal in more detail...',
-        unit: 'e.g., $, kg, hours, books...',
         targetValue: '100',
-        targetDate: 'YYYY-MM-DD',
       },
       errors: {
         startRequired: 'Enter where you are now — it has to differ from the target.',
@@ -1271,8 +714,6 @@ const en: TranslationKeys = {
         targetValueRequired: 'Target value must be greater than 0',
         targetValueTooLarge: 'This number is too large',
         descriptionTooLong: 'Description must be less than 300 characters',
-        submitFailed: 'Failed to save goal. Please try again.',
-        pastDate: 'Selected date cannot be in the past',
       },
     },
     
@@ -1283,14 +724,10 @@ const en: TranslationKeys = {
       confirmDelete: 'Delete progress entry',
       deleteMessage: 'Are you sure you want to delete this progress entry? This action cannot be undone.',
       form: {
-        progressType: 'Progress Type',
-        value: 'Value',
         note: 'Note (Optional)',
         date: 'Date',
-        preview: 'Preview',
         submit: 'Add progress',
         placeholders: {
-          value: '0',
           note: 'Add a note about your progress...',
           date: 'YYYY-MM-DD',
         },
@@ -1309,19 +746,6 @@ const en: TranslationKeys = {
         },
       },
     },
-
-    details: {
-      predictions: 'Completion Predictions',
-    },
-
-    categories: {
-      personal: 'Personal',
-      health: 'Health',
-      learning: 'Learning',
-      career: 'Career',
-      financial: 'Financial',
-      other: 'Other',
-    },
     
     // Goal Categories
     category: {
@@ -1335,12 +759,6 @@ const en: TranslationKeys = {
     
     // Goal Templates
     templates: {
-      title: 'Goal Templates',
-      searchPlaceholder: 'Search templates...',
-      footerText: 'Select a template to get started quickly with pre-filled goal details.',
-      all: 'All',
-      target: 'Target',
-      noTemplates: 'No templates found matching your search.',
       
       // Health Templates
       loseWeight: 'Lose Weight',
@@ -1397,34 +815,19 @@ const en: TranslationKeys = {
 
     // Goal Dashboard
     dashboard: {
-      overview: 'Overview',
       activeGoals: 'Active goals',
       completedGoals: 'Completed goals',
-      completionRate: 'Completion Rate',
       onTrack: 'On pace',
       deadlines: 'Deadlines',
-      overdue: 'Overdue',
-      dueThisWeek: 'Due This Week',
-      dueThisMonth: 'Due This Month',
-      behindSchedule: 'Behind Schedule',
-      categories: 'Categories',
       active: 'Active',
       completed: 'Completed',
-      completion: 'Completion',
-      quickActions: 'Quick Actions',
       complete: 'Complete',
-      // Timeline Status
-      wayAhead: 'Way Ahead',
-      ahead: 'Ahead',
-      behind: 'Behind',
-      wayBehind: 'Way Behind',
     },
 
     // Goal Sections
     sections: {
       activeGoals: 'Active goals',
       completedGoals: 'Completed goals',
-      otherGoals: 'Other Goals',
     },
 
     // Goal Screen Actions
@@ -1433,105 +836,9 @@ const en: TranslationKeys = {
       done: 'Done',
     },
 
-    // Goal Status
-    status: {
-      active: 'Active',
-      paused: 'Paused',
-      archived: 'Archived',
-    },
-
     // Goal Details
     detailsCard: {
-      title: 'Goal Details',
-      status: 'Status:',
-      progress: 'Progress:',
-      category: 'Category:',
-      targetDate: 'Target Date:',
       target: 'Target',
-      completion: 'Completion',
-    },
-
-    // Goal Analytics
-    analysis: {
-      progressTrend: 'Progress Trend',
-      progressChart: 'Progress Chart',
-      statistics: 'Statistics',
-      insights: 'Insights',
-      totalEntries: 'Total Entries',
-      currentProgress: 'Current Progress',
-      avgDaily: 'Avg Daily',
-      noData: 'No progress data available for analysis.',
-      recentProgress: 'Recent Progress',
-      positiveProgress: 'Great progress! Average daily increase of {{rate}}%.',
-      negativeProgress: 'Progress has declined by {{rate}}% daily. Consider reviewing your approach.',
-      upwardTrend: 'Your recent progress shows an upward trend. Keep it up!',
-      downwardTrend: 'Recent progress is declining. Time to refocus on your goal.',
-      completionPrediction: 'At this rate, you\'ll complete your goal in {{days}} days.',
-    },
-    
-    // Goal Predictions
-    predictions: {
-      title: 'Goal Completion Predictions',
-      methods: 'Prediction Methods',
-      insights: 'Insights',
-      estimatedDate: 'Estimated Date',
-      daysRemaining: 'Days Remaining',
-      confidence: 'Confidence',
-      high: 'High',
-      medium: 'Medium',
-      low: 'Low',
-      basicMethod: 'Basic Estimate',
-      linearMethod: 'Linear Progression',
-      trendMethod: 'Recent Trend',
-      targetMethod: 'Target Date',
-      acceleratedMethod: 'Accelerated Progress',
-      noDataTitle: 'Insufficient Data',
-      noDataDescription: 'Add more progress entries to get accurate predictions.',
-      highConfidenceTitle: 'High Confidence Prediction',
-      highConfidenceDescription: 'Based on {{method}}, you\'ll complete your goal on {{date}} with {{confidence}}% confidence.',
-      inconsistentTitle: 'Inconsistent Predictions',
-      inconsistentDescription: 'Predictions vary by {{difference}} days. Consider adding more progress data.',
-      behindScheduleTitle: 'Behind Schedule',
-      behindScheduleDescription: 'You\'re {{days}} days behind your target date. Consider increasing your progress rate.',
-      aheadScheduleTitle: 'Ahead of Schedule',
-      aheadScheduleDescription: 'Great job! You\'re {{days}} days ahead of your target date.',
-      increaseRateTitle: 'Increase Progress Rate',
-      increaseRateDescription: 'You need {{required}} {{unit}} daily vs. your current {{current}} {{unit}} daily to meet your target.',
-    },
-    
-    // Goal Sharing
-    sharing: {
-      title: 'Share Goal',
-      shareOptions: 'Share Options',
-      copyOptions: 'Copy Options',
-      quickSummary: 'Quick Summary',
-      quickSummaryDescription: 'Share a brief overview of your goal progress.',
-      detailedReport: 'Detailed Report',
-      detailedReportDescription: 'Share comprehensive progress details and insights.',
-      dataExport: 'Data Export',
-      dataExportDescription: 'Export goal data in JSON format for backup or analysis.',
-      copyToClipboard: 'Copy Summary',
-      copyToClipboardDescription: 'Copy goal summary to your clipboard.',
-      copyDetailed: 'Copy Detailed',
-      copyDetailedDescription: 'Copy detailed progress report to clipboard.',
-      copyJson: 'Copy JSON',
-      copyJsonDescription: 'Copy goal data in JSON format to clipboard.',
-      footerText: 'Share your progress with others or export your data for backup.',
-      complete: 'Complete',
-      summary: 'Goal: {{title}}\nProgress: {{completion}}% ({{current}}/{{target}} {{unit}})\nDays Active: {{daysActive}}\nAverage Daily: {{averageDaily}} {{unit}}',
-      progressEntry: '{{date}}: {{type}} {{value}} {{unit}} - {{note}}',
-      noNote: 'No note',
-      onTrack: '✅ On track to meet target date',
-      estimatedCompletion: '📅 Estimated completion: {{date}}',
-      noRecentProgress: 'No recent progress entries.',
-      noInsights: 'No insights available.',
-      detailedReportTemplate: 'GOAL PROGRESS REPORT\n\n{{summary}}\n\nRECENT PROGRESS:\n{{recentProgress}}\n\nINSIGHTS:\n{{insights}}',
-      summaryTitle: 'Goal Summary: {{title}}',
-      detailedTitle: 'Goal Report: {{title}}',
-      jsonTitle: 'Goal Data: {{title}}',
-      exportError: 'Failed to export goal data. Please try again.',
-      copied: 'Content copied to clipboard!',
-      copyError: 'Failed to copy content. Please try again.',
     },
 
     // Goal Completion Modal
@@ -1540,7 +847,6 @@ const en: TranslationKeys = {
       doneIn_other: 'reached in {{count}} days',
       continue: 'Continue',
       title: 'Goal Completed!',
-      bonus: 'Goal Completion Bonus',
       statusComplete: 'Complete',
       statusCompleted: 'Completed',
       message1: 'Congratulations! You\'ve achieved your goal!',
@@ -1549,18 +855,6 @@ const en: TranslationKeys = {
       message4: 'Well done! Your dedication paid off!',
       message5: 'Excellent! Another goal conquered!',
     },
-
-    // Target Date Confirmation Modal
-    targetDateConfirmation: {
-      title: 'Add Target Date?',
-      message: 'A goal without a date is just a dream. Setting a target date will help you stay motivated and on track.',
-      addDate: 'Add Date',
-      continueWithout: 'Continue Without Date',
-    },
-
-    // No progress data messages
-    noProgressStats: 'No progress data yet. Add some progress to see statistics.',
-    noProgressPredictions: 'No progress data yet. Add some progress to see predictions.',
   },
 
   // Monthly Challenge
@@ -1645,9 +939,6 @@ const en: TranslationKeys = {
       },
     },
 
-    // States
-    preparing: '🗓️ Preparing your monthly challenge...',
-
     // Actions
 
     // Labels
@@ -1688,44 +979,6 @@ const en: TranslationKeys = {
       challenger: 'Challenger',
       expert: 'Expert',
       master: 'Master',
-    },
-
-
-
-
-    // Detail modal
-
-    // Star Progress Indicator
-    starProgress: {
-      title: 'Star Progression',
-      categoryProgress: '{{category}} Progress',
-      loadingProgress: 'Loading progress...',
-
-      // Empty state
-      emptyState: {
-        noChallengeHistory: 'No challenge history yet',
-        noCategoryHistory: 'No {{category}} challenge history yet',
-        completeToSeeProgress: 'Complete monthly challenges to see your progress',
-      },
-
-      // Performance Analysis
-      performanceAnalysis: {
-        title: 'Performance Analysis',
-        overallRating: 'Overall Rating',
-        trend: 'Trend',
-        successRate: 'Success Rate',
-        strongest: 'Strongest',
-      },
-
-      // Trend labels
-      trends: {
-        improving: 'improving',
-        declining: 'declining',
-        stable: 'stable',
-      },
-
-      // Progress display
-      percentageCompleted: '{{percentage}}% completed',
     },
   },
 
@@ -1792,28 +1045,6 @@ const en: TranslationKeys = {
       retry: 'Try again',
     },
     title: 'Trophy Room',
-    subtitle: 'Your personal hall of fame',
-
-    // View mode toggle
-    viewModeTrophyRoom: '🏠 Trophy Room',
-    viewModeBrowseAll: '🏆 Browse All',
-
-    // Loading states
-    loadingTitle: 'Loading Trophy Room',
-    loadingText: 'Polishing your achievements...',
-
-    // Overview Statistics
-    overview: {
-      unlockedCount: 'Unlocked',
-      totalCount: 'Total',
-      completionRate: 'Progress',
-      totalXP: 'Total XP',
-      recentUnlocks: 'Recent',
-      nextToUnlock: 'Coming Up',
-      noAchievements: 'No achievements unlocked yet',
-      getStarted: 'Start completing habits, writing in your journal, and achieving goals to unlock your first achievement!',
-      accessibilityLabel: 'Achievement overview: {{unlocked}} of {{total}} achievements unlocked, {{percent}}% complete, {{xp}} total XP earned',
-    },
     
     // Categories
     categories: {
@@ -1864,33 +1095,11 @@ const en: TranslationKeys = {
       legendary: 'Legendary',
     },
 
-    // Filtering and Search
-    filter: {
-      showAll: 'Show All',
-      unlockedOnly: 'Unlocked Only',
-      lockedOnly: 'Locked Only',
-      byCategory: 'By Category',
-      byRarity: 'By Rarity',
-      searchPlaceholder: 'Search achievements...',
-      noResults: 'No achievements found',
-      noResultsSubtitle: 'Try adjusting your filters or search criteria',
-      clearFilters: 'Clear Filters',
-    },
-
     
 
     // Achievement Card
     card: {
-      locked: 'Locked',
-      unlocked: 'Unlocked',
-      unlockedOn: 'Unlocked on {{date}}',
-      progress: 'Progress: {{current}}/{{target}}',
       xpReward: '+{{xp}} XP',
-      viewDetails: 'View Details',
-      almostThere: 'Almost there!',
-      keepGoing: 'Keep going!',
-      accessibility_label: '{{name}}, {{rarity}} rarity achievement. Status: {{status}}. {{description}}',
-      accessibility_hint: 'Tap to view more details about this achievement',
     },
 
     
@@ -1905,7 +1114,6 @@ const en: TranslationKeys = {
     celebration: {
       announcement: '{{rarity}} achievement unlocked: {{name}}! You earned {{xp}} experience points.',
       continue_button: 'Continue',
-      continue_hint: 'Close achievement celebration and return to app',
       rarity_common: 'Trophy unlocked!',
       rarity_rare: 'Rare trophy!',
       rarity_epic: 'Epic trophy!',
@@ -1916,141 +1124,6 @@ const en: TranslationKeys = {
       trophiesUnlocked_other: '{{count}} trophies unlocked',
       opensTrophyRoom: 'Opens the Trophy Room',
       xp_earned: 'XP Earned',
-    },
-
-    // Achievement Detail Modal
-    detail: {
-      unlockedYesterday: 'Unlocked yesterday',
-      unlockedDaysAgo: 'Unlocked {{days}} days ago',
-      unlockedWeeksAgo: 'Unlocked {{weeks}} weeks ago',
-      unlockedRecently: 'Unlocked recently',
-      recentlyUnlocked: 'Recently unlocked',
-      titleUnlocked: 'Achievement Unlocked',
-      titleDetails: 'Achievement Details',
-      detailsSection: 'Achievement Details',
-      categoryLabel: 'Category:',
-      rarityLabel: 'Rarity:',
-      xpRewardLabel: 'XP Reward:',
-      xpPointsUnit: 'points',
-      progressToUnlock: 'Progress to Unlock',
-      progressLoading: 'Progress loading...',
-      progressPercent: '{{percent}}% complete',
-      howToUnlock: 'How to Unlock',
-      estimatedDays: 'Estimated: {{days}} days remaining',
-      lockedMessage: 'This achievement is locked. Keep using the app to unlock it!',
-      requirementFallback: 'Achievement requirement',
-      actionHint: 'Keep working towards this goal!',
-      closeButton: 'Close achievement details',
-      shareButton: 'Share achievement',
-      rarityCommon: 'COMMON',
-      rarityRare: 'RARE',
-      rarityEpic: 'EPIC',
-      rarityLegendary: 'LEGENDARY',
-      // Accessibility announcements
-      accessibilityUnlocked: 'Achievement details: {{name}}. This {{rarity}} achievement is unlocked.',
-      accessibilityLocked: 'Achievement details: {{name}}. This {{rarity}} achievement is locked. Progress information available.',
-    },
-
-    // Achievement Preview System
-    preview: {
-      // Completion date formatting
-      recentlyUnlocked: 'Recently unlocked',
-      justNow: 'Just now',
-      daysAgo_one: '{{count}} day ago',
-      daysAgo_other: '{{count}} days ago',
-      hoursAgo_one: '{{count}} hour ago',
-      hoursAgo_other: '{{count}} hours ago',
-      minutesAgo_one: '{{count}} minute ago',
-      minutesAgo_other: '{{count}} minutes ago',
-
-      // Time to complete
-      achievedThroughDedication: 'Achieved through dedication',
-      achievedInDays_one: 'Achieved in {{count}} day',
-      achievedInDays_other: 'Achieved in {{count}} days',
-      achievedInWeeks_one: 'Achieved in {{count}} week',
-      achievedInWeeks_other: 'Achieved in {{count}} weeks',
-      achievedInMonths_one: 'Achieved in {{count}} month',
-      achievedInMonths_other: 'Achieved in {{count}} months',
-
-      // Difficulty levels
-      difficultyEasy: 'Easy',
-      difficultyMedium: 'Medium',
-      difficultyHard: 'Hard',
-      difficultyLegendary: 'Legendary',
-      difficultyUnknown: 'Unknown',
-
-      // Progress tips by category and level
-      tips: {
-        habits: {
-          starting: 'Start by creating and completing habits daily',
-          building: 'Focus on consistency with your existing habits',
-          advancing: "You're building great habit momentum!",
-          nearly_there: 'So close to this habit achievement!',
-        },
-        journal: {
-          starting: 'Begin with daily gratitude entries',
-          building: 'Keep up your journal writing practice',
-          advancing: 'Your gratitude practice is growing strong!',
-          nearly_there: 'Almost unlocked this journal achievement!',
-        },
-        goals: {
-          starting: 'Start by setting and working on your goals',
-          building: 'Keep making progress on your goals',
-          advancing: 'Excellent goal progress!',
-          nearly_there: 'Almost completed this goal achievement!',
-        },
-        consistency: {
-          starting: 'Focus on building daily consistency',
-          building: 'Your consistency is improving!',
-          advancing: 'Great consistency streak building!',
-          nearly_there: 'So close to mastering consistency!',
-        },
-        mastery: {
-          starting: 'Explore all features to gain mastery',
-          building: "You're learning the app well!",
-          advancing: 'Becoming a true SelfRise expert!',
-          nearly_there: 'Almost achieved mastery level!',
-        },
-        special: {
-          starting: 'Explore special app features',
-          building: 'Making good use of special features!',
-          advancing: 'Unlocking special capabilities!',
-          nearly_there: 'Almost earned this special achievement!',
-        },
-      },
-
-      // Motivational messages
-      motivation: {
-        starting: 'Every journey begins with a single step!',
-        building: "You're building great momentum!",
-        advancing: 'Excellent progress - keep it up!',
-        nearly_there: 'So close to unlocking this achievement!',
-      },
-
-      // Action advice
-      advice: {
-        habits: 'Complete habits daily to make progress',
-        journal: 'Write journal entries regularly',
-        goals: 'Set and work towards your goals',
-        consistency: 'Maintain daily streaks',
-        mastery: 'Earn XP and level up',
-        special: 'Explore all app features',
-      },
-
-      // Effort estimates
-      effort: {
-        almostThere: 'Almost there!',
-        fewMoreDays: 'A few more days',
-        oneToTwoWeeks: '~1-2 weeks',
-        twoToFourWeeks: '~2-4 weeks',
-        severalWeeks: 'Several weeks of effort',
-      },
-
-      // Default fallbacks
-      default: {
-        progress: 'Progress tracking...',
-        action: 'Keep working towards this goal!',
-      },
     },
 
 
@@ -2066,85 +1139,6 @@ const en: TranslationKeys = {
       'loyalty-year-legend': 'Year Legend',
       'loyalty-ultimate-veteran': 'Ultimate Veteran',
       'loyalty-master': 'Loyalty Master',
-    },
-
-    // Achievement Requirements (78 achievements)
-    achievementRequirements: {
-      'first-habit': 'Create your first habit',
-      'habit-builder': 'Create 5 different habits',
-      'century-club': 'Complete 100 habit tasks',
-      'consistency-king': 'Complete 1000 habit tasks',
-      'century-streak': 'Maintain a 75-day streak with any habit',
-      'streak-champion': 'Achieve a 21-day streak with any habit',
-      'multi-tasker': 'Complete 5 different habits in one day',
-      'habit-legend': 'Reach Level 50 "Specialist V" with XP primarily from habit activities',
-      'first-journal': 'Write your first gratitude journal entry',
-      'deep-thinker': 'Write a journal entry with at least 200 characters',
-      'journal-enthusiast': 'Write 100 journal entries',
-      'grateful-heart': 'Maintain a 7-day journal writing streak',
-      'gratitude-guru': 'Achieve a 30-day journal writing streak',
-      'eternal-gratitude': 'Maintain a 100-day journal streak',
-      'journal-streaker': 'Achieve a 21-day journal writing streak',
-      'bonus-seeker': 'Write 50 bonus journal entries',
-      'first-star': 'Earn a star (first bonus entry of the day)',
-      'five-stars': 'Earn a star 5 times total',
-      'flame-achiever': 'Earn a flame (5 bonuses in one day) for the first time',
-      'bonus-week': 'At least 1 bonus every day for 7 days in a row',
-      'crown-royalty': 'Earn a crown (10 bonuses in one day) for the first time',
-      'golden-bonus-streak': 'At least 3 bonuses every day for 7 days in a row',
-      'bonus-century': 'Write 200 bonus entries total',
-      'star-beginner': 'Earn a star 10 times total',
-      'star-collector': 'Earn a star 25 times total',
-      'star-master': 'Earn a star 50 times total',
-      'star-champion': 'Earn a star 100 times total',
-      'star-legend': 'Earn a star 200 times total',
-      'flame-starter': 'Earn a flame 5 times total',
-      'flame-accumulator': 'Earn a flame 10 times total',
-      'flame-master': 'Earn a flame 25 times total',
-      'flame-champion': 'Earn a flame 50 times total',
-      'flame-legend': 'Earn a flame 100 times total',
-      'crown-achiever': 'Earn a crown 3 times total',
-      'crown-collector': 'Earn a crown 5 times total',
-      'crown-master': 'Earn a crown 10 times total',
-      'crown-champion': 'Earn a crown 25 times total',
-      'crown-emperor': 'Earn a crown 50 times total',
-      'first-goal': 'Set your first goal',
-      'goal-getter': 'Complete your first goal',
-      'ambitious': 'Set a goal with value 1000 or more',
-      'goal-champion': 'Complete 5 goals',
-      'progress-tracker': 'Make progress on goals for 7 consecutive days',
-      'mega-dreamer': 'Set a goal with value 1,000,000 or more',
-      'achievement-unlocked': 'Complete 10 goals',
-      'million-achiever': 'Complete a goal with value 1,000,000 or more',
-      'weekly-warrior': 'Maintain a 7-day streak in any habit',
-      'monthly-master': 'Achieve a 30-day streak',
-      'hundred-days': 'Maintain a 100-day habit completion streak',
-      'daily-visitor': 'Use the app for 7 consecutive days',
-      'dedicated-user': 'Use the app for 30 consecutive days',
-      'perfect-month': 'Complete activities in all 3 areas on 28+ days in a month',
-      'triple-crown': 'Maintain 7+ day streaks in habits, journal, and goals simultaneously',
-      'goal-achiever': 'Complete 3 goals',
-      'level-up': 'Reach level 10 "Beginner V"',
-      'selfrise-expert': 'Reach level 25 "Adept V"',
-      'selfrise-master': 'Reach level 50 "Specialist V"',
-      'ultimate-selfrise-legend': 'Reach level 100 "Mythic V"',
-      'balance-master': 'Use all 3 features in one day 10 times',
-      'trophy-collector-basic': 'Unlock 10 achievements',
-      'trophy-collector-master': 'Unlock 25 achievements',
-      'lightning-start': 'Create and complete a habit on the same day 3 times',
-      'seven-wonder': 'Have 7 or more active habits simultaneously',
-      'persistence-pays': 'Return after a 3+ day break and complete 7 activities',
-      'legendary-master': 'Achieve elite status across 3 major categories',
-      'loyalty-first-week': '7 active days total',
-      'loyalty-two-weeks-strong': '14 active days total',
-      'loyalty-three-weeks-committed': '21 active days total',
-      'loyalty-month-explorer': '30 active days total',
-      'loyalty-two-month-veteran': '60 active days total',
-      'loyalty-century-user': '100 active days total',
-      'loyalty-half-year-hero': '183 active days total',
-      'loyalty-year-legend': '365 active days total',
-      'loyalty-ultimate-veteran': '500 active days total',
-      'loyalty-master': '1000 active days total',
     },
 
     // Individual achievement translations (78 achievements - 156 keys)
@@ -2459,433 +1453,6 @@ const en: TranslationKeys = {
       name: 'Loyalty Master',
       description: '1000 active days total - you have achieved ultimate loyalty'
     },
-
-    // Achievement Progress Hints (245+ keys for progress tracking)
-    progressHints: {
-      // Default fallback
-      default: {
-        progress: 'Progress towards this achievement',
-        action: 'Use the app features to unlock this achievement!'
-      },
-
-      // HABITS ACHIEVEMENTS (8 achievements = 24 keys)
-      first_habit: {
-        progress_incomplete: 'Create your first habit to begin!',
-        progress_complete: '✅ First habit created!',
-        requirement: 'Create your very first habit',
-        action: 'Go to Habits tab and create your first habit!'
-      },
-      habit_builder: {
-        progress: 'Create 5 habits ({{current}}/{{target}})',
-        requirement: 'Create 5 different habits to diversify development',
-        action: 'Create more habits to diversify your growth!'
-      },
-      century_club: {
-        progress: 'Complete 100 habits ({{current}}/{{target}})',
-        requirement: 'Complete 100 habit tasks total',
-        action: 'Keep completing your daily habits!'
-      },
-      consistency_king: {
-        progress: 'Complete 1000 habits ({{current}}/{{target}})',
-        requirement: 'Complete 1000 habit tasks total',
-        action: 'You\'re building amazing consistency!'
-      },
-      streak_champion: {
-        progress: 'Achieve 21-day streak (best: {{current}} days)',
-        requirement: 'Achieve a 21-day streak with any single habit',
-        action: 'Focus on consistency with one habit!'
-      },
-      century_streak: {
-        progress: 'Achieve 75-day streak (best: {{current}} days)',
-        requirement: 'Maintain a 75-day streak with any habit',
-        action: 'Incredible dedication! Keep the streak alive!'
-      },
-      multi_tasker: {
-        progress: 'Complete 5 habits in one day (best: {{current}})',
-        requirement: 'Complete 5 different habits in a single day',
-        action: 'Challenge yourself with multiple habits today!'
-      },
-      habit_legend: {
-        progress: 'Reach Level 50 with 50%+ XP from habits (Level {{level}}, {{xpPercent}}% habit XP)',
-        requirement: 'Reach Level 50 with 50%+ XP from habit activities',
-        action: 'Focus on habit activities to boost your XP ratio!'
-      },
-
-      // JOURNAL ACHIEVEMENTS - Basic (8 achievements = 24 keys)
-      first_journal: {
-        progress_incomplete: 'Write your first gratitude entry!',
-        progress_complete: '✅ First reflection completed!',
-        requirement: 'Write your first gratitude journal entry',
-        action: 'Go to Journal tab and write your first entry!'
-      },
-      deep_thinker: {
-        progress_checking: 'Checking your thoughtful entries...',
-        progress_complete_one: '✅ {{count}} deep entry written!',
-        progress_complete_other: '✅ {{count}} deep entries written!',
-        progress_incomplete: 'Longest entry so far: {{longest}}/200 characters',
-        requirement: 'Write a journal entry with at least 200 characters',
-        action: 'Express yourself fully in your next journal entry!',
-        action_complete: 'Keep writing deeply — your reflections are getting richer!',
-        action_incomplete: 'Just {{needed}} more characters in a single entry!'
-      },
-      journal_enthusiast: {
-        progress: 'Write 100 journal entries ({{current}}/{{target}})',
-        requirement: 'Write 100 journal entries total',
-        action: 'Keep expressing gratitude daily!'
-      },
-      grateful_heart: {
-        progress: 'Maintain 7-day streak (current: {{current}} days)',
-        requirement: 'Maintain a 7-day journal writing streak',
-        action: 'Keep your streak alive with daily entries!'
-      },
-      journal_streaker: {
-        progress: 'Achieve 21-day streak (best: {{current}} days)',
-        requirement: 'Write in your journal for 21 consecutive days',
-        action: 'Building a strong gratitude habit!'
-      },
-      gratitude_guru: {
-        progress: 'Achieve 30-day streak (best: {{current}} days)',
-        requirement: 'Achieve a 30-day journal writing streak',
-        action: 'You\'re becoming a gratitude master!'
-      },
-      eternal_gratitude: {
-        progress: 'Achieve 100-day streak (best: {{current}} days)',
-        requirement: 'Maintain a 100-day journal streak',
-        action: 'Incredible dedication to gratitude!'
-      },
-      bonus_seeker: {
-        progress: 'Write 50 bonus entries ({{current}}/{{target}})',
-        requirement: 'Write 50 bonus journal entries',
-        action: 'Go beyond the daily minimum with bonus entries!'
-      },
-
-      // JOURNAL BONUS ACHIEVEMENTS - Basic (9 achievements = 27 keys)
-      first_star: {
-        progress_incomplete: 'Get your first ⭐ bonus milestone!',
-        progress_complete: '✅ First star earned!',
-        requirement: 'Write your first bonus journal entry to get a star',
-        action: 'Write 4+ journal entries today to earn your first ⭐!'
-      },
-      five_stars: {
-        progress: 'Earn 5 stars total ({{current}}/{{target}})',
-        requirement: 'Earn ⭐ milestone 5 times total',
-        action: 'Keep writing bonus entries to earn more stars!'
-      },
-      flame_achiever: {
-        progress_incomplete: 'Get your first 🔥 flame milestone!',
-        progress_complete: '✅ First flame earned!',
-        requirement: 'Write 5+ bonus entries in one day to earn a flame',
-        action: 'Challenge yourself with 8+ journal entries in one day!'
-      },
-      bonus_week: {
-        progress: 'Bonus streak 7 days ({{current}}/{{target}})',
-        requirement: 'Write at least 1 bonus entry for 7 consecutive days',
-        action: 'Write 4+ entries daily to maintain your bonus streak!'
-      },
-      crown_royalty: {
-        progress_incomplete: 'Get your first 👑 crown milestone!',
-        progress_complete: '✅ First crown earned!',
-        requirement: 'Write 10+ bonus entries in one day to earn a crown',
-        action: 'Go for royal status with 13+ journal entries in one day!'
-      },
-      golden_bonus_streak: {
-        progress: 'Golden bonus streak 7 days ({{current}}/{{target}})',
-        requirement: 'Write 3+ bonus entries daily for 7 consecutive days',
-        action: 'Write 6+ entries daily for the ultimate bonus streak!'
-      },
-      bonus_century: {
-        progress: 'Write 200 bonus entries ({{current}}/{{target}})',
-        requirement: 'Write 200 bonus journal entries total',
-        action: 'Ultimate bonus mastery - keep writing beyond the minimum!'
-      },
-
-      // JOURNAL BONUS - Star Milestones (5 achievements = 15 keys)
-      star_beginner: {
-        progress: 'Earn 10 stars total ({{current}}/{{target}})',
-        requirement: 'Earn ⭐ milestone 10 times total',
-        action: 'Build your collection of bonus days!'
-      },
-      star_collector: {
-        progress: 'Earn 25 stars total ({{current}}/{{target}})',
-        requirement: 'Earn ⭐ milestone 25 times total',
-        action: 'You\'re becoming a star collector!'
-      },
-      star_master: {
-        progress: 'Earn 50 stars total ({{current}}/{{target}})',
-        requirement: 'Earn ⭐ milestone 50 times total',
-        action: 'Star mastery in sight - keep earning bonus milestones!'
-      },
-      star_champion: {
-        progress: 'Earn 75 stars total ({{current}}/{{target}})',
-        requirement: 'Earn ⭐ milestone 75 times total',
-        action: 'You\'re a true star champion!'
-      },
-      star_legend: {
-        progress: 'Earn 100 stars total ({{current}}/{{target}})',
-        requirement: 'Earn ⭐ milestone 100 times total',
-        action: 'Legendary star collector status - you\'re unstoppable!'
-      },
-
-      // JOURNAL BONUS - Flame Milestones (5 achievements = 15 keys)
-      flame_starter: {
-        progress: 'Earn 10 flames total ({{current}}/{{target}})',
-        requirement: 'Earn 🔥 milestone 10 times total',
-        action: 'Keep having those intense journaling days!'
-      },
-      flame_accumulator: {
-        progress: 'Earn 20 flames total ({{current}}/{{target}})',
-        requirement: 'Earn 🔥 milestone 20 times total',
-        action: 'Your flame collection is growing!'
-      },
-      flame_master: {
-        progress: 'Earn 35 flames total ({{current}}/{{target}})',
-        requirement: 'Earn 🔥 milestone 35 times total',
-        action: 'Master of intense gratitude sessions!'
-      },
-      flame_champion: {
-        progress: 'Earn 50 flames total ({{current}}/{{target}})',
-        requirement: 'Earn 🔥 milestone 50 times total',
-        action: 'You\'re a flame champion!'
-      },
-      flame_legend: {
-        progress: 'Earn 75 flames total ({{current}}/{{target}})',
-        requirement: 'Earn 🔥 milestone 75 times total',
-        action: 'Legendary flame status - your dedication is inspiring!'
-      },
-
-      // JOURNAL BONUS - Crown Milestones (5 achievements = 15 keys)
-      crown_achiever: {
-        progress: 'Earn 5 crowns total ({{current}}/{{target}})',
-        requirement: 'Earn 👑 milestone 5 times total',
-        action: 'You\'re achieving royal gratitude status!'
-      },
-      crown_collector: {
-        progress: 'Earn 10 crowns total ({{current}}/{{target}})',
-        requirement: 'Earn 👑 milestone 10 times total',
-        action: 'Building your crown collection!'
-      },
-      crown_master: {
-        progress: 'Earn 15 crowns total ({{current}}/{{target}})',
-        requirement: 'Earn 👑 milestone 15 times total',
-        action: 'Master of royal journaling days!'
-      },
-      crown_champion: {
-        progress: 'Earn 25 crowns total ({{current}}/{{target}})',
-        requirement: 'Earn 👑 milestone 25 times total',
-        action: 'You\'re a crown champion!'
-      },
-      crown_emperor: {
-        progress: 'Earn 40 crowns total ({{current}}/{{target}})',
-        requirement: 'Earn 👑 milestone 40 times total',
-        action: 'Imperial status achieved - you are gratitude royalty!'
-      },
-
-      // GOALS ACHIEVEMENTS (8 achievements = 24 keys)
-      first_goal: {
-        progress_incomplete: 'Create your first goal to start!',
-        progress_complete: '✅ First goal created!',
-        requirement: 'Create your very first goal',
-        action: 'Go to Goals tab and set your first goal!'
-      },
-      goal_getter: {
-        progress_incomplete: 'Complete your first goal (0/1)',
-        progress_complete: '✅ First goal completed!',
-        requirement: 'Complete your first goal',
-        action: 'Finish one of your goals to earn this trophy!'
-      },
-      goal_achiever: {
-        progress: 'Complete 5 goals ({{current}}/{{target}})',
-        requirement: 'Complete 5 goals total',
-        action: 'Keep completing your goals!'
-      },
-      goal_champion: {
-        progress: 'Complete 20 goals ({{current}}/{{target}})',
-        requirement: 'Complete 20 goals total',
-        action: 'You\'re a goal-achieving champion!'
-      },
-      achievement_unlocked: {
-        progress: 'Complete 10 goals ({{current}}/{{target}})',
-        progress_incomplete: 'Complete your first goal!',
-        progress_complete: '✅ First goal completed!',
-        requirement: 'Complete your first goal',
-        action: 'Make progress on your active goals!'
-      },
-      ambitious: {
-        progress_incomplete: 'Create a goal with 1000+ target value!',
-        progress_complete: '✅ Large goal created!',
-        requirement: 'Create a goal with target value of 1000 or more',
-        action: 'Think big and set an ambitious goal!'
-      },
-      progress_tracker: {
-        progress: 'Update goal progress for 10 days ({{current}}/{{target}})',
-        requirement: 'Update goal progress for 10 consecutive days',
-        action: 'Keep tracking your daily goal progress!'
-      },
-      goal_explorer: {
-        progress: 'Create goals in 3 categories ({{current}}/{{target}})',
-        requirement: 'Create goals in 3 different categories',
-        action: 'Diversify your goals across categories!'
-      },
-
-      // CONSISTENCY ACHIEVEMENTS (8 achievements = 24 keys)
-      weekly_warrior: {
-        progress: 'Use app for 7 days ({{current}}/{{target}})',
-        requirement: 'Use the app for 7 consecutive days',
-        action: 'Keep your daily streak alive!'
-      },
-      monthly_master: {
-        progress: 'Use app for 30 days ({{current}}/{{target}})',
-        requirement: 'Use the app for 30 consecutive days',
-        action: 'You\'re building incredible consistency!'
-      },
-      hundred_days: {
-        progress: 'Use app for 100 days ({{current}}/{{target}})',
-        requirement: 'Use the app for 100 consecutive days',
-        action: 'Legendary consistency - keep going!'
-      },
-      daily_visitor: {
-        progress: 'Open app {{current}} times',
-        requirement: 'Open the app regularly for {{target}} days total',
-        action: 'Make the app part of your daily routine!'
-      },
-      dedicated_user: {
-        progress: '{{current}} total active days',
-        requirement: 'Be active for {{target}} total days (not consecutive)',
-        action: 'Keep coming back and growing!'
-      },
-      perfect_month: {
-        progress: 'Perfect days this month: {{current}}/{{target}}',
-        requirement: 'Complete all three activity types every day for 30 days',
-        action: 'Complete habits, journal, and goals daily!'
-      },
-      triple_crown: {
-        progress_incomplete: 'Complete habits, journal, and goals today!',
-        progress_complete: '✅ Triple crown earned!',
-        requirement: 'Complete at least one habit, journal entry, and goal progress in one day',
-        action: 'Do all three activity types today for the crown!'
-      },
-      balance_master: {
-        progress: 'Balanced days: {{current}}/{{target}}',
-        requirement: 'Use all three features (habits, journal, goals) in one day, {{target}} times total',
-        action: 'Keep balancing all areas of growth!'
-      },
-
-      // MASTERY ACHIEVEMENTS (9 achievements = 27 keys)
-      level_up: {
-        progress: 'Reach Level 10 (current: Level {{current}})',
-        requirement: 'Reach Level 10',
-        action: 'Keep earning XP through activities!'
-      },
-      selfrise_expert: {
-        progress: 'Reach Level 25 (current: Level {{current}})',
-        requirement: 'Reach Level 25',
-        action: 'You\'re becoming a SelfRise expert!'
-      },
-      selfrise_master: {
-        progress: 'Reach Level 50 (current: Level {{current}})',
-        requirement: 'Reach Level 50',
-        action: 'Master level approaching - keep growing!'
-      },
-      ultimate_selfrise_legend: {
-        progress: 'Reach Level 100 (current: Level {{current}})',
-        requirement: 'Reach the maximum Level 100',
-        action: 'The ultimate achievement - legendary status awaits!'
-      },
-      trophy_collector_basic: {
-        progress: 'Unlock 10 achievements ({{current}}/{{target}})',
-        requirement: 'Unlock 10 achievements total',
-        action: 'Keep unlocking achievements across all categories!'
-      },
-      trophy_collector_master: {
-        progress: 'Unlock 30 achievements ({{current}}/{{target}})',
-        requirement: 'Unlock 30 achievements total',
-        action: 'Master collector status - find all achievements!'
-      },
-      balance_master_alt: {
-        progress: 'Balanced days: {{current}}/{{target}}',
-        requirement: 'Use habits, journal, and goals in one day for {{target}} days',
-        action: 'Keep using all three features daily!'
-      },
-      harmony_streak: {
-        progress: 'Current harmony streak: {{current}} days',
-        requirement: 'Maintain harmony (all features) for {{target}} consecutive days',
-        action: 'Complete habits, journal, and goals every day!'
-      },
-
-      // SPECIAL ACHIEVEMENTS (14 achievements = 42 keys)
-      lightning_start: {
-        progress: 'Quick starts: {{current}}/{{target}}',
-        requirement: 'Create and complete a habit on the same day ({{target}} times)',
-        action: 'Create a habit and complete it today!'
-      },
-      seven_wonder: {
-        progress: 'Active habits: {{current}}/{{target}}',
-        requirement: 'Have {{target}} active habits simultaneously',
-        action: 'Create more habits to reach {{target}} active habits!'
-      },
-      persistence_pays: {
-        progress: 'Comebacks: {{current}}/{{target}}',
-        requirement: 'Return to the app after 7+ days of inactivity ({{target}} times)',
-        action: 'Even if you take a break, coming back is what matters!'
-      },
-      legendary_master: {
-        progress: '{{current}}% towards legendary status',
-        requirement: 'Complete all major milestones across all categories',
-        action: 'Master every aspect of SelfRise to achieve legendary status!'
-      },
-
-      // Loyalty Achievements (10 achievements = 30 keys)
-      loyalty_first_week: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '7 active days total',
-        action: 'Keep using the app daily!'
-      },
-      loyalty_two_weeks_strong: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '14 active days total',
-        action: 'Your commitment is growing!'
-      },
-      loyalty_three_weeks_committed: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '21 active days total',
-        action: 'Three weeks of dedication!'
-      },
-      loyalty_month_explorer: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '30 active days total',
-        action: 'Exploring your potential!'
-      },
-      loyalty_two_month_veteran: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '60 active days total',
-        action: 'Experienced in personal growth!'
-      },
-      loyalty_century_user: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '100 active days total',
-        action: 'Elite user status approaching!'
-      },
-      loyalty_half_year_hero: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '183 active days total',
-        action: 'Your commitment is legendary!'
-      },
-      loyalty_year_legend: {
-        progress: 'Active days: {{current}}/{{target}})',
-        requirement: '365 active days total',
-        action: 'Legendary status within reach!'
-      },
-      loyalty_ultimate_veteran: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '500 active days total',
-        action: 'Ultimate dedication!'
-      },
-      loyalty_master: {
-        progress: 'Active days: {{current}}/{{target}}',
-        requirement: '1000 active days total',
-        action: 'Master of loyalty - you are unstoppable!'
-      },
-    },
   },
 
   // Settings screen
@@ -2995,133 +1562,11 @@ const en: TranslationKeys = {
     xp: {
       amount: '{{xp}} XP',
       amountLost: '−{{xp}} XP',
-      label: 'Experience Points',
-      short: 'XP',
-      gained: 'XP Gained',
-      lost: 'XP Lost',
-      total: 'Total XP',
-      loading: 'Loading XP...',
-      
-      // Sources
-      sources: {
-        habit_completion: 'Habit Completion',
-        habit_bonus: 'Habit Bonus',
-        journal_entry: 'Journal Entry',
-        journal_bonus: 'Journal Bonus',
-        journal_bonus_milestone: 'Journal Bonus Milestone',
-        goal_progress: 'Goal Progress',
-        goal_completion: 'Goal Completion',
-        goal_milestone: 'Goal Milestone',
-        habit_streak_milestone: 'Habit Streak Milestone',
-        journal_streak_milestone: 'Journal Streak Milestone',
-        achievement_unlock: 'Achievement Unlock',
-        general_activity: 'Activity',
-        daily_engagement: 'Daily Engagement',
-        monthly_challenge: 'Monthly Challenge',
-        xp_multiplier_bonus: 'Multiplier Bonus',
-        loyalty_milestone: 'Loyalty Milestone',
-        daily_activity: 'Daily Activity',
-        inactive_user_return: 'Comeback Bonus',
-      },
-      
-      
-      
-      // Popup animations
-      popup: {
-        gained: 'Gained {{amount}} experience points from {{source}}',
-        lost: 'Lost {{amount}} experience points from {{source}}',
-        amount_label: '{{sign}} {{amount}} experience points',
-      },
-
-
-      // XP Notification Component - Source Names (plural forms for display)
-      xpNotification: {
-        sources: {
-          habits: 'habits',
-          journalEntries: 'journal entries',
-          journalMilestones: 'journal milestones',
-          goals: 'goals',
-          goalProgress: 'goal updates',
-          goalMilestones: 'goal milestones',
-          streaks: 'streaks',
-          achievements: 'achievements',
-          monthlyChallenges: 'monthly challenges',
-          multiplierBonuses: 'multiplier bonuses',
-          recommendations: 'recommendations',
-          activities: 'activities',
-        },
-        sources_one: {
-          habits: 'habit',
-          journalEntries: 'journal entry',
-          journalMilestones: 'journal milestone',
-          goals: 'goal',
-          goalProgress: 'goal update',
-          goalMilestones: 'goal milestone',
-          streaks: 'streak',
-          achievements: 'achievement',
-          monthlyChallenges: 'monthly challenge',
-          multiplierBonuses: 'multiplier bonus',
-          recommendations: 'recommendation',
-          activities: 'activity',
-        },
-        // Full sentences, not noun + a global "completed" — the old build said
-        // "3 journal entries completed" and "streaks completed". Each language
-        // needs its own verb (and in Spanish its own gender agreement), so the
-        // whole phrase lives here.
-        summaries: {
-          habits: { one: 'Habit completed', other: '{{count}} habits completed' },
-          journalEntries: { one: 'Journal entry written', other: '{{count}} journal entries written' },
-          journalMilestones: { one: 'Journal milestone reached', other: '{{count}} journal milestones reached' },
-          goalProgress: { one: 'Goal updated', other: '{{count}} goal updates logged' },
-          goals: { one: 'Goal completed', other: '{{count}} goals completed' },
-          goalMilestones: { one: 'Goal milestone reached', other: '{{count}} goal milestones reached' },
-          streaks: { one: 'Streak milestone reached', other: '{{count}} streak milestones reached' },
-          achievements: { one: 'Achievement unlocked', other: '{{count}} achievements unlocked' },
-          monthlyChallenges: { one: 'Monthly challenge completed', other: '{{count}} monthly challenges completed' },
-          multiplierBonuses: { one: 'Multiplier bonus earned', other: '{{count}} multiplier bonuses earned' },
-          activities: { one: 'Activity completed', other: '{{count}} activities completed' },
-        },
-        messages: {
-          completed: 'completed',
-          balanced: 'Activities balanced (no net progress)',
-          reversed: 'Progress reversed',
-          updated: 'Activities updated',
-          and: 'and',
-        },
-        announcements: {
-          balanced: 'No net experience points gained or lost from recent activities',
-          decreased: 'Lost {{xp}} experience points from recent activities',
-          single: 'Gained {{xp}} experience points from completing {{count}} {{source}}',
-          multipleSame: 'Gained {{xp}} experience points from completing {{count}} {{source}}',
-          multipleMixed: 'Gained {{xp}} experience points from completing multiple activities',
-        },
-        accessibility: {
-          notification: 'Experience points notification: {{message}}',
-          amount: 'Experience points {{type}}: {{amount}}',
-          typeGained: 'gained',
-          typeLost: 'lost',
-          typeBalanced: 'balanced',
-        },
-        unit: 'XP',
-      },
     },
 
     // Progress and Levels
     progress: {
       xpToLevel: '{{xp}} XP to Level {{level}}',
-      level: 'Level',
-      progress: 'Progress',
-      to_next_level: 'to Level {{level}}',
-      xp_remaining: '{{xp}} XP remaining',
-      loading: 'Loading XP...',
-      levelProgressFull: 'Level {{currentLevel}}: {{progress}}% to Level {{nextLevel}}',
-      xpProgressText: '{{current}}/{{total}} XP',
-      levelProgressCompact: 'Level {{level}}: {{progress}}%',
-      
-      accessibility: {
-        label: 'Experience level {{currentLevel}}, {{levelTitle}}. {{progress}} percent progress to level {{nextLevel}}. {{xpRemaining}} experience points remaining.{{#isMilestone}} This is a milestone level.{{/isMilestone}}',
-        hint: 'Your current experience level and progress toward the next level.{{#isMilestone}} You have reached a special milestone level.{{/isMilestone}}',
-      },
       
       
       
@@ -3166,17 +1611,9 @@ const en: TranslationKeys = {
         nextMilestone_other: 'Next milestone: Level {{level}} · {{count}} levels to go',
         top: 'You have reached the top.',
       },
-      current: 'Current Level',
-      next: 'Next Level',
-      milestone: 'Milestone Level',
-      rewards: 'Level Rewards',
-      title: 'Level Title',
-      description: 'Level Description',
 
       // Level Overview Screen
       overview: {
-        currentBadge: 'Current',
-        xpRequiredSuffix: 'XP required',
         rarity: {
           mythic: 'Mythic',
           legendary: 'Legendary',
@@ -3185,25 +1622,6 @@ const en: TranslationKeys = {
           growing: 'Growing',
           beginner: 'Beginner',
         },
-      },
-    },
-
-
-    // Celebration Modals
-    celebration: {
-      level_up_announcement: 'Congratulations! You have reached level {{level}}{{#isMilestone}}, a milestone level{{/isMilestone}}!',
-      level_up_modal: 'Level {{level}} achievement{{#isMilestone}} milestone{{/isMilestone}} celebration',
-      level_up_section_accessibility: 'Level {{level}} achievement{{#isMilestone}} milestone{{/isMilestone}} details',
-      level_badge_accessibility: 'Level {{level}}{{#isMilestone}} milestone{{/isMilestone}} badge',
-      level_title_accessibility: 'Level title: {{title}}',
-      continue_button_accessibility: 'Continue and close celebration',
-      continue_button_hint: 'Tap to close this celebration and return to the app',
-      
-      emoji: {
-        daily_complete: 'Party celebration emoji',
-        streak_milestone: 'Trophy celebration emoji',
-        bonus_milestone: 'Star celebration emoji',
-        level_up: 'Level up celebration emoji',
       },
     },
 
@@ -3225,37 +1643,16 @@ const en: TranslationKeys = {
       bonusXP: 'Bonus XP',
       duration: 'Multiplier Duration',
       activated: '🚀 MULTIPLIER ACTIVATED!',
-      activateButton: 'Activate 2x XP',
-      duration24h: '24 hours',
 
       // XP Multiplier Indicator
       harmonyStreak: 'Harmony streak',
-      harmonyStreakProgress: 'Harmony Streak: {{current}}/7',
-      activeMultiplier: 'Active XP multiplier: {{multiplier}}x, {{time}} remaining',
       multiplierValue: '{{multiplier}}x XP',
-      progressSubtext: 'Use all 3 features daily to unlock 2x XP',
-      noMultiplier: 'No Multiplier',
-
-      // Activation Messages
-      activatingMultiplier: 'Activating harmony streak multiplier',
       multiplierActivatedMessage: 'Multiplier activated! {{multiplier}}x XP for {{hours}} hours',
-      activationFailed: 'Activation failed: {{error}}',
-      unknownError: 'Unknown error',
-
-      // Accessibility Labels
-      activateMultiplierAccessibility: 'Activate 2x XP multiplier for 24 hours. Current harmony streak: {{streak}} days',
-      activateMultiplierHint: 'Double tap to activate multiplier',
-      harmonyProgressAccessibility: 'Harmony streak progress: {{current}} of 7 days needed',
 
       // Modal Content
       achievementDescription: 'You\'ve used all three features (Habits, Journal, Goals) daily for {{days}} consecutive days! Enjoy double XP rewards for the next 24 hours.',
       shareButton: '🎉 Share',
       shareAccessibility: 'Share your achievement',
-
-
-      // Countdown Timer
-      timerAccessibility: 'XP Multiplier: {{multiplier}}x, {{time}} remaining',
-      noActiveMultiplier: 'No active XP multiplier',
 
       // Service-level messages
       errors: {
@@ -3276,13 +1673,10 @@ const en: TranslationKeys = {
         specialEvent: 'Special Event: {{multiplier}}x XP ({{hours}}h remaining)',
         welcomeBack: 'Welcome Back! {{multiplier}}x XP ({{hours}}h remaining)',
         default: '{{multiplier}}x XP Multiplier ({{hours}}h remaining)',
-        harmonyActivated: 'Harmony Streak activated! {{hours}}h of 2x XP',
         welcomeBackBoost: 'Welcome back! 2x XP for {{hours}} hours',
         xpFor: '2x XP for {{hours}} hours',
         comebackBonus: 'Comeback bonus: {{days}} days away',
-        achievementComboActivated: 'Achievement Combo! {{count}} achievements unlocked - {{hours}}h of {{multiplier}}x XP',
         achievementCombo: 'Achievement Combo: {{multiplier}}x XP ({{hours}}h remaining)',
-        challengeCompletedActivated: 'Monthly Challenge Complete! {{stars}}★ - {{hours}}h of 1.5x XP',
       },
       notifications: {
         oneMoreDay: 'One more day of balanced activity to unlock 2x XP Multiplier!',
@@ -3319,98 +1713,10 @@ const en: TranslationKeys = {
       xpMultiplierBonus: 'XP multiplier bonus applied',
     },
 
-
-    // Sources with icon descriptions for accessibility
-    sources: {
-      habit_completion: {
-        icon_description: 'Running person icon representing habit completion',
-      },
-      habit_bonus: {
-        icon_description: 'Running person icon representing habit bonus',
-      },
-      journal_entry: {
-        icon_description: 'Writing icon representing journal entry',
-      },
-      journal_bonus: {
-        icon_description: 'Writing icon representing journal bonus',
-      },
-      journal_bonus_milestone: {
-        icon_description: 'Star icon representing journal bonus milestone achievement',
-      },
-      goal_progress: {
-        icon_description: 'Target icon representing goal progress',
-      },
-      goal_completion: {
-        icon_description: 'Target icon representing goal completion',
-      },
-      goal_milestone: {
-        icon_description: 'Star icon representing goal milestone',
-      },
-      habit_streak_milestone: {
-        icon_description: 'Fire icon representing habit streak milestone',
-      },
-      journal_streak_milestone: {
-        icon_description: 'Fire icon representing journal streak milestone',
-      },
-      achievement_unlock: {
-        icon_description: 'Trophy icon representing achievement unlock',
-      },
-      weekly_challenge: {
-        icon_description: 'Trophy icon representing weekly challenge completion',
-      },
-      general_activity: {
-        icon_description: 'Sparkles icon representing general activity',
-      },
-      monthly_challenge: {
-        icon_description: 'Calendar icon representing monthly challenge progress',
-      },
-      xp_multiplier_bonus: {
-        icon_description: 'Lightning bolt icon representing comeback bonus multiplier',
-      },
-      loyalty_milestone: {
-        icon_description: 'Medal icon representing loyalty milestone',
-      },
-      daily_activity: {
-        icon_description: 'Sparkles icon representing daily activity',
-      },
-      inactive_user_return: {
-        icon_description: 'Lightning bolt icon representing comeback bonus',
-      },
-    },
-
     // Validation messages
     validation: {
       xpMustBePositive: 'XP amount must be positive',
       xpSubtractMustBePositive: 'XP amount to subtract must be positive',
-    },
-  },
-
-  // Days of week
-  days: {
-    monday: 'Monday',
-    tuesday: 'Tuesday',
-    wednesday: 'Wednesday',
-    thursday: 'Thursday',
-    friday: 'Friday',
-    saturday: 'Saturday',
-    sunday: 'Sunday',
-    short: {
-      monday: 'Mon',
-      tuesday: 'Tue',
-      wednesday: 'Wed',
-      thursday: 'Thu',
-      friday: 'Fri',
-      saturday: 'Sat',
-      sunday: 'Sun',
-    },
-    shortest: {
-      monday: 'Mo',
-      tuesday: 'Tu',
-      wednesday: 'We',
-      thursday: 'Th',
-      friday: 'Fr',
-      saturday: 'Sa',
-      sunday: 'Su',
     },
   },
 
@@ -3512,67 +1818,9 @@ const en: TranslationKeys = {
         trophies: 'Trophies',
       },
     },
-    // Habits screen help
-    habits: {
-      scheduling: {
-        title: 'Habit Scheduling',
-        content: 'You\'re in control! Choose which days your habit should be active. Want daily motivation? Go for every day! Prefer weekdays only? You got it! Custom scheduling gives you the freedom to build habits that actually fit your life.'
-      },
-      bonusConversion: {
-        title: 'Bonus Conversion',
-        content: 'Going above and beyond? We love that energy! 🔥 When you complete more than your daily goal, those extra efforts turn into bonus XP. It\'s our way of celebrating your amazing dedication!'
-      },
-      makeupFunction: {
-        title: 'Smart Make-up System',
-        content: 'Life happens, and we\'ve got your back! ✨ When you miss a scheduled day, any bonus completions that you earn can automatically convert to "make-up" that day. Look for the golden checkmark ✓ in your calendar - it means you recovered a missed day with your extra effort!'
-      }
-    },
-
-    // Journal screen help
-    journal: {
-      selfRiseStreak: {
-        title: 'SelfRise Streak',
-        content: 'This is your overall growth journey! 🌱 To keep your streak going, write at least 3 gratitude entries each day. This tracks your daily engagement across everything - habits, goals, and journal. It\'s the big picture of your awesome progress!'
-      },
-      debtRecovery: {
-        title: 'Streak Recovery',
-        content: 'Life happens, and that\'s totally okay! 💪 If you miss a day, watch a quick ad to bring it back — one ad per missed day, up to 3 days. We believe in second chances and getting you back on track!'
-      }
-    },
-
-    // Goals screen help
-    goals: {
-      overview: {
-        title: 'Create Any Goal',
-        content: 'You can create absolutely any goal you want! 🎯 Just enter your custom units (books, miles, hours, pages, kilometers, etc.) and set your target amount. That\'s it - the app will track your progress!'
-      },
-      predictions: {
-        title: 'Smart Goal Predictions',
-        content: 'We\'re like your personal progress fortune teller! 🔮 Our smart system analyzes your patterns and gives you realistic timelines. No more guessing - you\'ll know exactly when you\'ll crush that goal!'
-      },
-    },
-
-    // Home dashboard help
-    home: {
-      recommendations: {
-        title: 'Your Personal Suggestions',
-        content: 'These are made just for you! ⭐ Based on your unique patterns and progress, we suggest ways to stay motivated and discover exciting new opportunities. It\'s like having a personal coach!'
-      },
-      // Replaces the retired tutorial's dedicated "quick actions" step —
-      // taught here, at the moment the user is looking at the buttons.
-      quickActions: {
-        title: 'Quick Actions',
-        content: 'Shortcuts to the things you do most 🚀 Add a habit, jot down a gratitude or a self-praise, or set a new goal — without hunting through the tabs.'
-      },
-      xpSystem: {
-        title: 'Your XP Journey',
-        content: 'Level up your life! 🚀 Every habit, journal entry, and goal step earns you XP. Watch your progress bar fill up and celebrate each new level you reach. You\'re literally growing stronger every day!'
-      },
-    },
 
     // Achievements help - removed standard gaming concepts
     achievements: {
-      // Removed standard achievement concepts as they're intuitive to users
     },
 
     // Monthly challenges help
@@ -3655,51 +1903,11 @@ const en: TranslationKeys = {
           requirement: 'Maintain balanced feature usage',
         }
       },
-      detail: {
-        tabOverview: 'Overview',
-        tabCalendar: 'Calendar',
-        tabTips: 'Tips',
-        sectionDescription: 'Challenge Description',
-        sectionTimeline: 'Timeline',
-        labelDaysRemaining: 'Days Remaining',
-        labelActiveDays: 'Active Days',
-        labelTotalDays: 'Total Days',
-        sectionRequirements: 'Requirements Progress',
-        sectionTips: 'Tips for Success',
-        sectionStrategy: 'Monthly Strategy',
-        sectionRewards: 'Rewards',
-        rewardDescription: 'Complete all requirements to earn this XP reward. Perfect completion (100%) earns bonus XP!',
-        completed: '✓ Completed',
-      },
-      starDifficulty: {
-        title: 'Challenge Star Rating',
-        content: 'Ready for a challenge? ⭐ Pick your adventure level! 1-star challenges are perfect for getting started, while 5-star challenges are for the ultimate achievers. Higher stars mean bigger XP rewards and bragging rights!'
-      },
     },
 
   },
 
-  // Tutorial System
-  tutorial: {
-    // Onboarding preferences gate (first launch: language, theme, notifications).
-    // Everything else that lived here belonged to the 25-step tour and went with it.
-    languageSetup: {
-      title: 'Choose Your Language 🌍',
-      subtitle: 'Select your preferred language. You can change it anytime in Settings.',
-      confirm: 'Confirm',
-    },
-    themeSetup: {
-      title: 'Choose Your Look 🎨',
-      subtitle: 'Pick a light or dark appearance. You can change it anytime in Settings.',
-      light: 'Light',
-      dark: 'Dark',
-      confirm: 'Confirm',
-    },
-  },
-
-  // Onboarding — the 3-screen flow replacing the 25-step tutorial.
-  // Screen 0 (language / theme / notifications) still lives under `tutorial.*`
-  // because OnboardingPreferencesModal is kept as-is.
+  // Onboarding — the short flow replacing the 25-step tutorial.
   // Tiles use their visible label as the accessibility label (correct practice),
   // so only non-textual controls need their own a11y string here.
   onboarding: {
@@ -3882,26 +2090,6 @@ const en: TranslationKeys = {
 
   // Social features
   social: {
-    achievements_filters: {
-      allCategories: 'All Categories',
-      habitsCategory: 'Habits',
-      journalCategory: 'Journal',
-      goalsCategory: 'Goals',
-      consistencyCategory: 'Consistency',
-      masteryCategory: 'Mastery',
-      specialCategory: 'Special',
-      categoryLabel: 'Category',
-      rarityLabel: 'Rarity',
-      recentLabel: 'Recent',
-      alphabeticalLabel: 'A-Z',
-      sortByLabel: 'Sort By',
-      unlockedOnlyLabel: 'Unlocked Only',
-      allRarities: 'All Rarities',
-      commonRarity: 'Common',
-      rareRarity: 'Rare',
-      epicRarity: 'Epic',
-      legendaryRarity: 'Legendary',
-    },
     achievements_trophies: {
       habitMastery: 'Complete all habit-related achievements',
       journalMastery: 'Master all aspects of reflective journaling',
@@ -3913,14 +2101,6 @@ const en: TranslationKeys = {
       timeMaster: 'Excel in time-based achievements',
     },
     trophy_combinations: {
-      title: 'Trophy Collections',
-      subtitle: 'Complete themed sets for bonus rewards',
-      collectionsCompleted: 'Collections\nCompleted',
-      bonusXPEarned: 'Bonus XP\nEarned',
-      collectionRate: 'Collection\nRate',
-      collectionComplete: '🎉 Collection Complete!',
-      completedProgress: '{{completed}}/{{total}} completed',
-      moreToUnlock: '{{count}} more to unlock',
       collections: {
         'habits-master': 'Habits Master',
         'journal-sage': 'Journal Sage',
@@ -3933,26 +2113,7 @@ const en: TranslationKeys = {
       },
     },
     loyalty_progress: {
-      keepGrowing: 'Keep growing!',
       level: 'Level',
-      loadingData: 'Loading loyalty data...',
-      unavailableData: '⚠️ Loyalty data unavailable',
-      journeyTitle: '🏆 Loyalty Journey',
-      activeDays: 'Active Days',
-      progressNext: 'Building toward {{name}}: {{days}} active days remaining',
-      daysRemaining: 'days remaining',
-      maximumReached: "You've reached maximum loyalty!",
-      daysOfDedication: 'days of dedication',
-      currentStreak: 'Current Streak',
-      longestStreak: 'Longest Streak',
-      // Motivation messages based on days remaining
-      motivation: {
-        oneDay: 'Just 1 more active day to unlock {{name}}!',
-        fewDays: '{{days}} active days to {{name}} - so close!',
-        withinReach: '{{name}} is within reach: {{days}} days to go!',
-        building: 'Building toward {{name}}: {{days}} active days remaining',
-        continuing: 'Your loyalty journey continues toward {{name}}',
-      },
       levels: {
         newcomer: {
           name: 'Newcomer',
@@ -3976,15 +2137,6 @@ const en: TranslationKeys = {
         }
       }
     },
-    days: {
-      monday: 'Mo',
-      tuesday: 'Tu',
-      wednesday: 'We',
-      thursday: 'Th',
-      friday: 'Fr',
-      saturday: 'Sa',
-      sunday: 'Su',
-    },
   },
 
   // Challenges
@@ -4005,15 +2157,6 @@ const en: TranslationKeys = {
 
   // Gratitude/Journal
   gratitude: {
-    daily: {
-      title: 'Today\'s Journal Progress',
-    },
-    export: {
-      title: 'Export Journal',
-      textFormat: 'Text Format',
-      jsonFormat: 'JSON Format',
-      exporting: 'Exporting your journal...',
-    },
     edit: {
       title: 'Edit journal entry',
     },
@@ -4025,26 +2168,8 @@ const en: TranslationKeys = {
 
   // Accessibility labels
   accessibility: {
-    activateMultiplier: 'Activate 2x XP multiplier',
-    achievementGrid: 'Achievement grid',
-    closeAchievementDetails: 'Close achievement details',
-    shareAchievement: 'Share achievement',
-    shareYourAchievement: 'Share your achievement',
     continueWithMultiplier: 'Continue using the app with multiplier active',
     multiplierCelebration: 'XP Multiplier activation celebration',
-    getNewQuote: 'Get new quote',
-    copyQuoteToClipboard: 'Copy quote to clipboard',
-    shareQuote: 'Share quote',
-    viewAllLevels: 'View all levels',
-    refreshDailyHeroes: 'Refresh daily heroes',
-    closeSharingModal: 'Close sharing modal',
-    closeHelp: 'Close help',
-    particleEffects: '{{type}} celebration with {{intensity}} intensity particle effects',
-    hints: {
-      openLevelOverview: 'Opens level overview screen',
-      doubleTapShowHelp: 'Double tap to show help information',
-      tapForInspiration: 'Tap to see more inspiration',
-    },
   },
 
 

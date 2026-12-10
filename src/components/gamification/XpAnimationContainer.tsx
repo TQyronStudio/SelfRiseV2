@@ -7,8 +7,8 @@ interface XpAnimationContainerProps {
 
 export const XpAnimationContainer: React.FC<XpAnimationContainerProps> = ({ children }) => {
   // E7 (R-10): the summary bar (XpNotification) and the popups (XpPopupAnimation)
-  // are replaced by the level badge and its sparks (src/components/xp/XpDisplay.tsx).
-  // Disconnected here; the files and their tests go in E26.
+  // are replaced by the level badge and its sparks (src/components/xp/XpDisplay.tsx);
+  // E26 deleted them. What stays is the flex wrapper the screens below rely on.
   return <View style={styles.container}>{children}</View>;
 };
 

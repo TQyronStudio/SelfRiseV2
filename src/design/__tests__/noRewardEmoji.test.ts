@@ -12,8 +12,9 @@
  *   four — as in the Design Lab's Trophy Room (the emblem is per-trophy art,
  *   not the reward symbol);
  * - text that is never drawn: transaction labels, the warm-up challenge's
- *   unused tips, the system notification's title (drawn by the OS);
- * - dead code and dead texts, deleted in E26.
+ *   unused tips, a challenge's guidance list, the system notification's title
+ *   (drawn by the OS).
+ * E26 deleted the dead code and the dead texts that were listed here.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -35,51 +36,14 @@ const ALLOWED_FILES: Record<string, string> = {
   'src/services/monthlyChallengeService.ts': 'warm-up welcome texts (not shown)',
   'src/constants/gamification.ts': 'internal description of an XP source (not shown)',
   'src/services/notifications/notificationScheduler.ts': 'system notification title fallback',
-  // Dead — E26.
-  'src/components/gamification/MultiplierActivationModal.tsx': 'only the never-used special_event source (E26)',
-  'src/components/gamification/XpPopupAnimation.tsx': 'disconnected in E7 (E26)',
-  'src/components/gamification/xpNotificationBatching.ts': 'disconnected in E7 (E26)',
-  'src/components/achievements/AchievementCelebrationModal.tsx': 'not mounted (E26)',
+  // Safety net, practically never shown.
+  'src/components/gamification/MultiplierActivationModal.tsx':
+    'fallback window for multiplier sources without their own moment — kept in E26 as a safety net',
 };
 
-/** Texts with these emoji that no screen shows (E26 deletes them) + the notification. */
+/** Texts that may hold them: none is drawn by the app. */
 const ALLOWED_TEXT_KEYS: ReadonlySet<string> = new Set([
-  'home.streakFrozen',
-  'home.habitTrends.starPerformer',
-  'home.habitTrends.streakChampions',
-  'home.monthlyOverview.topPerformer',
-  'home.yearlyOverview.excellentYear',
-  'home.shareStreakText',
-  'home.habitFeedback.exceptionalPerformance.title',
-  'home.habitFeedback.outstandingPerformance.title',
-  'journal.input.frozenStreakError_one',
-  'journal.input.frozenStreakError_other',
-  'journal.warmUp.warmingUp',
-  'achievements.viewModeBrowseAll',
-  'achievements.progressHints.first_star.progress_incomplete',
-  'achievements.progressHints.first_star.action',
-  'achievements.progressHints.five_stars.requirement',
-  'achievements.progressHints.flame_achiever.progress_incomplete',
-  'achievements.progressHints.crown_royalty.progress_incomplete',
-  'achievements.progressHints.star_beginner.requirement',
-  'achievements.progressHints.star_collector.requirement',
-  'achievements.progressHints.star_master.requirement',
-  'achievements.progressHints.star_champion.requirement',
-  'achievements.progressHints.star_legend.requirement',
-  'achievements.progressHints.flame_starter.requirement',
-  'achievements.progressHints.flame_accumulator.requirement',
-  'achievements.progressHints.flame_master.requirement',
-  'achievements.progressHints.flame_champion.requirement',
-  'achievements.progressHints.flame_legend.requirement',
-  'achievements.progressHints.crown_achiever.requirement',
-  'achievements.progressHints.crown_collector.requirement',
-  'achievements.progressHints.crown_master.requirement',
-  'achievements.progressHints.crown_champion.requirement',
-  'achievements.progressHints.crown_emperor.requirement',
-  'help.habits.bonusConversion.content',
-  'help.home.recommendations.content',
-  'help.challenges.starDifficulty.content',
-  'social.loyalty_progress.journeyTitle',
+  // Built into a challenge's guidance list, which no screen shows.
   'challenges.guidance.consistencyTarget',
   // Drawn by the operating system, not by the app.
   'notifications.reminders.evening.bonus_opportunity.title',
@@ -164,6 +128,15 @@ describe('no reward emoji is drawn (E24)', () => {
       .map(([k]) => k)
       .filter(k => !ALLOWED_TEXT_KEYS.has(k));
     expect(keys).toEqual([]);
+  });
+
+  it('every text exception still exists and still holds one (the list only shrinks)', () => {
+    const withEmoji = new Set(
+      textKeys(en)
+        .filter(([, v]) => REWARD_EMOJI.test(v))
+        .map(([k]) => k)
+    );
+    expect([...ALLOWED_TEXT_KEYS].filter(k => !withEmoji.has(k))).toEqual([]);
   });
 });
 

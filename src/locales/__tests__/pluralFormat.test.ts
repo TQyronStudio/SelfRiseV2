@@ -50,35 +50,4 @@ describe('plural format in translations', () => {
   ] as const)('%s journal stats with %i', (lang, count, expected) => {
     expect(fixed(lang)('journal.stats.daysWithEntries', { count })).toBe(expected);
   });
-
-  it.each([
-    ['en', 1, '1 more day for 2x XP'],
-    ['en', 3, '3 more days for 2x XP'],
-    ['de', 1, '1 weiterer Tag für 2x XP'],
-    ['es', 3, '3 días más para 2x XP'],
-  ] as const)('%s multiplier countdown with %i', (lang, count, expected) => {
-    expect(fixed(lang)('home.xpMultiplier.moreDays', { count })).toBe(expected);
-  });
-
-  it.each([
-    ['en', 1, '1 habit with 7+ day streaks!'],
-    ['de', 2, '2 Gewohnheiten mit 7+ Tage Serien!'],
-    ['es', 2, '¡2 hábitos con rachas de 7+ días!'],
-  ] as const)('%s streak champions with %i', (lang, count, expected) => {
-    expect(fixed(lang)('home.habitTrends.streakChampionsDescription', { count })).toBe(expected);
-  });
-
-  it.each([
-    ['en', '5 completions across 1 new habit! Great start!'],
-    ['de', '5 Erledigungen über 1 neue Gewohnheit! Großartiger Start!'],
-    ['es', '¡5 finalizaciones en 1 nuevo hábito! ¡Excelente comienzo!'],
-  ] as const)('%s new habits line counts both numbers on its own', (lang, expected) => {
-    const t = fixed(lang);
-    expect(
-      t('home.habitTrends.newHabitsProgress', {
-        completions: t('home.habitTrends.newHabitsCompletions', { count: 5 }),
-        habits: t('home.habitTrends.newHabitsCount', { count: 1 }),
-      })
-    ).toBe(expected);
-  });
 });

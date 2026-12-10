@@ -2,13 +2,13 @@
 
 **🎭 CO TOHLE OBSAHUJE:**
 - **Level-up modaly a celebrations** - jak zobrazovat level-up modaly správně
-- **XP popup animace** - timing, pozice a vzhled XP popupů
+- **Odznak úrovně a jiskry XP** - jak appka ukazuje získané XP (od E7)
 - **Modal priority systém** - jak koordinovat více modalů najednou
 - **UI komponenty a hooks** - jak propojit gamifikaci s UI
 
 **🖥️ KDY TOHLE POUŽÍVAT:**
 - Implementuješ novou celebration modal
-- Upravuješ XP popup animace nebo timing
+- Upravuješ odznak úrovně, jiskry XP nebo okno nové kapitoly
 - Řešíš problémy s více modaly najednou
 - Propojuješ gamifikaci s React komponentami
 
@@ -154,36 +154,10 @@
 ### 🔧 Components That Change Color Based on Level
 **All these UI elements dynamically adapt their colors based on the user's current level:**
 
-#### A) XP Progress Bar Component (`OptimizedXpProgressBar.tsx`)
-- **Border**: 2px border around entire component (`rarityBorderColor`)
-- **Roman numeral text**: Large serif numeral display
-- **Level title text**: Serif level name above numeral
-- **Progress bar gradient**: XP fill colors (`progressColors`)
-- **Level badge**: Gradient background and border (`badgeColors`)
-
-#### B) Other Level-Dependent Components (Future Implementation)
-- Achievement badges and cards
-- Habit completion celebrations
-- Goal milestone indicators
-- Profile level displays
-- Leaderboard level indicators
-- Any component displaying user progression
-
-#### C) Standard Implementation Pattern
-```typescript
-// Standard implementation pattern for level-based colors
-const getRarityColor = (currentLevel: number): string => {
-  if (currentLevel >= 81) return '#F44336'; // Red (Mythic)
-  if (currentLevel >= 61) return '#FFD700'; // Gold (Legendary) 
-  if (currentLevel >= 41) return '#9C27B0'; // Purple (Epic)
-  if (currentLevel >= 21) return '#2196F3'; // Blue (Rare)
-  if (currentLevel >= 11) return '#4CAF50'; // Green (Growing)
-  return '#9E9E9E'; // Grey (Beginner)
-};
-
-// Usage in components:
-borderColor: getRarityColor(currentLevel)
-```
+Úroveň dnes ukazují **odznak úrovně** (`src/components/xp/XpDisplay.tsx`, sekce „Odznak úrovně a jiskry XP“
+níže) a **Přehled úrovní** (`LevelsJourneyScreen`, pás šesti barev kapitol). Barvy kapitol berou z tokenů
+designu, ne z hex hodnot v komponentě (technical-guides:Design-System.md). Starý pruh XP
+`OptimizedXpProgressBar` s barvami rarity smazal E26 (2026-12-10).
 
 ### 🚨 KRITICKÉ PRAVIDLO: milník úrovně neslibuje nic, co appka nedělá
 
@@ -329,189 +303,14 @@ enqueueModal({ type: '...', priority: ModalPriority.X, props: {} }); // ✅ CORR
 
 ---
 
-## Animation Consistency Rules  
+## XP bubliny a souhrnná lišta — HISTORIE (odpojeno v E7, smazáno v E26)
 
-### 🚨 FUNDAMENTAL ANIMATION PRINCIPLE
-**All XP popup animations MUST use identical timing, positioning, and behavior patterns regardless of XP source or amount (positive/negative).**
-
-### 🎯 IMMEDIATE ANIMATION REQUIREMENT
-**ALL XP popups MUST appear immediately without batching delays to ensure consistent user experience across all app sections.**
-
-```typescript
-// CRITICAL: All XP operations bypass batching for immediate feedback
-HABIT_COMPLETION: 25 XP     // IMMEDIATE popup (0ms delay)
-HABIT_BONUS: 15 XP          // IMMEDIATE popup (0ms delay)
-JOURNAL_ENTRY: 20 XP        // IMMEDIATE popup (0ms delay)
-JOURNAL_BONUS: 8 XP         // IMMEDIATE popup (0ms delay)
-GOAL_PROGRESS: 35 XP        // IMMEDIATE popup (0ms delay)
-ACHIEVEMENT_UNLOCK: 50+ XP  // IMMEDIATE popup (0ms delay)
-
-// Implementation: shouldBatchXPAddition() excludes ALL user-facing sources
-if (options.source === XPSourceType.ACHIEVEMENT_UNLOCK ||
-    options.source === XPSourceType.HABIT_COMPLETION ||
-    options.source === XPSourceType.HABIT_BONUS ||
-    options.source === XPSourceType.JOURNAL_ENTRY ||
-    options.source === XPSourceType.JOURNAL_BONUS ||
-    options.source === XPSourceType.GOAL_PROGRESS) {
-  return false; // NO BATCHING - immediate popup for ALL sources
-}
-
-// Universal User Experience Consistency:
-✅ Complete habit     → IMMEDIATE +25 XP popup
-✅ Uncomplete habit   → IMMEDIATE -25 XP popup
-✅ Journal entry      → IMMEDIATE +20 XP popup  
-✅ Delete journal     → IMMEDIATE -20 XP popup
-✅ Goal progress      → IMMEDIATE +35 XP popup
-✅ Delete progress    → IMMEDIATE -35 XP popup
-// ALL operations have identical response time (0ms)
-```
-
-### Standard Animation Parameters
-```typescript
-// UNIFIED TIMING CONSTANTS (xpPopupTimeline.ts — data, not inline in the component)
-POP_IN: 300ms          // Fade + scale in (0.5 -> overshoot 1.18 -> 1.15)
-SETTLE: 100ms          // 1.15 -> 1.0
-FLOAT_UP: 800ms        // Translate -80px + scale down to 0.8
-FADE_OUT: 600ms        // Opacity to 0
-FADE_OUT_DELAY: 200ms  // Measured from the end of the settle
-CLEANUP_TIMEOUT: 1400ms // Popup removal from state (200ms buffer)
-
-// TOTAL ANIMATION TIME: 1200ms — and everything MUST land exactly there
-```
-
-### 🚨 KRITICKÉ PRAVIDLO: one timeline, zero JS round-trips mid-animation
-
-```typescript
-// ❌ WRONG — three chained steps
-Animated.sequence([
-  Animated.parallel([Animated.spring(scaleAnim, ...), Animated.timing(fadeAnim, ...)]),
-  Animated.timing(scaleAnim, { toValue: 1.0, duration: 100 }),
-  Animated.parallel([...float out...]),
-]).start();
-
-// ✅ CORRECT — one driver, native from start to finish
-Animated.timing(progress, {
-  toValue: 1, duration: XP_POPUP_TOTAL_DURATION,
-  easing: Easing.linear,          // shaping lives in the keyframes
-  useNativeDriver: true,
-}).start();
-const scale = progress.interpolate(XP_POPUP_SCALE);
-```
-
-**Why**: a chained animation hands the native driver only its FIRST step. Every boundary
-after that waits for a round-trip back to the JS thread before the next step may start —
-and right after a habit tap that thread is writing the completion to SQLite and re-rendering
-the habit list. On Android the bubble froze mid-flight, usually still in the small pop-in
-phase, with the correct size only flashing through; testers photographed it at roughly half
-size. iOS devices were fast enough to hide the identical stall, so "it works on iOS" proves
-nothing here. A single `0 -> 1` value with `interpolate()` per channel is handed over once
-and never asks JS for anything again.
-
-**Corollaries, all enforced by `xpPopupTimeline.test.ts`:**
-- **Easing must be `linear`.** The default `inOut` easing would stretch every keyframe.
-- **Every channel must end at exactly 1.0.** Change a duration and the keyframes move with
-  it, or the bubble is cut off while still visible.
-- **No `setValue()` in an effect.** Each popup is a fresh mount with its own key, so there is
-  nothing to reset, and a `setValue` racing `start()` is precisely the JS/native ordering gap
-  that stranded the bubble. Seed the `Animated.Value` at its correct opening value instead —
-  the old code seeded scale at `0.8` and corrected to `0.5` one frame later, a size that
-  appears nowhere in the intended animation.
-- **While the bubble is smaller than its resting size it must still be invisible.** A visible
-  half-size bubble IS the reported bug.
-
-### 🚨 KRITICKÉ PRAVIDLO: offsets go OUTSIDE the scale
-
-```typescript
-// ❌ WRONG — translateX is multiplied by scale, so the bubble slides as it grows
-transform: [{ translateY }, { scale }, { translateX: position.x }]
-
-// ✅ CORRECT — both offsets sit outside the scale and stay put
-transform: [{ translateX: position.x }, { translateY }, { scale }]
-```
-
-**Why**: RN transforms compose right-to-left, so anything listed AFTER `scale` is scaled by
-it. With `translateX` last, a 50px offset became 25px at scale 0.5 and 57px at 1.15 — the
-bubble drifted sideways while it popped. This is also how the field bug was diagnosed: the
-small screenshot sat visibly further left than the large one, which proved the size
-difference was the scale transform and not the font.
-
-### Standard Positioning & Coordinates
-```typescript
-// UNIFIED POPUP POSITIONING (all XP sources)
-DEFAULT_POSITION: { x: 50, y: 130 }  // Standard screen position
-Z_INDEX: 1000                         // Above all other content
-
-// TRANSFORMATION SEQUENCE:
-1. translateY: 0 → -80 (float up 80px)
-2. scale: 0.5 → 1.15 → 1.0 → 0.8 (bounce effect)
-3. opacity: 0 → 1 → 0 (fade in/out)
-4. translateX: position.x (horizontal offset)
-```
-
-### Visual Consistency Standards
-```typescript
-// POPUP STYLING CONSISTENCY (XpPopupAnimation.tsx)
-backgroundColor: colors.cardBackgroundElevated  // theme-aware, NOT a hardcoded white
-borderRadius: 24                                // Rounded corners
-borderWidth: 1.5, borderColor: colors.border    // Subtle border
-fontSize: scaleFont(18)                         // icon AND amount — see rule below
-useNativeDriver: true                           // 60fps performance guarantee
-
-// DEPTH — light mode only:
-ios:     { shadowColor: <source colour>, shadowOffset: {0,3}, shadowOpacity: 0.35, shadowRadius: 8 }
-android: { elevation: 8 }
-dark:    NOTHING — depth comes from cardBackgroundElevated + border
-
-// COLOR CODING BY AMOUNT (not source):
-Positive amounts: Source-specific colors (habits=green, journal=blue, etc.)
-Negative amounts: '#F44336' (red) regardless of source
-```
-
-#### 🚨 A shadow needs opacity AND radius AND elevation — or it does not exist
-
-```typescript
-// ❌ WRONG — this draws absolutely nothing, on either platform
-<View style={[styles.popup, { shadowColor: sourceStyle.shadowColor }]} />
-// styles.popup has no shadowOpacity, no shadowRadius, no elevation
-
-// ✅ CORRECT — a complete shadow, and only where it is allowed
-...(isDark ? {} : Platform.select({
-  ios:     { shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.35, shadowRadius: 8 },
-  android: { elevation: 8 },
-}))
-```
-
-**Why**: `shadowColor` on its own is dead code — iOS defaults `shadowOpacity` to 0 and Android
-ignores shadows without `elevation`. The XP bubble shipped like this and Android testers
-reported it as "tiny, flat, looks like a bug". The `isDark` guard is not optional either:
-@technical-guides.md bans every shadow property in dark mode, `elevation` included.
-
-#### 🚨 Popup text must use `scaleFont()`
-
-```typescript
-// ❌ WRONG          // ✅ CORRECT
-fontSize: 16         fontSize: scaleFont(18)
-```
-
-**Why**: the rest of the app scales typography with screen width. A raw `fontSize` shrinks
-relative to its surroundings on wide Android devices, which is exactly how the bubble ended
-up looking "malinkatá" next to scaled-up UI.
-
-### Performance Requirements
-```typescript
-// ANIMATION PERFORMANCE GUARANTEES
-Target FPS: 60fps (16.67ms per frame)
-Native Driver: MANDATORY for all animations
-GPU Acceleration: REQUIRED for transform/opacity changes
-Memory Cleanup: Auto-remove after 1400ms timeout
-
-// ACCESSIBILITY INTEGRATION
-Screen Reader: Announce meaningful XP changes (≥5 XP)
-Haptic Feedback: Light impact for all XP gains
-Reduced Motion: Respect system accessibility settings
-```
-
----
+Plovoucí bubliny „+25 XP“ (`XpPopupAnimation`, časová osa `xpPopupTimeline`) a lišta nahoře
+„2 habits completed +50 XP“ (`XpNotification`, počítání `xpNotificationBatching`) nahradil v E7
+odznak úrovně s jiskrami (sekce níže). E26 (2026-12-10) smazal jejich kód, testy i háky
+`useXpAnimation` / `useXpPopup` / `useXpNotification`. Pravidla, která pro ně platila (jedna
+časová osa bez skoků do JS, posuny mimo `scale`, počítat entity a ne ťuknutí, věta v překladu),
+přešla do pravidel odznaku a jisker. Původní kód: `git show fccad56:<cesta>`.
 
 ## Odznak úrovně a jiskry XP (migrace E7, R-10 – od 2026-11-24)
 
@@ -519,8 +318,8 @@ Reduced Motion: Respect system accessibility settings
 čisté účetnictví `src/services/xpDisplay/xpLedger.ts`, bod původu `xpOriginRegistry.ts`, okna →
 přidržené XP `heldMoments.ts` (vše s testy). Zapojení v `app/_layout.tsx`: odznak je vrstva nad `Stack`em
 (nad levým polem `TopRow`), jiskry poslední – nad vším kromě starých RN `<Modal>` oken (do E8/E10).
-**Souhrnná lišta a staré bubliny jsou odpojené** (`XpAnimationContainer` kreslí jen děti,
-`XpAnimationContext` poslouchá už jen `levelUp`); soubory a jejich testy se mažou v E26.
+**Souhrnná lišta a staré bubliny jsou pryč** (`XpAnimationContainer` kreslí jen děti,
+`XpAnimationContext` poslouchá už jen `levelUp`); E26 smazal jejich soubory i testy.
 
 ### 🚨 KRITICKÁ PRAVIDLA
 **1. Odznak jen ZOBRAZUJE – skutečné XP zůstává v `GamificationService`.**
@@ -608,14 +407,14 @@ tlačítkem / sbírá se se sedmi dílky a dnešními třemi), tiché „i“ (t
 až po zavření panelu), „All levels“ → `/levels-overview`. Ťuk na odznak během tichého oznámení = ťuk na oznámení.
 
 **Přehled úrovní (E9 bod 3, 2026-11-25):** trasa `/levels-overview` → `src/screens/levels/LevelsJourneyScreen.tsx`
-(staré `LevelsOverviewScreen` zaniká v E26). Cesta šesti kapitolami (`levelsJourney.ts`, test): hrdina „Level N of 100“,
+(staré `LevelsOverviewScreen` smazal E26). Cesta šesti kapitolami (`levelsJourney.ts`, test): hrdina „Level N of 100“,
 přeložená hodnost (`rankTitle`), pás šesti barev úrovní naplněný po uživatele, XP do další úrovně, další milník; vlastní
 kapitola v ohnisku (zlatý kroužek „You are here“), ostatní na ťuk. **Milník jmenuje jen skutečnou trofej z katalogu**
 (`CORE_ACHIEVEMENTS`, podmínka `level`), tajnou nikdy (75 a 100 = „Milestone · Level N“). Stránka se po příjezdu sama
 posune k uživateli (při sníženém pohybu bez animace); za stavovým řádkem drží pruh v barvě stránky.
 
 **Oznámení násobiče (E9 2c/2d, 2026-11-24)** – vrstva odznaku (`LevelBadgeLayer`) převzala, co dělala sekce Home
-`XpMultiplierSection` (z Home i s odpočtem `MultiplierCountdownTimer` odstraněna; soubory zaniknou v E26):
+`XpMultiplierSection` (z Home i s odpočtem `MultiplierCountdownTimer` odstraněna; E26 smazal i soubory):
 - **„připraveno“** = tiché oznámení s akcí „Switch on“ **jednou na připravení** (`shouldAnnounceReady`, klíč = začátek
   série harmonie v AsyncStorage `xp_multiplier_ready_announced`, D-9). Ťuk na oznámení zapne násobič (okno zapnutí z
   fronty), ťuk na odznak oznámení jen pustí. Tečka na odznaku a tlačítko v panelu zůstávají.
@@ -645,290 +444,30 @@ do appky a když běžící násobič skončí.
   (`setInterval` 16 ms, log zpoždění) a `React.Profiler`. Vývojový režim je navíc pomalejší než ostrý build (logy
   ostrý build odstraňuje – `babel.config.js`).
 
-## Smart XP Notification (the summary bar) — ODPOJENO v E7 (historie, soubory zaniknou v E26)
+## Kdo poslouchá události gamifikace
 
-The bar at the top that says "2 habits completed  +50 XP". It batches gains for 1.5 s
-(`BATCHING_WINDOW` in `XpAnimationContext`) and then summarises them.
-Pure counting logic lives in **`src/components/gamification/xpNotificationBatching.ts`**
-so it can be unit-tested; the component only renders it.
+Služby oznamují změny přes `DeviceEventEmitter`. Kdo na úroveň a XP reaguje (úplný seznam událostí:
+technical-guides:Gamification-Events.md):
 
-### 🚨 KRITICKÉ PRAVIDLO: count entities, not events
-
-Every XP source declares a **counting mode**. Getting this wrong produces sentences that are
-simply false, which costs more trust than showing nothing would.
-
-| Mode | Meaning | Sources |
+| Událost | Posluchač | Co udělá |
 |---|---|---|
-| `entity` | a TOGGLE — the same thing touched repeatedly is still one thing (keyed by `sourceId`) | habit completion + bonus, **goal completion**, achievements, monthly challenges |
-| `event` | an INCREMENT — every positive record is its own thing | **goal progress**, journal entries, milestones, streaks, multiplier bonuses |
+| `levelUp` | `XpAnimationProvider` (`src/contexts/XpAnimationContext.tsx`) | okno nové kapitoly – jen při vstupu do nové kapitoly (11/21/41/61/81), ne během průvodce prvního dne, jednou, pokud ho už ukázaly trofeje téže akce (`takeChapterShown`) |
+| `levelUp` | `XpDisplay` | srovná odznak s uloženým stavem (`reconcile`) |
+| `xpGained` | `XpDisplay` | jiskry a číslo odznaku |
+| `xpGained` | `AchievementContext` | sečte XP vyplacené za trofeje (`ACHIEVEMENT_UNLOCK`), aby okno trofejí ukázalo jedno číslo za celou dávku |
+| `xpGained` | Domů, seznam Návyků, panel úrovně, stav násobiče | znovu načtou svá čísla |
 
-```typescript
-// ❌ WRONG — counts taps
-count: existing.count + 1
 
-// ✅ CORRECT — entity mode dedupes by identity, event mode nets out
-if (mode === 'entity') { positive ? keys.add(sourceId) : keys.delete(sourceId); }
-else                   { positive ? count++ : count = Math.max(0, count - 1); }
-```
+**Pravidla:**
+- ✅ Okno kapitoly řadí **jediné místo** (`XpAnimationProvider`). ❌ Druhý posluchač `levelUp`,
+  který taky řadí okno → dvě okna za sebou. **Proč:** dvě detekce = dvě okna nad sebou
+  (viz „Anti-Pattern Prevention“ výše).
+- ✅ Každý `addListener` má `remove()` v úklidu efektu. ❌ Posluchač bez úklidu → po každém novém připojení
+  se okno řadí znovu. **Proč:** posluchač přežije komponentu a reaguje dvakrát.
+- Okno se řadí přes `ModalQueueContext` (`enqueue`), nikdy se nekreslí přímo.
 
-**Why**: tapping one habit five times used to announce "5 habits completed". A goal that has
-five progress entries genuinely *is* five updates, so goals must NOT be de-duplicated —
-that distinction is deliberate, not an oversight.
-
-### 🚨 KRITICKÉ PRAVIDLO: a negative gain never raises the count
-
-```typescript
-// ❌ WRONG — un-checking a habit reported "2 habits completed" (XP was correctly 0)
-totalXP: existing.totalXP + gain.amount, count: existing.count + 1
-
-// ✅ CORRECT — an undo cancels; if nothing positive is left, the group disappears
-```
-
-An un-check whose check happened in an *earlier* batch is a no-op, not a negative count.
-Total XP still sums every gain, including negatives — the XP arithmetic was never the bug.
-
-### 🚨 KRITICKÉ PRAVIDLO: GOAL_PROGRESS and GOAL_COMPLETION are separate groups
-
-`SQLiteGoalStorage.addProgress()` emits **both** when one tap finishes a goal. Sharing a
-display group turned that single tap into "2 goals".
-
-### 🚨 KRITICKÉ PRAVIDLO: updating content must not replay the entrance animation
-
-```typescript
-// ❌ WRONG — animation effect depends on the batched data
-useEffect(() => { fadeAnim.setValue(0); ...animate in... }, [visible, batchedData]);
-
-// ✅ CORRECT — entrance runs once per appearance; new gains only re-arm the dismiss timer
-useEffect(() => { if (!hasEnteredRef.current) { ...animate in... } ; setTimeout(exit, DISMISS_DELAY) },
-          [visible, contentKey]);
-```
-
-**Why**: `XpAnimationContainer` re-renders constantly (every XP bubble appears and dies within
-1.4 s). While it rebuilt the `xpGains` array on each render, `batchedData` changed identity,
-the animation effect re-fired and reset `opacity` to 0 — the "flickering, jumping" notification
-reported from the field. Pass `pendingNotifications` straight through and derive the batch with
-`useMemo`.
-
-### 🚨 KRITICKÉ PRAVIDLO: the animated style must keep its identity across re-renders
-
-```typescript
-// ❌ WRONG — a new StyleSheet and a new style array on EVERY render
-const styles = createStyles(colors, insets.top, isDark);
-<Animated.View style={[styles.container, { opacity: fadeAnim, transform: [...] }]} />
-
-// ✅ CORRECT — built once, so the native nodes are never re-attached
-const styles = useMemo(() => createStyles(colors, insets.top, isDark), [colors, insets.top, isDark]);
-const animatedStyle = useMemo(
-  () => [styles.container, { opacity, transform: [{ translateY }, { scale }] }],
-  [styles, opacity, translateY, scale]
-);
-<Animated.View style={animatedStyle} />
-```
-
-**Why**: unlike the XP bubble, the summary bar STAYS MOUNTED and re-renders every time new
-XP lands — several times a second during rapid tapping. Handing `Animated.View` a fresh style
-object each time makes React Native detach and re-attach the native animated nodes, and doing
-that mid-flight is visible as a stutter. This is a different failure from the bubble's (which
-stalled because it asked the JS thread between chained steps) and needs its own fix. Memoise
-the derived text too, so an unrelated re-render costs nothing.
-
-### 🚨 KRITICKÉ PRAVIDLO: one presence value, never setValue()
-
-```typescript
-// ❌ WRONG — three values, three resets, three animations, one race
-fadeAnim.setValue(0); translateYAnim.setValue(-50); scaleAnim.setValue(0.9);
-Animated.parallel([timing(fadeAnim, ...), spring(translateYAnim, ...), spring(scaleAnim, ...)]).start();
-
-// ✅ CORRECT — 0 = gone, 1 = present; every channel interpolates from it
-const presence = useRef(new Animated.Value(0)).current;
-Animated.timing(presence, { toValue: 1, easing: Easing.out(Easing.back(1.2)), useNativeDriver: true }).start();
-```
-
-**Why**: showing means animating towards 1, leaving means animating towards 0, and XP landing
-mid-exit simply retargets the same value back to 1 **from wherever it currently is** — no
-special case, no snap back to the top, no `setValue` racing a `start()`. The overshooting
-entrance easing gives scale and translateY a spring settle for free; only opacity needs
-`extrapolate: 'clamp'` so it cannot exceed 1. Reset to 0 ONLY while the bar is out of the
-tree, where it cannot be seen.
-
-### 🚨 KRITICKÉ PRAVIDLO: never speed animations up because there is more activity
-
-```typescript
-// ❌ WRONG
-const shouldUseReducedMotion = xpGains.length > 3;  // 300ms → 150ms, 3s → 2s
-
-// ✅ CORRECT
-const { isReduceMotionEnabled } = useAccessibility();  // the system switch, nothing else
-```
-
-**Why**: a productive minute is exactly when the app should feel calm and rewarding. Shortening
-the display time when the user earns *more* punishes success and reads as hectic. The dismiss
-delay is a **sliding window** — 2.5 s from the LAST gain — so rapid tapping keeps one steady bar.
-
-### 🚨 KRITICKÉ PRAVIDLO: the sentence lives in the translation, not in the code
-
-```typescript
-// ❌ WRONG — one global verb glued onto every noun
-`${count} ${noun} ${t('...messages.completed')}`   // "3 journal entries completed"
-
-// ✅ CORRECT — whole phrase per group, per language
-t(`...summaries.${nameKey}.${count === 1 ? 'one' : 'other'}`, { count })
-```
-
-**Why**: German and Spanish need their own verbs, and Spanish needs gender/number agreement
-("2 hábitos completados" vs "3 entradas de diario escritas"). A shared verb cannot agree with
-every noun. When several kinds of activity are summarised together the sentence drops the verb
-entirely and just lists nouns — the XP chip on the right already carries the reward.
-
-> Adding a group means adding `sources`, `sources_one` and `summaries` keys to **en, de and es**
-> plus `src/types/i18n.ts`. `localeParity.test.ts` fails if any language is missing one.
-
----
-
-## UI Component Communication Patterns
-
-### 🚨 FUNDAMENTAL COMMUNICATION PRINCIPLE
-**All gamification components MUST use standardized event-driven communication patterns. Direct component coupling is FORBIDDEN.**
-
-### Standard Hook Usage Pattern
-```typescript
-// MANDATORY HOOK INTEGRATION for gamification components
-const MyGamificationComponent = () => {
-  const { showXpPopup, state } = useXpAnimation();
-  const { showSmartNotification } = useXpNotification();
-  const { notifyPrimaryModalStarted, notifyPrimaryModalEnded } = useXpAnimation();
-  
-  // REQUIRED: Event listener cleanup pattern
-  useEffect(() => {
-    const handleXPEvent = (eventData: any) => {
-      // Process XP event
-    };
-    
-    const subscription = DeviceEventEmitter.addListener('xpGained', handleXPEvent);
-    
-    return () => {
-      subscription?.remove(); // MANDATORY cleanup
-    };
-  }, []);
-};
-```
-
-### Component Lifecycle Integration Standards
-```typescript
-// STANDARD GAMIFICATION COMPONENT LIFECYCLE:
-1. useEffect(() => {}, [])     // Subscribe to events on mount
-2. Event handler functions     // Process gamification events  
-3. return () => {}            // Cleanup subscriptions on unmount
-4. Proper dependency arrays   // Prevent infinite re-renders
-
-// MEMORY LEAK PREVENTION PATTERN:
-useEffect(() => {
-  const subscriptions = [
-    DeviceEventEmitter.addListener('xpGained', handleXPGained),
-    DeviceEventEmitter.addListener('levelUp', handleLevelUp),
-  ];
-  
-  return () => {
-    subscriptions.forEach(sub => sub?.remove()); // Clean ALL subscriptions
-  };
-}, []); // Empty dependency array for mount/unmount only
-```
-
-### Modal Coordination Communication
-```typescript
-// PRIMARY MODAL COMMUNICATION (Journal, Habits, Goals screens)
-const ScreenSpecificComponent = () => {
-  const { notifyPrimaryModalStarted, notifyPrimaryModalEnded } = useXpAnimation();
-  
-  const showPrimaryModal = () => {
-    notifyPrimaryModalStarted('journal'); // Coordinate with global system
-    setModalVisible(true);
-  };
-  
-  const hidePrimaryModal = () => {
-    notifyPrimaryModalEnded(); // Release coordination lock
-    setModalVisible(false);
-    // This triggers processing of queued secondary modals (level-ups)
-  };
-};
-
-// GLOBAL MODAL COMMUNICATION (Level-up, Achievement modals)
-// Handled automatically by XpAnimationContext - no manual intervention needed
-```
-
----
-
-## Real-time UI Synchronization Patterns
-
-### 🚨 FUNDAMENTAL SYNCHRONIZATION PRINCIPLE  
-**All gamification UI updates MUST be real-time, cache-aware, and performant. Level-up events MUST invalidate relevant caches before UI refresh.**
-
-### Cache Invalidation Requirements
-```typescript
-// MANDATORY CACHE CLEARING for level-up events
-const handleLevelUp = (eventData: any) => {
-  // 1. Clear relevant caches BEFORE showing modal
-  clearUserLevelCache();           // Level display caches
-  clearXPProgressCache();          // Progress bar caches  
-  clearAchievementCache();         // Badge/trophy caches
-  
-  // 2. Trigger UI refresh
-  fetchUpdatedUserData();          // Re-fetch with fresh data
-  
-  // 3. Enqueue celebration modal
-  enqueueModal({ type: 'level_up', priority: ModalPriority.LEVEL_UP, props: eventData });
-};
-
-// CACHE INVALIDATION TIMING:
-Event → clearCache() → fetchData() → updateUI() → showModal()
-```
-
-### Progressive UI Update Pattern
-```typescript
-// REAL-TIME PROGRESS BAR ANIMATION
-const updateXPProgress = (newXP: number, newLevel: number) => {
-  // 1. Optimistic UI update (immediate feedback)
-  setDisplayXP(newXP);
-  
-  // 2. Animate progress bar smoothly
-  Animated.timing(progressAnim, {
-    toValue: newXP / levelThreshold,
-    duration: 800,
-    useNativeDriver: false,        // Layout animations require false
-  }).start();
-  
-  // 3. Update level display when animation completes
-  setTimeout(() => {
-    setDisplayLevel(newLevel);
-  }, 800);
-};
-
-// PERFORMANCE GUARANTEE: <16.67ms per update (60fps)
-```
-
-### State Synchronization Rules  
-```typescript
-// UNIFIED STATE MANAGEMENT for gamification
-const GamificationComponent = () => {
-  // 1. Local state for UI reactivity
-  const [localXP, setLocalXP] = useState(0);
-  const [localLevel, setLocalLevel] = useState(1);
-  
-  // 2. Global context for coordination
-  const { state } = useXpAnimation();
-  
-  // 3. Sync local state with global events
-  useEffect(() => {
-    const handleXPChange = (eventData: any) => {
-      setLocalXP(prev => prev + eventData.amount); // Immediate local update
-      // Global state handled by XpAnimationContext
-    };
-    
-    const sub = DeviceEventEmitter.addListener('xpGained', handleXPChange);
-    return () => sub?.remove();
-  }, []);
-};
-```
+**Test:** `src/contexts/__tests__/levelUpChapter.test.tsx` (nová kapitola ano, běžná úroveň ne, průvodce ne,
+podruhé ne, úklid posluchače).
 
 ---
 

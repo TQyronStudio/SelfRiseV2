@@ -12,7 +12,7 @@
  * frozen streak, the multiplier, challenge stars…); what a screen already shows
  * is not repeated. Pages like this grow until nobody reads them.
  *
- * Import-free, so the locale guard test (helpTooltipKeys.test.ts) can check every
+ * Import-free, so the locale guard test (helpRuleKeys.test.ts) can check every
  * key in all three languages without the theme or navigation.
  */
 

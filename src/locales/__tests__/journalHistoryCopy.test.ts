@@ -28,7 +28,6 @@ const KEYS = [
   'journal.stats.dailyGoal',
   'journal.stats.best',
   'journal.stats.daysWithEntries',
-  'journal.errors.searchFailed',
   'journal.errors.deleteFailed',
 ];
 const PARAMS = { count: 30, goal: 3, total: 30, avg: '2.4', days: 12 };

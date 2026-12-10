@@ -20,12 +20,12 @@
 
 #### Core XP & Level eventy (4)
 ```typescript
-'xpGained'              // Kazde pridani/odebrani XP → XpAnimationContext, OptimizedXpProgressBar, monthlyProgressIntegration
-'levelUp'               // Level-up detekce → XpAnimationContext, OptimizedXpProgressBar, monthlyProgressIntegration
+'xpGained'              // Kazde pridani/odebrani XP → XpDisplay (jiskry), AchievementContext, HomePage, HabitsListView, LevelPanel, useMultiplierState, monthlyProgressIntegration
+'levelUp'               // Level-up detekce → XpAnimationContext (okno nove kapitoly), XpDisplay, monthlyProgressIntegration
 'xpBatchCommitted'      // ⚠️ NIKDY SE NEEMITUJE — batching pipeline je mrtvy kod (audit F1, nalez N-1.5a);
-                        //    listenery XpAnimationContext + monthlyProgressIntegration cekaji zbytecne.
+                        //    listener monthlyProgressIntegration (XpAnimationContext uz ne, E26).
                         //    Odstraneni cele vetve planovane ve Fazi 13.
-'xpSmartNotification'   // Smart notifikace pro XP → XpAnimationContext
+'xpSmartNotification'   // BEZ LISTENERU — souhrnnou listu smazal E26
 ```
 
 #### Achievement eventy (3)
@@ -40,7 +40,7 @@
 
 #### XP Multiplier eventy (1)
 ```typescript
-'xpMultiplierActivated'  // Multiplier aktivovan → XpMultiplierSection (Home; harmony zdroj ignoruje, resi ho primo UI)
+'xpMultiplierActivated'  // Multiplier aktivovan → XpDisplay, useMultiplierState, AchievementContext (kombo v momentu trofeji)
                          //    Emituji 3 ze 4 aktivacnich cest: Harmony, Achievement Combo, Challenge Completion.
                          //    Inactive User Boost NEemituje (aktivuje se pri startu, pred mountem Home — zamerne bez eventu).
                          //    Payload: multiplier, source, expiresAt, xpBonusAwarded (Combo + Challenge; bez nej modal ukaze "+0").
@@ -72,7 +72,7 @@
 
 #### UI/Tutorial eventy (ne-gamifikacni, pro uplnost)
 ```typescript
-'tutorial_scroll_to'         // Scrollovani na pozici v tutorialu → GoalForm, HabitForm, index.tsx
+'tutorial_scroll_to'         // ZANIKLO — nikdo ho neemituje ani neposlouchá (GoalForm/HabitForm smazal E26)
 'tutorial_scroll_completed'  // Tutorial krok dokoncen → TutorialOverlay
 'openHomeCustomization'      // Otevreni home customization modalu → index.tsx
 ```

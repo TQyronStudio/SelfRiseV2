@@ -113,11 +113,9 @@ export const XP_REWARDS = {
     FIVE_STAR: 25000,    // 5★ Full challenge
   },
 
-  // Special Event Bonuses
+  // Special Event Bonuses (E26 removed LEVEL_UP_BONUS, PERFECT_DAY and HARMONY_STREAK_7:
+  // nothing paid them, and an unpaid number here is a promise the app does not keep)
   SPECIAL: {
-    LEVEL_UP_BONUS: 100,        // Bonus XP for leveling up
-    PERFECT_DAY: 200,           // All three features used in one day
-    HARMONY_STREAK_7: 300,      // 7 days of balanced app usage
     COMEBACK_BONUS: 25,         // Returning after 3+ days absence
   },
 } as const;

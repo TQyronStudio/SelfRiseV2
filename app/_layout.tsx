@@ -115,7 +115,6 @@ function LayoutContent() {
           <Stack.Screen name="achievements" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="journal-history" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="journal-stats" options={{ headerShown: false, presentation: 'card' }} />
-          <Stack.Screen name="habit-stats" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="goal-stats" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="levels-overview" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="how-it-works" options={{ headerShown: false, presentation: 'card' }} />

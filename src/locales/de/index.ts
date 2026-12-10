@@ -19,7 +19,6 @@ const de: Partial<TranslationKeys> = {
     habits: 'Routine',
     journal: 'Tagebuch',
     goals: 'Ziele',
-    achievements: 'Erfolge',
     settings: 'Menü',
   },
 
@@ -87,7 +86,6 @@ const de: Partial<TranslationKeys> = {
       markerDone: 'Heute erledigt',
       markerOpen: 'Noch offen',
       xpToday: '+{{xp}} XP heute',
-      xpTodayLost: '−{{xp}} XP heute',
       nothingPlanned: 'Heute ist nichts geplant. Genieß den freien Tag.',
     },
     subline: 'Ein kleiner Schritt pro Tag.',
@@ -96,70 +94,14 @@ const de: Partial<TranslationKeys> = {
       afternoon: 'Guten Tag',
       evening: 'Guten Abend',
     },
-    title: 'Willkommen!',
     journalStreak: 'Serie',
-    habitStatistics: 'Statistik',
-    weeklyProgress: 'Woche',
-    monthlyProgress: 'Monat',
-    dayDetail: 'Details',
-    // Streak display
-    day: 'Tag',
-    days: 'Tage',
-    frozen: 'eingefroren',
     streakActive: 'Serie aktiv',
     startToday: 'Heute beginnen',
-    bestStreak: 'Beste',
-    canRecover: 'Mit Werbung wiederherstellen',
-    streakFrozen: 'Serie eingefroren - Zum Fortsetzen aufwärmen ❄️🔥',
-    streakFrozenTap_one: '❄️ Serie eingefroren: {{count}} Tag - Zum Aufwärmen tippen',
-    streakFrozenTap_other: '❄️ Serie eingefroren: {{count}} Tage - Zum Aufwärmen tippen',
-    // Streak visualization
-    recentActivity: 'Letzte Aktivität',
-    completed: 'Abgeschlossen',
-    bonus: 'Bonus',
     today: 'Heute',
-    // Streak history graph
-    journalHistory: 'Meine Tagebuch-Historie',
-    last30Days: 'Letzte 30 Tage - Einträge pro Tag',
-    todayCount: 'Heute',
-    peakDay: 'Spitzentag',
-    completeDays: 'Abgeschlossen',
-    bonusDays: 'Bonus',
     // Habit Statistics Dashboard
     habitStats: {
-      weeklyChart: 'Wochenübersicht',
-      monthlyOverview: 'Monatsübersicht',
-      performanceIndicators: 'Leistung',
-      trendAnalysis: 'Trends',
-      totalHabits: 'Gesamt',
-      activeHabits: 'Aktiv',
-      completedToday: 'Heute',
-      weeklyAverage: 'Ø Woche',
-      monthlyAverage: 'Ø Monat',
       bestDay: 'Bester Tag',
-      improvingTrend: 'Aufwärtstrend',
-      decliningTrend: 'Abwärtstrend',
-      steadyProgress: 'Gleichmäßiger Fortschritt',
-      noData: 'Keine Gewohnheitsdaten verfügbar',
-      chartToggle: 'Ansicht',
-      week: 'Woche',
-      month: 'Monat',
     },
-    // Streak sharing
-    shareStreak: 'Meine Serie teilen',
-    shareSubtitle: 'Zeige deine Tagebuch-Reise!',
-    sharePreview: 'Nachrichtenvorschau',
-    copyText: 'Text kopieren',
-    shareNow: 'Jetzt teilen',
-    sharing: 'Teilen...',
-    shareTitle: 'Meine Tagebuch-Serie',
-    shareStreakText: 'Ich habe eine {{current}}-Tage-Tagebuch-Serie! 🔥',
-    shareBestStreak: 'Meine beste Serie: {{best}} Tage',
-    shareBadges: 'Erfolge',
-    shareAppPromo: '#Tagebuch #SelfRise #PersönlichesWachstum',
-    copiedToClipboard: 'In die Zwischenablage kopiert!',
-    shareError: 'Teilen fehlgeschlagen. Bitte versuche es erneut.',
-    copyError: 'Kopieren fehlgeschlagen. Bitte versuche es erneut.',
     todayHabits: 'Heutige Routinen',
     // Daily Quote
     dailyQuote: 'Tägliche Inspiration',
@@ -174,10 +116,6 @@ const de: Partial<TranslationKeys> = {
       consistency: 'Beständigkeit',
       growth: 'Wachstum',
     },
-    // Personalized Recommendations
-    recommendations: 'Für dich',
-    noRecommendations: 'Gut gemacht! Du bist bei allem auf Kurs.',
-    journalPrompt: 'Versuche diese Eingabeaufforderung',
     // Recommendation Card Content
     recommendationCards: {
       habits: {
@@ -242,211 +180,26 @@ const de: Partial<TranslationKeys> = {
     customization: {
       hint: 'Ziehen, um die Reihenfolge zu ändern. Dein Tag bleibt immer oben.',
       title: 'Startseite anpassen',
-      components: 'Startseiten-Komponenten',
-      componentsDescription: 'Wähle, welche Abschnitte auf deiner Startseite angezeigt werden sollen',
-      order: 'Position {{order}}',
-      actions: 'Aktionen',
       resetToDefaults: 'Auf Standard zurücksetzen',
-      resetTitle: 'Startseiten-Layout zurücksetzen',
-      resetMessage: 'Dies stellt das Standard-Startseiten-Layout wieder her. Bist du sicher?',
       errors: {
         visibilityFailed: 'Deine Änderung an der Startseite wurde nicht gespeichert.',
       },
       componentNames: {
-        xpProgressBar: 'XP-Status',
-        xpMultiplier: 'Multiplikator',
         journalStreak: 'Tagebuch-Serie',
         quickActions: 'Schnellaktionen',
-        recommendations: 'Tipps',
-        streakHistory: 'Verlauf',
-        habitStats: 'Statistik',
-        habitPerformance: 'Leistung',
-        habitTrends: 'Trends',
         monthlyChallenges: 'Monatliche Herausforderung',
       },
     },
-    // Habit Performance Indicators
-    habitPerformance: {
-      noHabitsDescription: 'Füge Gewohnheiten hinzu, um Leistungsindikatoren zu sehen',
-      vsLastWeek: 'vs. {{percent}}% letzte Woche',
-      thisWeek: 'Diese Woche',
-      buildingHabit: '{{name}} (im Aufbau)',
-      monthlyFocus: '{{month}} Fokus',
-    },
-    // Habit Trend Analysis
-    habitTrends: {
-      noDataDescription: 'Erledige Gewohnheiten für ein paar Wochen, um die Trendanalyse zu sehen',
-      overallProgress: '🚀 Gesamtfortschritt',
-      improvedByPercent: 'Um {{percent}}% über 4 Wochen verbessert. Weiter so!',
-      needsAttention: '⚠️ Braucht Aufmerksamkeit',
-      droppedByPercent: 'Kürzlich um {{percent}}% gesunken. Überprüfe deine Routine.',
-      steadyProgress: '📈 Stetiger Fortschritt',
-      consistencyStable: 'Beständigkeit stabil bei {{percent}}% Durchschnitt.',
-      buildingNewHabits: '🌱 Neue Gewohnheiten aufbauen',
-      newHabitsProgress: '{{completions}} über {{habits}}! Großartiger Start!',
-      newHabitsCompletions_one: '{{count}} Erledigung',
-      newHabitsCompletions_other: '{{count}} Erledigungen',
-      newHabitsCount_one: '{{count}} neue Gewohnheit',
-      newHabitsCount_other: '{{count}} neue Gewohnheiten',
-      earlyMomentum: '🚀 Früher Schwung',
-      earlyMomentumDescription: '{{percent}}% durchschnittliche Erledigungsrate bei neuen Gewohnheiten. Du etablierst starke Muster!',
-      starPerformer: '🏆 Spitzenleistung',
-      streakChampions: '🔥 Serien-Champions',
-      streakChampionsDescription_one: '{{count}} Gewohnheit mit 7+ Tage Serien!',
-      streakChampionsDescription_other: '{{count}} Gewohnheiten mit 7+ Tage Serien!',
-      excellentWeek: '🎯 Exzellente Woche',
-      excellentWeekDescription: '{{percent}}% Erledigung diese Woche. Fantastisch!',
-      last4Weeks: 'Letzte 4 Wochen',
-    },
-    // Monthly Habit Overview
-    monthlyOverview: {
-      title: 'Letzte 30 Tage',
-      activeDays: '{{active}}/{{total}} aktive Tage',
-      perActiveDay: 'pro aktivem Tag',
-      dailyProgress: 'Täglicher Fortschritt (Letzte 30 Tage)',
-      topPerformer: '🏆 Spitzenreiter',
-      needsFocus: '💪 Braucht Fokus',
-      greatMonth: 'Toller Monat! Weiter so mit der exzellenten Arbeit.',
-      reviewHabits: 'Erwäge, deine Gewohnheiten und Ziele zu überprüfen.',
-      noDataDescription: 'Füge einige Gewohnheiten hinzu, um deine Monatsübersicht zu sehen',
-    },
-    // XP Multiplier Section
-    xpMultiplier: {
-      sectionTitle: '⚡ XP Multiplikator',
-      activeTitle: '{{multiplier}}x XP Aktiv! {{time}}',
-      harmonyReward: 'Harmonie-Serien-Belohnung',
-      multiplierActive: 'Multiplikator Aktiv',
-      activeDescription: 'Alle XP-Gewinne werden mit {{multiplier}} multipliziert, während dieser Multiplikator aktiv ist',
-      harmonyStreak: 'Harmonie-Serie: {{current}}/7',
-      readyToActivate: 'Bereit, 2x XP zu aktivieren!',
-      moreDays_one: '{{count}} weiterer Tag für 2x XP',
-      moreDays_other: '{{count}} weitere Tage für 2x XP',
-      activateButton: '2x XP aktivieren',
-      timeRemaining: {
-        hoursMinutes: '({{hours}}h {{minutes}}m verbleibend)',
-        hoursOnly: '({{hours}}h verbleibend)',
-        minutesOnly: '({{minutes}}m verbleibend)',
-        secondsOnly: '({{seconds}}s verbleibend)',
-      },
-    },
-    // Monthly 30 Day Chart
-    monthly30Day: {
-      title30: 'Erledigung der letzten 30 Tage',
-      titleCustom: 'Erledigung der letzten {{days}} Tage',
-      completionRate: '{{completed}}/{{total}} ({{percent}}%)',
-      bonus: '{{count}} Bonus',
-      completed: 'Erledigt',
-      missed: 'Verpasst',
-      bonusLabel: 'Bonus',
-    },
-    // Weekly Habit Chart
-    weeklyChart: {
-      title7: 'Erledigung der letzten 7 Tage',
-      titleCustom: 'Erledigung der letzten {{days}} Tage',
-      completionRate: '{{completed}}/{{total}} ({{percent}}%)',
-      bonus: '{{count}} Bonus',
-      completed: 'Erledigt',
-      missed: 'Verpasst',
-      bonusLabel: 'Bonus',
-    },
-    // Quick Actions
-    quickActionsTitle: 'Aktionen',
     quickActions: {
       addHabit: 'Neue Routine',
       gratitude: 'Dankbarkeit',
       selfPraise: 'Selbstlob',
       addGoal: 'Neues Ziel',
     },
-    // Yearly Habit Overview
-    yearlyOverview: {
-      title365: 'Übersicht der letzten 365 Tage',
-      titleCustom: 'Übersicht der letzten {{days}} Tage',
-      activeDays: '{{active}}/{{total}} aktive Tage',
-      yearlyAverage: 'Jahresdurchschnitt',
-      dailyAverage: 'Tagesdurchschnitt',
-      perActiveDay: 'pro aktivem Tag',
-      excellentYear: '🔥 Exzellentes Jahr',
-      excellentYearDescription: 'Herausragende Jahresleistung! Weiter so.',
-      roomForImprovement: '📈 Verbesserungspotenzial',
-      noDataDescription: 'Füge einige Gewohnheiten hinzu, um deine Jahresübersicht zu sehen',
-      loading: 'Lade Jahresstatistiken...',
-    },
-    // Habit Stats Dashboard
-    habitStatsDashboard: {
-      week: 'Woche',
-      month: 'Monat',
-      year: 'Jahr',
-    },
-    // Premium Trophy Icon
-    premiumTrophy: {
-      label: 'Trophäen',
-    },
-    // Screen labels
-    streakHistoryLoading: 'Wird geladen...',
-    // Level Progress
-    yourProgress: 'Dein Fortschritt',
-    currentLevelSummary: 'Du befindest dich derzeit auf Level {{currentLevel}} von 100 Leveln',
-    keepEarningXp: 'Verdiene weiterhin XP, um höhere Level freizuschalten!',
-    // Habit Feedback Messages (from habitCalculations.ts)
-    habitFeedback: {
-      buildingMomentum: {
-        title: '🌱 Schwung aufbauen',
-        description: 'Toller Start mit {{habitName}}! Mach weiter, um das Muster zu etablieren.',
-      },
-      excellentEarlyProgress: {
-        title: '🚀 Exzellenter früher Fortschritt',
-        description: '{{completionRate}}% Abschluss! Du baust ein starkes Fundament auf.',
-      },
-      goodEarlyPattern: {
-        title: '📈 Gutes frühes Muster',
-        description: '{{completionRate}}% Abschluss. Du bist auf dem richtigen Weg!',
-      },
-      earlyLearningPhase: {
-        title: '💪 Frühe Lernphase',
-        description: '{{completionRate}}% Abschluss. Jeder Schritt zählt beim Aufbau von Gewohnheiten!',
-      },
-      exceptionalPerformance: {
-        title: '⭐ Außergewöhnliche Leistung',
-        description: '{{completionRate}}% Abschlussrate! Dein Engagement für {{habitName}} ist außergewöhnlich.',
-      },
-      outstandingPerformance: {
-        title: '🏆 Herausragende Leistung',
-        description: '{{completionRate}}% Abschluss mit Bonuseinsatz. Exzellente Konstanz!',
-      },
-      strongConsistency: {
-        title: '✅ Starke Konstanz',
-        description: '{{completionRate}}% Abschlussrate. Gut gemacht bei {{habitName}}!',
-      },
-      steadyProgress: {
-        title: '📊 Stetiger Fortschritt',
-        description: '{{completionRate}}% Abschluss. Erwäge kleine Anpassungen für mehr Konstanz.',
-      },
-      focusOpportunity: {
-        title: '💪 Fokus-Möglichkeit',
-        description: '{{completionRate}}% Abschluss für {{habitName}}. Versuche es in kleinere Schritte aufzuteilen.',
-      },
-      progressTracking: {
-        title: '📈 Fortschrittsverfolgung',
-        description: '{{completionRate}}% Abschlussrate.',
-      },
-    },
   } as any,
 
   // Levels & Navigation screens
   screens: {
-    levelOverview: 'Level-Übersicht',
-    levelsLoading: 'Level werden geladen...',
-    goBack: 'Zurück',
-    backNavigation: 'Startseite',
-    habitStats: {
-      activeHabits: 'Aktive Gewohnheiten',
-      inactiveHabits: 'Inaktive Gewohnheiten',
-      noHabitsFound: 'Keine Gewohnheiten gefunden',
-      noHabitsSubtext: 'Erstelle zuerst einige Gewohnheiten, um ihre Statistiken anzusehen',
-    },
-    goalStats: {
-      loading: 'Wird geladen...',
-    },
     trophyRoom: {
       title: 'Trophäenhalle',
     },
@@ -458,50 +211,13 @@ const de: Partial<TranslationKeys> = {
     ok: 'OK',
     cancel: 'Abbrechen',
     save: 'Speichern',
-    saving: 'Speichern...',
     edit: 'Bearbeiten',
     delete: 'Löschen',
-    retry: 'Nochmal',
     tryAgain: 'Erneut versuchen',
     add: 'Hinzufügen',
-    create: 'Neu',
-    update: 'Update',
-    confirm: 'OK',
-    confirmAction: 'Aktion bestätigen',
     error: 'Fehler',
-    success: 'Erfolg',
-    done: 'Fertig',
-    back: 'Zurück',
-    next: 'Weiter',
-    skip: 'Überspringen',
     close: 'Schließen',
-    continue: 'Fortfahren',
-    yes: 'Ja',
-    no: 'Nein',
-    copy: 'Kopieren',
-    share: 'Teilen',
     startFresh: 'Neu beginnen',
-    level: 'Level',
-    totalXP: 'Gesamt-XP',
-    achievements: 'Erfolge',
-    category: 'Kategorie',
-    rarity: 'Seltenheit',
-    xpReward: 'XP-Belohnung',
-    // Uppercase labels for celebration badges
-    dayUppercase: 'TAG',
-    daysUppercase: 'TAGE',
-    bonusUppercase: 'BONUS',
-    bonusesUppercase: 'BONUSSE',
-    levelUppercase: 'LEVEL',
-    createdLabel: 'Erstellt',
-    daysCount: '{{count}} Tage',
-    completed: '{{completed}} von {{total}} abgeschlossen',
-    loading: {
-      default: 'Lade...',
-      levels: 'Lade Level...',
-      habits: 'Lade Routine...',
-      progress: 'Lade...',
-    },
     dates: {
       today: 'Heute',
       yesterday: 'Gestern',
@@ -509,48 +225,17 @@ const de: Partial<TranslationKeys> = {
       nextDay: 'Nächsten {{dayName}}',
       lastDay: 'Letzten {{dayName}}',
     },
-    modals: {
-      errorTitle: 'Fehler',
-      confirmTitle: 'Aktion bestätigen',
-      confirm: 'Bestätigen',
-      closeButton: 'Schließen',
-    },
     errors: {
       goals: {
         failedToSave: 'Speichern fehlgeschlagen',
-        failedToDelete: 'Löschen fehlgeschlagen',
-        failedToReorder: 'Sortieren fehlgeschlagen',
-        failedToAddProgress: 'Fortschritt fehlgeschlagen',
-        failedToDeleteProgress: 'Fortschritt konnte nicht gelöscht werden',
-        noProgressData: 'Keine Daten. Füge Fortschritt hinzu.',
       },
       habits: {
         failedToSave: 'Speichern fehlgeschlagen',
-        failedToDelete: 'Löschen fehlgeschlagen',
-        failedToUpdate: 'Update fehlgeschlagen',
-        failedToReorder: 'Sortieren fehlgeschlagen',
-        failedToToggleCompletion: 'Aktion fehlgeschlagen',
-        loadingHabits: 'Lade Routine...',
-        activeHabits: 'Aktiv',
-        inactiveHabits: 'Inaktiv',
-        noHabitsFound: 'Keine Routine',
-        createHabitsFirst: 'Erstelle Routinen für Statistiken',
       },
       gratitude: {
         failedToSave: 'Dein Eintrag wurde nicht gespeichert. Was du geschrieben hast, ist noch da.',
       },
-      social: {
-        failedToLoadHeroes: 'Laden fehlgeschlagen',
-      },
     },
-    celebration: {
-      general_announcement: 'Glückwunsch!',
-      modal: 'Feier',
-      default_title: 'Glückwunsch!',
-      default_message: 'Super!',
-    },
-    help: 'Hilfe',
-    helpNotAvailable: 'Keine Hilfe verfügbar.',
   },
 
   // Global errors
@@ -574,9 +259,6 @@ const de: Partial<TranslationKeys> = {
     retrying: 'Neuer Versuch…',
     skipIntro: 'Intro überspringen',
     continue: 'Weiter',
-    next: 'Weiter',
-    edit: 'Bearbeiten',
-    delete: 'Löschen',
     retry: 'Nochmal',
     dragToReorder: 'Zum Neuordnen ziehen',
   },
@@ -647,36 +329,20 @@ const de: Partial<TranslationKeys> = {
       pink: 'Rosa',
       teal: 'Türkis',
     },
-    title: 'Meine Routine',
     addHabit: 'Neue Routine',
-    editHabit: 'Bearbeiten',
-    deleteHabit: 'Löschen',
-    activeHabits: 'Aktiv',
-    inactiveHabits: 'Inaktiv',
     addNewHabit: 'Neue Routine',
     done: 'Fertig',
     reorder: 'Neu ordnen',
     bonus: 'Bonus',
-    scheduled: 'Geplant',
-    habitName: 'Gewohnheitsname',
-    habitNamePlaceholder: 'Gewohnheitsname eingeben...',
-    selectColor: 'Farbe wählen',
-    selectIcon: 'Symbol wählen',
-    scheduledDays: 'Geplante Tage',
-    markCompleted: 'Als erledigt markieren',
     accessibility: {
       markComplete: 'Gewohnheit als erledigt markieren',
       markIncomplete: 'Gewohnheit als nicht erledigt markieren',
     },
-    viewCalendar: 'Kalender ansehen',
     confirmDelete: 'Löschen bestätigen',
     deleteMessage: 'Bist du sicher, dass du diese Gewohnheit löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
-    cancel: 'Abbrechen',
     delete: 'Löschen',
-    save: 'Speichern',
     form: {
       name: 'Gewohnheitsname',
-      namePlaceholder: 'Gewohnheitsname eingeben...',
       color: 'Farbe wählen',
       icon: 'Symbol wählen',
       scheduledDays: 'Geplante Tage',
@@ -695,13 +361,6 @@ const de: Partial<TranslationKeys> = {
       title: 'Noch keine Routinen erstellt',
       subtitle: 'Tippe auf +, um deine erste Routine anzulegen.',
     },
-    emptyStateTracker: {
-      title: 'Keine aktiven Gewohnheiten',
-      subtitle: 'Erstelle deine erste Gewohnheit, um mit dem Tracking zu beginnen!',
-    },
-    stats: {
-      activeHabits: 'Aktive Gewohnheiten',
-    },
     calendar: {
       legendScheduled: 'Geplant',
       legendCompleted: 'Abgeschlossen',
@@ -710,8 +369,6 @@ const de: Partial<TranslationKeys> = {
       bonus: 'Bonus',
       legendPaused: 'Pausiert',
     },
-    // Habit list summary
-    days: 'Tage',
     // Error messages
     errors: {
       deleteFailed: 'Die Routine wurde nicht gelöscht. Sie ist noch in deiner Liste.',
@@ -768,11 +425,6 @@ const de: Partial<TranslationKeys> = {
       days_other: '{{count}} Tage in Folge',
     },
     title: 'Tagebuch',
-    addGratitude: '+ Dankbarkeit',
-    addGratitudeButton: '+ Dank',
-    addSelfPraiseButton: '+ Lob',
-    gratitudePlaceholder: 'Wofür bist du heute dankbar?',
-    minimumRequired: 'Schreibe mindestens 3 Einträge, um deine Serie aufrechtzuerhalten',
     empty: {
       title: 'Was ist heute gut gelaufen?',
       body: 'Schreibe drei kleine Dinge auf, für die du dankbar bist, oder etwas, das dir gelungen ist. Das dauert eine Minute — und drei pro Tag halten deine Serie am Leben.',
@@ -785,8 +437,6 @@ const de: Partial<TranslationKeys> = {
     statistics: 'Statistiken',
     // Daily Progress Display
     progress: {
-      title: 'Tagebuch heute',
-      complete: 'Fertig ✓',
       bonusAmazing: 'Jeder weitere Eintrag ist ein Bonus.',
       dailyComplete: 'Die drei für heute sind geschafft – deine Serie wächst.',
       entriesNeeded_one: '{{count}} weiterer Eintrag erforderlich',
@@ -816,69 +466,8 @@ const de: Partial<TranslationKeys> = {
     streakMilestone365_text: 'Unglaublich. Ein ganzes Jahr Disziplin und positives Denken. Schau zurück auf die riesige Reise, die du zurückgelegt hast.',
     streakMilestone1000_title: 'LEGENDÄR!',
     streakMilestone1000_text: '1000 Tage. Du hast ein Ziel erreicht, das unglaubliche Willenskraft beweist. Du bist eine SelfRise-Legende.',
-    streakLost: {
-      title: 'Serie verloren',
-      message: 'Deine Serie wurde unterbrochen. Was möchtest du tun?',
-      reset: 'Serie zurücksetzen',
-      recover: 'Mit Werbung wiederherstellen',
-    },
-
-    celebration: {
-      daily_complete_announcement: 'Herzlichen Glückwunsch! Du hast deine tägliche Tagebuch-Praxis abgeschlossen!',
-      streak_milestone_announcement: 'Fantastisch! Du hast einen {{days}}-Tage-Serien-Meilenstein erreicht!',
-      bonus_milestone_announcement: 'Ausgezeichnet! Du hast {{count}} Bonus-Tagebuch-Einträge abgeschlossen!',
-      epic_crown_announcement: 'Legendäre Leistung! Du hast den ultimativen 10. Bonus-Meilenstein mit königlicher Kronenfeier erreicht!',
-      daily_complete_modal: 'Feier zur täglichen Tagebuchfertigstellung',
-      streak_milestone_modal: 'Feier zum {{days}}-Tage-Serien-Meilenstein',
-      bonus_milestone_modal: 'Feier zu {{count}} Bonus-Einträgen',
-      epic_crown_modal: 'Epische königliche Kronenfeier für die Errungenschaft des 10. Bonus-Meilensteins',
-      streak_badge_accessibility: 'Erfolgsabzeichen für {{days}} Tage Serie',
-      bonus_badge_accessibility: 'Erfolgsabzeichen für {{count}} Bonus-{{#eq count 1}}Eintrag{{else}}Einträge{{/eq}}',
-      // Fallback strings for CelebrationModal (when i18n keys are missing)
-      daily_complete_title: 'Herzlichen Glückwunsch! 🎉',
-      daily_complete_message: 'Du hast deine tägliche Tagebuch-Praxis abgeschlossen!',
-      level_up_title: 'Level Erhöht! 🎉',
-      level_up_message: 'Herzlichen Glückwunsch zum Erreichen eines neuen Levels!',
-      default_title: 'Herzlichen Glückwunsch!',
-      default_message: 'Gut gemacht!',
-      xp_earned: 'XP Verdient',
-      rewards_title: 'Neue Belohnungen:',
-      milestone_suffix: ' Meilenstein!',
-      unlocked_prefix: 'Du hast freigeschaltet',
-      milestone_first: 'Erste',
-      milestone_fifth: 'Fünfte',
-      milestone_tenth: 'Zehnte',
-    },
-
-    export: {
-      title: 'Tagebuch-Export - {{format}}-Format',
-      truncated: '[Inhalt für Anzeige gekürzt]',
-      error: 'Tagebuchdaten konnten nicht exportiert werden',
-      modalTitle: 'Tagebuch exportieren',
-      description: 'Exportiere deine Tagebucheinträge und Statistiken. Die Daten werden in einem Popup angezeigt, damit du sie kopieren und speichern kannst.',
-      textFormat: 'Textformat',
-      textFormatDescription: 'Lesbares Format zum Teilen und Lesen',
-      jsonFormat: 'JSON-Format',
-      jsonFormatDescription: 'Strukturiertes Datenformat für Backup oder technische Nutzung',
-      exporting: 'Dein Tagebuch wird exportiert...',
-      formatText: 'Text',
-      formatJson: 'JSON',
-      content: {
-        title: 'Mein Tagebuch-Export',
-        generatedOn: 'Erstellt am',
-        statistics: 'STATISTIKEN',
-        totalEntries: 'Gesamteinträge',
-        activeDays: 'Aktive Tage',
-        averagePerDay: 'Durchschnitt pro Tag',
-        currentStreak: 'Aktuelle Serie',
-        longestStreak: 'Längste Serie',
-        journalEntries: 'TAGEBUCHEINTRÄGE',
-        bonus: 'BONUS',
-      },
-    },
 
     errors: {
-      searchFailed: 'Die Suche hat diesmal nicht geklappt.',
       deleteFailed: 'Der Eintrag wurde nicht gelöscht. Er ist noch in deinem Tagebuch.',
     },
 
@@ -890,9 +479,7 @@ const de: Partial<TranslationKeys> = {
     searchResults_one: '{{count}} Ergebnis gefunden für "{{term}}"',
     searchResults_other: '{{count}} Ergebnisse gefunden für "{{term}}"',
     noSearchResults: 'Keine Ergebnisse gefunden für "{{term}}"',
-    emptySearch: 'Keine Tagebucheinträge entsprechen deiner Suche.',
     emptyHistory: 'Keine Tagebucheinträge für {{date}}.',
-    loadingStats: 'Lade Statistiken...',
 
     // Delete confirmation
     deleteConfirm: {
@@ -923,8 +510,6 @@ const de: Partial<TranslationKeys> = {
       dailyAverage: 'Täglicher Durchschnitt',
       entriesPerDay: 'Einträge pro aktivem Tag',
       milestoneBadges: 'Meilenstein-Abzeichen',
-      bestStreak_one: 'Beste Serie: {{count}} Tag',
-      bestStreak_other: 'Beste Serie: {{count}} Tage',
       startToday: 'Starte heute deine Serie!',
       personalBest: 'Persönliche Bestleistung!',
       best_one: 'Beste: {{count}} Tag',
@@ -949,8 +534,6 @@ const de: Partial<TranslationKeys> = {
       // Error messages
       emptyError: 'Schreib zuerst ein paar Worte.',
       minLengthError: 'Schreib mindestens {{min}} Zeichen.',
-      frozenStreakError_one: 'Deine Serie ist seit {{count}} Tag eingefroren. Wärme sie auf dem Startbildschirm auf und schreibe dann weiter! 🔥',
-      frozenStreakError_other: 'Deine Serie ist seit {{count}} Tagen eingefroren. Wärme sie auf dem Startbildschirm auf und schreibe dann weiter! 🔥',
 
       // Fallback placeholder
       defaultPlaceholder: 'Wofür bist du heute dankbar?',
@@ -990,131 +573,32 @@ const de: Partial<TranslationKeys> = {
     warmUp: {
       frozenMessage_zero: 'Alle Werbungen angesehen – deine Serie wärmt sich auf.',
       title: 'Wärme deine Serie auf',
-      frozenDays: 'Eingefrorene Tage',
       frozenMessage_one: 'Deine Serie ist eingefroren. Eine kurze Werbung wärmt sie wieder auf.',
       frozenMessage_other: 'Deine Serie ist eingefroren. {{count}} kurze Werbungen – eine pro verpasstem Tag – wärmen sie wieder auf.',
-      streakWarmedUp: 'Serie aufgewärmt! Gehe zum Tagebuch und setze deine Reise fort! ✨',
-      warmingUp: 'Aufwärmen: {{current}}/{{total}} 🔥',
-      warmingProgress: 'Aufwärm-Fortschritt',
       adsProgress: '{{watched}}/{{total}} Werbungen',
-      loadingAd: 'Lade Werbung...',
       warmUpComplete: 'Aufwärmen abgeschlossen',
       warmUpButton: 'Aufwärmen ({{current}}/{{total}})',
-      infoText: 'Wärme zuerst deine eingefrorene Serie auf, indem du Werbungen ansiehst. Danach kannst du normal Tagebucheinträge schreiben, ohne weitere Werbungen anzusehen.',
-
-      adFailed: {
-        title: 'Werbung fehlgeschlagen',
-        message: 'Werbung konnte nicht geladen werden. Bitte versuche es erneut.',
-        ok: 'OK',
-      },
-
-      error: {
-        title: 'Fehler',
-        message: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
-        ok: 'OK',
-      },
-
-      confirmation: {
-        title: 'Werbung ansehen zum Aufwärmen',
-        message: 'Hier würde eine echte Werbung gezeigt werden. Mit Werbesimulation fortfahren?',
-        cancel: 'Abbrechen',
-        confirm: 'Werbung ansehen',
-      },
 
       startFresh: {
         title: 'Neu beginnen?',
         message: 'Dies setzt deine aktuelle Serie dauerhaft auf 0 zurück. Du kannst neu beginnen, ohne deine eingefrorene Serie aufzuwärmen. Diese Aktion kann nicht rückgängig gemacht werden.',
       },
-
-      modals: {
-        success: {
-          title: 'Erfolg!',
-          message: 'Vorgang erfolgreich abgeschlossen.',
-          button: 'OK',
-        },
-        error: {
-          title: 'Fehler',
-          message: 'Etwas ist schief gelaufen. Bitte versuche es erneut.',
-          button: 'OK',
-        },
-        confirmation: {
-          title: 'Bestätigung',
-          message: 'Möchtest du wirklich fortfahren?',
-          confirm: 'Bestätigen',
-          cancel: 'Abbrechen',
-        },
-        issue: {
-          title: 'Problem erkannt',
-          message: 'Es gibt ein Problem. Wähle, wie du fortfahren möchtest.',
-          primaryAction: 'Erneut versuchen',
-          secondaryAction: 'Schnelle Aufwärmung',
-        },
-        quickWarmUp: {
-          title: 'Schnelle Aufwärmung',
-          message: 'Dies wärmt deine eingefrorene Serie auf, ohne dass du Werbungen ansehen musst. Deine Serie wird normal fortgesetzt. Fortfahren?',
-          confirm: 'Aufwärmen',
-          cancel: 'Abbrechen',
-        },
-      },
     },
 
     // Streak rescue modals
     rescue: {
-      congratulations: {
-        title: '🎉 Serie gerettet!',
-        message: 'Glückwunsch! Deine Serie wurde erfolgreich gerettet. Du kannst jetzt normal Tagebucheinträge schreiben.',
-        continue: 'Weiter',
-      },
-      autoFixed: {
-        title: 'Serie gerettet!',
-        message: 'Deine Serie wurde erfolgreich gerettet! Es gab ein technisches Problem, aber wir haben es automatisch behoben.',
-      },
-      issueResolved: {
-        title: 'Problem gelöst',
-        message: 'Wir entschuldigen uns für das technische Problem. Deine Serie wurde erfolgreich gerettet und du kannst jetzt normal weiter schreiben.',
-      },
-      noDebt: {
-        title: 'Keine Schuld',
-        message: 'Deine Serie scheint bereits gerettet zu sein. Aktualisiere deine Seriendaten...',
-      },
-      technicalIssue: {
-        title: 'Technisches Problem',
-        message: 'Du hast alle erforderlichen Werbungen angesehen, aber wir haben ein technisches Problem festgestellt. Deine Serienrettung ist abgeschlossen, bitte starte die App bei Bedarf neu.',
-      },
-      technicalIssueRetry: {
-        title: 'Technisches Problem',
-        message: 'Wir haben ein technisches Problem beim Abschließen deiner Serienrettung festgestellt (Versuch {{attempt}}/2). Bitte versuche es erneut.',
-      },
-      criticalError: {
-        title: 'Kritischer Fehler',
-        message: 'Wir haben ein kritisches technisches Problem festgestellt. Bitte starte die App neu. Deine Daten sind sicher.',
-      },
       resetFailed: {
-        title: 'Zurücksetzen fehlgeschlagen',
         message: 'Deine Serie wurde nicht zurückgesetzt. Es hat sich nichts geändert.',
       },
       adDismissed: {
-        title: 'Werbung nicht abgeschlossen',
         message: 'Die Werbung lief nicht bis zum Ende – der Tag bleibt eingefroren.',
       },
       adLoadFailed: {
-        title: 'Werbung nicht verfügbar',
         message: 'Gerade ist keine Werbung verfügbar. Deine Serie bleibt eingefroren und sicher.',
       },
       adError: {
-        title: 'Werbungsfehler',
         message: 'Etwas hat die Werbung unterbrochen. Deine Serie bleibt eingefroren und sicher.',
       },
-    },
-
-    // Fallback messages
-    fallback: {
-      success: 'Erfolg!',
-      operationComplete: 'Vorgang erfolgreich abgeschlossen.',
-      error: 'Fehler',
-      errorMessage: 'Etwas ist schiefgelaufen. Bitte versuche es erneut.',
-      congratulations: '🎉 Glückwunsch!',
-      debtCleared: 'Deine Schuld wurde erfolgreich beglichen!',
     },
   } as any,
 
@@ -1203,41 +687,10 @@ const de: Partial<TranslationKeys> = {
 
     // Error states
     error: 'Fehler',
-    goalNotFound: 'Ziel nicht gefunden',
-    goalTitleLabel: 'Zieltitel',
-    goalTitlePlaceholder: 'Gib dein Ziel ein...',
-    unitLabel: 'Einheit',
-    unitPlaceholder: 'z.B. €, kg, Stunden...',
-    targetValueLabel: 'Zielwert',
-    addProgressButton: '+ Fortschritt',
-    progressValue: 'Fortschrittswert',
-    progressNote: 'Notiz',
-    progressNotePlaceholder: 'Füge eine Notiz zu deinem Fortschritt hinzu...',
-    completed: 'Abgeschlossen',
-    progressLabel: 'Fortschritt',
-    confirmDelete: 'Löschen bestätigen',
     deleteMessage: 'Bist du sicher, dass du dieses Ziel löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
-    cancel: 'Abbrechen',
     delete: 'Löschen',
-    save: 'Speichern',
-    selectTargetDate: 'Zieldatum auswählen',
-
-    selectYear: 'Jahr auswählen',
-    selectMonth: 'Monat auswählen',
-    selectDay: 'Tag auswählen',
-
-    useTemplate: 'Vorlage verwenden',
     stats: {
       overview: 'Übersicht',
-      trends: 'Trends',
-      predictions: 'Vorhersagen',
-      sectionStatistics: 'Statistiken',
-      labelEntries: 'Einträge',
-      labelDaysActive: 'Aktive Tage',
-      labelAvgDaily: 'Ø Täglich',
-      labelTimelineStatus: 'Zeitplan-Status',
-      sectionPredictions: 'Vorhersagen',
-      labelEstimatedCompletion: 'Geschätzte Fertigstellung:',
     },
 
     form: {
@@ -1246,15 +699,10 @@ const de: Partial<TranslationKeys> = {
       unit: 'Einheit',
       targetValue: 'Zielwert',
       category: 'Kategorie',
-      targetDate: 'Zieldatum (Empfohlen)',
-      targetDateHint: 'Tippe, um den schrittweisen Datumsauswahl zu öffnen',
-      targetDatePlaceholder: 'Zieldatum auswählen (optional)',
       placeholders: {
         title: 'Gib deinen Zieltitel ein...',
         description: 'Beschreibe dein Ziel genauer...',
-        unit: 'z.B. €, kg, Stunden, Bücher...',
         targetValue: '100',
-        targetDate: 'JJJJ-MM-TT',
       },
       errors: {
         startRequired: 'Gib deinen aktuellen Wert ein – er muss sich vom Ziel unterscheiden.',
@@ -1267,8 +715,6 @@ const de: Partial<TranslationKeys> = {
         targetValueRequired: 'Zielwert muss größer als 0 sein',
         targetValueTooLarge: 'Diese Zahl ist zu groß',
         descriptionTooLong: 'Beschreibung muss weniger als 300 Zeichen lang sein',
-        submitFailed: 'Ziel konnte nicht gespeichert werden. Bitte versuche es erneut.',
-        pastDate: 'Das ausgewählte Datum kann nicht in der Vergangenheit liegen',
       },
     },
 
@@ -1279,14 +725,10 @@ const de: Partial<TranslationKeys> = {
       confirmDelete: 'Fortschrittseintrag löschen',
       deleteMessage: 'Bist du sicher, dass du diesen Fortschrittseintrag löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
       form: {
-        progressType: 'Fortschrittstyp',
-        value: 'Wert',
         note: 'Notiz (Optional)',
         date: 'Datum',
-        preview: 'Vorschau',
         submit: 'Fortschritt hinzufügen',
         placeholders: {
-          value: '0',
           note: 'Füge eine Notiz zu deinem Fortschritt hinzu...',
           date: 'JJJJ-MM-TT',
         },
@@ -1306,19 +748,6 @@ const de: Partial<TranslationKeys> = {
       },
     },
 
-    details: {
-      predictions: 'Vorhersagen zur Fertigstellung',
-    },
-
-    categories: {
-      personal: 'Persönlich',
-      health: 'Gesundheit',
-      learning: 'Lernen',
-      career: 'Karriere',
-      financial: 'Finanziell',
-      other: 'Sonstiges',
-    },
-
     category: {
       health: 'Gesundheit',
       financial: 'Finanziell',
@@ -1329,12 +758,6 @@ const de: Partial<TranslationKeys> = {
     },
 
     templates: {
-      title: 'Zielvorlagen',
-      searchPlaceholder: 'Vorlagen durchsuchen...',
-      footerText: 'Wähle eine Vorlage aus, um schnell mit vorausgefüllten Zieldetails zu beginnen.',
-      all: 'Alle',
-      target: 'Ziel',
-      noTemplates: 'Keine Vorlagen gefunden, die deiner Suche entsprechen.',
 
       loseWeight: 'Gewicht verlieren',
       loseWeightDescription: 'Setze ein Ziel für gesunden Gewichtsverlust mit Fortschrittsverfolgung.',
@@ -1379,32 +802,18 @@ const de: Partial<TranslationKeys> = {
     },
 
     dashboard: {
-      overview: 'Übersicht',
       activeGoals: 'Aktive Ziele',
       completedGoals: 'Abgeschlossene Ziele',
-      completionRate: 'Abschlussrate',
       onTrack: 'Im Plan',
       deadlines: 'Fristen',
-      overdue: 'Überfällig',
-      dueThisWeek: 'Fällig diese Woche',
-      dueThisMonth: 'Fällig diesen Monat',
-      behindSchedule: 'Hinter dem Zeitplan',
-      categories: 'Kategorien',
       active: 'Aktiv',
       completed: 'Erledigt',
-      completion: 'Status',
-      quickActions: 'Aktionen',
       complete: 'Erledigt',
-      wayAhead: 'Voraus++',
-      ahead: 'Voraus',
-      behind: 'Zurück',
-      wayBehind: 'Zurück--',
     },
 
     sections: {
       activeGoals: 'Aktiv',
       completedGoals: 'Erledigt',
-      otherGoals: 'Andere',
     },
 
     actions: {
@@ -1412,100 +821,8 @@ const de: Partial<TranslationKeys> = {
       done: 'Fertig',
     },
 
-    status: {
-      active: 'Aktiv',
-      paused: 'Pausiert',
-      archived: 'Archiviert',
-    },
-
     detailsCard: {
-      title: 'Zieldetails',
-      status: 'Status:',
-      progress: 'Fortschritt:',
-      category: 'Kategorie:',
-      targetDate: 'Zieldatum:',
       target: 'Ziel',
-      completion: 'Fertigstellung',
-    },
-
-    analysis: {
-      progressTrend: 'Fortschrittstrend',
-      progressChart: 'Fortschrittsdiagramm',
-      statistics: 'Statistiken',
-      insights: 'Erkenntnisse',
-      totalEntries: 'Einträge gesamt',
-      currentProgress: 'Aktueller Fortschritt',
-      avgDaily: 'Durchschnitt tägl.',
-      noData: 'Keine Fortschrittsdaten für die Analyse verfügbar.',
-      recentProgress: 'Kürzlicher Fortschritt',
-      positiveProgress: 'Großartiger Fortschritt! Durchschnittlicher täglicher Anstieg von {{rate}}%.',
-      negativeProgress: 'Der Fortschritt ist täglich um {{rate}}% zurückgegangen. Überdenke deinen Ansatz.',
-      upwardTrend: 'Dein kürzlicher Fortschritt zeigt einen Aufwärtstrend. Mach weiter so!',
-      downwardTrend: 'Der kürzliche Fortschritt nimmt ab. Zeit, sich wieder auf dein Ziel zu konzentrieren.',
-      completionPrediction: 'Bei dieser Rate wirst du dein Ziel in {{days}} Tagen erreichen.',
-    },
-
-    predictions: {
-      title: 'Vorhersagen zur Zielerreichung',
-      methods: 'Vorhersagemethoden',
-      insights: 'Erkenntnisse',
-      estimatedDate: 'Geschätztes Datum',
-      daysRemaining: 'Verbleibende Tage',
-      confidence: 'Zuverlässigkeit',
-      high: 'Hoch',
-      medium: 'Mittel',
-      low: 'Niedrig',
-      basicMethod: 'Grundschätzung',
-      linearMethod: 'Lineare Progression',
-      trendMethod: 'Aktueller Trend',
-      targetMethod: 'Zieldatum',
-      acceleratedMethod: 'Beschleunigter Fortschritt',
-      noDataTitle: 'Unzureichende Daten',
-      noDataDescription: 'Füge mehr Fortschrittseinträge hinzu, um genaue Vorhersagen zu erhalten.',
-      highConfidenceTitle: 'Hochzuverlässige Vorhersage',
-      highConfidenceDescription: 'Basierend auf {{method}} wirst du dein Ziel am {{date}} mit {{confidence}}% Zuverlässigkeit erreichen.',
-      inconsistentTitle: 'Inkonsistente Vorhersagen',
-      inconsistentDescription: 'Vorhersagen variieren um {{difference}} Tage. Erwäge, mehr Fortschrittsdaten hinzuzufügen.',
-      behindScheduleTitle: 'Hinter dem Zeitplan',
-      behindScheduleDescription: 'Du liegst {{days}} Tage hinter deinem Zieldatum. Erwäge, deine Fortschrittsrate zu erhöhen.',
-      aheadScheduleTitle: 'Vor dem Zeitplan',
-      aheadScheduleDescription: 'Gut gemacht! Du bist {{days}} Tage vor deinem Zieldatum.',
-      increaseRateTitle: 'Fortschrittsrate erhöhen',
-      increaseRateDescription: 'Du benötigst {{required}} {{unit}} täglich statt deiner aktuellen {{current}} {{unit}} täglich, um dein Ziel zu erreichen.',
-    },
-
-    sharing: {
-      title: 'Ziel teilen',
-      shareOptions: 'Teiloptionen',
-      copyOptions: 'Kopieroptionen',
-      quickSummary: 'Kurzzusammenfassung',
-      quickSummaryDescription: 'Teile einen kurzen Überblick über deinen Zielfortschritt.',
-      detailedReport: 'Detaillierter Bericht',
-      detailedReportDescription: 'Teile umfassende Fortschrittsdetails und Erkenntnisse.',
-      dataExport: 'Datenexport',
-      dataExportDescription: 'Exportiere Zieldaten im JSON-Format zur Sicherung oder Analyse.',
-      copyToClipboard: 'Zusammenfassung kopieren',
-      copyToClipboardDescription: 'Kopiere die Zielzusammenfassung in deine Zwischenablage.',
-      copyDetailed: 'Detailliert kopieren',
-      copyDetailedDescription: 'Kopiere detaillierten Fortschrittsbericht in die Zwischenablage.',
-      copyJson: 'JSON kopieren',
-      copyJsonDescription: 'Kopiere Zieldaten im JSON-Format in die Zwischenablage.',
-      footerText: 'Teile deinen Fortschritt mit anderen oder exportiere deine Daten zur Sicherung.',
-      complete: 'Abgeschlossen',
-      summary: 'Ziel: {{title}}\nFortschritt: {{completion}}% ({{current}}/{{target}} {{unit}})\nAktive Tage: {{daysActive}}\nDurchschnitt täglich: {{averageDaily}} {{unit}}',
-      progressEntry: '{{date}}: {{type}} {{value}} {{unit}} - {{note}}',
-      noNote: 'Keine Notiz',
-      onTrack: '✅ Im Plan für Zieldatum',
-      estimatedCompletion: '📅 Geschätzte Fertigstellung: {{date}}',
-      noRecentProgress: 'Keine kürzlichen Fortschrittseinträge.',
-      noInsights: 'Keine Erkenntnisse verfügbar.',
-      detailedReportTemplate: 'ZIEL-FORTSCHRITTSBERICHT\n\n{{summary}}\n\nKÜRZLICHER FORTSCHRITT:\n{{recentProgress}}\n\nERKENNTNISSE:\n{{insights}}',
-      summaryTitle: 'Zielzusammenfassung: {{title}}',
-      detailedTitle: 'Zielbericht: {{title}}',
-      jsonTitle: 'Zieldaten: {{title}}',
-      exportError: 'Zieldaten konnten nicht exportiert werden. Bitte versuche es erneut.',
-      copied: 'Inhalt in die Zwischenablage kopiert!',
-      copyError: 'Inhalt konnte nicht kopiert werden. Bitte versuche es erneut.',
     },
 
     // Goal Completion Modal
@@ -1514,7 +831,6 @@ const de: Partial<TranslationKeys> = {
       doneIn_other: 'erreicht in {{count}} Tagen',
       continue: 'Weiter',
       title: 'Ziel Erreicht!',
-      bonus: 'Zielabschluss-Bonus',
       statusComplete: 'Abgeschlossen',
       statusCompleted: 'Abgeschlossen',
       message1: 'Herzlichen Glückwunsch! Du hast dein Ziel erreicht!',
@@ -1523,18 +839,6 @@ const de: Partial<TranslationKeys> = {
       message4: 'Gut gemacht! Deine Hingabe hat sich ausgezahlt!',
       message5: 'Ausgezeichnet! Ein weiteres Ziel erobert!',
     },
-
-    // Target Date Confirmation Modal
-    targetDateConfirmation: {
-      title: 'Zieldatum hinzufügen?',
-      message: 'Ein Ziel ohne Datum ist nur ein Traum. Ein Zieldatum hilft dir, motiviert und auf Kurs zu bleiben.',
-      addDate: 'Datum hinzufügen',
-      continueWithout: 'Ohne Datum fortfahren',
-    },
-
-    // No progress data messages
-    noProgressStats: 'Noch keine Fortschrittsdaten. Füge Fortschritt hinzu, um Statistiken zu sehen.',
-    noProgressPredictions: 'Noch keine Fortschrittsdaten. Füge Fortschritt hinzu, um Vorhersagen zu sehen.',
   } as any,
 
   // Monthly Challenge
@@ -1619,9 +923,6 @@ const de: Partial<TranslationKeys> = {
       },
     },
 
-    // States
-    preparing: '🗓️ Vorbereitung...',
-
     // Actions
 
     // Labels
@@ -1662,44 +963,6 @@ const de: Partial<TranslationKeys> = {
       challenger: 'Herausforderer',
       expert: 'Experte',
       master: 'Meister',
-    },
-
-
-
-
-    // Detail Modal
-
-    // Star Progress section
-    starProgress: {
-      title: 'Stern-Progression',
-      categoryProgress: '{{category}} Fortschritt',
-      loadingProgress: 'Lade Fortschritt...',
-
-      // Empty state
-      emptyState: {
-        noChallengeHistory: 'Noch keine Herausforderungshistorie',
-        noCategoryHistory: 'Noch keine {{category}} Herausforderungshistorie',
-        completeToSeeProgress: 'Schließe monatliche Herausforderungen ab, um deinen Fortschritt zu sehen',
-      },
-
-      // Performance Analysis
-      performanceAnalysis: {
-        title: 'Leistungsanalyse',
-        overallRating: 'Gesamtbewertung',
-        trend: 'Trend',
-        successRate: 'Erfolgsrate',
-        strongest: 'Am stärksten',
-      },
-
-      // Trend labels
-      trends: {
-        improving: 'verbessernd',
-        declining: 'rückläufig',
-        stable: 'stabil',
-      },
-
-      // Progress display
-      percentageCompleted: '{{percentage}}% abgeschlossen',
     },
   } as any,
 
@@ -1767,35 +1030,6 @@ const de: Partial<TranslationKeys> = {
     reset: 'Neustarten',
   } as any,
 
-  // Days of week
-  days: {
-    monday: 'Montag',
-    tuesday: 'Dienstag',
-    wednesday: 'Mittwoch',
-    thursday: 'Donnerstag',
-    friday: 'Freitag',
-    saturday: 'Samstag',
-    sunday: 'Sonntag',
-    short: {
-      monday: 'Mo',
-      tuesday: 'Di',
-      wednesday: 'Mi',
-      thursday: 'Do',
-      friday: 'Fr',
-      saturday: 'Sa',
-      sunday: 'So',
-    },
-    shortest: {
-      monday: 'Mo',
-      tuesday: 'Di',
-      wednesday: 'Mi',
-      thursday: 'Do',
-      friday: 'Fr',
-      saturday: 'Sa',
-      sunday: 'So',
-    },
-  } as any,
-
   // Achievements - All 78 achievements translated to German
   achievements: {
     // The Trophy Room (E19) — one room, its own words
@@ -1859,28 +1093,6 @@ const de: Partial<TranslationKeys> = {
       retry: 'Erneut versuchen',
     },
     title: 'Trophäen',
-    subtitle: 'Deine Ruhmeshalle',
-
-    // View mode toggle
-    viewModeTrophyRoom: '🏠 Trophäen',
-    viewModeBrowseAll: '🏆 Alle',
-
-    // Loading states
-    loadingTitle: 'Lade Trophäen...',
-    loadingText: 'Erfolge polieren...',
-
-    // Overview Statistics
-    overview: {
-      unlockedCount: 'Freigeschaltet',
-      totalCount: 'Gesamt',
-      completionRate: 'Fortschritt',
-      totalXP: 'Gesamt-EP',
-      recentUnlocks: 'Kürzlich',
-      nextToUnlock: 'Als Nächstes',
-      noAchievements: 'Noch keine Erfolge freigeschaltet',
-      getStarted: 'Beginne Gewohnheiten zu erfüllen, schreibe in dein Tagebuch und erreiche Ziele, um deinen ersten Erfolg freizuschalten!',
-      accessibilityLabel: 'Erfolgsübersicht: {{unlocked}} von {{total}} Erfolgen freigeschaltet, {{percent}}% vollständig, {{xp}} Gesamt-EP verdient',
-    },
 
     // Categories
     categories: {
@@ -1930,38 +1142,15 @@ const de: Partial<TranslationKeys> = {
       legendary: 'Legendär',
     },
 
-    // Filtering and Search
-    filter: {
-      showAll: 'Alle',
-      unlockedOnly: 'Offen',
-      lockedOnly: 'Gesperrt',
-      byCategory: 'Kategorie',
-      byRarity: 'Seltenheit',
-      searchPlaceholder: 'Suchen...',
-      noResults: 'Keine Treffer',
-      noResultsSubtitle: 'Passe Filter oder Suche an',
-      clearFilters: 'Filter ×',
-    },
-
     // Achievement Card
     card: {
-      locked: 'Gesperrt',
-      unlocked: 'Offen',
-      unlockedOn: 'Offen am {{date}}',
-      progress: '{{current}}/{{target}}',
       xpReward: '+{{xp}} XP',
-      viewDetails: 'Details',
-      almostThere: 'Fast da!',
-      keepGoing: 'Weiter!',
-      accessibility_label: '{{name}}, {{rarity}} Erfolg. Status: {{status}}. {{description}}',
-      accessibility_hint: 'Tippen für Details',
     },
 
     // Celebration Modal
     celebration: {
       announcement: '{{rarity}} Erfolg freigeschaltet: {{name}}! Du hast {{xp}} Erfahrungspunkte verdient.',
       continue_button: 'Weiter',
-      continue_hint: 'Erfolgsfeier schließen und zur App zurückkehren',
       rarity_common: 'Trophäe freigeschaltet!',
       rarity_rare: 'Seltene Trophäe!',
       rarity_epic: 'Epische Trophäe!',
@@ -1972,141 +1161,6 @@ const de: Partial<TranslationKeys> = {
       trophiesUnlocked_other: '{{count}} Trophäen freigeschaltet',
       opensTrophyRoom: 'Öffnet die Trophäenhalle',
       xp_earned: 'XP Verdient',
-    },
-
-    // Achievement Detail Modal
-    detail: {
-      unlockedYesterday: 'Gestern freigeschaltet',
-      unlockedDaysAgo: 'Vor {{days}} Tagen freigeschaltet',
-      unlockedWeeksAgo: 'Vor {{weeks}} Wochen freigeschaltet',
-      unlockedRecently: 'Kürzlich freigeschaltet',
-      recentlyUnlocked: 'Kürzlich freigeschaltet',
-      titleUnlocked: 'Erfolg Freigeschaltet',
-      titleDetails: 'Erfolg-Details',
-      detailsSection: 'Erfolg-Details',
-      categoryLabel: 'Kategorie:',
-      rarityLabel: 'Seltenheit:',
-      xpRewardLabel: 'XP-Belohnung:',
-      xpPointsUnit: 'Punkte',
-      progressToUnlock: 'Fortschritt zum Freischalten',
-      progressLoading: 'Fortschritt wird geladen...',
-      progressPercent: '{{percent}}% abgeschlossen',
-      howToUnlock: 'Wie man freischaltet',
-      estimatedDays: 'Geschätzt: {{days}} Tage verbleibend',
-      lockedMessage: 'Dieser Erfolg ist gesperrt. Verwende die App weiter, um ihn freizuschalten!',
-      requirementFallback: 'Erfolganforderung',
-      actionHint: 'Arbeite weiter auf dieses Ziel hin!',
-      closeButton: 'Erfolgsdetails schließen',
-      shareButton: 'Erfolg teilen',
-      rarityCommon: 'GEWÖHNLICH',
-      rarityRare: 'SELTEN',
-      rarityEpic: 'EPISCH',
-      rarityLegendary: 'LEGENDÄR',
-      // Accessibility announcements
-      accessibilityUnlocked: 'Erfolgsdetails: {{name}}. Dieser {{rarity}} Erfolg ist freigeschaltet.',
-      accessibilityLocked: 'Erfolgsdetails: {{name}}. Dieser {{rarity}} Erfolg ist gesperrt. Fortschrittsinformationen verfügbar.',
-    },
-
-    // Achievement Preview System
-    preview: {
-      // Completion date formatting
-      recentlyUnlocked: 'Kürzlich freigeschaltet',
-      justNow: 'Gerade eben',
-      daysAgo_one: 'Vor {{count}} Tag',
-      daysAgo_other: 'Vor {{count}} Tagen',
-      hoursAgo_one: 'Vor {{count}} Stunde',
-      hoursAgo_other: 'Vor {{count}} Stunden',
-      minutesAgo_one: 'Vor {{count}} Minute',
-      minutesAgo_other: 'Vor {{count}} Minuten',
-
-      // Time to complete
-      achievedThroughDedication: 'Durch Hingabe erreicht',
-      achievedInDays_one: 'In {{count}} Tag erreicht',
-      achievedInDays_other: 'In {{count}} Tagen erreicht',
-      achievedInWeeks_one: 'In {{count}} Woche erreicht',
-      achievedInWeeks_other: 'In {{count}} Wochen erreicht',
-      achievedInMonths_one: 'In {{count}} Monat erreicht',
-      achievedInMonths_other: 'In {{count}} Monaten erreicht',
-
-      // Difficulty levels
-      difficultyEasy: 'Einfach',
-      difficultyMedium: 'Mittel',
-      difficultyHard: 'Schwer',
-      difficultyLegendary: 'Legendär',
-      difficultyUnknown: 'Unbekannt',
-
-      // Progress tips by category and level
-      tips: {
-        habits: {
-          starting: 'Beginne mit dem täglichen Erstellen und Abschließen von Gewohnheiten',
-          building: 'Konzentriere dich auf Beständigkeit bei deinen bestehenden Gewohnheiten',
-          advancing: 'Du baust großartiges Gewohnheits-Momentum auf!',
-          nearly_there: 'So nah an diesem Gewohnheits-Erfolg!',
-        },
-        journal: {
-          starting: 'Beginne mit täglichen Dankbarkeitseinträgen',
-          building: 'Halte deine Tagebuch-Schreibpraxis aufrecht',
-          advancing: 'Deine Dankbarkeitspraxis wird stärker!',
-          nearly_there: 'Fast diesen Tagebuch-Erfolg freigeschaltet!',
-        },
-        goals: {
-          starting: 'Beginne damit, Ziele zu setzen und daran zu arbeiten',
-          building: 'Mache weiter Fortschritte bei deinen Zielen',
-          advancing: 'Ausgezeichneter Zielfortschritt!',
-          nearly_there: 'Fast diesen Ziel-Erfolg abgeschlossen!',
-        },
-        consistency: {
-          starting: 'Konzentriere dich auf den Aufbau täglicher Beständigkeit',
-          building: 'Deine Beständigkeit verbessert sich!',
-          advancing: 'Toller Beständigkeits-Streak im Aufbau!',
-          nearly_there: 'So nah daran, Beständigkeit zu meistern!',
-        },
-        mastery: {
-          starting: 'Erkunde alle Funktionen, um Meisterschaft zu erlangen',
-          building: 'Du lernst die App gut kennen!',
-          advancing: 'Werde ein echter SelfRise-Experte!',
-          nearly_there: 'Fast das Meisterschaftslevel erreicht!',
-        },
-        special: {
-          starting: 'Erkunde spezielle App-Funktionen',
-          building: 'Gute Nutzung spezieller Funktionen!',
-          advancing: 'Spezielle Fähigkeiten werden freigeschaltet!',
-          nearly_there: 'Fast diesen speziellen Erfolg verdient!',
-        },
-      },
-
-      // Motivational messages
-      motivation: {
-        starting: 'Jede Reise beginnt mit einem einzigen Schritt!',
-        building: 'Du baust großartiges Momentum auf!',
-        advancing: 'Ausgezeichneter Fortschritt - weiter so!',
-        nearly_there: 'So nah daran, diesen Erfolg freizuschalten!',
-      },
-
-      // Action advice
-      advice: {
-        habits: 'Schließe täglich Gewohnheiten ab, um Fortschritte zu machen',
-        journal: 'Schreibe regelmäßig Tagebucheinträge',
-        goals: 'Setze Ziele und arbeite darauf hin',
-        consistency: 'Halte tägliche Streaks aufrecht',
-        mastery: 'Verdiene XP und steige im Level auf',
-        special: 'Erkunde alle App-Funktionen',
-      },
-
-      // Effort estimates
-      effort: {
-        almostThere: 'Fast geschafft!',
-        fewMoreDays: 'Noch ein paar Tage',
-        oneToTwoWeeks: '~1-2 Wochen',
-        twoToFourWeeks: '~2-4 Wochen',
-        severalWeeks: 'Mehrere Wochen Aufwand',
-      },
-
-      // Default fallbacks
-      default: {
-        progress: 'Fortschrittsverfolgung...',
-        action: 'Arbeite weiter auf dieses Ziel hin!',
-      },
     },
 
     // Achievement Names (78 achievements)
@@ -2121,85 +1175,6 @@ const de: Partial<TranslationKeys> = {
       'loyalty-year-legend': 'Jahres-Legende',
       'loyalty-ultimate-veteran': 'Ultimativer Veteran',
       'loyalty-master': 'Treue-Meister',
-    },
-
-    // Achievement Requirements (78 achievements)
-    achievementRequirements: {
-      'first-habit': 'Erstelle deine erste Gewohnheit',
-      'habit-builder': 'Erstelle 5 verschiedene Gewohnheiten',
-      'century-club': 'Schließe 100 Gewohnheitsaufgaben ab',
-      'consistency-king': 'Schließe 1000 Gewohnheitsaufgaben ab',
-      'century-streak': 'Halte eine 75-Tage-Serie mit jeder Gewohnheit aufrecht',
-      'streak-champion': 'Erreiche eine 21-Tage-Serie mit jeder Gewohnheit',
-      'multi-tasker': 'Schließe 5 verschiedene Gewohnheiten an einem Tag ab',
-      'habit-legend': 'Erreiche Level 50 "Spezialist V" mit XP hauptsächlich aus Gewohnheitsaktivitäten',
-      'first-journal': 'Schreibe deinen ersten Dankbarkeitstagebuch-Eintrag',
-      'deep-thinker': 'Schreibe einen Tagebuch-Eintrag mit mindestens 200 Zeichen',
-      'journal-enthusiast': 'Schreibe 100 Tagebuch-Einträge',
-      'grateful-heart': 'Halte eine 7-Tage-Tagebuchschreiben-Serie',
-      'gratitude-guru': 'Erreiche eine 30-Tage-Tagebuchschreiben-Serie',
-      'eternal-gratitude': 'Halte eine 100-Tage-Tagebuch-Serie aufrecht',
-      'journal-streaker': 'Erreiche eine 21-Tage-Tagebuchschreiben-Serie',
-      'bonus-seeker': 'Schreibe 50 Bonus-Tagebuch-Einträge',
-      'first-star': 'Verdiene einen Stern (erster Bonuseintrag des Tages)',
-      'five-stars': 'Verdiene insgesamt 5 Mal einen Stern',
-      'flame-achiever': 'Verdiene zum ersten Mal eine Flamme (5 Bonuseinträge an einem Tag)',
-      'bonus-week': 'Mindestens 1 Bonus jeden Tag für 7 Tage in Folge',
-      'crown-royalty': 'Verdiene zum ersten Mal eine Krone (10 Bonuseinträge an einem Tag)',
-      'golden-bonus-streak': 'Mindestens 3 Bonuseinträge jeden Tag für 7 Tage in Folge',
-      'bonus-century': 'Schreibe insgesamt 200 Bonuseinträge',
-      'star-beginner': 'Verdiene insgesamt 10 Mal einen Stern',
-      'star-collector': 'Verdiene insgesamt 25 Mal einen Stern',
-      'star-master': 'Verdiene insgesamt 50 Mal einen Stern',
-      'star-champion': 'Verdiene insgesamt 100 Mal einen Stern',
-      'star-legend': 'Verdiene insgesamt 200 Mal einen Stern',
-      'flame-starter': 'Verdiene insgesamt 5 Mal eine Flamme',
-      'flame-accumulator': 'Verdiene insgesamt 10 Mal eine Flamme',
-      'flame-master': 'Verdiene insgesamt 25 Mal eine Flamme',
-      'flame-champion': 'Verdiene insgesamt 50 Mal eine Flamme',
-      'flame-legend': 'Verdiene insgesamt 100 Mal eine Flamme',
-      'crown-achiever': 'Verdiene insgesamt 3 Mal eine Krone',
-      'crown-collector': 'Verdiene insgesamt 5 Mal eine Krone',
-      'crown-master': 'Verdiene insgesamt 10 Mal eine Krone',
-      'crown-champion': 'Verdiene insgesamt 25 Mal eine Krone',
-      'crown-emperor': 'Verdiene insgesamt 50 Mal eine Krone',
-      'first-goal': 'Setze dein erstes Ziel',
-      'goal-getter': 'Schließe dein erstes Ziel ab',
-      'ambitious': 'Setze ein Ziel mit einem Wert von 1000 oder mehr',
-      'goal-champion': 'Schließe 5 Ziele ab',
-      'progress-tracker': 'Mache 7 aufeinanderfolgende Tage Fortschritt bei Zielen',
-      'mega-dreamer': 'Setze ein Ziel mit einem Wert von 1.000.000 oder mehr',
-      'achievement-unlocked': 'Schließe 10 Ziele ab',
-      'million-achiever': 'Schließe ein Ziel mit einem Wert von 1.000.000 oder mehr ab',
-      'weekly-warrior': 'Halte eine 7-Tage-Serie in einer beliebigen Gewohnheit',
-      'monthly-master': 'Erreiche eine 30-Tage-Serie',
-      'hundred-days': 'Halte eine 100-Tage-Gewohnheitsabschluss-Serie aufrecht',
-      'daily-visitor': 'Nutze die App 7 aufeinanderfolgende Tage',
-      'dedicated-user': 'Nutze die App 30 aufeinanderfolgende Tage',
-      'perfect-month': 'Schließe Aktivitäten in allen 3 Bereichen an 28+ Tagen in einem Monat ab',
-      'triple-crown': 'Halte 7+ Tage-Serien in Gewohnheiten, Tagebuch und Zielen gleichzeitig',
-      'goal-achiever': 'Schließe 3 Ziele ab',
-      'level-up': 'Erreiche Level 10 "Anfänger V"',
-      'selfrise-expert': 'Erreiche Level 25 "Adept V"',
-      'selfrise-master': 'Erreiche Level 50 "Spezialist V"',
-      'ultimate-selfrise-legend': 'Erreiche Level 100 "Mythisch V"',
-      'balance-master': 'Nutze alle 3 Funktionen an einem Tag 10 Mal',
-      'trophy-collector-basic': 'Schalte 10 Erfolge frei',
-      'trophy-collector-master': 'Schalte 25 Erfolge frei',
-      'lightning-start': 'Erstelle und schließe eine Gewohnheit am selben Tag 3 Mal ab',
-      'seven-wonder': 'Habe 7 oder mehr aktive Gewohnheiten gleichzeitig',
-      'persistence-pays': 'Kehre nach einer 3+ Tage Pause zurück und schließe 7 Aktivitäten ab',
-      'legendary-master': 'Erreiche Elite-Status über 3 Hauptkategorien',
-      'loyalty-first-week': '7 aktive Tage insgesamt',
-      'loyalty-two-weeks-strong': '14 aktive Tage insgesamt',
-      'loyalty-three-weeks-committed': '21 aktive Tage insgesamt',
-      'loyalty-month-explorer': '30 aktive Tage insgesamt',
-      'loyalty-two-month-veteran': '60 aktive Tage insgesamt',
-      'loyalty-century-user': '100 aktive Tage insgesamt',
-      'loyalty-half-year-hero': '183 aktive Tage insgesamt',
-      'loyalty-year-legend': '365 aktive Tage insgesamt',
-      'loyalty-ultimate-veteran': '500 aktive Tage insgesamt',
-      'loyalty-master': '1000 aktive Tage insgesamt',
     },
 
     // HABITS ACHIEVEMENTS (8 achievements)
@@ -2513,433 +1488,6 @@ const de: Partial<TranslationKeys> = {
       name: 'Loyalitäts-Meister',
       description: 'Insgesamt 1000 aktive Tage - du hast ultimative Loyalität erreicht'
     },
-
-    // Achievement Progress Hints (245+ keys for progress tracking)
-    progressHints: {
-      // Default fallback
-      default: {
-        progress: 'Fortschritt für diese Errungenschaft',
-        action: 'Nutze die App-Funktionen, um diese Errungenschaft freizuschalten!'
-      },
-
-      // HABITS ACHIEVEMENTS (8 achievements = 24 keys)
-      first_habit: {
-        progress_incomplete: 'Erstelle deine erste Gewohnheit, um zu beginnen!',
-        progress_complete: '✅ Erste Gewohnheit erstellt!',
-        requirement: 'Erstelle deine allererste Gewohnheit',
-        action: 'Gehe zum Gewohnheiten-Tab und erstelle deine erste Gewohnheit!'
-      },
-      habit_builder: {
-        progress: 'Erstelle 5 Gewohnheiten ({{current}}/{{target}})',
-        requirement: 'Erstelle 5 verschiedene Gewohnheiten zur Entwicklung',
-        action: 'Erstelle mehr Gewohnheiten, um dein Wachstum zu diversifizieren!'
-      },
-      century_club: {
-        progress: 'Schließe 100 Gewohnheiten ab ({{current}}/{{target}})',
-        requirement: 'Schließe insgesamt 100 Gewohnheitsaufgaben ab',
-        action: 'Mach weiter mit deinen täglichen Gewohnheiten!'
-      },
-      consistency_king: {
-        progress: 'Schließe 1000 Gewohnheiten ab ({{current}}/{{target}})',
-        requirement: 'Schließe insgesamt 1000 Gewohnheitsaufgaben ab',
-        action: 'Du baust erstaunliche Beständigkeit auf!'
-      },
-      streak_champion: {
-        progress: 'Erreiche 21-Tage-Serie (beste: {{current}} Tage)',
-        requirement: 'Erreiche eine 21-Tage-Serie mit einer einzigen Gewohnheit',
-        action: 'Fokussiere dich auf Beständigkeit mit einer Gewohnheit!'
-      },
-      century_streak: {
-        progress: 'Erreiche 75-Tage-Serie (beste: {{current}} Tage)',
-        requirement: 'Halte eine 75-Tage-Serie mit einer Gewohnheit',
-        action: 'Unglaubliche Hingabe! Halte die Serie am Leben!'
-      },
-      multi_tasker: {
-        progress: 'Schließe 5 Gewohnheiten an einem Tag ab (beste: {{current}})',
-        requirement: 'Schließe 5 verschiedene Gewohnheiten an einem einzigen Tag ab',
-        action: 'Fordere dich heute mit mehreren Gewohnheiten heraus!'
-      },
-      habit_legend: {
-        progress: 'Erreiche Level 50 mit 50%+ EP aus Gewohnheiten (Level {{level}}, {{xpPercent}}% Gewohnheits-EP)',
-        requirement: 'Erreiche Level 50 mit 50%+ EP aus Gewohnheitsaktivitäten',
-        action: 'Fokussiere dich auf Gewohnheitsaktivitäten, um dein EP-Verhältnis zu steigern!'
-      },
-
-      // JOURNAL ACHIEVEMENTS - Basic (8 achievements = 24 keys)
-      first_journal: {
-        progress_incomplete: 'Schreibe deinen ersten Dankbarkeitseintrag!',
-        progress_complete: '✅ Erste Reflexion abgeschlossen!',
-        requirement: 'Schreibe deinen ersten Dankbarkeits-Tagebucheintrag',
-        action: 'Gehe zum Tagebuch-Tab und schreibe deinen ersten Eintrag!'
-      },
-      deep_thinker: {
-        progress_checking: 'Prüfe deine nachdenklichen Einträge...',
-        progress_complete_one: '✅ {{count}} tiefgründiger Eintrag geschrieben!',
-        progress_complete_other: '✅ {{count}} tiefgründige Einträge geschrieben!',
-        progress_incomplete: 'Längster Eintrag bisher: {{longest}}/200 Zeichen',
-        requirement: 'Schreibe einen Tagebucheintrag mit mindestens 200 Zeichen',
-        action: 'Drücke dich in deinem nächsten Tagebucheintrag vollständig aus!',
-        action_complete: 'Schreib weiter so tiefgründig — deine Reflexionen werden immer reicher!',
-        action_incomplete: 'Nur noch {{needed}} Zeichen in einem einzigen Eintrag!'
-      },
-      journal_enthusiast: {
-        progress: 'Schreibe 100 Tagebucheinträge ({{current}}/{{target}})',
-        requirement: 'Schreibe insgesamt 100 Tagebucheinträge',
-        action: 'Drücke weiterhin täglich Dankbarkeit aus!'
-      },
-      grateful_heart: {
-        progress: 'Halte 7-Tage-Serie (aktuell: {{current}} Tage)',
-        requirement: 'Halte eine 7-Tage-Tagebuch-Serie',
-        action: 'Halte deine Serie mit täglichen Einträgen am Leben!'
-      },
-      journal_streaker: {
-        progress: 'Erreiche 21-Tage-Serie (beste: {{current}} Tage)',
-        requirement: 'Schreibe 21 aufeinanderfolgende Tage in dein Tagebuch',
-        action: 'Du baust eine starke Dankbarkeitsgewohnheit auf!'
-      },
-      gratitude_guru: {
-        progress: 'Erreiche 30-Tage-Serie (beste: {{current}} Tage)',
-        requirement: 'Erreiche eine 30-Tage-Tagebuch-Serie',
-        action: 'Du wirst zum Dankbarkeits-Meister!'
-      },
-      eternal_gratitude: {
-        progress: 'Erreiche 100-Tage-Serie (beste: {{current}} Tage)',
-        requirement: 'Halte eine 100-Tage-Tagebuch-Serie',
-        action: 'Unglaubliche Hingabe zur Dankbarkeit!'
-      },
-      bonus_seeker: {
-        progress: 'Schreibe 50 Bonus-Einträge ({{current}}/{{target}})',
-        requirement: 'Schreibe 50 Bonus-Tagebucheinträge',
-        action: 'Gehe über das tägliche Minimum hinaus mit Bonus-Einträgen!'
-      },
-
-      // JOURNAL BONUS ACHIEVEMENTS - Basic (9 achievements = 27 keys)
-      first_star: {
-        progress_incomplete: 'Hol dir deinen ersten ⭐ Bonus-Meilenstein!',
-        progress_complete: '✅ Erster Stern verdient!',
-        requirement: 'Schreibe deinen ersten Bonus-Tagebucheintrag für einen Stern',
-        action: 'Schreibe 4+ Tagebucheinträge heute, um deinen ersten ⭐ zu verdienen!'
-      },
-      five_stars: {
-        progress: 'Verdiene insgesamt 5 Sterne ({{current}}/{{target}})',
-        requirement: 'Verdiene 5 Mal insgesamt ⭐ Meilenstein',
-        action: 'Schreibe weiter Bonus-Einträge, um mehr Sterne zu verdienen!'
-      },
-      flame_achiever: {
-        progress_incomplete: 'Hol dir deinen ersten 🔥 Flammen-Meilenstein!',
-        progress_complete: '✅ Erste Flamme verdient!',
-        requirement: 'Schreibe 5+ Bonus-Einträge an einem Tag, um eine Flamme zu verdienen',
-        action: 'Fordere dich mit 8+ Tagebucheinträgen an einem Tag heraus!'
-      },
-      bonus_week: {
-        progress: 'Bonus-Serie 7 Tage ({{current}}/{{target}})',
-        requirement: 'Schreibe mindestens 1 Bonus-Eintrag für 7 aufeinanderfolgende Tage',
-        action: 'Schreibe 4+ Einträge täglich, um deine Bonus-Serie zu halten!'
-      },
-      crown_royalty: {
-        progress_incomplete: 'Hol dir deinen ersten 👑 Kronen-Meilenstein!',
-        progress_complete: '✅ Erste Krone verdient!',
-        requirement: 'Schreibe 10+ Bonus-Einträge an einem Tag, um eine Krone zu verdienen',
-        action: 'Erreiche königlichen Status mit 13+ Tagebucheinträgen an einem Tag!'
-      },
-      golden_bonus_streak: {
-        progress: 'Goldene Bonus-Serie 7 Tage ({{current}}/{{target}})',
-        requirement: 'Schreibe 3+ Bonus-Einträge täglich für 7 aufeinanderfolgende Tage',
-        action: 'Schreibe 6+ Einträge täglich für die ultimative Bonus-Serie!'
-      },
-      bonus_century: {
-        progress: 'Schreibe 200 Bonus-Einträge ({{current}}/{{target}})',
-        requirement: 'Schreibe insgesamt 200 Bonus-Tagebucheinträge',
-        action: 'Ultimative Bonus-Meisterschaft - schreibe weiter über das Minimum hinaus!'
-      },
-
-      // JOURNAL BONUS - Star Milestones (5 achievements = 15 keys)
-      star_beginner: {
-        progress: 'Verdiene insgesamt 10 Sterne ({{current}}/{{target}})',
-        requirement: 'Verdiene 10 Mal insgesamt ⭐ Meilenstein',
-        action: 'Baue deine Sammlung von Bonus-Tagen auf!'
-      },
-      star_collector: {
-        progress: 'Verdiene insgesamt 25 Sterne ({{current}}/{{target}})',
-        requirement: 'Verdiene 25 Mal insgesamt ⭐ Meilenstein',
-        action: 'Du wirst zum Sternensammler!'
-      },
-      star_master: {
-        progress: 'Verdiene insgesamt 50 Sterne ({{current}}/{{target}})',
-        requirement: 'Verdiene 50 Mal insgesamt ⭐ Meilenstein',
-        action: 'Sternen-Meisterschaft in Sicht - verdiene weiter Bonus-Meilensteine!'
-      },
-      star_champion: {
-        progress: 'Verdiene insgesamt 75 Sterne ({{current}}/{{target}})',
-        requirement: 'Verdiene 75 Mal insgesamt ⭐ Meilenstein',
-        action: 'Du bist ein echter Sternen-Champion!'
-      },
-      star_legend: {
-        progress: 'Verdiene insgesamt 100 Sterne ({{current}}/{{target}})',
-        requirement: 'Verdiene 100 Mal insgesamt ⭐ Meilenstein',
-        action: 'Legendärer Sternensammler-Status - du bist unaufhaltsam!'
-      },
-
-      // JOURNAL BONUS - Flame Milestones (5 achievements = 15 keys)
-      flame_starter: {
-        progress: 'Verdiene insgesamt 10 Flammen ({{current}}/{{target}})',
-        requirement: 'Verdiene 10 Mal insgesamt 🔥 Meilenstein',
-        action: 'Hab weiter diese intensiven Tagebuch-Tage!'
-      },
-      flame_accumulator: {
-        progress: 'Verdiene insgesamt 20 Flammen ({{current}}/{{target}})',
-        requirement: 'Verdiene 20 Mal insgesamt 🔥 Meilenstein',
-        action: 'Deine Flammensammlung wächst!'
-      },
-      flame_master: {
-        progress: 'Verdiene insgesamt 35 Flammen ({{current}}/{{target}})',
-        requirement: 'Verdiene 35 Mal insgesamt 🔥 Meilenstein',
-        action: 'Meister intensiver Dankbarkeits-Sessions!'
-      },
-      flame_champion: {
-        progress: 'Verdiene insgesamt 50 Flammen ({{current}}/{{target}})',
-        requirement: 'Verdiene 50 Mal insgesamt 🔥 Meilenstein',
-        action: 'Du bist ein Flammen-Champion!'
-      },
-      flame_legend: {
-        progress: 'Verdiene insgesamt 75 Flammen ({{current}}/{{target}})',
-        requirement: 'Verdiene 75 Mal insgesamt 🔥 Meilenstein',
-        action: 'Legendärer Flammen-Status - deine Hingabe ist inspirierend!'
-      },
-
-      // JOURNAL BONUS - Crown Milestones (5 achievements = 15 keys)
-      crown_achiever: {
-        progress: 'Verdiene insgesamt 5 Kronen ({{current}}/{{target}})',
-        requirement: 'Verdiene 5 Mal insgesamt 👑 Meilenstein',
-        action: 'Du erreichst königlichen Dankbarkeitsstatus!'
-      },
-      crown_collector: {
-        progress: 'Verdiene insgesamt 10 Kronen ({{current}}/{{target}})',
-        requirement: 'Verdiene 10 Mal insgesamt 👑 Meilenstein',
-        action: 'Baue deine Kronensammlung auf!'
-      },
-      crown_master: {
-        progress: 'Verdiene insgesamt 15 Kronen ({{current}}/{{target}})',
-        requirement: 'Verdiene 15 Mal insgesamt 👑 Meilenstein',
-        action: 'Meister königlicher Tagebuch-Tage!'
-      },
-      crown_champion: {
-        progress: 'Verdiene insgesamt 25 Kronen ({{current}}/{{target}})',
-        requirement: 'Verdiene 25 Mal insgesamt 👑 Meilenstein',
-        action: 'Du bist ein Kronen-Champion!'
-      },
-      crown_emperor: {
-        progress: 'Verdiene insgesamt 40 Kronen ({{current}}/{{target}})',
-        requirement: 'Verdiene 40 Mal insgesamt 👑 Meilenstein',
-        action: 'Kaiserlicher Status erreicht - du bist Dankbarkeits-Royalität!'
-      },
-
-      // GOALS ACHIEVEMENTS (8 achievements = 24 keys)
-      first_goal: {
-        progress_incomplete: 'Erstelle dein erstes Ziel, um zu starten!',
-        progress_complete: '✅ Erstes Ziel erstellt!',
-        requirement: 'Erstelle dein allerstes Ziel',
-        action: 'Gehe zum Ziele-Tab und setze dein erstes Ziel!'
-      },
-      goal_getter: {
-        progress_incomplete: 'Schließe dein erstes Ziel ab (0/1)',
-        progress_complete: '✅ Erstes Ziel abgeschlossen!',
-        requirement: 'Schließe dein erstes Ziel ab',
-        action: 'Bring eines deiner Ziele ins Ziel, um diese Trophäe zu verdienen!'
-      },
-      goal_achiever: {
-        progress: 'Schließe 5 Ziele ab ({{current}}/{{target}})',
-        requirement: 'Schließe insgesamt 5 Ziele ab',
-        action: 'Schließe weiter deine Ziele ab!'
-      },
-      goal_champion: {
-        progress: 'Schließe 20 Ziele ab ({{current}}/{{target}})',
-        requirement: 'Schließe insgesamt 20 Ziele ab',
-        action: 'Du bist ein Ziel-Champion!'
-      },
-      achievement_unlocked: {
-        progress: 'Absolviere 10 Ziele ({{current}}/{{target}})',
-        progress_incomplete: 'Schließe dein erstes Ziel ab!',
-        progress_complete: '✅ Erstes Ziel abgeschlossen!',
-        requirement: 'Schließe dein erstes Ziel ab',
-        action: 'Mach Fortschritte bei deinen aktiven Zielen!'
-      },
-      ambitious: {
-        progress_incomplete: 'Erstelle ein Ziel mit 1000+ Zielwert!',
-        progress_complete: '✅ Großes Ziel erstellt!',
-        requirement: 'Erstelle ein Ziel mit einem Zielwert von 1000 oder mehr',
-        action: 'Denke groß und setze ein ehrgeiziges Ziel!'
-      },
-      progress_tracker: {
-        progress: 'Aktualisiere Ziel-Fortschritt für 10 Tage ({{current}}/{{target}})',
-        requirement: 'Aktualisiere Ziel-Fortschritt für 10 aufeinanderfolgende Tage',
-        action: 'Verfolge weiter deinen täglichen Ziel-Fortschritt!'
-      },
-      goal_explorer: {
-        progress: 'Erstelle Ziele in 3 Kategorien ({{current}}/{{target}})',
-        requirement: 'Erstelle Ziele in 3 verschiedenen Kategorien',
-        action: 'Diversifiziere deine Ziele über Kategorien!'
-      },
-
-      // CONSISTENCY ACHIEVEMENTS (8 achievements = 24 keys)
-      weekly_warrior: {
-        progress: 'Nutze App für 7 Tage ({{current}}/{{target}})',
-        requirement: 'Nutze die App für 7 aufeinanderfolgende Tage',
-        action: 'Halte deine tägliche Serie am Leben!'
-      },
-      monthly_master: {
-        progress: 'Nutze App für 30 Tage ({{current}}/{{target}})',
-        requirement: 'Nutze die App für 30 aufeinanderfolgende Tage',
-        action: 'Du baust unglaubliche Beständigkeit auf!'
-      },
-      hundred_days: {
-        progress: 'Nutze App für 100 Tage ({{current}}/{{target}})',
-        requirement: 'Nutze die App für 100 aufeinanderfolgende Tage',
-        action: 'Legendäre Beständigkeit - mach weiter!'
-      },
-      daily_visitor: {
-        progress: 'Öffne App {{current}} Mal',
-        requirement: 'Öffne die App regelmäßig für {{target}} Tage insgesamt',
-        action: 'Mach die App zu einem Teil deiner täglichen Routine!'
-      },
-      dedicated_user: {
-        progress: '{{current}} aktive Tage insgesamt',
-        requirement: 'Sei für {{target}} Tage insgesamt aktiv (nicht aufeinanderfolgend)',
-        action: 'Komm weiter zurück und wachse!'
-      },
-      perfect_month: {
-        progress: 'Perfekte Tage diesen Monat: {{current}}/{{target}}',
-        requirement: 'Schließe alle drei Aktivitätstypen jeden Tag für 30 Tage ab',
-        action: 'Schließe täglich Gewohnheiten, Tagebuch und Ziele ab!'
-      },
-      triple_crown: {
-        progress_incomplete: 'Schließe heute Gewohnheiten, Tagebuch und Ziele ab!',
-        progress_complete: '✅ Triple Crown verdient!',
-        requirement: 'Schließe mindestens eine Gewohnheit, einen Tagebucheintrag und Ziel-Fortschritt an einem Tag ab',
-        action: 'Mach heute alle drei Aktivitätstypen für die Krone!'
-      },
-      balance_master: {
-        progress: 'Ausgeglichene Tage: {{current}}/{{target}}',
-        requirement: 'Nutze alle drei Funktionen (Gewohnheiten, Tagebuch, Ziele) an einem Tag, {{target}} Mal insgesamt',
-        action: 'Balanciere weiter alle Wachstumsbereiche!'
-      },
-
-      // MASTERY ACHIEVEMENTS (9 achievements = 27 keys)
-      level_up: {
-        progress: 'Erreiche Level 10 (aktuell: Level {{current}})',
-        requirement: 'Erreiche Level 10',
-        action: 'Verdiene weiter EP durch Aktivitäten!'
-      },
-      selfrise_expert: {
-        progress: 'Erreiche Level 25 (aktuell: Level {{current}})',
-        requirement: 'Erreiche Level 25',
-        action: 'Du wirst zum SelfRise-Experten!'
-      },
-      selfrise_master: {
-        progress: 'Erreiche Level 50 (aktuell: Level {{current}})',
-        requirement: 'Erreiche Level 50',
-        action: 'Meister-Level naht - wachse weiter!'
-      },
-      ultimate_selfrise_legend: {
-        progress: 'Erreiche Level 100 (aktuell: Level {{current}})',
-        requirement: 'Erreiche das maximale Level 100',
-        action: 'Die ultimative Errungenschaft - legendärer Status wartet!'
-      },
-      trophy_collector_basic: {
-        progress: 'Schalte 10 Errungenschaften frei ({{current}}/{{target}})',
-        requirement: 'Schalte insgesamt 10 Errungenschaften frei',
-        action: 'Schalte weiter Errungenschaften in allen Kategorien frei!'
-      },
-      trophy_collector_master: {
-        progress: 'Schalte 30 Errungenschaften frei ({{current}}/{{target}})',
-        requirement: 'Schalte insgesamt 30 Errungenschaften frei',
-        action: 'Meister-Sammler-Status - finde alle Errungenschaften!'
-      },
-      balance_master_alt: {
-        progress: 'Ausgeglichene Tage: {{current}}/{{target}}',
-        requirement: 'Nutze Gewohnheiten, Tagebuch und Ziele an einem Tag für {{target}} Tage',
-        action: 'Nutze weiter alle drei Funktionen täglich!'
-      },
-      harmony_streak: {
-        progress: 'Aktuelle Harmonie-Serie: {{current}} Tage',
-        requirement: 'Halte Harmonie (alle Funktionen) für {{target}} aufeinanderfolgende Tage',
-        action: 'Schließe täglich Gewohnheiten, Tagebuch und Ziele ab!'
-      },
-
-      // SPECIAL ACHIEVEMENTS (14 achievements = 42 keys)
-      lightning_start: {
-        progress: 'Blitzstarts: {{current}}/{{target}}',
-        requirement: 'Erstelle und schließe eine Gewohnheit am selben Tag ab ({{target}} Mal)',
-        action: 'Erstelle eine Gewohnheit und schließe sie heute ab!'
-      },
-      seven_wonder: {
-        progress: 'Aktive Gewohnheiten: {{current}}/{{target}}',
-        requirement: 'Habe {{target}} aktive Gewohnheiten gleichzeitig',
-        action: 'Erstelle mehr Gewohnheiten, um {{target}} aktive Gewohnheiten zu erreichen!'
-      },
-      persistence_pays: {
-        progress: 'Rückkehren: {{current}}/{{target}}',
-        requirement: 'Kehre zur App zurück nach 7+ Tagen Inaktivität ({{target}} Mal)',
-        action: 'Auch wenn du eine Pause machst, Zurückkommen zählt!'
-      },
-      legendary_master: {
-        progress: '{{current}}% zum legendären Status',
-        requirement: 'Schließe alle großen Meilensteine in allen Kategorien ab',
-        action: 'Meistere jeden Aspekt von SelfRise, um legendären Status zu erreichen!'
-      },
-
-      // Loyalty Achievements (10 achievements = 30 keys)
-      loyalty_first_week: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '7 aktive Tage insgesamt',
-        action: 'Nutze die App weiter täglich!'
-      },
-      loyalty_two_weeks_strong: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '14 aktive Tage insgesamt',
-        action: 'Dein Engagement wächst!'
-      },
-      loyalty_three_weeks_committed: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '21 aktive Tage insgesamt',
-        action: 'Drei Wochen Hingabe!'
-      },
-      loyalty_month_explorer: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '30 aktive Tage insgesamt',
-        action: 'Erkunde dein Potenzial!'
-      },
-      loyalty_two_month_veteran: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '60 aktive Tage insgesamt',
-        action: 'Erfahren in persönlichem Wachstum!'
-      },
-      loyalty_century_user: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '100 aktive Tage insgesamt',
-        action: 'Elite-Nutzer-Status naht!'
-      },
-      loyalty_half_year_hero: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '183 aktive Tage insgesamt',
-        action: 'Dein Engagement ist legendär!'
-      },
-      loyalty_year_legend: {
-        progress: 'Aktive Tage: {{current}}/{{target}})',
-        requirement: '365 aktive Tage insgesamt',
-        action: 'Legendärer Status in Reichweite!'
-      },
-      loyalty_ultimate_veteran: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '500 aktive Tage insgesamt',
-        action: 'Ultimative Hingabe!'
-      },
-      loyalty_master: {
-        progress: 'Aktive Tage: {{current}}/{{target}}',
-        requirement: '1000 aktive Tage insgesamt',
-        action: 'Meister der Loyalität - du bist unaufhaltsam!'
-      },
-    },
   } as any,
 
   // Gamification System
@@ -2983,126 +1531,11 @@ const de: Partial<TranslationKeys> = {
     xp: {
       amount: '{{xp}} XP',
       amountLost: '−{{xp}} XP',
-      label: 'XP',
-      short: 'XP',
-      gained: '+XP',
-      lost: '-XP',
-      total: 'Gesamt',
-      loading: 'Lade XP...',
-
-      sources: {
-        habit_completion: 'Routine',
-        habit_bonus: 'Bonus',
-        journal_entry: 'Tagebuch',
-        journal_bonus: 'Bonus',
-        journal_bonus_milestone: 'Meilenstein',
-        goal_progress: 'Fortschritt',
-        goal_completion: 'Ziel',
-        goal_milestone: 'Meilenstein',
-        habit_streak_milestone: 'Serie',
-        journal_streak_milestone: 'Serie',
-        achievement_unlock: 'Erfolg',
-        general_activity: 'Aktivität',
-        daily_engagement: 'Engagement',
-        monthly_challenge: 'Monat',
-        xp_multiplier_bonus: 'Bonus',
-        loyalty_milestone: 'Treue-Meilenstein',
-        daily_activity: 'Tägliche Aktivität',
-        inactive_user_return: 'Comeback-Bonus',
-      },
-
-      popup: {
-        gained: '+{{amount}} XP: {{source}}',
-        lost: '-{{amount}} XP: {{source}}',
-        amount_label: '{{sign}}{{amount}} XP',
-      },
-
-      // XP Notification Component - Source Names (plural forms for display)
-      xpNotification: {
-        sources: {
-          habits: 'Routinen',
-          journalEntries: 'Einträge',
-          journalMilestones: 'Meilensteine',
-          goals: 'Ziele',
-          goalProgress: 'Zielfortschritte',
-          goalMilestones: 'Meilensteine',
-          streaks: 'Serien',
-          achievements: 'Erfolge',
-          monthlyChallenges: 'Aufgaben',
-          multiplierBonuses: 'Boni',
-          recommendations: 'Tipps',
-          activities: 'Aktivitäten',
-        },
-        sources_one: {
-          habits: 'Routine',
-          journalEntries: 'Eintrag',
-          journalMilestones: 'Meilenstein',
-          goals: 'Ziel',
-          goalProgress: 'Zielfortschritt',
-          goalMilestones: 'Meilenstein',
-          streaks: 'Serie',
-          achievements: 'Erfolg',
-          monthlyChallenges: 'Aufgabe',
-          multiplierBonuses: 'Bonus',
-          recommendations: 'Tipp',
-          activities: 'Aktivität',
-        },
-        // Ganze Sätze statt Substantiv + globalem „abgeschlossen" — sonst stand
-        // dort „3 Einträge abgeschlossen". Jede Sprache braucht ihr eigenes Verb.
-        summaries: {
-          habits: { one: 'Routine abgehakt', other: '{{count}} Routinen abgehakt' },
-          journalEntries: { one: 'Eintrag geschrieben', other: '{{count}} Einträge geschrieben' },
-          journalMilestones: { one: 'Tagebuch-Meilenstein erreicht', other: '{{count}} Tagebuch-Meilensteine erreicht' },
-          goalProgress: { one: 'Ziel aktualisiert', other: '{{count}} Zielfortschritte erfasst' },
-          goals: { one: 'Ziel abgeschlossen', other: '{{count}} Ziele abgeschlossen' },
-          goalMilestones: { one: 'Ziel-Meilenstein erreicht', other: '{{count}} Ziel-Meilensteine erreicht' },
-          streaks: { one: 'Serien-Meilenstein erreicht', other: '{{count}} Serien-Meilensteine erreicht' },
-          achievements: { one: 'Erfolg freigeschaltet', other: '{{count}} Erfolge freigeschaltet' },
-          monthlyChallenges: { one: 'Monatsaufgabe abgeschlossen', other: '{{count}} Monatsaufgaben abgeschlossen' },
-          multiplierBonuses: { one: 'Multiplikator-Bonus erhalten', other: '{{count}} Multiplikator-Boni erhalten' },
-          activities: { one: 'Aktivität abgeschlossen', other: '{{count}} Aktivitäten abgeschlossen' },
-        },
-        messages: {
-          completed: 'abgeschlossen',
-          balanced: 'Aktivitäten ausgeglichen (kein Netto-Fortschritt)',
-          reversed: 'Fortschritt umgekehrt',
-          updated: 'Aktivitäten aktualisiert',
-          and: 'und',
-        },
-        announcements: {
-          balanced: 'Keine Netto-XP',
-          decreased: '-{{xp}} XP',
-          single: '+{{xp}} XP: {{count}}× {{source}}',
-          multipleSame: '+{{xp}} XP: {{count}}× {{source}}',
-          multipleMixed: '+{{xp}} XP',
-        },
-        accessibility: {
-          notification: 'XP: {{message}}',
-          amount: 'XP {{type}}: {{amount}}',
-          typeGained: 'erhalten',
-          typeLost: 'verloren',
-          typeBalanced: 'gleich',
-        },
-        unit: 'XP',
-      },
     },
 
     // Progress and Levels
     progress: {
       xpToLevel: 'Noch {{xp}} XP bis Level {{level}}',
-      level: 'Level',
-      progress: 'Status',
-      to_next_level: 'to Level {{level}}',
-      xp_remaining: '{{xp}} XP übrig',
-      loading: 'Lade...',
-      levelProgressFull: 'Level {{currentLevel}}: {{progress}}% to Level {{nextLevel}}',
-      xpProgressText: '{{current}}/{{total}} XP',
-      levelProgressCompact: 'Level {{level}}: {{progress}}%',
-
-      accessibility: {
-        label: 'Erfahrungslevel {{currentLevel}}, {{levelTitle}}. {{progress}} Prozent Fortschritt bis Level {{nextLevel}}. {{xpRemaining}} Erfahrungspunkte verbleibend.{{#isMilestone}} Dies ist ein Meilenstein-Level.{{/isMilestone}}',
-        hint: 'Dein aktuelles Erfahrungslevel und Fortschritt zum nächsten Level.{{#isMilestone}} Du hast ein besonderes Meilenstein-Level erreicht.{{/isMilestone}}',
-      },
 
     },
 
@@ -3144,17 +1577,9 @@ const de: Partial<TranslationKeys> = {
         nextMilestone_other: 'Nächster Meilenstein: Level {{level}} · noch {{count}} Level',
         top: 'Du hast den Gipfel erreicht.',
       },
-      current: 'Aktuell',
-      next: 'Nächstes',
-      milestone: 'Meilenstein',
-      rewards: 'Bonus',
-      title: 'Titel',
-      description: 'Info',
 
       // Level Overview Screen
       overview: {
-        currentBadge: 'Jetzt',
-        xpRequiredSuffix: 'XP nötig',
         rarity: {
           mythic: 'Mythisch',
           legendary: 'Legendär',
@@ -3163,23 +1588,6 @@ const de: Partial<TranslationKeys> = {
           growing: 'Wachsend',
           beginner: 'Start',
         },
-      },
-    },
-
-    celebration: {
-      level_up_announcement: 'Herzlichen Glückwunsch! Du hast Level {{level}}{{#isMilestone}}, ein Meilenstein-Level{{/isMilestone}} erreicht!',
-      level_up_modal: 'Level {{level}} Erfolg{{#isMilestone}} Meilenstein{{/isMilestone}} Feier',
-      level_up_section_accessibility: 'Level {{level}} Erfolg{{#isMilestone}} Meilenstein{{/isMilestone}} Details',
-      level_badge_accessibility: 'Level {{level}}{{#isMilestone}} Meilenstein{{/isMilestone}} Abzeichen',
-      level_title_accessibility: 'Level-Titel: {{title}}',
-      continue_button_accessibility: 'Fortfahren und Feier schließen',
-      continue_button_hint: 'Tippe, um diese Feier zu schließen und zur App zurückzukehren',
-
-      emoji: {
-        daily_complete: 'Party-Feier-Emoji',
-        streak_milestone: 'Trophäen-Feier-Emoji',
-        bonus_milestone: 'Stern-Feier-Emoji',
-        level_up: 'Level-Up-Feier-Emoji',
       },
     },
 
@@ -3201,36 +1609,16 @@ const de: Partial<TranslationKeys> = {
       bonusXP: 'Bonus-XP',
       duration: 'Multiplikator-Dauer',
       activated: '🚀 MULTIPLIKATOR AKTIVIERT!',
-      activateButton: '2x XP aktivieren',
-      duration24h: '24 Stunden',
 
       // XP Multiplier Indicator
       harmonyStreak: 'Harmonie-Serie',
-      harmonyStreakProgress: 'Harmonie-Serie: {{current}}/7',
-      activeMultiplier: 'Aktiver XP-Multiplikator: {{multiplier}}x, {{time}} verbleibend',
       multiplierValue: '{{multiplier}}x XP',
-      progressSubtext: 'Nutze alle 3 Funktionen täglich, um 2x XP freizuschalten',
-      noMultiplier: 'Kein Multiplikator',
-
-      // Activation Messages
-      activatingMultiplier: 'Harmonie-Serien-Multiplikator wird aktiviert',
       multiplierActivatedMessage: 'Multiplikator aktiviert! {{multiplier}}x XP für {{hours}} Stunden',
-      activationFailed: 'Aktivierung fehlgeschlagen: {{error}}',
-      unknownError: 'Unbekannter Fehler',
-
-      // Accessibility Labels
-      activateMultiplierAccessibility: '2x XP-Multiplikator für 24 Stunden aktivieren. Aktuelle Harmonie-Serie: {{streak}} Tage',
-      activateMultiplierHint: 'Doppeltippen, um Multiplikator zu aktivieren',
-      harmonyProgressAccessibility: 'Harmonie-Serien-Fortschritt: {{current}} von 7 benötigten Tagen',
 
       // Modal Content
       achievementDescription: 'Du hast alle drei Funktionen (Gewohnheiten, Tagebuch, Ziele) täglich für {{days}} aufeinanderfolgende Tage genutzt! Genieße doppelte XP-Belohnungen für die nächsten 24 Stunden.',
       shareButton: '🎉 Teilen',
       shareAccessibility: 'Teile deinen Erfolg',
-
-      // Countdown Timer
-      timerAccessibility: 'XP-Multiplikator: {{multiplier}}x, {{time}} verbleibend',
-      noActiveMultiplier: 'Kein aktiver XP-Multiplikator',
 
       // Service-level messages
       errors: {
@@ -3251,13 +1639,10 @@ const de: Partial<TranslationKeys> = {
         specialEvent: 'Spezielles Event: {{multiplier}}x XP ({{hours}}h verbleibend)',
         welcomeBack: 'Willkommen zurück! {{multiplier}}x XP ({{hours}}h verbleibend)',
         default: '{{multiplier}}x XP-Multiplikator ({{hours}}h verbleibend)',
-        harmonyActivated: 'Harmonie-Serie aktiviert! {{hours}}h mit 2x XP',
         welcomeBackBoost: 'Willkommen zurück! 2x XP für {{hours}} Stunden',
         xpFor: '2x XP für {{hours}} Stunden',
         comebackBonus: 'Comeback-Bonus: {{days}} Tage abwesend',
-        achievementComboActivated: 'Erfolgs-Combo! {{count}} Erfolge freigeschaltet - {{hours}}h mit {{multiplier}}x XP',
         achievementCombo: 'Erfolgs-Combo: {{multiplier}}x XP ({{hours}}h verbleibend)',
-        challengeCompletedActivated: 'Monatliche Herausforderung abgeschlossen! {{stars}}★ - {{hours}}h mit 1.5x XP',
       },
       notifications: {
         oneMoreDay: 'Noch ein Tag ausgewogener Aktivität, um den 2x XP-Multiplikator freizuschalten!',
@@ -3290,63 +1675,6 @@ const de: Partial<TranslationKeys> = {
       achievementUnlock: 'Erfolg freigeschaltet',
       monthlyChallenge: 'Monatliche Herausforderung abgeschlossen',
       xpMultiplierBonus: 'XP-Multiplikator-Bonus angewendet',
-    },
-
-    sources: {
-      habit_completion: {
-        icon_description: 'Laufende Person Symbol für Gewohnheitsabschluss',
-      },
-      habit_bonus: {
-        icon_description: 'Laufende Person Symbol für Gewohnheits-Bonus',
-      },
-      journal_entry: {
-        icon_description: 'Schreib-Symbol für Tagebuch-Eintrag',
-      },
-      journal_bonus: {
-        icon_description: 'Schreib-Symbol für Tagebuch-Bonus',
-      },
-      journal_bonus_milestone: {
-        icon_description: 'Stern-Symbol für Tagebuch-Bonus-Meilenstein-Erfolg',
-      },
-      goal_progress: {
-        icon_description: 'Ziel-Symbol für Zielfortschritt',
-      },
-      goal_completion: {
-        icon_description: 'Ziel-Symbol für Zielabschluss',
-      },
-      goal_milestone: {
-        icon_description: 'Stern-Symbol für Zielmeilenstein',
-      },
-      habit_streak_milestone: {
-        icon_description: 'Feuer-Symbol für Gewohnheits-Serien-Meilenstein',
-      },
-      journal_streak_milestone: {
-        icon_description: 'Feuer-Symbol für Tagebuch-Serien-Meilenstein',
-      },
-      achievement_unlock: {
-        icon_description: 'Trophäen-Symbol für Erfolgsfreischaltung',
-      },
-      weekly_challenge: {
-        icon_description: 'Trophäen-Symbol für Abschluss der Wochenherausforderung',
-      },
-      general_activity: {
-        icon_description: 'Funkel-Symbol für allgemeine Aktivität',
-      },
-      monthly_challenge: {
-        icon_description: 'Kalender-Symbol für Fortschritt der Monatsherausforderung',
-      },
-      xp_multiplier_bonus: {
-        icon_description: 'Blitz-Symbol für Comeback-Bonus-Multiplikator',
-      },
-      loyalty_milestone: {
-        icon_description: 'Medaillen-Symbol für Treue-Meilenstein',
-      },
-      daily_activity: {
-        icon_description: 'Funkeln-Symbol für tägliche Aktivität',
-      },
-      inactive_user_return: {
-        icon_description: 'Blitz-Symbol für Comeback-Bonus',
-      },
     },
 
     // Validierungsmeldungen
@@ -3454,54 +1782,6 @@ const de: Partial<TranslationKeys> = {
         trophies: 'Trophäen',
       },
     },
-    habits: {
-      scheduling: {
-        title: 'Gewohnheitsplanung',
-        content: 'Du hast die Kontrolle! Wähle, an welchen Tagen deine Gewohnheit aktiv sein soll. Willst du tägliche Motivation? Dann nimm jeden Tag! Bevorzugst du nur Wochentage? Kein Problem! Individuelle Planung gibt dir die Freiheit, Gewohnheiten aufzubauen, die wirklich zu deinem Leben passen.'
-      },
-      bonusConversion: {
-        title: 'Bonus-Umwandlung',
-        content: 'Gehst du über dich hinaus? Wir lieben diese Energie! 🔥 Wenn du mehr als dein Tagesziel erreichst, verwandeln sich diese extra Bemühungen in Bonus-EP. Das ist unsere Art, deine fantastische Hingabe zu feiern!'
-      },
-      makeupFunction: {
-        title: 'Intelligentes Nachholsystem',
-        content: 'Das Leben passiert, und wir haben deinen Rücken! ✨ Wenn du einen geplanten Tag verpasst, können alle Bonus-Abschlüsse, die du verdienst, automatisch in "Nachholungen" für diesen Tag umgewandelt werden. Achte auf das goldene Häkchen ✓ in deinem Kalender - es bedeutet, dass du einen verpassten Tag mit deiner extra Anstrengung wiederhergestellt hast!'
-      }
-    },
-    journal: {
-      selfRiseStreak: {
-        title: 'SelfRise-Serie',
-        content: 'Das ist deine gesamte Wachstumsreise! 🌱 Um deine Serie aufrechtzuerhalten, schreibe täglich mindestens 3 Dankbarkeitseinträge. Dies verfolgt dein tägliches Engagement über alles hinweg - Gewohnheiten, Ziele und Tagebuch. Es ist das große Bild deines fantastischen Fortschritts!'
-      },
-      debtRecovery: {
-        title: 'Serien-Wiederherstellung',
-        content: 'Das Leben passiert, und das ist völlig okay! 💪 Wenn du einen Tag verpasst, schau eine kurze Werbung, um ihn zurückzuholen — eine Werbung pro verpasstem Tag, bis zu 3 Tage. Wir glauben an zweite Chancen und daran, dich wieder auf Kurs zu bringen!'
-      }
-    },
-    goals: {
-      overview: {
-        title: 'Erstelle jedes Ziel',
-        content: 'Du kannst absolut jedes Ziel erstellen, das du willst! 🎯 Gib einfach deine benutzerdefinierten Einheiten ein (Bücher, Meilen, Stunden, Seiten, Kilometer usw.) und setze deinen Zielwert. Das war\'s - die App verfolgt deinen Fortschritt!'
-      },
-      predictions: {
-        title: 'Intelligente Zielvorhersagen',
-        content: 'Wir sind wie dein persönlicher Fortschritts-Wahrsager! 🔮 Unser intelligentes System analysiert deine Muster und gibt dir realistische Zeitpläne. Kein Raten mehr - du weißt genau, wann du dieses Ziel erreichen wirst!'
-      },
-    },
-    home: {
-      recommendations: {
-        title: 'Deine persönlichen Vorschläge',
-        content: 'Diese sind nur für dich gemacht! ⭐ Basierend auf deinen einzigartigen Mustern und Fortschritten schlagen wir Wege vor, motiviert zu bleiben und aufregende neue Möglichkeiten zu entdecken. Es ist wie einen persönlichen Coach zu haben!'
-      },
-      quickActions: {
-        title: 'Schnellaktionen',
-        content: 'Abkürzungen zu dem, was du am häufigsten tust 🚀 Gewohnheit anlegen, Dankbarkeit oder Selbstlob notieren oder ein neues Ziel setzen — ohne durch die Tabs zu suchen.'
-      },
-      xpSystem: {
-        title: 'Deine EP-Reise',
-        content: 'Level up dein Leben! 🚀 Jede Gewohnheit, jeder Tagebuch-Eintrag und jeder Zielschritt bringt dir EP. Beobachte, wie sich deine Fortschrittsleiste füllt und feiere jedes neue Level, das du erreichst. Du wirst buchstäblich jeden Tag stärker!'
-      },
-    },
     // sit here. TrophyRoomStats reads `achievements.trophyRoom.*`, never
     // `help.achievements.trophyRoom.*`, so this copy existed only in DE/ES and was dead.
     challenges: {
@@ -3583,45 +1863,8 @@ const de: Partial<TranslationKeys> = {
           requirement: 'Halte ausgewogene Funktionsnutzung aufrecht',
         }
       },
-      detail: {
-        tabOverview: 'Übersicht',
-        tabCalendar: 'Kalender',
-        tabTips: 'Tipps',
-        sectionDescription: 'Herausforderungsbeschreibung',
-        sectionTimeline: 'Zeitplan',
-        labelDaysRemaining: 'Verbleibende Tage',
-        labelActiveDays: 'Aktive Tage',
-        labelTotalDays: 'Gesamttage',
-        sectionRequirements: 'Anforderungsfortschritt',
-        sectionTips: 'Tipps für Erfolg',
-        sectionStrategy: 'Monatsstrategie',
-        sectionRewards: 'Belohnungen',
-        rewardDescription: 'Erfülle alle Anforderungen, um diese XP-Belohnung zu verdienen. Perfekte Vollendung (100%) bringt Bonus-XP!',
-        completed: '✓ Abgeschlossen',
-      },
-      starDifficulty: {
-        title: 'Herausforderungs-Sternebewertung',
-        content: 'Bereit für eine Herausforderung? ⭐ Wähle dein Abenteuer-Level! 1-Stern-Herausforderungen sind perfekt zum Einstieg, während 5-Stern-Herausforderungen für die ultimativen Leistungsträger sind. Höhere Sterne bedeuten größere EP-Belohnungen und Prahlrechte!'
-      },
     },
   } as any,
-
-  // Tutorial System (UI elements only - full content falls back to EN for first-time experience)
-  tutorial: {
-    // Everything else that lived here belonged to the 25-step tour and went with it.
-    languageSetup: {
-      title: 'Wähle deine Sprache 🌍',
-      subtitle: 'Wähle deine bevorzugte Sprache. Du kannst sie jederzeit in den Einstellungen ändern.',
-      confirm: 'Bestätigen',
-    },
-    themeSetup: {
-      title: 'Wähle dein Design 🎨',
-      subtitle: 'Wähle ein helles oder dunkles Erscheinungsbild. Du kannst es jederzeit in den Einstellungen ändern.',
-      light: 'Hell',
-      dark: 'Dunkel',
-      confirm: 'Bestätigen',
-    },
-  },
 
   onboarding: {
     skip: 'Überspringen',
@@ -3793,26 +2036,6 @@ const de: Partial<TranslationKeys> = {
   } as any,
 
   social: {
-    achievements_filters: {
-      allCategories: 'Alle Kategorien',
-      habitsCategory: 'Gewohnheiten',
-      journalCategory: 'Tagebuch',
-      goalsCategory: 'Ziele',
-      consistencyCategory: 'Beständigkeit',
-      masteryCategory: 'Meisterschaft',
-      specialCategory: 'Besonders',
-      categoryLabel: 'Kategorie',
-      rarityLabel: 'Seltenheit',
-      recentLabel: 'Kürzlich',
-      alphabeticalLabel: 'A-Z',
-      sortByLabel: 'Sortieren nach',
-      unlockedOnlyLabel: 'Nur entsperrt',
-      allRarities: 'Alle Seltenheiten',
-      commonRarity: 'Gewöhnlich',
-      rareRarity: 'Selten',
-      epicRarity: 'Episch',
-      legendaryRarity: 'Legendär',
-    },
     achievements_trophies: {
       habitMastery: 'Alle gewohnheitsbezogenen Erfolge freigeschaltet',
       journalMastery: 'Meistern aller Aspekte der reflektierenden Journalführung',
@@ -3824,14 +2047,6 @@ const de: Partial<TranslationKeys> = {
       timeMaster: 'Exzellenz in zeitbasierten Errungenschaften',
     },
     trophy_combinations: {
-      title: 'Pokal-Sammlungen',
-      subtitle: 'Vervollständige thematische Sets für Bonusbelohnungen',
-      collectionsCompleted: 'Sammlungen\nAbgeschlossen',
-      bonusXPEarned: 'Bonus-XP\nVerdient',
-      collectionRate: 'Sammlungs-\nQuote',
-      collectionComplete: '🎉 Sammlung abgeschlossen!',
-      completedProgress: '{{completed}}/{{total}} abgeschlossen',
-      moreToUnlock: 'Noch {{count}} freizuschalten',
       collections: {
         'habits-master': 'Gewohnheitsmeister',
         'journal-sage': 'Journal-Weiser',
@@ -3844,26 +2059,7 @@ const de: Partial<TranslationKeys> = {
       },
     },
     loyalty_progress: {
-      keepGrowing: 'Weiter wachsen!',
       level: 'Stufe',
-      loadingData: 'Loyalitätsdaten werden geladen...',
-      unavailableData: '⚠️ Loyalitätsdaten nicht verfügbar',
-      journeyTitle: '🏆 Loyalitätsreise',
-      activeDays: 'Aktive Tage',
-      progressNext: 'Auf dem Weg zu {{name}}: Noch {{days}} aktive Tage',
-      daysRemaining: 'verbleibende Tage',
-      maximumReached: 'Du hast maximale Loyalität erreicht!',
-      daysOfDedication: 'Tage der Hingabe',
-      currentStreak: 'Aktuelle Serie',
-      longestStreak: 'Längste Serie',
-      // Motivation messages based on days remaining
-      motivation: {
-        oneDay: 'Nur noch 1 aktiver Tag bis {{name}}!',
-        fewDays: '{{days}} aktive Tage bis {{name}} - so nah!',
-        withinReach: '{{name}} ist in Reichweite: Noch {{days}} Tage!',
-        building: 'Auf dem Weg zu {{name}}: Noch {{days}} aktive Tage',
-        continuing: 'Deine Loyalitätsreise führt weiter zu {{name}}',
-      },
       levels: {
         newcomer: {
           name: 'Neuling',
@@ -3887,15 +2083,6 @@ const de: Partial<TranslationKeys> = {
         }
       }
     },
-    days: {
-      monday: 'Mo',
-      tuesday: 'Di',
-      wednesday: 'Mi',
-      thursday: 'Do',
-      friday: 'Fr',
-      saturday: 'Sa',
-      sunday: 'So',
-    },
   } as any,
 
   // Challenges
@@ -3916,15 +2103,6 @@ const de: Partial<TranslationKeys> = {
 
   // Gratitude/Journal
   gratitude: {
-    daily: {
-      title: 'Heutiger Tagebuchfortschritt',
-    },
-    export: {
-      title: 'Tagebuch exportieren',
-      textFormat: 'Textformat',
-      jsonFormat: 'JSON-Format',
-      exporting: 'Dein Tagebuch wird exportiert...',
-    },
     edit: {
       title: 'Tagebucheintrag bearbeiten',
     },
@@ -3936,26 +2114,8 @@ const de: Partial<TranslationKeys> = {
 
   // Accessibility
   accessibility: {
-    activateMultiplier: 'Aktiviere 2x XP Multiplikator',
-    achievementGrid: 'Errungenschaftsgitter',
-    closeAchievementDetails: 'Errungenschaftsdetails schließen',
-    shareAchievement: 'Errungenschaft teilen',
-    shareYourAchievement: 'Teile deine Errungenschaft',
     continueWithMultiplier: 'App mit aktivem Multiplikator weiter verwenden',
     multiplierCelebration: 'XP Multiplikator Aktivierungsfeier',
-    getNewQuote: 'Neues Zitat abrufen',
-    copyQuoteToClipboard: 'Zitat in Zwischenablage kopieren',
-    shareQuote: 'Zitat teilen',
-    viewAllLevels: 'Alle Level anzeigen',
-    refreshDailyHeroes: 'Tägliche Helden aktualisieren',
-    closeSharingModal: 'Freigabedialog schließen',
-    closeHelp: 'Hilfe schließen',
-    particleEffects: '{{type}} Feier mit {{intensity}} Intensität Partikeleffekten',
-    hints: {
-      openLevelOverview: 'Öffnet Level-Übersicht',
-      doubleTapShowHelp: 'Doppeltippen, um Hilfeinformationen anzuzeigen',
-      tapForInspiration: 'Tippe für mehr Inspiration',
-    },
   },
 
 };

@@ -867,20 +867,11 @@ interface Achievement {
 When adding new achievement, MUST complete ALL steps:
 
 1. **[ ] achievementCatalog.ts**: Add with kebab-case ID
-2. **[ ] achievementPreviewUtils.ts**: Add progress hint logic:
-   ```typescript
-   case 'new-achievement-id':
-     return {
-       progressText: `Clear progress (${current}/${target})`,
-       progressPercentage: (current/target) * 100,
-       isCompleted: current >= target,
-       requirementText: "User-friendly requirement",
-       actionHint: "Specific action to take",
-       estimatedDays: Math.ceil((target-current) / dailyRate)
-     };
-   ```
+2. **[ ] Progress**: Síň trofejí bere postup dávkou z `AchievementService.calculateAllProgressRealTime()`
+   (`useTrophyRoom.ts` → `buildTrophyStates`) — nová trofej musí mít v tomhle výpočtu svou podmínku,
+   jinak ukáže 0 %. (Starý `achievementPreviewUtils.ts` s ručními texty nápověd smazal E26.)
 3. **[ ] technical-guides:Achievements.md**: Document progress examples
-4. **[ ] Testing**: Verify preview hints work correctly
+4. **[ ] Testing**: Verify the progress shows correctly in the Trophy Room
 
 ### Quality Standards - Preview System
 - **Progress text**: Must show current/target format `"(75/100)"`
@@ -906,13 +897,13 @@ celou dávku platí jedním `addXP`. **`AchievementContext` sbírá události je
 - **Číslo XP = skutečně připsané** (událost `xpGained` zdroje `ACHIEVEMENT_UNLOCK` přichází těsně PŘED trofejemi –
   sběrač ji drží 1,5 s), jinak součet katalogu.
 - **Kombo trofejí** (`xpMultiplierActivated`, zdroj `achievement`) jede uvnitř momentu (`boost`: štítek v oznámení,
-  řádek v okně); **vlastní okno `multiplier_activation` se pro kombo neřadí** (`XpMultiplierSection`).
+  řádek v okně); **vlastní okno `multiplier_activation` se pro kombo neřadí**.
 - `multipleAchievementsUnlocked` už nic neřadí – dřív každou trofej ukázal podruhé.
 - **Velké okno = `TrophyWindow`** (`src/components/achievements/TrophyWindow.tsx`, od 2026-11-24): `View` ve vrstvě
   oken, ne RN `<Modal>` – nemůže se poprat s nativním dialogem (příčina dřívějšího zamrzání) a jiskry XP létají nad
   ním. Pořád jedno okno fronty `ModalQueueContext`. Po „Continue“ zaregistruje bod tlačítka
   (`registerMomentOrigin('trophy', …)`) a přidržené XP vyletí odtud do odznaku. Staré `AchievementCelebrationModal`
-  se už nepoužívá (smaže se v E26).
+  smazal E26.
 
 ### Achievement Celebration Requirements
 
@@ -1104,17 +1095,8 @@ COORDINATION RULES:
 ```
 
 ### Achievement Modal Integration
-```typescript
-// Achievement modals MUST use tier 2 priority coordination:
-const { notifySecondaryModalStarted, notifySecondaryModalEnded } = useXpAnimation();
-
-// On achievement unlock:
-notifySecondaryModalStarted('achievement');
-showAchievementCelebrationModal();
-
-// On modal close:
-notifySecondaryModalEnded();
-```
+Trofeje se řadí jen přes `ModalQueueContext` (`enqueue`, typ `achievement`) — viz „Jedna akce = jedna oslava“.
+Staré `notifySecondaryModalStarted/Ended` z `useXpAnimation` neexistují (háky smazal E26).
 
 ---
 
@@ -1134,7 +1116,6 @@ notifySecondaryModalEnded();
 
 **Consistency Rules:**
 - **Detail trofeje (od E19)**: `TrophySheet` v `TrophyRoomPage.tsx` – spodní list (`BottomSheet` z `src/components/ui`), ne modal. `AchievementDetailModal` byl smazán.
-- **AchievementCelebrationModal**: Overlay fade (matches CelebrationModal pattern)
 - **User Experience**: Maintain consistent modal behavior across similar functionality types
 
 ### Slide Animation Architecture Issue & Solution

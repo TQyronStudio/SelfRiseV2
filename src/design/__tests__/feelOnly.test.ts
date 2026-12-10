@@ -6,8 +6,8 @@
  *
  * Allowed to reach the raw haptics: the feel player and the haptics service
  * itself. The switch (isHapticsEnabled / setHapticsEnabled) may be read anywhere.
- * The rest of the list is dead or dormant code deleted in E26 — THE LIST ONLY
- * SHRINKS: never add a file to make the test pass, call feel() instead.
+ * E26 deleted the dead code that was listed here — THE LIST ONLY SHRINKS: never
+ * add a file to make the test pass, call feel() instead.
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -17,10 +17,6 @@ const ROOT = path.resolve(__dirname, '../../..');
 const ALLOWED: Record<string, string> = {
   'src/services/feelService.ts': 'the feel player',
   'src/services/hapticsService.ts': 'the haptics wrappers (switch-aware)',
-  // Dead / dormant — E26.
-  'src/contexts/XpAnimationContext.tsx': 'the old popups’ feedback, disconnected in E7 (E26)',
-  'src/hooks/useXpFeedback.ts': 'used only by the unmounted AchievementCelebrationModal (E26)',
-  'src/components/habits/HabitCompletionButton.tsx': 'only in the dead HabitItemWithCompletion (E26)',
 };
 
 const RAW_HAPTIC_NAMES = /\b(?:impact|notification|selection)\b/;

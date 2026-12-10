@@ -24,7 +24,9 @@ function literalLayers(dir: string, out: number[] = []): number[] {
 it('LAUNCH_CURTAIN_Z is above the window layer and above any zIndex / elevation in src', () => {
   const { LAUNCH_CURTAIN_Z, WINDOW_LAYER_Z } = require('../windowLayer');
   const values = literalLayers(path.join(__dirname, '../..'));
-  expect(values.length).toBeGreaterThan(10);
+  // A guard on the guard: the scan must reach real layers (the onboarding sky, its ask,
+  // the multiplier window) — an empty scan would make the last line pass on -Infinity.
+  expect(values.length).toBeGreaterThanOrEqual(3);
   expect(LAUNCH_CURTAIN_Z).toBeGreaterThan(WINDOW_LAYER_Z);
   expect(LAUNCH_CURTAIN_Z).toBeGreaterThan(Math.max(...values));
 });

@@ -1,0 +1,91 @@
+/**
+ * The level-up listener (XpAnimationContext, trimmed in E26) opens the "new
+ * chapter" window only when a level-up starts a new tier — never for an ordinary
+ * level, never during the first-day guide, and only once when the trophies of
+ * the same action already showed that chapter.
+ */
+import React from 'react';
+import { DeviceEventEmitter } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, render } from '@testing-library/react-native';
+import { XpAnimationProvider } from '../XpAnimationContext';
+import { markChapterShown } from '../../services/moments/chapterShown';
+import { TUTORIAL_STORAGE_KEYS } from '../../constants/tutorialStorageKeys';
+
+const mockEnqueue = jest.fn();
+jest.mock('../ModalQueueContext', () => ({
+  useModalQueue: () => ({ enqueue: mockEnqueue }),
+  ModalPriority: { LEVEL_UP: 42 },
+}));
+
+// The test setup mocks DeviceEventEmitter: take the listener the provider registered.
+const addListener = DeviceEventEmitter.addListener as unknown as jest.Mock;
+function listener(): (event: unknown) => Promise<void> {
+  const call = [...addListener.mock.calls].reverse().find(([name]) => name === 'levelUp');
+  if (!call) throw new Error('no levelUp listener registered');
+  return call[1];
+}
+
+async function levelUp(previousLevel: number, newLevel: number) {
+  const handle = listener();
+  await act(async () => {
+    await handle({ previousLevel, newLevel, levelTitle: 'Title' });
+  });
+  // The handler reads storage, then waits for the trophy batch.
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(1000);
+  });
+}
+
+beforeEach(async () => {
+  jest.useFakeTimers();
+  mockEnqueue.mockClear();
+  addListener.mockClear();
+  await AsyncStorage.setItem(TUTORIAL_STORAGE_KEYS.COMPLETED, 'true');
+});
+
+afterEach(async () => {
+  jest.useRealTimers();
+  await AsyncStorage.clear();
+});
+
+it('opens the chapter window when a level-up enters a new tier', async () => {
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  await levelUp(10, 11);
+  expect(mockEnqueue).toHaveBeenCalledTimes(1);
+  expect(mockEnqueue).toHaveBeenCalledWith(
+    expect.objectContaining({ type: 'level_up', priority: 42, props: expect.objectContaining({ level: 11 }) })
+  );
+  view.unmount();
+});
+
+it('stays quiet for a level inside the same tier', async () => {
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  await levelUp(11, 12);
+  expect(mockEnqueue).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+it('stays quiet while the first-day guide runs', async () => {
+  await AsyncStorage.removeItem(TUTORIAL_STORAGE_KEYS.COMPLETED);
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  await levelUp(10, 11);
+  expect(mockEnqueue).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+it('skips once when the trophies already showed this chapter', async () => {
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  markChapterShown(21);
+  await levelUp(20, 21);
+  expect(mockEnqueue).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+it('stops listening when it unmounts', () => {
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  const subscription = addListener.mock.results.find((_, i) => addListener.mock.calls[i]![0] === 'levelUp')!.value;
+  expect(subscription.remove).not.toHaveBeenCalled();
+  view.unmount();
+  expect(subscription.remove).toHaveBeenCalledTimes(1);
+});

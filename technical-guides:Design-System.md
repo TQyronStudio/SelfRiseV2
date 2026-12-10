@@ -216,11 +216,11 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `src/design/__tests__/contrast.test.ts` | kontrast AA všech dvojic v obou režimech |
 | `src/design/__tests__/fonts.test.ts` | každá varianta má rodinu bez `fontWeight`; každá rodina má soubor a PostScript název |
 | `src/design/__tests__/habitPalette.test.ts` | barva návyku má stejný odstín v obou režimech |
-| `src/design/__tests__/ratchet.test.ts` | převedené soubory jen z tokenů, bez `measureLabPerf` a bez RN `Modal` |
+| `src/design/__tests__/ratchet.test.ts` | převedené soubory jen z tokenů, bez `measureLabPerf` a bez RN `Modal`; od E26 všechny obrazovky kromě 12 s důvodem (úvod s pevnou paletou nebe, pojistka násobiče, drobné tvary bez tokenu – seznam v plánu, E26) |
 | `src/design/__tests__/tokens.test.ts` | `withAlpha`, `onHabitColor`, `getDaypart` |
 | `src/design/__tests__/textGrid.test.ts` | výška řádku každé varianty má na 1×/2×/3× rezervu na zaokrouhlení Yogy (P81) |
-| `src/design/__tests__/noRewardEmoji.test.ts` | ⭐ 🔥 👑 🏆 se nekreslí jako emoji (kód i texty 3 jazyků); výjimky s důvodem, seznam jen ubývá (E24) |
-| `src/design/__tests__/feelOnly.test.ts` | surové vibrace jen ve `feelService` / `hapticsService` (+ mrtvý kód do E26); vypínač smí číst kdokoli (E25) |
+| `src/design/__tests__/noRewardEmoji.test.ts` | ⭐ 🔥 👑 🏆 se nekreslí jako emoji (kód i texty 3 jazyků); výjimky s důvodem, seznam jen ubývá (E24); od E26 hlídá i zastaralé textové výjimky |
+| `src/design/__tests__/feelOnly.test.ts` | surové vibrace jen ve `feelService` / `hapticsService` (od E26 bez dalších výjimek); vypínač smí číst kdokoli (E25) |
 | `src/contexts/__tests__/launchCurtainLayer.test.ts` | opona je nad každou vrstvou appky (i nad okny) |
 | `src/design/__tests__/noSystemAlerts.test.ts` | v `src/` ani `app/` není systémový `Alert` (chyba = `ProblemNote`, otázka = `ConfirmSheet`) |
 | `src/constants/__tests__/feel.test.ts` | zvuk jen u vzácných oken, krátké vzory, vypínače |

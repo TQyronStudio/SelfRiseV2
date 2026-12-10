@@ -250,7 +250,7 @@ Plné znění a důvody jsou v `premium-design-plan.md` kap. 10. Tady je to, co 
 | XP, denní limity, vratky | `Gamification-Core.md` | `src/services/gamification/__tests__/*`, `__tests__/services/gamification/*` (kořen repozitáře) |
 | Fronta oken – jedno okno najednou, priority | `Gamification-UI.md` | `src/contexts/__tests__/modalQueueOrdering.test.ts` – **pozor: testuje kopii řadicí funkce, ne kontext.** V E8 funkci z kontextu vyvézt a test na ni napojit, jinak nic nehlídá |
 | Smluvené parametry tras (rychlé akce z Home, připomínky, statistiky) | – | ručně (kap. 7.5); v každé dotčené etapě zachovat |
-| Nápověda (dnes 11 klíčů `helpKey`; po E22 6 témat podle 7.10) | `Help-Tooltips.md` | `helpTooltipKeys.test.ts` |
+| Nápověda (dnes 11 klíčů `helpKey`; po E22 6 témat podle 7.10) | `Help-Tooltips.md` | `helpRuleKeys.test.ts` (do E26 `helpTooltipKeys`) |
 | Série a dluh deníku, číslování záznamů, vratka XP při smazání | `My-Journal.md` | `sqliteGratitudeStorage.{streakDebt,numbering,deletionXP,streakRewards}.test.ts` |
 | Návyky: Smart Bonus Conversion, párování nahrazených dnů, pauzy, řazení | `Habits.md` | testy návyků, `ReorderableList` |
 | Cíle: XP za zápis, milníky, dokončení a jeho vrácení | `Goals.md` | `sqliteGoalStorage.progressXP.test.ts` |
@@ -1615,6 +1615,32 @@ v `PREVOD.md` (řádek `labFeel.ts`). Zvuky zatím syntetizované návrhy – p�
 **Jak poznat, že něco „už nic nečte“:** hledat název v celém `src/` a `app/`; po smazání `tsc` + testy.
 **Petr ověří:** celá appka po úklidu (rychlé projití všech obrazovek).
 
+**Stav 2026-12-10 (E26b + E26c):**
+- [x] Body 1, 1a–1e, 1g: 49 mrtvých souborů + 3 jejich testy, trasa `habit-stats`, šablona Expo v kořeni
+  (`components/`, `hooks/`, `constants/`, i z `tsconfig.json`), prázdné rozcestníky. Rozbor živosti
+  (všechny soubory pod `app/` jako vstupy, importy, `require`, side-effect importy): nic dalšího neosiřelo.
+  `XpAnimationContext` zkrácen na jediný živý úkol (posluchač `levelUp` → okno kapitoly), nový test
+  `levelUpChapter.test.tsx` (negativní zkouška 4×). Nepoužité `nativeID="main-content"` pryč.
+- [x] Bod 1f: `XP_REWARDS.SPECIAL.LEVEL_UP_BONUS / PERFECT_DAY / HARMONY_STREAK_7` smazány (nic je
+  neplatilo). **`HABIT_STREAK_MILESTONE` a `XP_REWARDS.HABIT.STREAK_*` zůstávají** – zdroj je součástí
+  slovníku uložených XP transakcí a map podle zdroje; smazání = změna datového modelu bez užitku pro uživatele.
+- [x] Bod 2: **1288 nepoužitých textů** ve 3 jazycích + typy (stará nápověda `help.habits/journal/goals/home`,
+  `help.challenges.starDifficulty/detail`, nápovědy trofejí, staré karty Domů, sdílení, export…).
+  Hledání konzervativní: klíč zůstal, když se v kódu objeví celý, jeho rodič jako řetězec (≥ 2 části),
+  dynamická hlava `` `x.y${…}` `` nebo tvar množného čísla. `help.challenges.templates.*` nedotčeny.
+  Mrtvá funkce `getCompletionRateMessage` (texty `home.habitFeedback.*`) smazána.
+- [x] Bod 2a: výjimky stráží zmenšeny (`noRewardEmoji`: 1 soubor + 2 texty, nově i kontrola zastaralých
+  textů; `feelOnly`: jen feel přehrávač a služba). `MultiplierActivationModal` zůstává jako pojistka.
+- [x] Bod 3: ráčna rozšířena o **všech 20 souborů obrazovek, které už pravidla splňují** (taby, trasy, výzvy,
+  řazení, reklama, nastavení notifikací, tři kroky úvodu). Mimo ráčnu zůstává 12 souborů s důvodem:
+  úvod (`sky.tsx`, `parts.tsx`, `WelcomeStep`, `HabitStep`, `GoalStep`, `OnboardingEnding` – vlastní pevná paleta
+  nočního nebe, Tutorial.md), `MultiplierActivationModal` (pojistka), a drobné tvary z laboratoře bez tokenu
+  (`TrophyRoomPage` 9×, `TrophyMedal` 1×, `ChallengeDetail` 3×, `SettingsPage` 4×, `settingsParts` 1× – rohy
+  1,5–10 px, pár velikostí písma, bílý palec přepínače). Převod by změnil vzhled → až s Petrovým okem, ne v úklidu.
+- Mimo rozsah (nástroje, ne UI; nechány): `src/scripts/*`, `src/validation/loyaltySystemValidation.ts`,
+  `src/utils/fixBeginnerTargetText.ts`, `src/types/validation.ts`, `src/hooks/useGratitudeData.ts`;
+  stará paleta `src/constants/colors.ts` je dál živá přes `ThemeContext`.
+
 ---
 
 ### E27 – Vydání A
@@ -1861,7 +1887,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E23 – opona | ✅ kód 2026-12-08 | Opona při prvním studeném startu dne (`src/components/ui/launchCurtain.tsx`, rozhodnutí + brána `src/services/startup/launchCurtain.ts`, klíč `launch_curtain_last_day`). Splash drží appka (`preventAutoHideAsync`), schová ho pod prvním snímkem opony (simulátor: 0,2 % pixelů na hranách ikony) nebo na prvním snímku appky. Start (ATT → UMP → úvod) čeká na oponu – výjimka v `Startup-Orchestrator.md`; okna fronty čekají taky. Domov běží na hodinách opony + ťuknutí slunce. Ne při prvním spuštění, ne 2× denně, ne z pozadí; ťuknutí přeskočí. 10 + 2 testy s negativní zkouškou. **Čeká:** Petr na telefonu (ťuknutí, Android 12+ splash, snížený pohyb) | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ✅ 2026-12-10 | Kontrola celého `src/` + `app/` a všech textů ve 3 jazycích. Jediné kreslené emoji odměny: nadpis závěru úvodu „Day 1 done 🔥“ (nad ním už hoří animovaný plamen) → bez emoji ve všech jazycích. Zůstávají vědomě: emblémy trofejí (každá trofej má svůj obrázek, jako v laboratoři), texty, které se nekreslí (popisky transakcí XP, nepoužité tipy zahřívací výzvy), titulek systémového oznámení a mrtvý kód/texty pro E26. Stráž `src/design/__tests__/noRewardEmoji.test.ts` (seznam výjimek jen ubývá; 3 negativní zkoušky) | | |
 | E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ✅ 2026-12-10 | Žádná živá obrazovka nevolá vibrace napřímo. Surové vibrace zbývají jen v mrtvém/uspaném kódu pro E26 (`XpAnimationContext` – staré bubliny XP odpojené v E7, `useXpFeedback` – jen nepřipojené `AchievementCelebrationModal`, `HabitCompletionButton` – jen mrtvý řádek návyku). Stráž `src/design/__tests__/feelOnly.test.ts` (2 negativní zkoušky). Zvuky: D-7 platí (syntetizované návrhy) | | |
-| E26 – úklid | ☐ | | |
+| E26 – úklid | ✅ kód 2026-12-10, čeká na Petrovo projití appky | **E26a** laboratoř smazána (D-8). **E26b+c** 49 mrtvých souborů + trasa `habit-stats` + šablona Expo, `XpAnimationContext` jen posluchač kapitoly (+ test), 1288 nepoužitých textů ×3 jazyky + typy, nevyplácené konstanty `SPECIAL.*`, menší výjimky stráží E24/E25, ráčna +20 souborů. Ověřeno: tsc, 159 sad testů, simulátor (5 záložek + Síň trofejí bez holých klíčů). Detail v kartě E26. | `HABIT_STREAK_MILESTONE` nechán (datový model); 12 souborů mimo ráčnu s důvodem |
 | E27 – vydání A (vyžaduje B4) | ☐ | | |
 | E28 – části dne | ✖ zrušeno (O-13) | | |
 | E29 – katalog trofejí | ☐ | | |

@@ -29,7 +29,8 @@ describe('milestone levels: no promised rewards', () => {
   ] as const)('%s has no reward texts for levels', (_lang, locale) => {
     const gamification = locale.gamification as Record<string, unknown>;
     expect(gamification).not.toHaveProperty('milestoneRewards');
-    expect(gamification.celebration).not.toHaveProperty('rewards_title');
+    // E26 removed the old celebration texts altogether — absent is fine too.
+    expect(gamification.celebration ?? {}).not.toHaveProperty('rewards_title');
     expect(JSON.stringify(gamification)).not.toMatch(
       /unique rewards|einzigartigen Belohnungen|recompensas únicas/
     );
