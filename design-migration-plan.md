@@ -1548,10 +1548,14 @@ Písmo ikon nepotřebuje nativní build (P78), proto se staví hned na začátku
 emoji a pak se nepředělávala: písmo v E1, komponenty v E2 (bod 4a), ikony lišty v E3. Tady jen kontrola:
 v `src/` a `app/` se nikde nekreslí ⭐🔥👑🏆 jako emoji (stráž v testech).
 
+- [x] Kontrola + stráž `noRewardEmoji.test.ts` (2026-12-10) – Technická pravidla a logika pro design: @technical-guides:Design-System.md
+
 ### E25 – Zvuk a hmat (R-35) — přesunuto do E2 a E20
 
 Slovník a přehrávač vznikají v E2 (bod 4; `expo-audio` je z buildu E0), řádek „Zvuky“ v E20. Tady jen
 kontrola, že žádná nová obrazovka nevolá `impact()` / `notification()` napřímo.
+
+- [x] Kontrola + stráž `feelOnly.test.ts` (2026-12-10) – Technická pravidla a logika pro design: @technical-guides:Design-System.md
 
 **Podrobnosti ke slovníku (kolo 50, O-12) – platí pro E2:** slovník `labFeel.ts` (+ test) přesunout do `src/constants/feel.ts`;
 přehrávač `feelPlayer.ts` do `src/services/` – hmat přes `hapticsService`, zvuk přes `expo-audio`
@@ -1600,6 +1604,11 @@ v `PREVOD.md` (řádek `labFeel.ts`). Zvuky zatím syntetizované návrhy – p�
    ~~`monthlyChallenge.starChange.reason.warmupPenalty`~~ (smazáno už v E18c).
 2. Nepoužité texty v locales (EN/DE/ES zároveň): staré okna, „bonusy“ šablon výzev; konstanty série návyku
    podle O-1.
+2a. Po každém smazání **zmenšit seznamy výjimek** stráží E24/E25 (test „every exception still needs its
+   place“ ohlásí, co už tam nepatří): `noRewardEmoji.test.ts` (`MultiplierActivationModal`, `XpPopupAnimation`,
+   `xpNotificationBatching`, `AchievementCelebrationModal` a mrtvé texty s ⭐🔥👑🏆) a `feelOnly.test.ts`
+   (`XpAnimationContext` – staré bubliny XP, `useXpFeedback`, `HabitCompletionButton`). U
+   `MultiplierActivationModal` ověřit, že zdroj `special_event` nic nezapíná (2026-12-10: nic).
 3. Ráčna pokrývá všechny obrazovky.
 4. O-6: laboratoř ponechat, nebo smazat.
 
@@ -1850,8 +1859,8 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E21 – úvod | ✅ kód 2026-12-07. **E21a** pravidla a data (trofeje na závěr, kroky 1–4, přeskočení kroku, trychtýř, texty všech závěrů). **E21b** nové uvítání, návyk, cíl, vděčnost, výzva nad Návyky, závěr a připomínky na konci; staré obrazovky a brána předvoleb pryč. **E21c** simulátor iOS (EN/DE, světlý/tmavý, s návykem i bez, obnovení po zabití, restart s 6 návyky); opraveno: stavový řádek na nebi, návyk pod kartou výzvy (`askArea`), karta nad panely (revize); průvodci přepsáni. **E21d** ✅ D-9 opraveno (jedna výzva na měsíc) + D-13 (uzavření nesplněného měsíce, zahřívací výzva v SQLite). **Čeká na Petrův telefon** (Android, malý iPhone, systémový dotaz na oznámení na čisté instalaci). | | |
 | E22 – zbylé obrazovky | ✅ kód 2026-12-08. **E22a** ✅ 2026-12-07 stránka „Jak SelfRise funguje“ (17 pravidel, čísla z konstant, `?section=`); oprava uříznutého posledního řádku odstavce na iOS pro celou appku (P81). **E22b** ✅ 2026-12-08 okno „i“ s obrázkem a „Všechna pravidla“ na oddíl; staré bubliny jen v mrtvém kódu → E26. **E22c** ✅ 2026-12-08 chyby Návyků v klidném pruhu, stráž bez systémového `Alert`, nové „nenalezeno“ a obrazovka chyby databáze. **E22d** ✅ simulátor (oba vzhledy, EN/DE), revize bez chyb, oprava posunu na oddíl u už otevřené stránky. **Čeká na Petrův telefon:** stránka pravidel, „i“ → Všechna pravidla, nenalezeno. | | |
 | E23 – opona | ✅ kód 2026-12-08 | Opona při prvním studeném startu dne (`src/components/ui/launchCurtain.tsx`, rozhodnutí + brána `src/services/startup/launchCurtain.ts`, klíč `launch_curtain_last_day`). Splash drží appka (`preventAutoHideAsync`), schová ho pod prvním snímkem opony (simulátor: 0,2 % pixelů na hranách ikony) nebo na prvním snímku appky. Start (ATT → UMP → úvod) čeká na oponu – výjimka v `Startup-Orchestrator.md`; okna fronty čekají taky. Domov běží na hodinách opony + ťuknutí slunce. Ne při prvním spuštění, ne 2× denně, ne z pozadí; ťuknutí přeskočí. 10 + 2 testy s negativní zkouškou. **Čeká:** Petr na telefonu (ťuknutí, Android 12+ splash, snížený pohyb) | | |
-| E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ☐ | | |
-| E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ☐ | | |
+| E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ✅ 2026-12-10 | Kontrola celého `src/` + `app/` a všech textů ve 3 jazycích. Jediné kreslené emoji odměny: nadpis závěru úvodu „Day 1 done 🔥“ (nad ním už hoří animovaný plamen) → bez emoji ve všech jazycích. Zůstávají vědomě: emblémy trofejí (každá trofej má svůj obrázek, jako v laboratoři), texty, které se nekreslí (popisky transakcí XP, nepoužité tipy zahřívací výzvy), titulek systémového oznámení a mrtvý kód/texty pro E26. Stráž `src/design/__tests__/noRewardEmoji.test.ts` (seznam výjimek jen ubývá; 3 negativní zkoušky) | | |
+| E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ✅ 2026-12-10 | Žádná živá obrazovka nevolá vibrace napřímo. Surové vibrace zbývají jen v mrtvém/uspaném kódu pro E26 (`XpAnimationContext` – staré bubliny XP odpojené v E7, `useXpFeedback` – jen nepřipojené `AchievementCelebrationModal`, `HabitCompletionButton` – jen mrtvý řádek návyku). Stráž `src/design/__tests__/feelOnly.test.ts` (2 negativní zkoušky). Zvuky: D-7 platí (syntetizované návrhy) | | |
 | E26 – úklid | ☐ | | |
 | E27 – vydání A (vyžaduje B4) | ☐ | | |
 | E28 – části dne | ✖ zrušeno (O-13) | | |

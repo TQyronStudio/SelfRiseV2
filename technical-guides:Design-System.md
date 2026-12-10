@@ -200,12 +200,14 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 6. **`fontWeight` u vlastního písma** → Android tiše použije systémové písmo.
 7. **Ruční písmo ikon** → písmo se mění jen skriptem `scripts/build-icon-font.py` (P78).
 8. **`withAlpha()` na průhlednou barvu** (`primarySoft`…) → výjimka; průhlednost se skládá jen z plné barvy.
-9. **Ruční vibrace** → stejný okamžik se cítí jinak na dvou místech (pravidlo 3).
+9. **Ruční vibrace** → stejný okamžik se cítí jinak na dvou místech (pravidlo 3). Hlídá test `feelOnly.test.ts`.
 10. **Ručně psaná `lineHeight` mimo `typeStyle()`** → na iOS může odstavec dole v dlouhé stránce ztratit
     poslední řádek (natlačený a uříznutý vpravo, pod ním prázdno) – P81, `src/design/textGrid.ts`.
 11. **Systémový `Alert`** → nejde nastylovat a ukazuje, co dostane (často syrovou chybu); hlídá ho test.
 12. **Vrstva nad oponou** → `zIndex` / `elevation` vyšší než `LAUNCH_CURTAIN_Z` (`src/contexts/windowLayer.ts`)
     by se kreslila přes noc, která se zvedá ze splashe; hlídá test `launchCurtainLayer.test.ts`.
+13. **Emoji ⭐ 🔥 👑 🏆 v textu nebo v kódu** → na každém telefonu vypadá jinak a láme paletu; odměny
+    jsou `SignatureIcon` / `InlineIcon` (R-34). Hlídá test `noRewardEmoji.test.ts`.
 
 ## Testování
 
@@ -217,6 +219,8 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `src/design/__tests__/ratchet.test.ts` | převedené soubory jen z tokenů, bez `measureLabPerf` a bez RN `Modal` |
 | `src/design/__tests__/tokens.test.ts` | `withAlpha`, `onHabitColor`, `getDaypart` |
 | `src/design/__tests__/textGrid.test.ts` | výška řádku každé varianty má na 1×/2×/3× rezervu na zaokrouhlení Yogy (P81) |
+| `src/design/__tests__/noRewardEmoji.test.ts` | ⭐ 🔥 👑 🏆 se nekreslí jako emoji (kód i texty 3 jazyků); výjimky s důvodem, seznam jen ubývá (E24) |
+| `src/design/__tests__/feelOnly.test.ts` | surové vibrace jen ve `feelService` / `hapticsService` (+ mrtvý kód do E26); vypínač smí číst kdokoli (E25) |
 | `src/contexts/__tests__/launchCurtainLayer.test.ts` | opona je nad každou vrstvou appky (i nad okny) |
 | `src/design/__tests__/noSystemAlerts.test.ts` | v `src/` ani `app/` není systémový `Alert` (chyba = `ProblemNote`, otázka = `ConfirmSheet`) |
 | `src/constants/__tests__/feel.test.ts` | zvuk jen u vzácných oken, krátké vzory, vypínače |

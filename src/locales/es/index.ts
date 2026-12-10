@@ -3687,7 +3687,7 @@ const es: Partial<TranslationKeys> = {
       askTitleNamed: 'Último paso: marca «{{habit}}»',
       askBodyNamed: 'Toca el círculo de al lado cuando lo hayas hecho hoy.',
       later: 'Lo haré más tarde',
-      dayOneTitle: 'Día 1 completado 🔥',
+      dayOneTitle: 'Día 1 completado',
       dayOneBodyReminders: 'Así es SelfRise: un pequeño paso cada día. Vuelve mañana, te lo recordaremos por la tarde.',
       dayOneBodyNoReminders: 'Así es SelfRise: un pequeño paso cada día. Vuelve mañana y haz crecer tu racha.',
       laterTitle: 'Tu viaje empieza hoy 🌱',

@@ -3774,7 +3774,7 @@ const en: TranslationKeys = {
       askTitleNamed: 'Last step: tick off “{{habit}}”',
       askBodyNamed: "Tap the circle next to it once you've done it today.",
       later: "I'll do it later",
-      dayOneTitle: 'Day 1 done 🔥',
+      dayOneTitle: 'Day 1 done',
       dayOneBodyReminders: "That's SelfRise: one small step a day. Come back tomorrow, we'll remind you in the afternoon.",
       dayOneBodyNoReminders: "That's SelfRise: one small step a day. Come back tomorrow and keep your streak growing.",
       laterTitle: 'Your journey starts today 🌱',

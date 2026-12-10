@@ -60,7 +60,7 @@ for (const habit of [true, false])
 describe('onboarding ending — the main variants, read in English', () => {
   it('everything done, ticked', () => {
     expect(render('en', { habit: true, goal: true, gratitude: true, checked: true, remindersOn: false })).toBe(
-      'Day 1 done 🔥 | +195 XP today · Level 1 · 1-day streak | 3 trophies earned | ' +
+      'Day 1 done | +195 XP today · Level 1 · 1-day streak | 3 trophies earned | ' +
         "That's SelfRise: one small step a day. Come back tomorrow and keep your streak growing."
     );
   });
