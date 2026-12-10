@@ -1,7 +1,7 @@
 /**
  * One action, one moment (R-29) — the pure rules of the celebration director
- * (moved from the Design Lab's celebrationDirector.tsx in migration E8; the lab
- * keeps its copy — O-6). Tested in __tests__/moments.test.ts.
+ * (moved from the Design Lab's celebrationDirector.tsx in migration E8).
+ * Tested in __tests__/moments.test.ts.
  *
  * - What one action unlocked becomes exactly ONE moment: an epic or legendary
  *   trophy in the batch → one big window for the rarest, the others inside it

@@ -6,7 +6,7 @@
 > **Tento dokument je POSTUP. Není to zdroj pravdy o vzhledu ani o logice.**
 > - Jak to má **vypadat a hýbat se** → soubor laboratoře v `src/screens/design-lab/` (kód je závazný vzor).
 > - **Proč** to tak je a co se smí → `premium-design-plan.md` (kap. 7 rozhodnutí `R-#`, kap. 10 poučení `P#`).
-> - **Kam** který soubor patří → `src/screens/design-lab/PREVOD.md`.
+> - **Kam** který soubor patří → `design-lab-PREVOD.md`.
 > - Jak **funguje logika appky** → `technical-guides:*.md` (nadřazené všemu, CLAUDE.md pravidlo 3).
 > - **Tento soubor** říká: v jakém pořadí, po jakých krocích, co ověřit a kdy se zastavit.
 
@@ -327,7 +327,7 @@ platí až po Petrově potvrzení.
 | D-5 | Plán migrace dat pro „Messen“ | E16 | napsat a nechat schválit na začátku E16 |
 | D-6 | Jak vyvolat přelom měsíce pro zkoušku momentů výzvy | E18 | ✅ ladicí řádek v Nastavení jen ve vývoji |
 | D-7 | Konečná sada zvuků | E2, E27 | ✅ Petr 2026-11-22: zatím syntetizované návrhy z `assets/sounds/`, upravit se dají později |
-| D-8 | O-6: laboratoř po vydání ponechat / smazat | E26 | ✅ ponechat do E30 (uživatel ji nevidí) |
+| D-8 | O-6: laboratoř po vydání ponechat / smazat | E26 | ~~ponechat do E30~~ → ✅ **Petr 2026-12-10: smazat, je-li vše převedeno** – smazáno v E26 (mapa převodu `design-lab-PREVOD.md`) |
 | D-9 | Druhá výzva v týž měsíc: start appky hledá jen AKTIVNÍ výzvu, kdo dokončí do 10. dne a appku restartuje, dostane druhou (E17c) | nic (oprava mimo převod vzhledu) | ✅ 2026-12-07 Petr: „dvě výzvy za měsíc je blbost“ → opraveno: start, pravidelná kontrola i generátor počítají i dokončenou výzvu měsíce, pokrok existující výzvy se nikdy nenuluje (`monthlyChallenge.onePerMonth.test.ts`, negativní zkouška; průvodce Monthly-Challenges). Při tom nalezeno D-13 (✅ opraveno týž den) |
 | D-9 | Klíč „násobič oznámen pro toto připravení“ (AsyncStorage) | E9 | ✅ plyne z laboratoře (oznámení jednou na připravení); nový klíč bez migrace |
 | D-10 | Parametr trasy `/how-it-works?section=<oddíl>` | E22 | ✅ plyne z laboratoře („Všechna pravidla“ otevře oddíl) |
@@ -1610,7 +1610,7 @@ v `PREVOD.md` (řádek `labFeel.ts`). Zvuky zatím syntetizované návrhy – p�
    (`XpAnimationContext` – staré bubliny XP, `useXpFeedback`, `HabitCompletionButton`). U
    `MultiplierActivationModal` ověřit, že zdroj `special_event` nic nezapíná (2026-12-10: nic).
 3. Ráčna pokrývá všechny obrazovky.
-4. O-6: laboratoř ponechat, nebo smazat.
+4. O-6: laboratoř ponechat, nebo smazat. → ✅ smazána 2026-12-10 (D-8).
 
 **Jak poznat, že něco „už nic nečte“:** hledat název v celém `src/` a `app/`; po smazání `tsc` + testy.
 **Petr ověří:** celá appka po úklidu (rychlé projití všech obrazovek).

@@ -1,6 +1,6 @@
 /**
  * Sheets and their kin (moved from the Design Lab's journalParts.tsx and
- * goalParts.tsx in migration E4; the lab keeps its copies — O-6):
+ * goalParts.tsx in migration E4):
  *
  * - BottomSheet: rises over the page, rides on top of the keyboard when it has a
  *   text field (the keyboard's measured overlap), closes by a tap on the scrim,

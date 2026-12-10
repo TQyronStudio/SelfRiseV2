@@ -1,6 +1,6 @@
 /**
  * Ring — a progress circle with the percentage rolling in its middle (moved from
- * the Design Lab's GoalDetailConcept in migration E2; the lab keeps its copy).
+ * the Design Lab's GoalDetailConcept in migration E2).
  * The arc fills on the UI thread (Skia path `end`), the number rolls with
  * tabular figures. Reduce motion: the fill jumps to its end (Reanimated default).
  */

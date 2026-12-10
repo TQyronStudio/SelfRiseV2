@@ -15,7 +15,7 @@
 
  *
  * Moved from the Design Lab in migration E8 (the moment rules need tierOf; the levels
- * overview of E9 uses the rest). The lab keeps its copy (O-6).
+ * overview of E9 uses the rest).
  */
 import { isLevelMilestone } from '@/src/services/levelCalculation';
 import type { TierId } from '@/src/design/tokens';

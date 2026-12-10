@@ -1,7 +1,7 @@
 /**
  * The building blocks every screen of the new look is assembled from (moved 1:1
- * from the Design Lab's labPrimitives.tsx in migration E2; the lab keeps its copy,
- * a fix goes to both — O-6). They read only tokens, through useDesign().
+ * from the Design Lab's labPrimitives.tsx in migration E2).
+ * They read only tokens, through useDesign().
  *
  * Motion rules they follow:
  * - only transform and opacity animate, on the UI thread (Reanimated / Skia);

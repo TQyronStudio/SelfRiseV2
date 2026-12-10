@@ -1,5 +1,8 @@
 # Design Lab → ostrá appka: rozcestník převodu 1:1
 
+> **ARCHIV (2026-12-10):** převod je hotový a laboratoř (`src/screens/design-lab/`) byla v E26 smazána
+> (Petr, D-8). Soubory, na které tahle mapa odkazuje, najdeš v historii gitu (`git show fccad56:src/screens/design-lab/<soubor>`).
+
 *Založeno 2026-10-24 na Petrovo přání: „až test vyladíme, převádíme 1:1 – ať neopakujeme chyby".*
 
 **Pořadí, etapy a brány převodu jsou v `design-migration-plan.md` (kořen repozitáře).** Tenhle soubor

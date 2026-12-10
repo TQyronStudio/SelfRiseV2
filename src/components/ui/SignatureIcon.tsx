@@ -14,7 +14,7 @@
  * - Decorative by default (hidden from the screen reader): the words next to the
  *   icon carry the meaning. Pass `label` where the icon stands alone.
  *
- * Moved from the Design Lab in migration E2 (the lab keeps its copy — O-6). The
+ * Moved from the Design Lab in migration E2. The
  * font is loaded at start (src/design/fontFiles.ts), the colours are tokens
  * (signatureTones). The font is changed only by scripts/build-icon-font.py, never
  * by hand (P78), and needs its PostScript name (src/design/__tests__/fonts.test.ts).

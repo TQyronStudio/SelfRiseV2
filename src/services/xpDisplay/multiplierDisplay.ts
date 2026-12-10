@@ -16,8 +16,8 @@
  *              panel keeps the button (a missed note must not lose the reward)
  *   building → nothing on the badge; the panel shows the seven days and today's three
  *
- * Moved from the Design Lab (multiplierLogic.ts) in migration E7 (point 6a; the
- * lab keeps its copy — O-6). Status comes from XPMultiplierService:
+ * Moved from the Design Lab (multiplierLogic.ts) in migration E7 (point 6a).
+ * Status comes from XPMultiplierService:
  * getActiveMultiplier() (the factor that REALLY runs: 2×, 1.5× challenge, 2.5×
  * combo, 2× comeback) and calculateHarmonyStreak() (canActivateMultiplier,
  * nextActivationDate). The boost helpers of the lab (boostOf/boostMoment) come

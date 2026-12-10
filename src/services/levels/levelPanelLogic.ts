@@ -5,8 +5,8 @@
  *
  * GOING LIVE (1:1): these rules travel with the panel unchanged.
  *
- * Moved 1:1 from the Design Lab in migration E9 prep (2026-11-24; the lab keeps
- * its copy — O-6). Not wired yet: the screen of E9 uses it.
+ * Moved 1:1 from the Design Lab in migration E9 prep (2026-11-24; the lab was
+ * deleted in E26). Not wired yet: the screen of E9 uses it.
  */
 
 export type BadgeTap = 'open' | 'close' | 'note' | 'none';

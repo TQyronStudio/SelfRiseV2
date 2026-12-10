@@ -1,6 +1,6 @@
 /**
  * Dragging something shut (R-33, kolo 40; moved 1:1 from the Design Lab in
- * migration E4 — the lab keeps its copy, O-6): how far it is open under the finger,
+ * migration E4): how far it is open under the finger,
  * and whether letting go closes it. The functions are worklets (they run in the
  * gesture, on the UI thread) and plain enough to be tested.
  *

@@ -1,6 +1,6 @@
 /**
  * Drag to close (R-33, kolo 40) for sheets and details of the new look (moved 1:1
- * from the Design Lab in migration E4; the lab keeps its copy — O-6). The finger
+ * from the Design Lab in migration E4). The finger
  * scrubs the very value that opens and closes the thing, so every drag can be
  * undone halfway (dragToCloseLogic.ts).
  *

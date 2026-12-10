@@ -1,6 +1,5 @@
 /**
- * One timeline for the whole entrance (moved from the Design Lab in migration E2;
- * the lab keeps its copy — O-6).
+ * One timeline for the whole entrance (moved from the Design Lab in migration E2).
  *
  * A single shared value `t` runs 0 → 1 on the UI thread; every element reads its
  * own window of it (start/end in ms). One clock means the sequence can never drift

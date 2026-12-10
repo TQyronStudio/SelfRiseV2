@@ -18,7 +18,7 @@
 
 ## Proč tenhle systém existuje
 
-Nový vzhled vznikl v laboratoři (`src/screens/design-lab/`) za 53 kol a 80 poučení
+Nový vzhled vznikl v laboratoři (`src/screens/design-lab/`, smazaná v E26 – je v historii gitu, mapa převodu v `design-lab-PREVOD.md`) za 53 kol a 80 poučení
 (`premium-design-plan.md`, kap. 10). Do ostré appky se převádí **1:1** a obrazovka po obrazovce.
 Aby se neopisovaly styly a s nimi i jejich chyby, každá převedená obrazovka staví jen z:
 
@@ -27,8 +27,8 @@ Aby se neopisovaly styly a s nimi i jejich chyby, každá převedená obrazovka 
 
 Staré obrazovky dál čtou `useTheme().colors` (`src/constants/colors.ts`), dokud nějaká existuje.
 
-Laboratoř si drží vlastní kopie (je to vzor). **Oprava prvku během převodu se dělá na obou místech**,
-dokud laboratoř existuje (O-6).
+Laboratoř byla po dokončeném převodu smazána (E26, Petr 2026-12-10). Vzorem je teď ostrá appka a tento
+průvodce; nový vzhled se navrhuje nad ní.
 
 ---
 
@@ -185,7 +185,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
   při startu (`initSounds()` v `app/_layout.tsx`), událost `SOUNDS_CHANGED_EVENT`. Řádek „Zvuky“ v Nastavení
   pod „Haptic feedback“ (E20, `SettingsPage.tsx`); obě přepínače poslouchají své události, takže drží
   stav, i když se hodnota změní jinde.
-- Mapa ručních vibrací laboratoře → okamžik: `src/screens/design-lab/PREVOD.md`, řádek `labFeel.ts`.
+- Mapa ručních vibrací laboratoře → okamžik: `design-lab-PREVOD.md`, řádek `labFeel.ts`.
 
 ---
 
@@ -235,13 +235,12 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/design src/compo
 
 - Start appky: písma ani databáze ho nesmí zablokovat (`app/_layout.tsx`).
 - Staré obrazovky: `useTheme().colors` zůstává beze změny, dokud ho něco čte.
-- Laboratoř: dál běží na svých kopiích (`src/screens/design-lab/`).
 - Vypínač vibrací: `feel()` ho vždy respektuje.
 
 ## Device scénáře (po změně prvku nebo tokenu)
 
 - Světlý i tmavý režim, němčina (nejdelší texty), největší systémové písmo, snížený pohyb.
-- Rychlý posun stránky s kartami hned po odškrtnutí (měření `[LabPerf]` v laboratoři, kap. 7.4 plánu).
+- Rychlý posun stránky s kartami hned po odškrtnutí (měřilo se v laboratoři, kap. 7.4 plánu).
 - Tichý režim telefonu: velké okno nehraje zvuk, vibruje.
 - Snímky před/po: `.maestro/capture.sh` (`.maestro/README.md`).
 
@@ -250,5 +249,4 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/design src/compo
 ## GOLDEN RULE
 
 > **Obrazovka nového vzhledu se skládá z tokenů a prvků — nikdy z opsaných stylů.**
-> Co chybí, přidej jako token nebo prvek (pojmenovaný po roli), oprav i v laboratoři a nech to
-> pohlídat testem.
+> Co chybí, přidej jako token nebo prvek (pojmenovaný po roli), a nech to pohlídat testem.

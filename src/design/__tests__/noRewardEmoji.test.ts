@@ -111,7 +111,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (['__tests__', 'design-lab', 'locales', 'node_modules'].includes(entry.name)) continue;
+      if (['__tests__', 'locales', 'node_modules'].includes(entry.name)) continue;
       sourceFiles(full, out);
     } else if (/\.tsx?$/.test(entry.name)) {
       out.push(path.relative(ROOT, full));

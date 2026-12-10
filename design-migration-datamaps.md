@@ -1,6 +1,6 @@
 # Mapy dat pro etapy E5–E16 (krok 0.2/3 plánu převodu)
 
-*Sepsáno 2026-11-23 nad větví `design-v2` (po E4). Podklad: karty E5–E10 v `design-migration-plan.md`, hlavičky `GOING LIVE` souborů laboratoře, řádky v `src/screens/design-lab/PREVOD.md` a ostrý kód. Každý odkaz `soubor:řádek` je ověřený čtením kódu.*
+*Sepsáno 2026-11-23 nad větví `design-v2` (po E4). Podklad: karty E5–E10 v `design-migration-plan.md`, hlavičky `GOING LIVE` souborů laboratoře, řádky v `design-lab-PREVOD.md` a ostrý kód. Každý odkaz `soubor:řádek` je ověřený čtením kódu.*
 *E11–E16 doplněny 2026-11-24 (po E5) stejným postupem; mají i vlastní tabulku událostí.*
 
 Ke každé hodnotě a akci, kterou obrazovka laboratoře bere z kulis (`habitsMock`, `mockCopy`, `MOCK_STATS`, `multiplierMock`, `useLabXp`, `useLabToday` …), je tu napsané, odkud ji vezme ostrá appka.

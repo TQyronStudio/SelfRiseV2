@@ -40,7 +40,7 @@ uvítání → 1 návyk → 2 cíl → 3 vděčnost → 4 odškrtnutí → záv�
                                            Návyky)
 ```
 
-Návrh je 1:1 z Design Labu (`src/screens/design-lab/OnboardingConcept.tsx`,
+Návrh je 1:1 z Design Labu (`OnboardingConcept.tsx`, laboratoř smazaná v E26 – v historii gitu;
 rozhodnutí plán R-27, převod E21). Uvítání není číslovaný krok — řada „Tvůj první
 den" ukazuje start (už získaný, endowed progress) a čtyři úkoly.
 

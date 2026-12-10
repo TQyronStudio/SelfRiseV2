@@ -1,6 +1,6 @@
 /**
  * Scroll choreography of the new look (moved 1:1 from the Design Lab in migration
- * E2; the lab keeps its copy, a fix goes to both — O-6).
+ * E2).
  *
  * Each section is a ScrollCard:
  * - entering from the bottom it rises into place (it "surfaces" over the banner);

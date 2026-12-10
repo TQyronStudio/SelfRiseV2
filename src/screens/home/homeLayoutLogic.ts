@@ -19,8 +19,8 @@
  * (HomeCustomizationContext / homePreferencesStorage); the order the user chose
  * survives, hidden stays hidden.
  *
- * Moved 1:1 from the Design Lab in migration E11 prep (2026-11-24; the lab keeps
- * its copy — O-6). E11e: the section list is the app's (defaultHomeComponents)
+ * Moved 1:1 from the Design Lab in migration E11 prep (2026-11-24; the lab was
+ * deleted in E26). E11e: the section list is the app's (defaultHomeComponents)
  * and the stored-layout rule is mergeHomeComponents — migrateHomeSections calls it.
  */
 import { mergeHomeComponents } from '@/src/utils/homeComponents';

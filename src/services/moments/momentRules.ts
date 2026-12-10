@@ -12,7 +12,7 @@
  *   days, a year, a thousand) stay a window; the others become a quiet note.
  *   Which lengths pay XP is the app's business (journalStreakMilestones.ts).
  *
- * Moved 1:1 from the Design Lab in migration E8 (the lab keeps its copy — O-6):
+ * Moved 1:1 from the Design Lab in migration E8:
  * the streak lengths come from the app's own list (journalStreakMilestones.ts),
  * the tier ranges from the levels journey.
  */

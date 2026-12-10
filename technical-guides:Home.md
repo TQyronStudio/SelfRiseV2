@@ -319,4 +319,4 @@ každý pohyb přes nativní driver, oslava jen tam, kde se uživatel dívá.“
 ---
 
 *Průvodce vznikl při převodu designu, etapa E11 (D-12, 2026-11-25). Zdroj návrhu:
-`src/screens/design-lab/HomeConcept.tsx`; mapa dat: `design-migration-datamaps.md`, kap. E11.*
+`HomeConcept.tsx` z laboratoře (smazaná v E26, v historii gitu); mapa dat: `design-migration-datamaps.md`, kap. E11.*

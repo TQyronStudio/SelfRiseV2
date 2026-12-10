@@ -1100,7 +1100,7 @@ vzniklo z konkrétního problému v laboratoři (kolo v závorce). Při převodu
 s touto kapitolou kontroluje každá obrazovka. Pravidla se po schválení přesunou do
 `technical-guides:Design-System.md` (F2).*
 
-> **Převod 1:1 – kde začít:** `src/screens/design-lab/PREVOD.md` (soubor laboratoře → cíl v appce,
+> **Převod 1:1 – kde začít:** `design-lab-PREVOD.md` (soubor laboratoře → cíl v appce,
 > co převést a co ne) + blok `GOING LIVE (1:1)` v hlavičce každého souboru laboratoře (pasti
 > konkrétně toho místa s čísly pravidel níže). **Nové poučení se zapisuje na obě místa** – sem
 > pravidlo, do souboru odkaz na něj.

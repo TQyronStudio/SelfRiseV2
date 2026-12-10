@@ -11,8 +11,8 @@
  * WeeklyHabitChart / Monthly30DayChart / YearlyHabitOverview build them today
  * (Smart Bonus Conversion, covered missed days); only the drawing is new.
  *
- * Moved 1:1 from the Design Lab in migration E11 prep (2026-11-24; the lab keeps
- * its copy — O-6). Wired in E11d (HabitStatsCard) together with `countDay`, the
+ * Moved 1:1 from the Design Lab in migration E11 prep (2026-11-24; the lab was
+ * deleted in E26). Wired in E11d (HabitStatsCard) together with `countDay`, the
  * day count of the old WeeklyHabitChart moved here unchanged.
  */
 import { DateString, DayOfWeek } from '@/src/types/common';

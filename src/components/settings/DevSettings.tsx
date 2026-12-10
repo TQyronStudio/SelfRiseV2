@@ -1,7 +1,6 @@
 /**
  * Developer tools at the bottom of Settings (migration E20b) — never in a store
  * build, English on purpose:
- *   - Design Lab (isDesignLabEnabled);
  *   - Challenge moments (__DEV__, plan D-6): plays the E18 moments, no data change;
  *   - Crash test (EXPO_PUBLIC_ENABLE_CRASH_TEST, technical-guides:Crashlytics.md);
  *   - Marketing demo (EXPO_PUBLIC_ENABLE_MARKETING_DEMO): loading WIPES every real
@@ -10,7 +9,6 @@
  */
 import React, { useEffect, useState } from 'react';
 import { DeviceEventEmitter, StyleSheet } from 'react-native';
-import { router } from 'expo-router';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useHabits } from '@/src/contexts/HabitsContext';
 import { useGoals } from '@/src/contexts/GoalsContext';
@@ -26,7 +24,6 @@ import {
 } from '@/src/components/ui';
 import { getCurrentLanguage } from '@/src/utils/i18n';
 import { isDevelopmentSession } from '@/src/config/diagnosticsMode';
-import { isDesignLabEnabled } from '@/src/config/designLab';
 import { describeCrashStatus } from '@/src/services/crashStatusText';
 import {
   isMarketingDemoModeEnabled,
@@ -47,10 +44,9 @@ import {
 
 const MARKETING_DEMO = process.env.EXPO_PUBLIC_ENABLE_MARKETING_DEMO === 'true';
 const CRASH_TEST = process.env.EXPO_PUBLIC_ENABLE_CRASH_TEST === 'true';
-const DESIGN_LAB = isDesignLabEnabled();
 
 export function hasDevSettings(): boolean {
-  return __DEV__ || MARKETING_DEMO || CRASH_TEST || DESIGN_LAB;
+  return __DEV__ || MARKETING_DEMO || CRASH_TEST;
 }
 
 type DemoLocale = 'en' | 'de' | 'es';
@@ -265,21 +261,6 @@ export function DevSettings({ bottomInset }: { bottomInset: number }) {
 
   return (
     <>
-      {DESIGN_LAB && (
-        <>
-          <SectionTitle text="Design Lab" />
-          <Group>
-            <Row
-              icon="color-palette-outline"
-              color={c.primary}
-              title="Test design"
-              description="Playground for the new look. Mock data only — nothing here touches your habits, XP or settings."
-              onPress={() => router.push('/design-lab' as any)}
-            />
-          </Group>
-        </>
-      )}
-
       {__DEV__ && (
         <>
           <SectionTitle text="Challenge moments (developer)" />

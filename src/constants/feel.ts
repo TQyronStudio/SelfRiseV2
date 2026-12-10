@@ -1,8 +1,8 @@
 /**
  * The feel of SelfRise — one vocabulary of touch and sound (R-35, O-12: haptics
  * everywhere, a few gentle sounds at the big moments, sounds can be switched off).
- * Moved 1:1 from the Design Lab (labFeel.ts) in migration stage E2; the lab keeps
- * its copy while it exists (a fix goes to both, O-6). Free of React Native so it
+ * Moved 1:1 from the Design Lab (labFeel.ts) in migration stage E2; the lab was
+ * deleted in E26 (O-6). Free of React Native so it
  * can be tested (src/constants/__tests__/feel.test.ts).
  *
  * Converted screens never call impact()/notification()/selection() by hand: they

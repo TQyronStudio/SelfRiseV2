@@ -12,7 +12,7 @@
  * - Inside a ScrollCard the first roll waits until the card is on screen.
  * - Reduce motion: springs jump to the final digit (Reanimated default).
  *
- * Moved 1:1 from the Design Lab in migration E2 (the lab keeps its copy — O-6).
+ * Moved 1:1 from the Design Lab in migration E2.
  * Digits need tabular figures (Figtree); Fraunces has none — never roll a serif
  * number.
  *

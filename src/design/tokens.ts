@@ -4,8 +4,7 @@
  *
  * Source: the Design Lab (src/screens/design-lab/labTokens.ts and the colours that
  * lab files wrote inline), moved here 1:1 in migration stage E1
- * (design-migration-plan.md). The lab keeps its own copy while it exists: a fix
- * made here is made in the lab too (O-6).
+ * (design-migration-plan.md). The lab was deleted in E26 (O-6).
  *
  * Rules (checked by src/design/__tests__):
  * - Every text/surface pair passes WCAG AA (4.5:1 text, 3:1 large text and marks).

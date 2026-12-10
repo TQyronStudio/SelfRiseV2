@@ -11,7 +11,7 @@ function literalLayers(dir: string, out: number[] = []): number[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name === '__tests__' || entry.name === 'design-lab') continue;
+      if (entry.name === '__tests__') continue;
       literalLayers(full, out);
     } else if (/\.tsx?$/.test(entry.name)) {
       const text = fs.readFileSync(full, 'utf8');

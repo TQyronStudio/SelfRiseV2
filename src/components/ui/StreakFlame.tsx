@@ -1,6 +1,6 @@
 /**
  * StreakFlame — the journal streak as a living flame, from the app's own Lottie
- * animations (moved from the Design Lab in migration E2; the lab keeps its copy).
+ * animations (moved from the Design Lab in migration E2).
  *
  * It tells the real story of the journal streak (technical-guides:My-Journal.md):
  * active = fire; a missed day freezes the streak = ice; warming it up (ad / Start

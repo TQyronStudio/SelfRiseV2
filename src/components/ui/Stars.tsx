@@ -1,7 +1,7 @@
 /**
  * Stars — five stars, `count` of them filled (the monthly challenge's star level
  * per category). Moved from the Design Lab's ChallengeDetailConcept in migration
- * E2 (the lab keeps its copy). Read as one element: "3 / 5".
+ * E2. Read as one element: "3 / 5".
  */
 import React from 'react';
 import { View } from 'react-native';

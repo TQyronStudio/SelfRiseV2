@@ -1,7 +1,6 @@
 /**
  * The frame every celebration window shares (moved from the Design Lab's
- * challengeMoments.tsx in migration E4; the windows of E8, E10 and E18 use it —
- * the lab keeps its copy, O-6):
+ * challengeMoments.tsx in migration E4; the windows of E8, E10 and E18 use it:
  *
  * - useWindowMotion: the window springs in, announces itself to the screen
  *   reader once, and leaves in 240 ms. It ALWAYS reports "closed" (a fallback
