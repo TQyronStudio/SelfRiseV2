@@ -8,7 +8,10 @@
  *     where the plan line is today;
  *   - the pace in words (goalCalculations.paceOf — one rule, P37): on pace / N days
  *     ahead / N days behind (warm, never red) / deadline passed, and the days left;
- *   - one-tap amounts (quickAmounts from the target) and "Other" (the log sheet).
+ *   - one-tap amounts (quickAmounts from the target) and "Other" (the log sheet);
+ *   - after a log, the confirmation IN the card (GoalLogNote): the tapped amount
+ *     turns into a check, a round Undo with a draining ring waits at the row's
+ *     end, and a milestone / "XP tomorrow" line appears under it when it applies.
  * Memoised: a log re-renders only its own card (P42); it reads no data context.
  */
 import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,10 +22,12 @@ import {
   View,
 } from 'react-native';
 import Animated, {
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withSequence,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -45,8 +50,13 @@ import {
   Surface,
 } from '@/src/components/ui';
 import { formatGoalNumber, GOAL_MILESTONES } from '@/src/screens/goals/goalsPageLogic';
+import type { GoalLogNote } from '@/src/hooks/useGoalActions';
+import { GoalLogCaption, UndoRing } from './GoalLogNote';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/** How long a tapped amount shows its check. */
+const CHECK_MS = 650;
 
 /** The card's actions — one stable object from the page (P42). */
 export interface GoalCardActions {
@@ -215,9 +225,11 @@ interface GoalCardProps {
   /** Just created or edited: glows twice in its colour as it arrives. */
   fresh: boolean;
   actions: GoalCardActions;
+  /** This goal's last log, while it can be taken back (null on every other card). */
+  note: GoalLogNote | null;
 }
 
-function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
+function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
   const { c } = useDesign();
   const { t } = useI18n();
   const locale = t('common.locale');
@@ -264,11 +276,13 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
               ...quick.map(amount => ({ name: `quick:${amount}`, label: `+${formatGoalNumber(amount, locale)}` })),
               { name: 'other', label: measure ? t('goals.log.logReading') : t('goals.card.other') },
             ]),
+        ...(note ? [{ name: 'undo', label: t('goals.log.undo') }] : []),
         { name: 'more', label: t('habits.list.more') },
       ]}
       onAccessibilityAction={e => {
         const name = e.nativeEvent.actionName;
-        if (name === 'more') actions.more(goal);
+        if (name === 'undo') note?.undo();
+        else if (name === 'more') actions.more(goal);
         else if (name === 'other') actions.other(goal);
         else if (name.startsWith('quick:')) actions.quick(goal, Number(name.slice(6)));
       }}
@@ -344,6 +358,7 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
                 label={`+${formatGoalNumber(amount, locale)}`}
                 color={color}
                 goalId={goal.id}
+                checkKey={note?.mode === 'add' && note.value === amount ? note.key : null}
                 onPress={() => actions.quick(goal, amount)}
               />
             ))}
@@ -354,6 +369,7 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
                 color={color}
                 wide
                 goalId={goal.id}
+                checkKey={note?.key ?? null}
                 onPress={() => actions.other(goal)}
               />
             ) : (
@@ -365,8 +381,12 @@ function GoalCardView({ goal, today, fresh, actions }: GoalCardProps) {
                 onPress={() => actions.other(goal)}
               />
             )}
+            {note && (
+              <UndoRing key="undo" note={note} color={color} />
+            )}
           </View>
         )}
+        {note && <GoalLogCaption note={note} />}
       </Surface>
     </PressableScale>
   );
@@ -381,6 +401,7 @@ function QuickButton({
   quiet = false,
   wide = false,
   goalId,
+  checkKey = null,
   onPress,
 }: {
   label: string;
@@ -391,10 +412,32 @@ function QuickButton({
   wide?: boolean;
   /** Set on an amount button: its sparks start here (xpOriginRegistry). */
   goalId?: string;
+  /** A log this button made (its note key): the label turns into a check for a moment. */
+  checkKey?: number | null;
   onPress: () => void;
 }) {
   const { c } = useDesign();
   const ref = useRef<View>(null);
+  // The check: the label fades out, a check pops in its place (same width — the
+  // row does not move), then the label returns.
+  const check = useSharedValue(0);
+  const pop = useSharedValue(1);
+  useEffect(() => {
+    if (checkKey === null) return;
+    // A fade is not motion: the check shows with reduce motion too (the pop does not).
+    const fade = { reduceMotion: ReduceMotion.Never };
+    check.value = withSequence(
+      ReduceMotion.Never,
+      withTiming(1, { duration: 120, ...fade }),
+      withDelay(CHECK_MS, withTiming(0, { duration: 220, ...fade }), ReduceMotion.Never)
+    );
+    pop.value = withSequence(withTiming(0.6, { duration: 0 }), withSpring(1, { damping: 9, stiffness: 320 }));
+  }, [checkKey, check, pop]);
+  const labelStyle = useAnimatedStyle(() => ({ opacity: 1 - check.value }));
+  const checkStyle = useAnimatedStyle(() => ({
+    opacity: check.value,
+    transform: [{ scale: pop.value }],
+  }));
   const press = () => {
     feel('tap');
     if (goalId && ref.current) {
@@ -419,12 +462,17 @@ function QuickButton({
           },
         ]}
       >
-        {icon && (
-          <Ionicons name={icon} size={15} color={quiet ? c.textMuted : c.text} style={styles.quickIcon} />
-        )}
-        <AppText variant="label" numberOfLines={1} style={styles.quickLabel}>
-          {label}
-        </AppText>
+        <Animated.View style={[styles.quickInner, labelStyle]}>
+          {icon && (
+            <Ionicons name={icon} size={15} color={quiet ? c.textMuted : c.text} style={styles.quickIcon} />
+          )}
+          <AppText variant="label" numberOfLines={1} style={styles.quickLabel}>
+            {label}
+          </AppText>
+        </Animated.View>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.quickCheck, checkStyle]}>
+          <Ionicons name="checkmark-circle" size={22} color={color} />
+        </Animated.View>
       </PressableScale>
     </View>
   );
@@ -516,6 +564,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   wide: { flex: 1 },
+  quickInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  quickCheck: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   quickIcon: {
     marginRight: 6,
   },

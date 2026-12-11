@@ -7,8 +7,6 @@
  *   Android back or a pull down — never by a pull when it holds a text field.
  * - ConfirmSheet: the one way to confirm something destructive (delete, start
  *   fresh) — never an Alert (O-14).
- * - UndoToast: a short note above the banner with an optional undo, leaving by
- *   itself. Its texts come from the screen (approved with it).
  * - PageTopBar: the top row of a card screen — the level badge stays pinned on
  *   the left, the close button on the right (P10).
  *
@@ -18,11 +16,9 @@ import React, {
   ReactNode,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
 } from 'react';
 import {
-  Animated as RNAnimated,
   Keyboard,
   Platform,
   Pressable,
@@ -42,9 +38,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import {
   fixed,
-  fonts,
   radius,
-  shadows,
   space,
   withAlpha,
 } from '@/src/design/tokens';
@@ -341,115 +335,6 @@ export function ConfirmSheet({
   );
 }
 
-// ---------------------------------------------------------------------------
-// Undo toast — sits above the banner, leaves after a few seconds
-// ---------------------------------------------------------------------------
-
-const TOAST_MS = 4200;
-
-export function UndoToast({
-  message,
-  undoLabel,
-  bottomInset,
-  onUndo,
-  onGone,
-}: {
-  message: string;
-  /** The undo button's label (from the screen's approved texts). */
-  undoLabel: string;
-  bottomInset: number;
-  /**
-   * Null for a message without undo (e.g. a milestone). Gets where the button
-   * is (window coordinates): XP the undo takes back shows "−N XP" right there.
-   */
-  onUndo: ((at?: { x: number; y: number }) => void) | null;
-  onGone: () => void;
-}) {
-  const { c } = useDesign();
-  const undoRef = useRef<View>(null);
-  const gone = useRef(onGone);
-  gone.current = onGone;
-  // Native driver, not a layout animation (kolo 27): it arrives in the same second
-  // as the fill, the roll and the sparks.
-  const p = useRef(new RNAnimated.Value(0)).current;
-  useEffect(() => {
-    RNAnimated.spring(p, {
-      toValue: 1,
-      damping: 18,
-      stiffness: 220,
-      useNativeDriver: true,
-    }).start();
-    const id = setTimeout(() => {
-      RNAnimated.timing(p, {
-        toValue: 0,
-        duration: 180,
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        // A fade cut short by a newer message is not "gone": the new toast stays.
-        if (finished) gone.current();
-      });
-    }, TOAST_MS);
-    return () => {
-      clearTimeout(id);
-      p.stopAnimation();
-    };
-  }, [message, p]);
-  const translateY = useMemo(
-    () => p.interpolate({ inputRange: [0, 1], outputRange: [24, 0] }),
-    [p]
-  );
-  return (
-    <RNAnimated.View
-      pointerEvents="box-none"
-      style={[
-        styles.toastWrap,
-        {
-          bottom: bottomInset + space.md,
-          opacity: p,
-          transform: [{ translateY }],
-        },
-      ]}
-    >
-      <View
-        style={[contentColumn, styles.toastColumn]}
-        pointerEvents="box-none"
-      >
-        <View style={[styles.toast, { backgroundColor: c.text }]}>
-          <AppText
-            variant="label"
-            style={{ color: c.canvas, flex: 1 }}
-            numberOfLines={2}
-          >
-            {message}
-          </AppText>
-          {onUndo && (
-            <View ref={undoRef} collapsable={false}>
-              <PressableScale
-                onPress={() => {
-                  const node = undoRef.current;
-                  if (!node) return onUndo();
-                  node.measureInWindow((x, y, w, h) =>
-                    onUndo({ x: x + w / 2, y: y + h / 2 })
-                  );
-                }}
-                accessibilityLabel={undoLabel}
-                style={styles.undo}
-              >
-                <AppText
-                  variant="label"
-                  style={{ color: c.canvas, fontFamily: fonts.bold }}
-                >
-                  {undoLabel}
-                </AppText>
-              </PressableScale>
-            </View>
-          )}
-        </View>
-      </View>
-    </RNAnimated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   topBar: {
     height: TOP_ROW_HEIGHT,
@@ -497,28 +382,6 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: radius.pill,
     alignItems: 'center',
-    justifyContent: 'center',
-  },
-  toastWrap: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-  },
-  toastColumn: {
-    paddingHorizontal: space.xl,
-  },
-  toast: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 50,
-    borderRadius: radius.md,
-    paddingLeft: space.lg,
-    paddingRight: space.xs,
-    boxShadow: shadows.toast,
-  },
-  undo: {
-    paddingHorizontal: space.md,
-    height: 44,
     justifyContent: 'center',
   },
 });

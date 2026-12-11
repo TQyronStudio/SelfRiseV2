@@ -13,14 +13,14 @@
  */
 import React, { useMemo, useRef, useState } from 'react';
 import { Animated as RNAnimated, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { onHabitColor, radius, space } from '@/src/design/tokens';
 import { goalLook } from '@/src/constants/goalLook';
 import { AddGoalProgressInput, Goal, GoalStatus } from '@/src/types/goal';
-import type { GoalLogToast } from '@/src/hooks/useGoalActions';
+import type { GoalLogNote } from '@/src/hooks/useGoalActions';
 import { DateString } from '@/src/types/common';
 import { goalDate } from '@/src/utils/goalCalculations';
 import { parseDate } from '@/src/utils/date';
@@ -35,7 +35,6 @@ import {
   ScrollCard,
   ScrollFrameProvider,
   Surface,
-  UndoToast,
   useIntro,
   usePageScrollFrame,
 } from '@/src/components/ui';
@@ -59,9 +58,8 @@ export interface GoalsPageProps {
   freshId: string | null;
   /** Logs (useGoalActions: queued, completion window, the note with Undo). */
   onLog: (goal: Goal, input: AddGoalProgressInput, mode: LogMode) => void;
-  /** The note after a log, with its Undo (null = none). */
-  toast: GoalLogToast | null;
-  onToastGone: () => void;
+  /** The last log, with its Undo — shown in its goal's card (null = none). */
+  note: GoalLogNote | null;
   onOpenDetail: (goal: Goal) => void;
   onEdit: (goal: Goal) => void;
   onDelete: (goal: Goal) => void;
@@ -81,8 +79,7 @@ function GoalsContent({
   bottomInset,
   freshId,
   onLog,
-  toast,
-  onToastGone,
+  note,
   onOpenDetail,
   onEdit,
   onDelete,
@@ -202,9 +199,17 @@ function GoalsContent({
                       <Animated.View
                         key={goal.id}
                         {...(freshId === goal.id ? { entering: FadeInDown.duration(300) } : null)}
+                        // A card that grows a note line pushes the ones below smoothly.
+                        layout={LinearTransition.duration(220)}
                         style={styles.cardGap}
                       >
-                        <GoalCard goal={goal} today={today} fresh={freshId === goal.id} actions={cardActions} />
+                        <GoalCard
+                          goal={goal}
+                          today={today}
+                          fresh={freshId === goal.id}
+                          actions={cardActions}
+                          note={note?.goalId === goal.id ? note : null}
+                        />
                       </Animated.View>
                     ))}
                   </Rise>
@@ -252,16 +257,6 @@ function GoalsContent({
         />
       )}
 
-      {toast && (
-        <UndoToast
-          key={toast.key}
-          message={toast.message}
-          undoLabel={t('goals.log.undo')}
-          bottomInset={bottomInset}
-          onUndo={toast.undo}
-          onGone={onToastGone}
-        />
-      )}
     </View>
   );
 }

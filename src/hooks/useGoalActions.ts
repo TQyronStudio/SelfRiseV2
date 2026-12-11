@@ -7,7 +7,9 @@
  *   milestones and the completion; a log that completes the goal enqueues the
  *   goal_completion window, read against the status BEFORE the log (two fast
  *   taps never celebrate twice); the note says only what the storage reported
- *   (logNoteParts) and offers Undo — in the same queue.
+ *   (logNoteParts) and offers Undo — in the same queue. The note is shown IN
+ *   the goal's own card / detail (GoalLogNote), never as a bar at the bottom:
+ *   the eyes are on the card that just moved.
  * - save: create / update; a target lowered under the progress completes the
  *   goal and gets its window. Throws when not saved (the composer keeps it).
  * - delete goal / delete entry / reorder: a calm sentence on failure, never
@@ -15,7 +17,8 @@
  * The newest actions are always used: the context's deleteProgress looks the
  * entry up in its own render's state, and Undo comes seconds after the log.
  */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useProblemNote } from '@/src/components/ui/ProblemNote';
 import { useModalQueue, ModalPriority } from '@/src/contexts/ModalQueueContext';
@@ -36,11 +39,28 @@ import { registerXpOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 const goalStorage = getGoalStorageImpl();
 const SHOWN_CELEBRATIONS_KEY = 'goal_completion_celebrations_shown';
 
-export interface GoalLogToast {
+/** How long a log can be taken back from its card / detail. */
+export const NOTE_MS = 5000;
+
+/** What a log did — shown in its goal's card or detail for NOTE_MS. */
+export interface GoalLogNote {
   key: number;
+  /** When it appeared (Date.now): a ring mounted later drains only what is left. */
+  shownAt: number;
+  goalId: string;
+  /** What was logged — the card's matching one-tap amount shows a check. */
+  mode: LogMode;
+  value: number;
+  /** "+5 km" — the amount as logged (loggedAmount). */
+  amount: string;
+  /** The highest milestone THIS log paid (null = none). */
+  milestone: number | null;
+  /** An "add" that earned no XP: the goal's XP for today are used. */
+  noXp: boolean;
+  /** The whole sentence, for VoiceOver ("+5 km logged · 50 % — milestone reached"). */
   message: string;
   /** `at` = where the Undo button is: the XP it takes back shows "−N XP" there. */
-  undo: ((at?: { x: number; y: number }) => void) | null;
+  undo: (at?: { x: number; y: number }) => void;
 }
 
 export function useGoalActions() {
@@ -51,7 +71,18 @@ export function useGoalActions() {
   const latest = useRef(actions);
   latest.current = actions;
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const [toast, setToast] = useState<GoalLogToast | null>(null);
+  const [note, setNote] = useState<GoalLogNote | null>(null);
+  // Each log's own key: two logs in one millisecond are still two notes.
+  const noteKey = useRef(0);
+  // The note's time is kept HERE, not by the ring on screen: a note whose card
+  // is gone (a completing log moves it to Completed, reorder mode unmounts the
+  // list) still ends on time and never comes back later with a stale Undo.
+  const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (noteTimer.current) clearTimeout(noteTimer.current);
+  }, []);
+  /** Ends the note with this key — never a newer one. */
+  const endNote = (key: number) => setNote(n => (n?.key === key ? null : n));
 
   /** The completion window (through the queue), remembered so it never shows twice. */
   const celebrate = async (goal: Goal) => {
@@ -67,8 +98,9 @@ export function useGoalActions() {
     }
   };
 
-  const undo = (progressId: string, goalId: string, at?: { x: number; y: number }) => {
-    setToast(null);
+  const undo = (progressId: string, goalId: string, key: number, at?: { x: number; y: number }) => {
+    // Only its own note: a log queued meanwhile keeps its note and its Undo.
+    endNote(key);
     // The XP taken back leaves visibly from the Undo button (XpDisplay's loss).
     if (at) registerXpOrigin({ source: 'goal_progress', sourceId: goalId }, at);
     // In the log queue: a log still running must not write the goal's value
@@ -107,13 +139,36 @@ export function useGoalActions() {
       }
       // Only what the storage reports it did (E14c, D-4).
       const { noXp, milestone } = logNoteParts(mode, logged, xpDue);
-      const parts = [
-        t('goals.log.logged', { amount: loggedAmount(mode, input.value, goal.unit, t('common.locale')) }),
+      const amount = loggedAmount(mode, input.value, goal.unit, t('common.locale'));
+      const message = [
+        t('goals.log.logged', { amount }),
         ...(milestone !== null ? [t('goals.log.milestone', { percent: milestone })] : []),
         ...(noXp ? [t('goals.log.noXpLeft')] : []),
-      ];
+      ].join(' · ');
       const id = logged.id;
-      setToast({ key: Date.now(), message: parts.join(' · '), undo: at => undo(id, goal.id, at) });
+      const key = ++noteKey.current;
+      // One Undo per log: a double tap must not delete twice.
+      let undone = false;
+      if (noteTimer.current) clearTimeout(noteTimer.current);
+      noteTimer.current = setTimeout(() => endNote(key), NOTE_MS);
+      setNote({
+        key,
+        shownAt: Date.now(),
+        goalId: goal.id,
+        mode,
+        value: input.value,
+        amount,
+        milestone,
+        noXp,
+        message,
+        undo: at => {
+          if (undone) return;
+          undone = true;
+          undo(id, goal.id, key, at);
+        },
+      });
+      // The card says it with motion; VoiceOver / TalkBack hear the sentence.
+      AccessibilityInfo.announceForAccessibility(message);
     });
   };
 
@@ -163,8 +218,7 @@ export function useGoalActions() {
 
   return {
     log,
-    toast,
-    dismissToast: () => setToast(null),
+    note,
     saveGoal,
     deleteGoal,
     deleteEntry,

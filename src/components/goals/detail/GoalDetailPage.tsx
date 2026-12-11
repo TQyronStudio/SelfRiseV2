@@ -50,7 +50,6 @@ import {
   Ring,
   RollingNumber,
   Surface,
-  UndoToast,
 } from '@/src/components/ui';
 import { formatGoalNumber } from '@/src/screens/goals/goalsPageLogic';
 import {
@@ -64,6 +63,7 @@ import {
 } from '@/src/screens/goals/goalDetailLogic';
 import { PaceChip } from '../page/GoalCard';
 import { GoalLogSheet } from '../page/GoalLogSheet';
+import { GoalLogCaption, UndoRing } from '../page/GoalLogNote';
 import { GoalComposer } from '../composer/GoalComposer';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -99,6 +99,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   const entries = useMemo(() => progress.filter(p => p.goalId === goalId), [progress, goalId]);
 
   const [logging, setLogging] = useState(false);
+  const note = goalActions.note?.goalId === goalId ? goalActions.note : null;
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState<GoalProgress | null>(null);
 
@@ -235,82 +236,104 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
             </PressableScale>
           )}
 
-          {/* Will I make it */}
-          <PlanChart goal={goal} entries={entries} today={today} color={color} />
+          {/* The log just made, IN the page (GoalLogNote): what it was, Undo, a milestone. */}
+          {note && (
+            <Animated.View
+              key="note"
+              entering={FadeIn.duration(220)}
+              exiting={FadeOut.duration(160)}
+              style={styles.note}
+            >
+              <View style={styles.noteRow}>
+                <Ionicons name="checkmark-circle" size={20} color={color} />
+                <AppText variant="label" numberOfLines={1} style={styles.noteText}>
+                  {t('goals.log.logged', { amount: note.amount })}
+                </AppText>
+                <UndoRing note={note} color={color} />
+              </View>
+              <GoalLogCaption note={note} />
+            </Animated.View>
+          )}
 
-          {/* Milestones */}
-          <Surface style={styles.block}>
-            <AppText variant="titleSm">{t('goals.detail.milestones')}</AppText>
-            <Milestones goal={goal} entries={entries} color={color} />
-          </Surface>
+          {/* Everything below glides when the note comes and goes. */}
+          <Animated.View layout={LinearTransition.duration(220)}>
+            {/* Will I make it */}
+            <PlanChart goal={goal} entries={entries} today={today} color={color} />
 
-          {/* History */}
-          <Surface style={styles.block}>
-            <AppText variant="titleSm">{t('goals.progress.progressHistory')}</AppText>
-            {history.length === 0 ? (
-              <AppText variant="body" tone="muted" italic style={styles.empty}>
-                {t('goals.progress.noProgress')}
-              </AppText>
-            ) : (
-              history.map(entry => {
-                const { sign, value } = entryAmount(entry);
-                const when = parseDate(entry.date).toLocaleDateString(locale, {
-                  weekday: 'short',
-                  day: 'numeric',
-                  month: 'short',
-                });
-                return (
-                  <Animated.View
-                    key={entry.id}
-                    entering={FadeIn.duration(200)}
-                    exiting={FadeOut.duration(160)}
-                    layout={LinearTransition.duration(220)}
-                    style={[styles.historyRow, { borderColor: c.border }]}
-                  >
-                    <View style={[styles.historyDot, { backgroundColor: color }]} />
-                    <View style={styles.historyText}>
-                      <AppText variant="bodyStrong">
-                        {measure ? withUnit(value) : `${sign === '=' ? '= ' : sign}${withUnit(value)}`}
-                      </AppText>
-                      <AppText variant="caption" tone="muted" numberOfLines={2}>
-                        {[when, measure ? changeText(value - (before.get(entry.id) ?? value)) : null, entry.note?.trim()]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </AppText>
-                    </View>
-                    {/* The entry's real XP (stored since 2026-11-25); older entries show none — never a guess. */}
-                    {typeof entry.xpAwarded === 'number' && entry.xpAwarded > 0 && (
-                      <AppText variant="caption" tone="reward" style={styles.semibold}>
-                        {t('achievements.card.xpReward', { xp: entry.xpAwarded })}
-                      </AppText>
-                    )}
-                    <PressableScale
-                      onPress={() => {
-                        feel('tap');
-                        setDeleting(entry);
-                      }}
-                      feel={null}
-                      pressScale={0.85}
-                      accessibilityLabel={t('common.delete')}
-                      style={styles.historyDelete}
+            {/* Milestones */}
+            <Surface style={styles.block}>
+              <AppText variant="titleSm">{t('goals.detail.milestones')}</AppText>
+              <Milestones goal={goal} entries={entries} color={color} />
+            </Surface>
+
+            {/* History */}
+            <Surface style={styles.block}>
+              <AppText variant="titleSm">{t('goals.progress.progressHistory')}</AppText>
+              {history.length === 0 ? (
+                <AppText variant="body" tone="muted" italic style={styles.empty}>
+                  {t('goals.progress.noProgress')}
+                </AppText>
+              ) : (
+                history.map(entry => {
+                  const { sign, value } = entryAmount(entry);
+                  const when = parseDate(entry.date).toLocaleDateString(locale, {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                  });
+                  return (
+                    <Animated.View
+                      key={entry.id}
+                      entering={FadeIn.duration(200)}
+                      exiting={FadeOut.duration(160)}
+                      layout={LinearTransition.duration(220)}
+                      style={[styles.historyRow, { borderColor: c.border }]}
                     >
-                      <Ionicons name="trash-outline" size={16} color={c.textFaint} />
-                    </PressableScale>
-                  </Animated.View>
-                );
-              })
-            )}
-          </Surface>
+                      <View style={[styles.historyDot, { backgroundColor: color }]} />
+                      <View style={styles.historyText}>
+                        <AppText variant="bodyStrong">
+                          {measure ? withUnit(value) : `${sign === '=' ? '= ' : sign}${withUnit(value)}`}
+                        </AppText>
+                        <AppText variant="caption" tone="muted" numberOfLines={2}>
+                          {[when, measure ? changeText(value - (before.get(entry.id) ?? value)) : null, entry.note?.trim()]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </AppText>
+                      </View>
+                      {/* The entry's real XP (stored since 2026-11-25); older entries show none — never a guess. */}
+                      {typeof entry.xpAwarded === 'number' && entry.xpAwarded > 0 && (
+                        <AppText variant="caption" tone="reward" style={styles.semibold}>
+                          {t('achievements.card.xpReward', { xp: entry.xpAwarded })}
+                        </AppText>
+                      )}
+                      <PressableScale
+                        onPress={() => {
+                          feel('tap');
+                          setDeleting(entry);
+                        }}
+                        feel={null}
+                        pressScale={0.85}
+                        accessibilityLabel={t('common.delete')}
+                        style={styles.historyDelete}
+                      >
+                        <Ionicons name="trash-outline" size={16} color={c.textFaint} />
+                      </PressableScale>
+                    </Animated.View>
+                  );
+                })
+              )}
+            </Surface>
 
-          <PressableScale
-            onPress={() => setEditing(true)}
-            feel="tap"
-            accessibilityLabel={t('goals.editGoal')}
-            style={[styles.editButton, { backgroundColor: c.track }]}
-          >
-            <Ionicons name="create-outline" size={16} color={c.text} style={styles.buttonIcon} />
-            <AppText variant="bodyStrong">{t('goals.editGoal')}</AppText>
-          </PressableScale>
+            <PressableScale
+              onPress={() => setEditing(true)}
+              feel="tap"
+              accessibilityLabel={t('goals.editGoal')}
+              style={[styles.editButton, { backgroundColor: c.track }]}
+            >
+              <Ionicons name="create-outline" size={16} color={c.text} style={styles.buttonIcon} />
+              <AppText variant="bodyStrong">{t('goals.editGoal')}</AppText>
+            </PressableScale>
+          </Animated.View>
         </ScrollView>
       </HelpHost>
 
@@ -350,16 +373,6 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
         />
       )}
 
-      {goalActions.toast && (
-        <UndoToast
-          key={goalActions.toast.key}
-          message={goalActions.toast.message}
-          undoLabel={t('goals.log.undo')}
-          bottomInset={bottomInset}
-          onUndo={goalActions.toast.undo}
-          onGone={goalActions.dismissToast}
-        />
-      )}
     </View>
   );
 }
@@ -696,6 +709,9 @@ const styles = StyleSheet.create({
   },
   buttonIcon: { marginRight: 6 },
   block: { marginTop: space.lg },
+  note: { marginTop: space.md, paddingHorizontal: space.xs },
+  noteRow: { flexDirection: 'row', alignItems: 'center' },
+  noteText: { marginLeft: space.sm, flexShrink: 1, fontFamily: fonts.semibold },
   empty: { marginTop: space.md },
   readout: { height: 22, justifyContent: 'center', marginTop: 2, marginBottom: space.sm },
   chart: { height: CHART_H },

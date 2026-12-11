@@ -283,8 +283,6 @@ export const palettes: Record<DesignMode, Palette> = { light, dark };
 export const shadows = {
   /** A quiet note sliding out of the level badge. */
   note: '0px 8px 24px rgba(0, 0, 0, 0.16)',
-  /** The undo toast after a goal log. */
-  toast: '0px 8px 24px rgba(0, 0, 0, 0.25)',
   /** A journal page sliding over the one below. */
   page: '-8px 0px 24px rgba(0, 0, 0, 0.12)',
   /** The level panel dropping from the badge. */

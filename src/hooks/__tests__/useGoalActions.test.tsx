@@ -5,10 +5,14 @@
  * - a failed log is a calm sentence, no note;
  * - the note says what the storage reported; Undo deletes through the NEWEST
  *   actions, in the log queue;
+ * - the note belongs to ONE goal (its card shows it), VoiceOver hears it; its
+ *   time is kept by the hook (ends with no ring on screen), Undo ends only its
+ *   own note and deletes once;
  * - a failed completion window never turns a saved goal into an error.
  */
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import { useGoalActions } from '../useGoalActions';
+import { AccessibilityInfo } from 'react-native';
+import { NOTE_MS, useGoalActions } from '../useGoalActions';
 import { GoalStatus } from '../../types/goal';
 
 const mockAddProgress = jest.fn();
@@ -58,14 +62,79 @@ it('a log that completes the goal celebrates once; the note offers Undo', async 
   mockAddProgress.mockResolvedValueOnce({ id: 'p1', xpAwarded: 35, milestonesPaid: [] });
   const { result } = renderHook(() => useGoalActions());
   act(() => result.current.log(goal, input, 'add'));
-  await waitFor(() => expect(result.current.toast).not.toBeNull());
+  await waitFor(() => expect(result.current.note).not.toBeNull());
   expect(mockEnqueue).toHaveBeenCalledTimes(1);
-  expect(result.current.toast!.message).toContain('goals.log.logged');
+  expect(result.current.note!.message).toContain('goals.log.logged');
 
   await act(async () => {
-    result.current.toast!.undo!();
+    result.current.note!.undo();
   });
   await waitFor(() => expect(mockDeleteProgress).toHaveBeenCalledWith('p1'));
+  // Undone: the card's note leaves at once.
+  expect(result.current.note).toBeNull();
+});
+
+it('the note belongs to its goal, says what was logged, and is announced', async () => {
+  mockGetById.mockResolvedValue({ id: 'g', status: GoalStatus.ACTIVE });
+  mockAddProgress.mockResolvedValueOnce({ id: 'p3', xpAwarded: 15, milestonesPaid: [50] });
+  const { result } = renderHook(() => useGoalActions());
+  act(() => result.current.log(goal, { ...input, value: 5 }, 'add'));
+  await waitFor(() => expect(result.current.note).not.toBeNull());
+  const note = result.current.note!;
+  // The card of goal "g" shows it; the +5 button (add, 5) shows the check.
+  expect(note).toMatchObject({ goalId: 'g', mode: 'add', value: 5, milestone: 50, noXp: false });
+  expect(note.amount).toContain('5');
+  expect(note.message).toContain('goals.log.milestone');
+  expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(note.message);
+});
+
+it('the note ends on its own after NOTE_MS — kept by the hook, not by a ring on screen', async () => {
+  jest.useFakeTimers();
+  try {
+    mockGetById.mockResolvedValue({ id: 'g', status: GoalStatus.ACTIVE });
+    mockAddProgress
+      .mockResolvedValueOnce({ id: 'p4', xpAwarded: 10, milestonesPaid: [] })
+      .mockResolvedValueOnce({ id: 'p5', xpAwarded: 10, milestonesPaid: [] });
+    const { result } = renderHook(() => useGoalActions());
+    act(() => result.current.log(goal, input, 'add'));
+    await waitFor(() => expect(result.current.note).not.toBeNull());
+    const first = result.current.note!.key;
+
+    // A second log 3 s later: the first note's time no longer counts.
+    act(() => jest.advanceTimersByTime(3000));
+    act(() => result.current.log(goal, input, 'add'));
+    await waitFor(() => expect(result.current.note!.key).not.toBe(first));
+    act(() => jest.advanceTimersByTime(NOTE_MS - 1000));
+    expect(result.current.note).not.toBeNull();
+    // Its own time runs out — with no card or ring mounted at all.
+    act(() => jest.advanceTimersByTime(1000));
+    expect(result.current.note).toBeNull();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('Undo ends only its own note and deletes once, even when tapped twice', async () => {
+  mockGetById.mockResolvedValue({ id: 'g', status: GoalStatus.ACTIVE });
+  mockAddProgress
+    .mockResolvedValueOnce({ id: 'p6', xpAwarded: 10, milestonesPaid: [] })
+    .mockResolvedValueOnce({ id: 'p7', xpAwarded: 10, milestonesPaid: [] });
+  const { result } = renderHook(() => useGoalActions());
+  act(() => result.current.log(goal, input, 'add'));
+  await waitFor(() => expect(result.current.note).not.toBeNull());
+  const older = result.current.note!;
+  act(() => result.current.log(goal, input, 'add'));
+  await waitFor(() => expect(result.current.note!.key).not.toBe(older.key));
+  const newer = result.current.note!.key;
+
+  // The older note's Undo lands late (its button was measured first).
+  await act(async () => {
+    older.undo();
+    older.undo();
+  });
+  await waitFor(() => expect(mockDeleteProgress).toHaveBeenCalledWith('p6'));
+  expect(mockDeleteProgress).toHaveBeenCalledTimes(1);
+  expect(result.current.note?.key).toBe(newer);
 });
 
 it('a goal already completed before the log is not celebrated again', async () => {
@@ -73,9 +142,10 @@ it('a goal already completed before the log is not celebrated again', async () =
   mockAddProgress.mockResolvedValueOnce({ id: 'p2', xpAwarded: 0, milestonesPaid: [] });
   const { result } = renderHook(() => useGoalActions());
   act(() => result.current.log(goal, input, 'add'));
-  await waitFor(() => expect(result.current.toast).not.toBeNull());
+  await waitFor(() => expect(result.current.note).not.toBeNull());
   expect(mockEnqueue).not.toHaveBeenCalled();
-  expect(result.current.toast!.message).toContain('goals.log.noXpLeft');
+  expect(result.current.note!.noXp).toBe(true);
+  expect(result.current.note!.message).toContain('goals.log.noXpLeft');
 });
 
 it('a failed log is a calm sentence and no note', async () => {
@@ -84,7 +154,7 @@ it('a failed log is a calm sentence and no note', async () => {
   const { result } = renderHook(() => useGoalActions());
   act(() => result.current.log(goal, input, 'add'));
   await waitFor(() => expect(mockShowProblem).toHaveBeenCalledWith({ message: 'goals.errors.logFailed' }));
-  expect(result.current.toast).toBeNull();
+  expect(result.current.note).toBeNull();
 });
 
 it('a failed completion window does not undo a saved goal edit', async () => {

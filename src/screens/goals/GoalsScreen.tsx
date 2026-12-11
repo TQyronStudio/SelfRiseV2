@@ -110,8 +110,7 @@ export function GoalsScreen() {
           bottomInset={BANNER_ROOM}
           freshId={freshId}
           onLog={goalActions.log}
-          toast={goalActions.toast}
-          onToastGone={goalActions.dismissToast}
+          note={goalActions.note}
           onOpenDetail={goal => router.push(`/goal-stats?goalId=${goal.id}` as never)}
           onEdit={goal => {
             setEditingGoal(goal);

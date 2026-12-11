@@ -172,21 +172,40 @@ uvnitř okna tvorby)**, „+“.
 **Karta:** ikona a barva kategorie (`goalLook`), název, „Kategorie · do 31. 12. / Bez termínu“, „⋯“; hodnota
 „/ cíl jednotka“ a procento (čísla se při otevření neodvalují, P44); pruh se zářezy 25/50/75 % (rozsvítí
 se při dosažení procenta – vyplacení milníku je věc úložiště) a ryskou plánu dnes; čip tempa + „zbývá N dní“
-(`paceOf`); rychlé částky (`quickAmounts`) a „Jiné“. Karta je `memo` a nečte datový kontext (P42).
+(`paceOf`); rychlé částky (`quickAmounts`) a „Jiné“; po zápisu potvrzení v kartě (níže). Karta je `memo`
+a nečte datový kontext (P42).
 Na iOS přístupná karta skryje svá tlačítka → částky, „Jiné“ a „⋯“ jsou **akce karty** pro VoiceOver
 (stejně jako u návyku). Jednotka je slovo uživatele, nejde vyskloňovat → u jedničky se nepíše („+1“).
 
 ### 🚨 Zápis jedním ťuknutím dělá všechno, co dřív formulář
-✅ CORRECT: `GoalsScreen.handleLog` – stav cíle **před** zápisem z úložiště → `addProgress` (XP, denní strop,
+✅ CORRECT: `useGoalActions.log` – stav cíle **před** zápisem z úložiště → `addProgress` (XP, denní strop,
 milníky, dokončení – vše úložiště) → stav **po** z úložiště → dokončil-li zápis cíl, okno `goal_completion`
 přes frontu + značka `goal_completion_celebrations_shown`.
 ❌ WRONG: porovnat se stavem z objektu karty – dvě rychlá ťuknutí by jedno dokončení oslavila dvakrát.
 **Proč:** cíl dokončený jedním ťuknutím se jinak nikdy neoslaví (bod 5 E14) a karta drží starý objekt.
 
 - Zápisy jdou **jeden po druhém v pořadí ťuknutí** (fronta ve stránce) – dvě ťuknutí = dva zápisy.
-- Místo potvrzovacího okna **pruh „+1 kniha zapsáno · Zpět“** (`UndoToast`, ~4 s). „Zpět“ = existující
-  `deleteProgress` (vrácení XP i přepočet; dokončení se vrátí, milníky zůstanou vyplacené) přes akce
-  **nejnovějšího** vykreslení – `deleteProgress` hledá zápis ve stavu svého vykreslení.
+- **Potvrzení je V KARTĚ, ne lišta dole** (2026-12-11, Petr: „bílé okénko dole nepůsobí prémiově“).
+  `useGoalActions` vrací `note: GoalLogNote` (klíč, `shownAt`, `goalId`, `mode` + `value`, částka, milník,
+  `noXp`, věta, `undo`); `GoalsPage` ho dá **jen kartě jeho cíle** (ostatním `null` – `memo` drží, P42).
+  Díly v `src/components/goals/page/GoalLogNote.tsx`:
+  - ťuknutá částka se na chvíli změní ve **fajfku** (stejná šířka – řádek se nehne; `mode === 'add'` a
+    stejná hodnota; tlačítko „Zapsat stav“ u měřeného cíle po každém zápisu);
+  - na konci řádku tlačítek **kulaté „↺“ s ubývajícím kroužkem** (`UndoRing`, `NOTE_MS` = 5 s; kroužek je
+    informace, běží i při omezeném pohybu; karta připojená uprostřed doběhne jen zbytek podle `shownAt`). Detail cíle ho má v řádku
+    „✓ +5 km zapsáno“ pod tlačítkem zápisu, obsah pod ním se plynule posune;
+  - pod tlačítky řádek **jen když je co říct**: milník (jiskry v barvě odměny) / „XP zase zítra“
+    (`GoalLogCaption`). Samotné „+1 zapsáno“ se nepíše – říká ho fajfka, číslo a pruh.
+  - VoiceOver / TalkBack slyší celou větu (`announceForAccessibility`); „Zpět“ je i **akce karty**.
+  - **Čas poznámky hlídá hook, ne kroužek** (`noteTimer`): skončí včas i bez karty na obrazovce (dokončující
+    zápis ji přesune do Splněných, řazení odpojí seznam) a nikdy se později nevrátí se starým „Zpět“.
+    Konec i „Zpět“ zavřou jen **svou** poznámku (podle klíče) – novější zápis si ji nechá; „Zpět“ jde
+    jen jednou (dvojí ťuknutí nesmaže dvakrát). Testy `useGoalActions.test.tsx`.
+  ❌ WRONG: vrátit lištu dole (`UndoToast` smazán) – oči jsou na kartě, která se právě pohnula.
+  Zápis, který cíl **dokončí**, přesune kartu do Splněných – tam „↺“ není (přijde okno oslavy; zápis jde
+  smazat v historii detailu).
+- „Zpět“ = existující `deleteProgress` (vrácení XP i přepočet; dokončení se vrátí, milníky zůstanou
+  vyplacené) přes akce **nejnovějšího** vykreslení – `deleteProgress` hledá zápis ve stavu svého vykreslení.
 - **Denní strop 3 XP transakcí na cíl počítá granty MÍNUS jejich vrácení** (revize E14, 2026-11-25):
   „+1 → Zpět“ místo vrátí (dřív zůstávalo obsazené a skutečný zápis dne pak nedostal nic). Počítají
   se jen `goal_progress` a `goal_milestone` – dokončení cíle místo nebere. `getDailyXPData` (SQLite);
@@ -197,9 +216,9 @@ přes frontu + značka `goal_completion_celebrations_shown`.
 - **Datum „dnes“ sleduje hodiny** (`useToday`: půlnoc a návrat do appky) – rychlý zápis po půlnoci
   nedostane včerejší datum.
 - Selhání okna oslavy po uloženém zápisu se nehlásí jako „neuloženo“ (opakování by zapsalo dvakrát).
-- **Pruh po zápisu říká jen to, co úložiště opravdu udělalo** (E14c): `addProgress` vrací
+- **Potvrzení po zápisu říká jen to, co úložiště opravdu udělalo** (E14c): `addProgress` vrací
   `LoggedGoalProgress` – zápis + `xpAwarded` (skutečné XP) + `milestonesPaid` (milníky vyplacené
-  **tímto** zápisem). Pruh: „+1 zapsáno“, k tomu „· 50 % – milník dosažen“ (nejvyšší vyplacený), nebo
+  **tímto** zápisem). Věta: „+1 zapsáno“, k tomu „· 50 % – milník dosažen“ (nejvyšší vyplacený), nebo
   „· Uloženo. XP za tenhle cíl zase zítra.“ (přičtení s `xpAwarded === 0` = vyčerpané 3 XP za den;
   `null` = neznámo → nic netvrdí). Pravidlo `logNoteParts` v `goalsPageLogic.ts` (test).
   ❌ WRONG: odvozovat „bez XP“ z toho, že nepřišla událost `xpGained` (P49).
@@ -207,7 +226,8 @@ přes frontu + značka `goal_completion_celebrations_shown`.
   migrací `ALTER TABLE … ADD COLUMN xp_awarded INTEGER` – staré zápisy NULL = staré chování). Čtvrté
   ťuknutí dne + „Zpět“ tak nic neodečte. Pomocná `awardedXP()` v `SQLiteGoalStorage.ts`; testy
   `sqliteGoalStorage.progressXP.test.ts` („reverses exactly its own XP“) a `database/__tests__/init.test.ts`.
-- Jiskry XP letí od ťuknutého tlačítka (`registerXpOrigin` se `sourceId = goalId`).
+- Jiskry XP letí od ťuknutého tlačítka (`registerXpOrigin` se `sourceId = goalId`); XP vrácené „↺“
+  odlétá od kroužku (`measureInWindow`).
 - **Panel „Jiné“** (`GoalLogSheet`): vlastní číselník, Přičíst / Odečíst / Nastavit = `progressType`
   `add` / `subtract` / `set` 1:1 (XP pravidla úložiště beze změny: odečet bere 35 XP, nastavení XP nedává),
   náhled „teď → potom · %“, částky z karty, **datum Dnes / Včera / Jiné datum** (pravidlo
@@ -334,7 +354,7 @@ podle data, v rámci dne podle vzniku; přičíst / odečíst (ne pod 0) / nasta
 
 - **Zápis, úprava, smazání** používají stejné listy a pravidla jako záložka Cíle: `GoalLogSheet`,
   `GoalComposer` a hook **`useGoalActions`** (fronta zápisů, okno dokončení podle stavu před/po,
-  pruh se „Zpět“, uložení, smazání zápisu přes úložiště – přesné vrácení XP). Detail nic nekopíruje.
+  potvrzení se „↺“, uložení, smazání zápisu přes úložiště – přesné vrácení XP). Detail nic nekopíruje.
 - **XP u zápisu v historii** = `xpAwarded` (skutečné XP od 2026-11-25); starší zápisy bez údaje číslo
   nemají – nikdy odhad. Odměny milníků = `XP_REWARDS.GOALS`, 100 % = `goalCompletionXP(targetValue)`.
 - Den dosažení milníku = první bod průběhu, který ho dosáhl (data výplaty v `goal_milestones` čtecí
