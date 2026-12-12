@@ -74,6 +74,15 @@ export function buildTrophyStates(input: {
 
 export const isHiddenTrophy = (x: TrophyState): boolean => x.achievement.isSecret && !x.unlocked;
 
+/**
+ * Locked trophies whose condition is already met (100 %). Trophies are checked
+ * when the user acts, so a bar that dropped (E29: Balance Master 10 → 9), a goal
+ * that turned a week old or loyalty days gained just by opening the app leave a
+ * trophy at "100 %, locked" until the next action. The room unlocks these itself.
+ */
+export const dueForUnlock = (all: readonly TrophyState[]): string[] =>
+  all.filter(x => !x.unlocked && x.progress >= 1).map(x => x.id);
+
 /** The count at the top: unlocked of all, XP earned, and per rarity. */
 export function roomCount(all: readonly TrophyState[]) {
   const unlocked = all.filter(x => x.unlocked);

@@ -14,7 +14,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { AchievementStorage } from '@/src/services/achievementStorage';
 import { AchievementService } from '@/src/services/achievementService';
 import { LoyaltyService } from '@/src/services/loyaltyService';
-import { buildTrophyStates, TrophyState } from '@/src/services/achievements/trophyRoom';
+import { buildTrophyStates, dueForUnlock, TrophyState } from '@/src/services/achievements/trophyRoom';
 import { addAppEventListener } from '@/src/utils/appEvents';
 
 export type TrophyRoomData =
@@ -29,10 +29,17 @@ async function loadRoom(): Promise<{ trophies: TrophyState[]; activeDays: number
     AchievementService.calculateAllProgressRealTime(),
     LoyaltyService.getLoyaltyData().catch(() => null),
   ]);
-  return {
-    trophies: buildTrophyStates({ unlockedIds: user.unlockedAchievements, unlockEvents: events, progress }),
-    activeDays: loyalty?.totalActiveDays ?? 0,
-  };
+  const trophies = buildTrophyStates({ unlockedIds: user.unlockedAchievements, unlockEvents: events, progress });
+  // A met-but-locked trophy is unlocked here (its usual moment plays); the
+  // 'achievementUnlocked' event then reloads the room. Only those ids are checked,
+  // and only when there are any — a condition that is not truly met just stays.
+  const due = dueForUnlock(trophies);
+  if (due.length > 0) {
+    void AchievementService.runBatchAchievementCheck({ achievementIds: due, forceUpdate: true }).catch(
+      error => console.warn('Trophy room unlock check failed:', error)
+    );
+  }
+  return { trophies, activeDays: loyalty?.totalActiveDays ?? 0 };
 }
 
 export function useTrophyRoom(): { data: TrophyRoomData; reload: () => void } {

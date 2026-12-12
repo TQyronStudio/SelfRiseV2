@@ -6,6 +6,7 @@ import { DateString } from '../types/common';
 import { XPSourceType } from '../types/gamification';
 import { today, formatDateToString, subtractDays } from '../utils/date';
 import { LoyaltyService } from './loyaltyService';
+import { isGoalOldEnoughForTrophies } from './achievements/goalAge';
 import { getGratitudeStorageImpl, getHabitStorageImpl, getGoalStorageImpl } from '../config/featureFlags';
 
 /**
@@ -314,15 +315,17 @@ export class AchievementIntegration {
   }
 
   /**
-   * Get total number of completed goals
+   * Completed goals that count toward goal trophies — only goals at least
+   * 7 days old (isGoalOldEnoughForTrophies, E29). Used only by trophies.
    */
   static async getCompletedGoalsCount(timeframe?: string): Promise<number> {
     try {
       const goals = await this.goalStorage.getAll();
+      const todayDate = today();
       let completedCount = 0;
       
       for (const goal of goals) {
-        if (goal.status === 'completed') {
+        if (goal.status === 'completed' && isGoalOldEnoughForTrophies(goal.createdAt, todayDate)) {
           // Check if completion falls within timeframe
           if (!timeframe || timeframe === 'all_time') {
             completedCount++;

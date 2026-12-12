@@ -1269,11 +1269,11 @@ const de: Partial<TranslationKeys> = {
     },
     goal_getter: {
       name: 'Ziel-Erreicher',
-      description: 'Schließe dein erstes Ziel ab - du verwandelst Träume in Realität'
+      description: 'Schließe ein Ziel ab, das mindestens eine Woche alt ist - du verwandelst Träume in Realität'
     },
     goal_champion: {
       name: 'Ziel-Champion',
-      description: 'Schließe 5 Ziele ab - du wirst zum Meister der Leistung'
+      description: 'Schließe 5 Ziele ab, jedes mindestens eine Woche alt - du wirst zum Meister der Leistung'
     },
     progress_tracker: {
       name: 'Fortschritts-Tracker',
@@ -1281,7 +1281,7 @@ const de: Partial<TranslationKeys> = {
     },
     goal_achiever: {
       name: 'Traum-Erfüller',
-      description: 'Schließe 3 Ziele ab - du verwandelst Träume in Realität'
+      description: 'Schließe 3 Ziele ab, jedes mindestens eine Woche alt - du verwandelst Träume in Realität'
     },
 
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
@@ -1339,7 +1339,7 @@ const de: Partial<TranslationKeys> = {
     },
     achievement_unlocked: {
       name: 'Erfolg Freigeschaltet',
-      description: 'Schließe 10 Ziele ab - du bist ein legendärer Ziel-Erreicher'
+      description: 'Schließe 10 Ziele ab, jedes mindestens eine Woche alt - du bist ein legendärer Ziel-Erreicher'
     },
     persistence_pays: {
       name: 'Beharrlichkeit Zahlt Sich Aus',

@@ -1269,11 +1269,11 @@ const es: Partial<TranslationKeys> = {
     },
     goal_getter: {
       name: 'Conquistador de Metas',
-      description: 'Completa tu primera meta - estás convirtiendo sueños en realidad'
+      description: 'Completa una meta de al menos una semana - estás convirtiendo sueños en realidad'
     },
     goal_champion: {
       name: 'Campeón de Metas',
-      description: 'Completa 5 metas - te estás convirtiendo en maestro del logro'
+      description: 'Completa 5 metas, cada una de al menos una semana - te estás convirtiendo en maestro del logro'
     },
     progress_tracker: {
       name: 'Rastreador de Progreso',
@@ -1281,7 +1281,7 @@ const es: Partial<TranslationKeys> = {
     },
     goal_achiever: {
       name: 'Realizador de Sueños',
-      description: 'Completa 3 metas - conviertes sueños en realidad'
+      description: 'Completa 3 metas, cada una de al menos una semana - conviertes sueños en realidad'
     },
 
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
@@ -1339,7 +1339,7 @@ const es: Partial<TranslationKeys> = {
     },
     achievement_unlocked: {
       name: 'Logro Desbloqueado',
-      description: 'Completa 10 metas - eres un conquistador legendario de metas'
+      description: 'Completa 10 metas, cada una de al menos una semana - eres un conquistador legendario de metas'
     },
     persistence_pays: {
       name: 'La Persistencia Paga',

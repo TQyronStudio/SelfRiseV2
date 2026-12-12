@@ -9,6 +9,7 @@ import {
   buildTrophyStates,
   collectionStates,
   comingUp,
+  dueForUnlock,
   isFiltered,
   isHiddenTrophy,
   loyaltyRoad,
@@ -186,5 +187,17 @@ describe('trophy room rules (E19)', () => {
     // 35 days and more: the date ("5 weeks ago" reads vaguer than the day itself).
     expect(whenUnlocked(day('2026-11-01'), today)).toEqual({ key: 'date', date: day('2026-11-01') });
     expect(whenUnlocked(day('2026-10-01'), today)).toEqual({ key: 'date', date: day('2026-10-01') });
+  });
+});
+
+describe('met but locked (E29d)', () => {
+  it('lists locked trophies at 100 % — not unlocked ones, not ones on their way', () => {
+    const [met, almost, done, metSecret] = [plain[0]!, plain[1]!, plain[2]!, secret];
+    const all = buildTrophyStates({
+      unlockedIds: [done.id],
+      unlockEvents: [],
+      progress: { [met.id]: 100, [almost.id]: 99, [done.id]: 100, [metSecret.id]: 120 },
+    });
+    expect(dueForUnlock(all).sort()).toEqual([met.id, metSecret.id].sort());
   });
 });

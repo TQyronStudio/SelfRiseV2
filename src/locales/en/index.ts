@@ -1234,11 +1234,11 @@ const en: TranslationKeys = {
     },
     goal_getter: {
       name: 'Goal Getter',
-      description: 'Complete your first goal - you turn dreams into reality'
+      description: 'Complete a goal that is at least a week old - you turn dreams into reality'
     },
     goal_champion: {
       name: 'Goal Champion',
-      description: 'Complete 5 goals - you are becoming a master of achievement'
+      description: 'Complete 5 goals, each at least a week old - you are becoming a master of achievement'
     },
     progress_tracker: {
       name: 'Progress Tracker',
@@ -1246,7 +1246,7 @@ const en: TranslationKeys = {
     },
     goal_achiever: {
       name: 'Dream Fulfiller',
-      description: 'Complete 3 goals - you turn dreams into reality'
+      description: 'Complete 3 goals, each at least a week old - you turn dreams into reality'
     },
 
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
@@ -1304,7 +1304,7 @@ const en: TranslationKeys = {
     },
     achievement_unlocked: {
       name: 'Achievement Unlocked',
-      description: 'Complete 10 goals - you are a legendary goal achiever'
+      description: 'Complete 10 goals, each at least a week old - you are a legendary goal achiever'
     },
     persistence_pays: {
       name: 'Persistence Pays',

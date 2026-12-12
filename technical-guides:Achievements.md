@@ -122,6 +122,13 @@ AchievementService.calculateAllProgressRealTime()   // jednou pro celou místnos
   trofeje); dosažená zastávka = odemčená trofej.
 - **Sbírky:** `collectionStates` z `trophyCollections.ts`; bonus vyplácí `TrophyCollectionService`, obrazovka ho jen ukazuje.
 - **Obnova:** při návratu na obrazovku a po `achievementUnlocked`; otevřený list drží id, takže ukáže čerstvý stav.
+- **Splněná, ale zamčená (E29d, 2026-12-12):** `dueForUnlock(trophies)` = zamčené s průběhem ≥ 100 %.
+  `useTrophyRoom` je po načtení pošle do `runBatchAchievementCheck({ achievementIds, forceUpdate: true })`
+  (bez čekání); odemknou se se svou běžnou oslavou a `achievementUnlocked` místnost obnoví. Vzniká to, když
+  laťka klesne pod to, co uživatel už má (E29: Balance Master 10 → 9), nebo když se splní podmínka bez akce,
+  která trofeje kontroluje (stáří cíle E29c, věrnostní dny). Kontroluje se jen tahle hrstka id a jen když
+  nějaká je; podmínka, která ve skutečnosti splněná není, zůstane zamčená (žádná smyčka – bez odemčení
+  žádná událost). Ověřeno na emulátoru: smazaný Balance Master → otevření místnosti → 19/51, „Today“.
 - Texty: `achievements.room.*` (EN/DE/ES, test `trophyRoomCopy.test.ts`); názvy vzácností zůstávají anglicky.
 
 **⚠️ Nebezpečné zóny:**
@@ -170,6 +177,24 @@ odemklo trofej, kterou uživatel nezískal.
 - **Texty** vyřazených trofejí jsou smazané ze všech jazyků; test hlídá, že se nevrátí.
 - **Handlery** zdrojů, které používaly jen vyřazené trofeje (`daily_habit_variety`, `app_usage_days`,
   `goal_target_value`…), zůstávají – jsou to obecné čtečky dat, nic neodemykají.
+
+### Stáří cíle (E29c)
+
+```typescript
+// ✅ CORRECT – splněný cíl se do trofejí počítá, až je od založení starý aspoň 7 dní (kalendářních, místně)
+AchievementIntegration.getCompletedGoalsCount()   // → isGoalOldEnoughForTrophies(goal.createdAt, today())
+// ❌ WRONG – počítat každý splněný cíl / měřit stáří v okamžiku splnění
+```
+**Proč:** bez toho jde „splnit“ cíl o hodnotě 1 za pár vteřin a vybrat Goal Getter až Achievement Unlocked
+během minuty (Petr 2026-10-31). Stáří se měří **dnes**, ne při splnění: cíl splněný 2. den se započítá v den,
+kdy mu je 7 dní (Petr 2026-12-12). Týká se jen `goal_completion` (Goal Getter 1, Goal Achiever 3,
+Goal Champion 5, Achievement Unlocked 10); First Vision (založení) a Progress Tracker (série) ne. **XP se
+nemění** – `getCompletedGoalsCount` čtou jen trofeje.
+- Cíl bez čitelného data založení se počítá (jen stará data; pravidlo brání novým zkratkám).
+- Trofej se odemkne při nejbližší kontrole trofejí (akce uživatele) od 7. dne – appka v tu chvíli sama nekontroluje.
+- Popisy 4 trofejí to říkají („…each at least a week old“) v EN/DE/ES.
+- Pravidlo: `src/services/achievements/goalAge.ts` (`GOAL_TROPHY_MIN_AGE_DAYS = 7`), test
+  `src/services/achievements/__tests__/goalAge.test.ts` (3 negativní zkoušky chycené).
 
 ### Uložené trofeje po vyřazení (E29b)
 
@@ -226,7 +251,7 @@ při změně katalogu přegenerovat, ne ručně opravovat. 🔒 = tajná, dokud 
 | 💯 | **Century Club** | `century-club` | Complete 100 habit tasks - join the elite ranks of consistent achievers |
 | 🏆 | **Habit Streak Champion** | `streak-champion` | Achieve a 21-day streak with any single habit - building lasting change |
 | 💝 | **Grateful Heart** | `grateful-heart` | Maintain a 10-day journal writing streak - consistency builds gratitude |
-| ✅ | **Goal Getter** | `goal-getter` | Complete your first goal - you turn dreams into reality |
+| ✅ | **Goal Getter** | `goal-getter` | Complete a goal that is at least a week old - you turn dreams into reality |
 | 📈 | **Progress Tracker** | `progress-tracker` | Make progress on goals for 12 consecutive days - consistency leads to success |
 | 📖 | **Gratitude Guardian** | `journal-streaker` | Write in your journal for 25 consecutive days |
 | ⬆️ | **Level Up** | `level-up` | Reach level 10 "Beginner V" - you are growing stronger |
@@ -245,9 +270,9 @@ při změně katalogu přegenerovat, ne ručně opravovat. 🔒 = tajná, dokud 
 |---|---|---|---|
 | 📖 | **Journal Enthusiast** | `journal-enthusiast` | Write 200 journal entries - you are building a beautiful habit of reflection |
 | 🧘‍♀️ | **Gratitude Guru** | `gratitude-guru` | Achieve a 45-day journal writing streak - you are a master of daily reflection |
-| 🏆 | **Goal Champion** | `goal-champion` | Complete 5 goals - you are becoming a master of achievement |
+| 🏆 | **Goal Champion** | `goal-champion` | Complete 5 goals, each at least a week old - you are becoming a master of achievement |
 | 👑 | **Monthly Master** | `monthly-master` | Achieve a 30-day streak - you are truly building lasting habits |
-| 🌟 | **Dream Fulfiller** | `goal-achiever` | Complete 3 goals - you turn dreams into reality |
+| 🌟 | **Dream Fulfiller** | `goal-achiever` | Complete 3 goals, each at least a week old - you turn dreams into reality |
 | 🌟 | **Perfect Month** | `perfect-month` | Complete activities in all 3 areas (habits, journal, goals) for 28+ days in any month |
 | 👑 | **Triple Crown** 🔒 | `triple-crown` | Maintain 14+ day streaks in habits, journal, and goals simultaneously |
 | 🏆 | **Trophy Master** | `trophy-collector-master` | Unlock 30 achievements - your trophy room is legendary |
@@ -264,7 +289,7 @@ při změně katalogu přegenerovat, ne ručně opravovat. 🔒 = tajná, dokud 
 |---|---|---|---|
 | 👑 | **Consistency King** | `consistency-king` | Complete 1000 habit tasks - you are the master of consistency |
 | 🌟 | **Eternal Gratitude** | `eternal-gratitude` | Maintain a 150-day journal streak - your gratitude practice is legendary |
-| 🎖️ | **Achievement Unlocked** | `achievement-unlocked` | Complete 10 goals - you are a legendary goal achiever |
+| 🎖️ | **Achievement Unlocked** | `achievement-unlocked` | Complete 10 goals, each at least a week old - you are a legendary goal achiever |
 | 🏛️ | **Centurion** | `hundred-days` | Reach 100 days of consistency - join the elite ranks of habit masters |
 | 🎓 | **SelfRise Expert** | `selfrise-expert` | Reach level 25 "Adept V" - you have mastered the fundamentals |
 | 🏅 | **SelfRise Master** | `selfrise-master` | Reach level 50 "Specialist V" - you are a true master of self-improvement |

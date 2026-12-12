@@ -1730,9 +1730,19 @@ mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, n
   `Monthly-Challenges.md` („Jeden běh najednou“). Emulátor: start 21,6 s → varování, žádná chyba, jeden běh.
   Start na emulátoru je pomalý celkově (JS vlákno zahlcené, časovač vystřelil až po 18 s) – samostatné téma
   výkonu startu, neřešeno. (2) „3 of 3 + 10 bonus“ (`journalCardText.ts`, test, průvodce `Home.md`).
-- [ ] **E29c – stáří cíle:** do trofejí cílů se cíl počítá, až je starý aspoň 7 dní; do XP se nesahá.
-- [ ] **E29d – texty a Síň trofejí:** nové popisy u změněných podmínek EN/DE/ES (tabulka ke schválení),
+- [x] **E29c – stáří cíle:** do trofejí cílů se cíl počítá, až je starý aspoň 7 dní; do XP se nesahá.
+  ✅ 2026-12-12: `isGoalOldEnoughForTrophies` (`services/achievements/goalAge.ts`) v `getCompletedGoalsCount` (čtou ho
+  jen trofeje → XP beze změny). Stáří se měří dnes (kalendářní dny, místně) – splněný 2. den se počítá 7. den.
+  Jen 4 trofeje za splněné cíle; popisy EN/DE/ES doplněné („each at least a week old“). Test `goalAge.test.ts`
+  (7 testů, 3 negativní zkoušky). Průvodce `Achievements.md` – „Stáří cíle (E29c)“. tsc ✅, 165 sad / 3 267 ✅.
+- [x] **E29d – texty a Síň trofejí:** nové popisy u změněných podmínek EN/DE/ES (tabulka ke schválení),
   smazání textů vyřazených; Síň trofejí, okno trofeje a závěr úvodu s novým katalogem.
+  ✅ 2026-12-12: texty hotové už v E29a/E29c (12 nových čísel, 4 popisy „aspoň týden starý“, vyřazené smazané);
+  nikde v textech ani obrazovkách nezůstal pevný počet trofejí (Síň bere počet z katalogu, závěr úvodu žádný
+  neuvádí). Rozhodnuto „100 % zamčeno“ (viz E29b): **Síň trofejí takové trofeje při otevření sama odemkne**
+  (`dueForUnlock` v `trophyRoom.ts` → `useTrophyRoom`), s běžnou oslavou. Test v `trophyRoom.test.ts`
+  (2 negativní zkoušky). Emulátor: smazaný Balance Master → otevření Síně → 19/51, „Today“. Průvodce
+  `Achievements.md` – Síň trofejí. tsc ✅, 165 sad / 3 268 ✅.
 - [ ] **E29e – ověření:** simulace tří typů uživatelů přes skutečné služby appky (ne model z října) – první
   den jen běžné, souběhy; emulátor/simulátor (stávající uživatel po aktualizaci + nová instalace); přepsat
   `technical-guides:Achievements.md` (+ `Gamification-UI.md`); nezávislá revize.
