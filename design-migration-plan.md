@@ -1702,12 +1702,34 @@ mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, n
   přehled pro majitele vygenerovaný z katalogu. tsc ✅, 161 sad / 3 240 testů ✅.
   Postřeh: Epic Hunter dál chce Century Club a Persistence Pays, které jsou teď jen vzácné (rare) – sbírka
   „epických“ tak obsahuje dvě méně vzácné; katalog to tak schválil, nechávám.
-- [ ] **E29b – vyčištění uložených trofejí (migrace, nejdřív Petrovo schválení postupu):** smazat řádky 24
+- [x] **E29b – vyčištění uložených trofejí (migrace, nejdřív Petrovo schválení postupu):** smazat řádky 24
   vyřazených z `achievement_progress` (SQLite) i ze záložního AsyncStorage, přepočítat `achievement_stats_cache`;
   jednorázově s verzí, opakovatelně bez škody. Navíc pojistka: počet získaných se bere jen z trofejí, které
   katalog zná (ne z délky seznamu) – chrání i budoucí obnovu ze staré zálohy. XP, úroveň a bonusy sbírek se
   nemění. Test nad daty staré verze (vč. Trophy Collector / Trophy Master získaných před poklesem).
   Marketingová demo data převést na nový katalog.
+  ✅ 2026-12-12: `removeRetiredTrophies()` v inicializaci databáze – při **každém** startu (místo jednou za verzi:
+  idempotentní, levné, chytí i vyřazené id vrácené později); maže i `achievement_unlock_events`, zahodí cache.
+  Pojistka v `AchievementStorage` (`onlyKnownTrophies`, `getUnlockEvents`): neznámá id se nepočítají a počty podle
+  vzácnosti/kategorie se počítají z katalogu – **nález:** uložená cache měla vzácnosti z doby před E29a, byla by
+  zastaralá u všech stávajících uživatelů, nejen kvůli vyřazeným. AsyncStorage větev se v ostré appce nepoužívá
+  (přepínač natvrdo SQLite) – jen pojistka při čtení, nic se tam nemaže. `await import()` → `require()` v úložišti
+  trofejí (v Jestu dynamický import padal a vracel tiše prázdná data). Test `retiredTrophies.test.ts` (8 testů,
+  6 negativních zkoušek chycených). Demo data hotová už v E29a. Průvodce: sekce „Uložené trofeje po vyřazení (E29b)“.
+  Emulátor (Android, data staré verze + 3 podstrčené vyřazené trofeje a stará cache): po startu 20 → 17 odemčených,
+  události i cache pryč, XP beze změny (30 transakcí / 5 530 XP); Síň trofejí 17/51 s novými vzácnostmi. Trofeje,
+  jejichž laťka klesla nebo už je splněná (Balance Master 10 → 9, Trophy Collector 15), stojí do další akce na
+  „100 % zamčeno“ a odemknou se při ní (ověřeno: 19/51, datum „Today“) – projít v E29d, jestli to nechat.
+  **Nálezy mimo E29 (nezpůsobené E29b – ověřeno i s kódem bez změny):** (1) při startu na emulátoru chyba
+  „MonthlyChallengeLifecycleManager – Service initialization timeout“ (limit 10 s); (2) karta deníku na Domů píše
+  „13 of 3 entries today“, když je zápisů víc než 3 (text `home.journalCard.entriesToday`, `JournalStreakCard.tsx`).
+  ✅ **Obě opravené 2026-12-12 (Petr: „oprav obě chyby“):** (1) příčina nebyla jen pomalý emulátor – po
+  vypršení limitu se pouštělo **druhé** spuštění správce výzev vedle prvního (+ hromadění posluchačů) → riziko
+  dvou výzev v měsíci (D-9). Teď jeden běh najednou (`initialize`, start-up kontrola, přechod měsíce), limit
+  = varování a čekání na tentýž běh; test `monthlyChallengeLifecycle.singleRun.test.ts`, průvodce
+  `Monthly-Challenges.md` („Jeden běh najednou“). Emulátor: start 21,6 s → varování, žádná chyba, jeden běh.
+  Start na emulátoru je pomalý celkově (JS vlákno zahlcené, časovač vystřelil až po 18 s) – samostatné téma
+  výkonu startu, neřešeno. (2) „3 of 3 + 10 bonus“ (`journalCardText.ts`, test, průvodce `Home.md`).
 - [ ] **E29c – stáří cíle:** do trofejí cílů se cíl počítá, až je starý aspoň 7 dní; do XP se nesahá.
 - [ ] **E29d – texty a Síň trofejí:** nové popisy u změněných podmínek EN/DE/ES (tabulka ke schválení),
   smazání textů vyřazených; Síň trofejí, okno trofeje a závěr úvodu s novým katalogem.

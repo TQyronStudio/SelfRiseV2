@@ -58,6 +58,8 @@ export interface TranslationKeys {
       frozen: string;
       warming: string;
       entriesToday: string;
+      entriesTodayBonus_one: string;
+      entriesTodayBonus_other: string;
       writeEntry: string;
     };
     hero: {

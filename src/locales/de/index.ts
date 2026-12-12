@@ -71,6 +71,8 @@ const de: Partial<TranslationKeys> = {
       frozen: 'Serie eingefroren',
       warming: 'Wird aufgewärmt…',
       entriesToday: '{{count}} von {{goal}} Einträgen heute',
+      entriesTodayBonus_one: '{{goal}} von {{goal}} + {{count}} Bonus',
+      entriesTodayBonus_other: '{{goal}} von {{goal}} + {{count}} Bonus',
       writeEntry: 'Eintrag schreiben',
     },
     hero: {

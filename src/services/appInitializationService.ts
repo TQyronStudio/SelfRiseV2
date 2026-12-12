@@ -479,14 +479,26 @@ export class AppInitializationService {
         }
       }
       
-      // Initialize with timeout
-      await Promise.race([
-        serviceConfig.initializer(),
-        new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('Service initialization timeout')), serviceConfig.timeout)
-        )
-      ]);
-      
+      // Initialize with a time limit. Passing it is NOT a failure: the run keeps
+      // going (a promise can't be cancelled), so we wait for that same run.
+      // Until 2026-12-12 a timeout counted as a failure and the retry below
+      // started a SECOND run next to the first — on a slow phone that meant two
+      // monthly-challenge start-up checks at once.
+      const run = serviceConfig.initializer();
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const slow = await Promise.race([
+        run.then(() => false),
+        new Promise<boolean>(resolve => {
+          timer = setTimeout(() => resolve(true), serviceConfig.timeout);
+        }),
+      ]).finally(() => clearTimeout(timer));
+      if (slow) {
+        console.warn(
+          `[AppInitialization] ${serviceConfig.name} is slower than ${serviceConfig.timeout} ms — waiting for it`
+        );
+        await run;
+      }
+
       status.initialized = true;
       status.initializationTime = Date.now() - startTime;
       

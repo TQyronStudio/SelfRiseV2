@@ -81,6 +81,7 @@ const CONVERTED: readonly string[] = [
   'src/components/home/QuickActions.tsx',
   'src/screens/home/homeHeroLogic.ts',
   'src/components/home/JournalStreakCard.tsx',
+  'src/screens/home/journalCardText.ts',
   'src/components/home/HabitStatsCard.tsx',
   'src/components/home/HomeCustomizeSheet.tsx',
   'src/components/home/InsightsCard.tsx',

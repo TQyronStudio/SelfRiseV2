@@ -71,6 +71,8 @@ const es: Partial<TranslationKeys> = {
       frozen: 'Racha congelada',
       warming: 'Calentándose…',
       entriesToday: '{{count}} de {{goal}} entradas hoy',
+      entriesTodayBonus_one: '{{goal}} de {{goal}} + {{count}} extra',
+      entriesTodayBonus_other: '{{goal}} de {{goal}} + {{count}} extras',
       writeEntry: 'Escribir una entrada',
     },
     hero: {

@@ -1066,6 +1066,28 @@ generátor (`generateChallengeForCurrentMonth`) se ptaly jen na AKTIVNÍ výzvu.
 - Hlídá `src/services/__tests__/monthlyChallenge.onePerMonth.test.ts` (restart 9. den po dokončení,
   pravidelná kontrola, generátor, pojistka proti vynulování + kontrola, že měsíc bez výzvy ji dostane).
 
+
+#### Jeden běh najednou (2026-12-12)
+
+```ts
+// ✅ CORRECT – souběžný volající se připojí k běhu, který už jede (jako closingPrevious)
+MonthlyChallengeLifecycleManager.initialize()          // initializing
+performStartupLifecycleCheck()                          // startupCheck
+handleMonthTransition(month)                            // transitioning – jediné místo, které generuje
+// ❌ WRONG – druhé initialize()/kontrola vedle první, která ještě běží
+```
+**Proč:** generátor se zeptá „má měsíc výzvu?“ a pak dělá pomalou práci (baseline, historie). Dva běhy
+vedle sebe ve dnech 1–10 tak udělaly dvě výzvy v jednom měsíci. Souběh vznikal: (1) `AppInitializationService`
+po vypršení limitu (8 s, na pomalém telefonu reálné) bral pomalý start jako chybu a pustil **druhé**
+`initialize()` vedle prvního; (2) každé `initialize()` přidalo posluchač „appka je zase aktivní“ a starý
+nikdy neodebralo; (3) ten posluchač pouští kontrolu i při startu (zavřený dialog souhlasu / oprávnění).
+- `AppInitializationService.initializeService`: překročený limit **není chyba** – zapíše varování a počká
+  na TEN SAMÝ běh. Znovu se spouští jen služba, která opravdu selhala.
+- `registerAppStateListener` před přidáním odebere předchozí posluchač.
+- Hlídá `src/services/__tests__/monthlyChallengeLifecycle.singleRun.test.ts` (start + aktivní + hodinová
+  kontrola naráz = jedna výzva; dvojí `initialize` = jeden posluchač; pomalá služba se nespustí podruhé
+  a nehlásí se jako chyba; skutečné selhání se dál opakuje). Negativní kontrola: 5 vrácených oprav, každou chytí.
+
 ---
 
 ### **🔴 Month-End Challenge Closure (Failure Path)**

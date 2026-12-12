@@ -27,6 +27,7 @@ import { useJournalFlame } from '@/src/hooks/useJournalFlame';
 import { useStreakWarmUp } from '@/src/hooks/useStreakWarmUp';
 import { fixed, radius, space } from '@/src/design/tokens';
 import { today as todayString } from '@/src/utils/date';
+import { entriesTodayText } from '@/src/screens/home/journalCardText';
 import {
   AppText,
   Chip,
@@ -205,10 +206,7 @@ export function JournalStreakCard({
                   />
                 ))}
                 <AppText variant="caption" tone="muted" style={styles.dotsText}>
-                  {t('home.journalCard.entriesToday', {
-                    count: todayCount,
-                    goal: DAILY_ENTRY_GOAL,
-                  })}
+                  {entriesTodayText(t, todayCount, DAILY_ENTRY_GOAL)}
                 </AppText>
               </View>
               <View style={styles.badges}>

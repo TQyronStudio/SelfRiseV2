@@ -109,6 +109,12 @@ export class MonthlyChallengeLifecycleManager {
   private static backgroundTaskId: NodeJS.Timeout | null = null;
   private static appStateSubscription: NativeEventSubscription | null = null;
   private static isInitialized = false;
+  /** The initialize() run in progress — a second call joins it (see initialize). */
+  private static initializing: Promise<void> | null = null;
+  /** The start-up check in progress — start-up and "app became active" share it. */
+  private static startupCheck: Promise<void> | null = null;
+  /** The month transition in progress — the one place a challenge is generated. */
+  private static transitioning: Promise<void> | null = null;
   private static eventListeners = new Map<string, Function[]>();
   
   // ===============================================
@@ -118,12 +124,24 @@ export class MonthlyChallengeLifecycleManager {
   /**
    * Initialize lifecycle manager - call this on app startup
    */
-  static async initialize(customConfig?: Partial<LifecycleManagerConfig>): Promise<void> {
+  static initialize(customConfig?: Partial<LifecycleManagerConfig>): Promise<void> {
     if (this.isInitialized) {
       this.log('Lifecycle manager already initialized, skipping');
-      return;
+      return Promise.resolve();
     }
-    
+    // Single run (2026-12-12): AppInitializationService used to start a second
+    // initialize() when the first passed its time limit while still running —
+    // two start-up checks at once (two challenges on days 1–10) and a second
+    // AppState listener that never went away.
+    if (!this.initializing) {
+      this.initializing = this.runInitialize(customConfig).finally(() => {
+        this.initializing = null;
+      });
+    }
+    return this.initializing;
+  }
+
+  private static async runInitialize(customConfig?: Partial<LifecycleManagerConfig>): Promise<void> {
     try {
       // Apply custom configuration
       if (customConfig) {
@@ -158,9 +176,20 @@ export class MonthlyChallengeLifecycleManager {
   }
   
   /**
-   * Perform comprehensive startup lifecycle check
+   * Perform comprehensive startup lifecycle check. One run at a time: the
+   * "app became active" listener fires on start-up too (a permission or consent
+   * dialog closing), and a second check next to the first one did everything twice.
    */
-  private static async performStartupLifecycleCheck(): Promise<void> {
+  private static performStartupLifecycleCheck(): Promise<void> {
+    if (!this.startupCheck) {
+      this.startupCheck = this.runStartupLifecycleCheck().finally(() => {
+        this.startupCheck = null;
+      });
+    }
+    return this.startupCheck;
+  }
+
+  private static async runStartupLifecycleCheck(): Promise<void> {
     this.log('Performing startup lifecycle check');
     
     try {
@@ -205,9 +234,21 @@ export class MonthlyChallengeLifecycleManager {
   }
   
   /**
-   * Handle month transition with grace period support
+   * Handle month transition with grace period support. One run at a time —
+   * start-up, "app became active" and the hourly check can all get here, and
+   * the generator's "does this month have one?" check is followed by slow work,
+   * so two runs side by side made two challenges in one month (D-9).
    */
-  private static async handleMonthTransition(newMonth: string): Promise<void> {
+  private static handleMonthTransition(newMonth: string): Promise<void> {
+    if (!this.transitioning) {
+      this.transitioning = this.runMonthTransition(newMonth).finally(() => {
+        this.transitioning = null;
+      });
+    }
+    return this.transitioning;
+  }
+
+  private static async runMonthTransition(newMonth: string): Promise<void> {
     this.log(`Handling month transition to ${newMonth}`);
 
     const today = new Date();
@@ -931,6 +972,8 @@ export class MonthlyChallengeLifecycleManager {
         return;
       }
 
+      // Never two listeners: each one ran a full lifecycle check on every return to the app.
+      this.appStateSubscription?.remove();
       this.appStateSubscription = AppState.addEventListener('change', async (nextAppState) => {
         if (nextAppState === 'active') {
           this.log('App became active, performing lifecycle check');

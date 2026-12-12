@@ -164,6 +164,10 @@ snímky rolování.
   v tu chvíli skryté – Deník zamrzlé sérii záznamy nebere.
 - Jinak: tři tečky dnešních záznamů (denní cíl 3 = pravidlo série v úložišti), ⭐🔥👑 a „Napsat
   záznam“ (`/(tabs)/journal?quickAction=addGratitude`). Série 0 → čip „Začni dnes“, ne „aktivní“.
+- **Věta pod tečkami** (`entriesTodayText`, `src/screens/home/journalCardText.ts`): do cíle „2 of 3
+  entries today“, nad cíl „3 of 3 + 10 bonus“ (`home.journalCard.entriesTodayBonus_*`, `count` = počet
+  bonusů). Do 2026-12-12 tu stálo „13 of 3 entries today“ – vypadalo to jako rozbité počítadlo.
+  Hlídá `src/screens/home/__tests__/journalCardText.test.ts`.
 - Každá návštěva Home obnoví sérii (`refreshStats` na fokus) – tam se taky ruší dluh nad 3 dny.
 - **Čtečka:** karta je celá tlačítko (otevře Deník), proto vnořená tlačítka nabízí jako své akce
   (Zahřát / Začít znovu / Napsat) – na iOS by je jinak čtečka neviděla.

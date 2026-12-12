@@ -59,6 +59,8 @@ const en: TranslationKeys = {
       frozen: 'Streak frozen',
       warming: 'Warming up…',
       entriesToday: '{{count}} of {{goal}} entries today',
+      entriesTodayBonus_one: '{{goal}} of {{goal}} + {{count}} bonus',
+      entriesTodayBonus_other: '{{goal}} of {{goal}} + {{count}} bonus',
       writeEntry: 'Write an entry',
     },
     hero: {
