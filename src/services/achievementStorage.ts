@@ -15,6 +15,7 @@ import {
 } from '../types/gamification';
 import { DateString } from '../types/common';
 import { today, formatDateToString } from '../utils/date';
+import { CORE_ACHIEVEMENTS } from '../constants/achievementCatalog';
 
 // ========================================
 // STORAGE KEYS
@@ -51,6 +52,42 @@ interface MigrationLogEntry {
 }
 
 // ========================================
+// KNOWN TROPHIES ONLY (E29)
+// ========================================
+
+const CATALOG = new Map(CORE_ACHIEVEMENTS.map(a => [a.id, a]));
+
+/** True when the id belongs to a trophy in the current catalog. */
+export const isKnownTrophy = (id: string): boolean => CATALOG.has(id);
+
+/**
+ * What the app counts: only trophies the catalog knows (a retired id left in
+ * storage — or restored from an old backup — is never shown or counted), and
+ * rarity / category totals derived from the catalog. Never from a stored cache:
+ * E29 changed rarities, so any stored per-rarity count can be stale.
+ */
+export function onlyKnownTrophies(data: UserAchievements): UserAchievements {
+  const unlocked = [...new Set(data.unlockedAchievements)].filter(isKnownTrophy);
+  const empty = AchievementStorage.createEmptyUserAchievements();
+  const rarityCount = { ...empty.rarityCount };
+  const categoryProgress = { ...empty.categoryProgress };
+  for (const id of unlocked) {
+    const trophy = CATALOG.get(id)!;
+    rarityCount[trophy.rarity] += 1;
+    categoryProgress[trophy.category] += 1;
+  }
+  return {
+    ...data,
+    unlockedAchievements: unlocked,
+    achievementProgress: Object.fromEntries(
+      Object.entries(data.achievementProgress).filter(([id]) => isKnownTrophy(id))
+    ),
+    rarityCount,
+    categoryProgress,
+  };
+}
+
+// ========================================
 // ACHIEVEMENT STORAGE SERVICE
 // ========================================
 
@@ -69,11 +106,11 @@ export class AchievementStorage {
    */
   static async getUserAchievements(): Promise<UserAchievements> {
     try {
-      const { FEATURE_FLAGS } = await import('../config/featureFlags');
+      const { FEATURE_FLAGS } = require('../config/featureFlags') as typeof import('../config/featureFlags');
 
       if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
-        // SQLite implementation - query achievement_progress and achievement_stats_cache
-        const { getDatabase } = await import('./database/init');
+        // SQLite implementation - read achievement_progress (the stats cache is only written)
+        const { getDatabase } = require('./database/init') as typeof import('./database/init');
         const db = getDatabase();
 
         // Get all achievement progress
@@ -91,84 +128,19 @@ export class AchievementStorage {
           console.log(`🔍 [DEBUG] Unlocked achievements in DB: ${unlockedRows.map(r => r.achievement_id).join(', ')}`);
         }
 
-        // Get stats cache
-        const statsCache = await db.getFirstAsync<{
-          total_unlocked: number;
-          total_xp_earned: number;
-          by_category: string;
-          by_rarity: string;
-        }>('SELECT * FROM achievement_stats_cache WHERE id = 1');
-
-        // Build UserAchievements from SQLite data
-        const unlockedAchievements: string[] = [];
-        const achievementProgress: Record<string, number> = {};
-        let totalXPFromAchievements = 0;
-
+        // Build UserAchievements from the progress rows. Retired ids are skipped
+        // (their XP too); rarity and category totals come from the catalog.
+        const userAchievements = this.createEmptyUserAchievements();
         for (const row of progressRows) {
-          achievementProgress[row.achievement_id] = row.current_value;
+          if (!isKnownTrophy(row.achievement_id)) continue;
+          userAchievements.achievementProgress[row.achievement_id] = row.current_value;
           if (row.unlocked === 1) {
-            unlockedAchievements.push(row.achievement_id);
-            totalXPFromAchievements += row.xp_awarded;
+            userAchievements.unlockedAchievements.push(row.achievement_id);
+            userAchievements.totalXPFromAchievements += row.xp_awarded;
           }
         }
 
-        let categoryProgress = statsCache?.by_category
-          ? JSON.parse(statsCache.by_category)
-          : {};
-
-        let rarityCount = statsCache?.by_rarity
-          ? JSON.parse(statsCache.by_rarity)
-          : {};
-
-        // CRITICAL: If cache is empty, calculate from progress rows
-        if (!statsCache || Object.keys(categoryProgress).length === 0 || Object.keys(rarityCount).length === 0) {
-          console.log('⚠️ Achievement stats cache is empty, rebuilding from progress...');
-
-          // Load achievement catalog to get category and rarity info
-          const { CORE_ACHIEVEMENTS } = await import('../constants/achievementCatalog');
-
-          // Initialize empty counts
-          categoryProgress = {};
-          rarityCount = {};
-
-          // Calculate from unlocked achievements
-          for (const achievementId of unlockedAchievements) {
-            const achievement = CORE_ACHIEVEMENTS.find(a => a.id === achievementId);
-            if (achievement) {
-              // Update category count
-              categoryProgress[achievement.category] = (categoryProgress[achievement.category] || 0) + 1;
-
-              // Update rarity count
-              rarityCount[achievement.rarity] = (rarityCount[achievement.rarity] || 0) + 1;
-            }
-          }
-
-          // Save rebuilt cache to database
-          await db.runAsync(
-            `INSERT OR REPLACE INTO achievement_stats_cache (id, total_unlocked, total_xp_earned, by_category, by_rarity, last_updated)
-             VALUES (1, ?, ?, ?, ?, ?)`,
-            [
-              unlockedAchievements.length,
-              totalXPFromAchievements,
-              JSON.stringify(categoryProgress),
-              JSON.stringify(rarityCount),
-              Date.now()
-            ]
-          );
-
-          console.log('✅ Achievement stats cache rebuilt:', { categoryProgress, rarityCount });
-        }
-
-        return {
-          unlockedAchievements,
-          achievementProgress,
-          lastChecked: today(),
-          totalXPFromAchievements,
-          rarityCount,
-          categoryProgress,
-          progressHistory: [], // Lazy load if needed
-          streakData: {}, // Lazy load if needed
-        };
+        return onlyKnownTrophies(userAchievements);
       } else {
         // Legacy AsyncStorage implementation
         const stored = await AsyncStorage.getItem(ACHIEVEMENT_STORAGE_KEYS.USER_ACHIEVEMENTS);
@@ -185,10 +157,10 @@ export class AchievementStorage {
         const migrated = await this.validateAndMigrateUserAchievements(data);
         if (migrated !== data) {
           await this.saveUserAchievements(migrated);
-          return migrated;
+          return onlyKnownTrophies(migrated);
         }
 
-        return data;
+        return onlyKnownTrophies(data);
       }
     } catch (error) {
       console.error('AchievementStorage.getUserAchievements error:', error);
@@ -208,11 +180,11 @@ export class AchievementStorage {
       // Validate data before saving
       const validatedData = this.validateUserAchievementsData(data);
 
-      const { FEATURE_FLAGS } = await import('../config/featureFlags');
+      const { FEATURE_FLAGS } = require('../config/featureFlags') as typeof import('../config/featureFlags');
 
       if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
         // SQLite implementation - update achievement_stats_cache
-        const { getDatabase } = await import('./database/init');
+        const { getDatabase } = require('./database/init') as typeof import('./database/init');
         const db = getDatabase();
 
         // Update statistics cache with category and rarity counts
@@ -289,12 +261,12 @@ export class AchievementStorage {
     metadata?: Record<string, any>
   ): Promise<boolean> {
     try {
-      const { FEATURE_FLAGS } = await import('../config/featureFlags');
+      const { FEATURE_FLAGS } = require('../config/featureFlags') as typeof import('../config/featureFlags');
       const now = Date.now();
 
       if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
         // SQLite implementation - ATOMIC deduplication using INSERT ... WHERE NOT EXISTS
-        const { getDatabase } = await import('./database/init');
+        const { getDatabase } = require('./database/init') as typeof import('./database/init');
         const db = getDatabase();
 
         // DEBUG: Check what's in the table BEFORE the INSERT attempt
@@ -401,11 +373,11 @@ export class AchievementStorage {
    */
   static async getUnlockEvents(): Promise<AchievementUnlockEvent[]> {
     try {
-      const { FEATURE_FLAGS } = await import('../config/featureFlags');
+      const { FEATURE_FLAGS } = require('../config/featureFlags') as typeof import('../config/featureFlags');
 
       if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
         // SQLite implementation - query achievement_unlock_events
-        const { getDatabase } = await import('./database/init');
+        const { getDatabase } = require('./database/init') as typeof import('./database/init');
         const db = getDatabase();
 
         const rows = await db.getAllAsync<{
@@ -416,7 +388,7 @@ export class AchievementStorage {
           category: string;
         }>('SELECT * FROM achievement_unlock_events ORDER BY unlocked_at DESC');
 
-        return rows.map(row => ({
+        return rows.filter(row => isKnownTrophy(row.achievement_id)).map(row => ({
           achievementId: row.achievement_id,
           unlockedAt: new Date(row.unlocked_at),
           trigger: 'UNKNOWN' as any, // Not stored in current schema
@@ -435,10 +407,12 @@ export class AchievementStorage {
         const events = JSON.parse(stored);
 
         // Convert date strings back to Date objects
-        return events.map((event: any) => ({
-          ...event,
-          unlockedAt: new Date(event.unlockedAt)
-        }));
+        return events
+          .filter((event: any) => isKnownTrophy(event.achievementId))
+          .map((event: any) => ({
+            ...event,
+            unlockedAt: new Date(event.unlockedAt)
+          }));
       }
     } catch (error) {
       console.error('AchievementStorage.getUnlockEvents error:', error);
@@ -548,11 +522,11 @@ export class AchievementStorage {
    */
   static async updateAchievementProgress(achievementId: string, progress: number): Promise<void> {
     try {
-      const { FEATURE_FLAGS } = await import('../config/featureFlags');
+      const { FEATURE_FLAGS } = require('../config/featureFlags') as typeof import('../config/featureFlags');
 
       if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
         // SQLite implementation - INSERT OR REPLACE to handle non-existent rows
-        const { getDatabase } = await import('./database/init');
+        const { getDatabase } = require('./database/init') as typeof import('./database/init');
         const db = getDatabase();
 
         const clampedProgress = Math.round(Math.max(0, Math.min(100, progress)));
@@ -603,7 +577,7 @@ export class AchievementStorage {
       const unlockEvents = await this.getUnlockEvents();
       
       // Get total achievements count (would be from achievement catalog)
-      const { CORE_ACHIEVEMENTS } = await import('../constants/achievementCatalog');
+      const { CORE_ACHIEVEMENTS } = require('../constants/achievementCatalog') as typeof import('../constants/achievementCatalog');
       const totalAchievements = CORE_ACHIEVEMENTS.length;
       
       // Calculate completion rate
@@ -724,7 +698,7 @@ export class AchievementStorage {
    */
   static async getCachedStatistics(maxAgeHours: number = 24): Promise<AchievementStats | null> {
     try {
-      const { FEATURE_FLAGS } = await import('../config/featureFlags');
+      const { FEATURE_FLAGS } = require('../config/featureFlags') as typeof import('../config/featureFlags');
 
       if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
         // CRITICAL: When using SQLite, don't use AsyncStorage cache

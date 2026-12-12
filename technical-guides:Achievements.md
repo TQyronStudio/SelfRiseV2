@@ -171,6 +171,34 @@ odemklo trofej, kterou uživatel nezískal.
 - **Handlery** zdrojů, které používaly jen vyřazené trofeje (`daily_habit_variety`, `app_usage_days`,
   `goal_target_value`…), zůstávají – jsou to obecné čtečky dat, nic neodemykají.
 
+### Uložené trofeje po vyřazení (E29b)
+
+```typescript
+// ✅ CORRECT – počítá se jen to, co katalog zná; vzácnost a kategorie z katalogu
+AchievementStorage.getUserAchievements()   // → onlyKnownTrophies(): přeskočí neznámá id, rarityCount/categoryProgress spočítá
+AchievementStorage.getUnlockEvents()       // → jen události trofejí z katalogu
+// ❌ WRONG – délka uloženého seznamu nebo by_rarity z achievement_stats_cache
+```
+**Proč:** E29 změnila vzácnosti (Century Club byla epická, teď je vzácná), takže každý uložený počet podle
+vzácnosti je u stávajících uživatelů zastaralý. A vyřazené id se může vrátit (selhaný úklid, budoucí obnova
+ze staré zálohy) – pak by počítadlo trofejí, Trophy Collector i sbírky počítaly něco, co uživatel nevidí.
+`achievement_stats_cache` se teď jen zapisuje, nikdo z něj nečte.
+
+- **Úklid:** `removeRetiredTrophies()` v `src/services/database/init.ts`, volaný z inicializace databáze při
+  **každém** startu (ne jednou za verzi): smaže řádky `RETIRED_TROPHY_IDS` z `achievement_progress`
+  a `achievement_unlock_events` v jedné transakci a zahodí `achievement_stats_cache`. Je idempotentní, stojí pár
+  dotazů přes primární klíč a chytí i vyřazená id, která se vrátí později. Selhání start nezastaví (ochrana při čtení platí dál).
+- **XP se nemění:** co vyřazená trofej vyplatila, zůstává v `xp_transactions`; stejně tak bonusy sbírek (i Time Master).
+- **Zvednutá laťka:** kdo má Trophy Collector z doby, kdy stačilo 10 trofejí, má ji dál (Petr 2026-12-12).
+- **AsyncStorage větev** (`USE_SQLITE_GAMIFICATION: false`) se v ostré appce nepoužívá; ochrana při čtení je
+  i v ní, data se tam nemažou.
+- **Jest a `await import()`:** v `achievementStorage.ts` a `getAchievementsUnlockedCount` je `require(...) as
+  typeof import(...)` – dynamický import v Jestu padá, chyba se spolkne a test pak tiše dostane prázdná data.
+
+**Testy:** `src/services/__tests__/retiredTrophies.test.ts` – data ve tvaru staré verze nad skutečnou SQLite:
+úklid, XP beze změny, opakované spuštění, spuštění při startu databáze, ochrana při čtení bez úklidu, zastaralá
+mezipaměť vzácností, Trophy Collector se zvednutou laťkou. Negativní kontrola: 6 záměrných chyb, každá test shodí.
+
 ---
 
 # 📋 PŘEHLED VŠECH TROFEJÍ – PRO MAJITELE

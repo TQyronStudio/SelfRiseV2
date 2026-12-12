@@ -676,7 +676,7 @@ export class AchievementIntegration {
    */
   static async getAchievementsUnlockedCount(timeframe?: string): Promise<number> {
     try {
-      const { AchievementStorage } = await import('./achievementStorage');
+      const { AchievementStorage } = require('./achievementStorage') as typeof import('./achievementStorage');
       const userAchievements = await AchievementStorage.getUserAchievements();
       
       if (!timeframe || timeframe === 'all_time') {

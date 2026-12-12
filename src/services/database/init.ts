@@ -2,6 +2,7 @@
 // This file sets up the database connection and creates all tables
 
 import * as SQLite from 'expo-sqlite';
+import { RETIRED_TROPHY_IDS } from '../../constants/achievementCatalog';
 
 // Database instance (singleton)
 let db: SQLite.SQLiteDatabase | null = null;
@@ -556,6 +557,15 @@ async function createTables(database: SQLite.SQLiteDatabase): Promise<void> {
     console.error('⚠️ Habit pause periods backfill failed (startup continues):', error);
   }
 
+  // Trophies retired in E29 leave the stored data. Best-effort for the same
+  // reason as above: AchievementStorage never counts an id the catalog doesn't
+  // know, so a failed cleanup changes nothing the user sees — it retries next start.
+  try {
+    await removeRetiredTrophies(database);
+  } catch (error) {
+    console.error('⚠️ Retired trophy cleanup failed (startup continues):', error);
+  }
+
   // ========================================
   // CHALLENGE_DAILY_SNAPSHOTS MIGRATION - Add daily_contributions column
   // ========================================
@@ -874,6 +884,46 @@ export async function backfillHabitPausePeriods(database: SQLite.SQLiteDatabase)
         SELECT 1 FROM habit_pause_periods p WHERE p.habit_id = h.id AND p.end_date IS NULL
       );
   `);
+}
+
+/**
+ * RETIRED TROPHY CLEANUP (E29b, December 2026)
+ *
+ * The catalog went from 75 to 51 trophies. Progress rows and unlock events of
+ * the 24 retired ids are deleted; the stats cache is dropped so it is rebuilt
+ * from the catalog. XP is NOT touched — what a retired trophy paid stays in
+ * xp_transactions, and so do collection bonuses.
+ *
+ * Runs on every start instead of once behind a version flag: the delete is
+ * idempotent, costs a primary-key lookup per id, and also catches retired rows
+ * that come back later (e.g. data restored from an old backup).
+ *
+ * @returns how many trophies (progress rows) were removed
+ */
+export async function removeRetiredTrophies(database: SQLite.SQLiteDatabase): Promise<number> {
+  const ids = [...RETIRED_TROPHY_IDS];
+  const placeholders = ids.map(() => '?').join(', ');
+  let removed = 0;
+
+  await database.withTransactionAsync(async () => {
+    const progress = await database.runAsync(
+      `DELETE FROM achievement_progress WHERE achievement_id IN (${placeholders})`,
+      ids
+    );
+    const events = await database.runAsync(
+      `DELETE FROM achievement_unlock_events WHERE achievement_id IN (${placeholders})`,
+      ids
+    );
+    if (progress.changes > 0 || events.changes > 0) {
+      await database.runAsync('DELETE FROM achievement_stats_cache');
+    }
+    removed = progress.changes;
+  });
+
+  if (removed > 0) {
+    console.log(`🧹 Removed ${removed} retired trophies (E29)`);
+  }
+  return removed;
 }
 
 /**
