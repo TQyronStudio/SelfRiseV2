@@ -167,6 +167,8 @@ const CONVERTED: readonly string[] = [
   'src/components/onboarding/OnboardingFlow.tsx',
   'src/components/settings/DevSettings.tsx',
   'src/components/settings/NotificationSettings.tsx',
+  // E27 – words never break in the middle (the largest system text)
+  'src/components/ui/wordFitLogic.ts',
 ];
 
 interface Violation {

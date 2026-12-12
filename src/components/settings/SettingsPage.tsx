@@ -510,7 +510,7 @@ function ThemeTile({
       </View>
       <AppText
         variant="caption"
-        numberOfLines={1}
+        fit
         tone={selected ? 'text' : 'muted'}
         style={[
           styles.themeLabel,

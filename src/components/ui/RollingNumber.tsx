@@ -80,10 +80,15 @@ export function RollingNumber({
     StyleSheet.flatten([typeStyle(variant, toneColor(c, tone)), style])
   );
   const textStyle = ownText;
-  // Column height follows the system text size, capped like the text itself.
-  const flat = ownText;
-  const lineHeight =
-    (flat.lineHeight ?? t.lineHeight) * Math.min(fontScale, t.maxScale);
+  // Two line heights, because the system scales a Text's lineHeight itself:
+  // - `lineHeight` (the base) goes on every Text — iOS and Android multiply it by
+  //   the system text size (capped by maxFontSizeMultiplier) together with the font;
+  // - `height` (scaled here, capped the same way) is for the Views: the digit
+  //   column's window and its strip's step. Scaling the Text's lineHeight here
+  //   too scaled it twice — with larger system text every rolling digit sank
+  //   under the line ("+185 XP" with the number as a subscript).
+  const lineHeight = ownText.lineHeight ?? t.lineHeight;
+  const height = lineHeight * Math.min(fontScale, t.maxScale);
 
   const columns = rollColumns(text);
   const chars = Array.from(text);
@@ -95,7 +100,8 @@ export function RollingNumber({
           <DigitColumn
             key={`d${col.keyFromRight}`}
             digit={Number(col.ch)}
-            height={lineHeight}
+            height={height}
+            lineHeight={lineHeight}
             textStyle={textStyle}
             maxScale={t.maxScale}
             delay={delay + col.order * COLUMN_STAGGER}
@@ -120,6 +126,7 @@ export function RollingNumber({
 function DigitColumn({
   digit,
   height,
+  lineHeight,
   textStyle,
   maxScale,
   delay,
@@ -127,7 +134,10 @@ function DigitColumn({
   rollIn,
 }: {
   digit: number;
+  /** The scaled line (Views: window and strip step). */
   height: number;
+  /** The base line height (Text — the system scales it). */
+  lineHeight: number;
   textStyle: StyleProp<TextStyle>;
   maxScale: number;
   delay: number;
@@ -137,7 +147,7 @@ function DigitColumn({
   const digits = DIGITS.map(d => (
     <Text
       key={d}
-      style={[textStyle, { height, lineHeight: height, textAlign: 'center' }]}
+      style={[textStyle, { height, lineHeight, textAlign: 'center' }]}
       maxFontSizeMultiplier={maxScale}
     >
       {d}
@@ -151,7 +161,7 @@ function DigitColumn({
     >
       {/* Reserves one tabular digit's width. */}
       <Text
-        style={[textStyle, { lineHeight: height, opacity: 0 }]}
+        style={[textStyle, { lineHeight, opacity: 0 }]}
         maxFontSizeMultiplier={maxScale}
       >
         8

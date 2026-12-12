@@ -121,7 +121,7 @@ obrazovku v každém snímku rolování. Lišta proto jen posouvá `translateY`.
 | Stránka: pozdrav, hrdina, kompaktní lišta, sekce | `src/components/home/HomePage.tsx` | `IntroProvider kind="settle"`; pod oponou (první studený start dne, E23) `kind="launch"` na **hodinách opony** (`useLaunch().clock`) + jemné ťuknutí za každý hotový návyk, který stoupající slunce mine. Rozhodne se jednou, při připojení stránky |
 | Pravidla hrdiny | `src/screens/home/homeHeroLogic.ts` | `greetingKey`, `encouragementOf`, `arcOrder`, `finishedTheDay` (test) |
 | Dnešní návyky | `src/components/home/TodayHabits.tsx` | řádek se překreslí jen při změně svého návyku |
-| Rychlé akce | `src/components/home/QuickActions.tsx` | |
+| Rychlé akce | `src/components/home/QuickActions.tsx` | čtyři v řadě; když se nejširší slovo popisku nevejde do dlaždice (největší písmo), 2 × 2 – změří `TextProbe`, rozhodne `quickTileColumns` (E27) |
 
 ### Pozdrav
 `greetingKey(hour)`: ráno 5–12, odpoledne 12–18, večer 18–5 (rozhodnutí E11/1). „Dobrou noc“
@@ -183,6 +183,10 @@ snímky rolování.
   dostupná data a nejvýš posledních 365 dní (`yearWindow`).
 - **Počty dne beze změny proti starým grafům** (`countDay`, Smart Bonus Conversion). Míra = všechna
   splnění vč. bonusů / plán. Dnešní sloupec se pohne hned po odškrtnutí.
+- **Největší písmo (E27):** nadpis a přepínač období na jednom řádku, dokud se vejdou; jinak přepínač
+  pod nadpisem (`fitsSideBySide`). Tři čísla pod grafem ve sloupcích, dokud se každý popisek a hodnota
+  vejde na řádek třetiny; jinak seznam „popisek vlevo, hodnota vpravo“ (`fitsColumns`). Pravidla:
+  `technical-guides:Design-System.md`, „Největší systémové písmo“.
 - **Barvy grafu** jsou paleta `chart` v tokenech (ověřená pro obě plochy) – ne UI zlatá.
 - Karta se **skryje**, dokud v posledních 30 dnech není žádný naplánovaný den (rozhodnutí E11/2c).
 

@@ -25,6 +25,9 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { fonts, radius } from '@/src/design/tokens';
 import { contentColumn } from '@/src/utils/layout';
 import { AppText, PressableScale } from './primitives';
+
+/** The tab labels' cap of the system text size. */
+const TAB_LABEL_MAX_SCALE = 1.3;
 import { SignatureIcon } from './SignatureIcon';
 import { pressTab, tabIcon } from './tabBarLogic';
 
@@ -111,7 +114,10 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               <AppText
                 variant="caption"
                 tone={focused ? 'primary' : 'muted'}
-                numberOfLines={1}
+                // Tab labels grow less than text (like iOS tab bars) and shrink
+                // rather than cut off: "My Jou…" on a small phone (E27).
+                maxScale={TAB_LABEL_MAX_SCALE}
+                fit
                 style={[
                   styles.label,
                   focused && { fontFamily: fonts.semibold },

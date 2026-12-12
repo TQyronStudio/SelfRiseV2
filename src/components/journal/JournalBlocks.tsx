@@ -86,7 +86,7 @@ export function WriteTile({
             </AppText>
           )}
         </View>
-        <AppText variant="bodyStrong" style={styles.tileName} numberOfLines={1}>
+        <AppText variant="bodyStrong" style={styles.tileName} numberOfLines={2} wordFit>
           {type === 'gratitude'
             ? t('journal.input.typeGratitude')
             : t('journal.input.typeSelfPraise')}

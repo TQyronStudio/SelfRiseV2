@@ -1648,6 +1648,22 @@ v `PREVOD.md` (řádek `labFeel.ts`). Zvuky zatím syntetizované návrhy – p�
 Zkouška na zařízeních: iOS + Android × EN/DE/ES × světlý/tmavý × malý telefon, tablet × snížený pohyb ×
 největší písmo. Nové snímky do obchodů a popis novinky; předání marketingu; po vydání srovnat D1/D7 a trychtýř.
 
+**Stav 2026-12-12 – zkouška na zařízeních:**
+- [x] **iOS:** Petr prošel appku na telefonu 2026-12-12 – „nic dalšího, co by se mi nelíbilo“ (B4 za iOS; E26 tím schválena).
+- [x] **Android na emulátoru** (Pixel 7, Android 16; Petr teď Android nemá): EN světlý/tmavý, DE, ES; tablet
+  800 × 1280; snížený pohyb (opona se přeskočí, Home rovnou celý); malý telefon 720 × 1280 + písmo 200 % (EN, DE).
+  Snímky `.maestro/out/E27/` (mimo git).
+- [x] **Opravy z největšího písma** (slovo se už nikdy nerozdělí mezi písmeny; pravidla
+  `technical-guides:Design-System.md`, „Největší systémové písmo“, test `wordFitLogic.test.ts` s negativními zkouškami):
+  rolující čísla seděla pod řádkem („+185 XP“), 4 rychlé akce → 2 × 2, „Yo|ur hab|its“ → přepínač pod nadpisem,
+  čísla pod grafem → seznam, „Comp|leted goals“, „DEZEMBER-HERA|USFORDERUNG“, „Dankbar…“, „My Jou…“ ve spodní liště,
+  „System Au…“. Na běžném písmu beze změny (ověřeno na emulátoru po čistém startu).
+- [ ] **Opona při spuštění na skutečném Androidu nebo vydávacím buildu:** předání ze splashe plynulé, ale
+  samotné zvednutí na emulátoru s ladicím buildem nebylo vidět (logcat: 44 přeskočených snímků přesně v okně zvednutí).
+- [ ] Snímky do obchodů, popis novinky, předání marketingu; po vydání D1/D7 a trychtýř.
+- Postřeh (ne z E27, nízká priorita): po změně velikosti systémového písma **za běhu appky** Android někdy nechá
+  starý zlom textu („Write an“ místo „Write an entry“); po novém spuštění v pořádku.
+
 ---
 
 ### E28 – Části dne (R-30) – vydání B — ❌ ZRUŠENO (Petr 2026-11-21, O-13): nestavět, karta níže jen pro historii
@@ -1887,8 +1903,8 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E23 – opona | ✅ kód 2026-12-08 | Opona při prvním studeném startu dne (`src/components/ui/launchCurtain.tsx`, rozhodnutí + brána `src/services/startup/launchCurtain.ts`, klíč `launch_curtain_last_day`). Splash drží appka (`preventAutoHideAsync`), schová ho pod prvním snímkem opony (simulátor: 0,2 % pixelů na hranách ikony) nebo na prvním snímku appky. Start (ATT → UMP → úvod) čeká na oponu – výjimka v `Startup-Orchestrator.md`; okna fronty čekají taky. Domov běží na hodinách opony + ťuknutí slunce. Ne při prvním spuštění, ne 2× denně, ne z pozadí; ťuknutí přeskočí. 10 + 2 testy s negativní zkouškou. **Čeká:** Petr na telefonu (ťuknutí, Android 12+ splash, snížený pohyb) | | |
 | E24 – ikony (přesunuto do E1–E3, zbývá kontrola) | ✅ 2026-12-10 | Kontrola celého `src/` + `app/` a všech textů ve 3 jazycích. Jediné kreslené emoji odměny: nadpis závěru úvodu „Day 1 done 🔥“ (nad ním už hoří animovaný plamen) → bez emoji ve všech jazycích. Zůstávají vědomě: emblémy trofejí (každá trofej má svůj obrázek, jako v laboratoři), texty, které se nekreslí (popisky transakcí XP, nepoužité tipy zahřívací výzvy), titulek systémového oznámení a mrtvý kód/texty pro E26. Stráž `src/design/__tests__/noRewardEmoji.test.ts` (seznam výjimek jen ubývá; 3 negativní zkoušky) | | |
 | E25 – zvuk a hmat (přesunuto do E2, E20, zbývá kontrola) | ✅ 2026-12-10 | Žádná živá obrazovka nevolá vibrace napřímo. Surové vibrace zbývají jen v mrtvém/uspaném kódu pro E26 (`XpAnimationContext` – staré bubliny XP odpojené v E7, `useXpFeedback` – jen nepřipojené `AchievementCelebrationModal`, `HabitCompletionButton` – jen mrtvý řádek návyku). Stráž `src/design/__tests__/feelOnly.test.ts` (2 negativní zkoušky). Zvuky: D-7 platí (syntetizované návrhy) | | |
-| E26 – úklid | ✅ kód 2026-12-10, čeká na Petrovo projití appky | **E26a** laboratoř smazána (D-8). **E26b+c** 49 mrtvých souborů + trasa `habit-stats` + šablona Expo, `XpAnimationContext` jen posluchač kapitoly (+ test), 1288 nepoužitých textů ×3 jazyky + typy, nevyplácené konstanty `SPECIAL.*`, menší výjimky stráží E24/E25, ráčna +20 souborů. Ověřeno: tsc, 159 sad testů, simulátor (5 záložek + Síň trofejí bez holých klíčů). Detail v kartě E26. | `HABIT_STREAK_MILESTONE` nechán (datový model); 12 souborů mimo ráčnu s důvodem |
-| E27 – vydání A (vyžaduje B4) | ☐ | | |
+| E26 – úklid | ✅ 2026-12-10, Petr prošel appku 2026-12-12 | **E26a** laboratoř smazána (D-8). **E26b+c** 49 mrtvých souborů + trasa `habit-stats` + šablona Expo, `XpAnimationContext` jen posluchač kapitoly (+ test), 1288 nepoužitých textů ×3 jazyky + typy, nevyplácené konstanty `SPECIAL.*`, menší výjimky stráží E24/E25, ráčna +20 souborů. Ověřeno: tsc, 159 sad testů, simulátor (5 záložek + Síň trofejí bez holých klíčů). Detail v kartě E26. | `HABIT_STREAK_MILESTONE` nechán (datový model); 12 souborů mimo ráčnu s důvodem |
+| E27 – vydání A (vyžaduje B4) | ◐ 2026-12-12: iOS schválen Petrem, Android projetý na emulátoru, opravy největšího písma | Detail v kartě E27 | Zbývá: opona na skutečném Androidu, snímky do obchodů, popis, marketing |
 | E28 – části dne | ✖ zrušeno (O-13) | | |
 | E29 – katalog trofejí | ☐ | | |
 | E30 – Expo | ☐ | | |

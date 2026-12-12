@@ -153,12 +153,13 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 
 | Prvek | Na co |
 |---|---|
-| `AppText`, `typeStyle()`, `toneColor()` | každý text; strop zvětšení písma podle varianty; `accessibilityLabel` pro text s ikonou |
+| `AppText`, `typeStyle()`, `toneColor()` | každý text; strop zvětšení písma podle varianty; `accessibilityLabel` pro text s ikonou. `maxScale` = nižší strop (popisky spodní lišty 1,3), `fit` = jeden řádek, který se radši trochu zmenší (do 0,75), než aby skončil „…“, `wordFit` = slovo se nikdy nerozdělí mezi písmeny (sekce „Největší systémové písmo“) |
+| `TextProbe` (+ `wordFitLogic.ts`) | neviditelná jednořádková kopie textu, která nahlásí svou šířku – rozhodnutí o rozložení dřív, než se slovo rozláme (E27) |
 | `Surface` | karta (povrch, okraj, stín, volitelný přechod) |
 | `PressableScale` | každé ťuknutí: stisk na nativním ovladači + okamžik `feel` (`'tap'` výchozí = jemné ťuknutí z laboratoře, `'press'` pevnější, `null` když si ho volá sám) |
 | `Rise` | nájezd ve svém okně společné časové osy (`IntroProvider`, `useIntroWindow`) |
 | `LaunchProvider`, `LaunchCurtainLayer`, `useLaunch` (`launchCurtain.tsx`) | opona při spuštění (E23): hodiny spuštění v kořeni appky, Domov je čte přes `IntroProvider clock`; okna fronty čekají, dokud je opona nahoře. Import přímo ze souboru (ne z `index`). Pravidla startu: `technical-guides:Startup-Orchestrator.md`, „Výjimka: opona“ |
-| `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree) |
+| `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree). `RollingNumber`: na `Text` jde **základní** `lineHeight` (systém ho zvětší sám), na `View` (okno sloupce, krok pásu) výška už zvětšená – dvojí zvětšení posadilo číslice pod řádek (E27) |
 | `ProgressBar` | pruh, výplň se posouvá (`translateX`), konce se nemačkají |
 | `DayArc`, `MiniArc` | oblouk dne se sluncem; smyčky jen když `ambient` = 1 |
 | `CheckButton` | odškrtnutí (`feel('check')` / `feel('uncheck')`) |
@@ -174,6 +175,32 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `useDragToClose`, `DetailScroll` (+ `dragToCloseLogic.ts`) | zavírání tažením: po puštění zavřít, nebo vrátit celé (E4) |
 | `useOverlayCover`, `useOverlayCovered`, `useOverlayBack` (`overlayRegistry.ts`) | „něco je otevřeno“ pro panel úrovně; Android zpět jen na zaměřené obrazovce (E4) |
 | `useWindowMotion`, `PrimaryButton`, `windowStyles` (`windowFrame.tsx`) | rám oken oslav: příjezd, oznámení čtečce, odchod vždy ohlášený (E4; okna E8, E10, E18) |
+
+## Největší systémové písmo (E27)
+
+Slovo se **nikdy nerozdělí mezi písmeny** („Gratitu|de“, „Comp|leted“, „Yo|ur hab|its“). Když se
+nevejde, rozložení se přizpůsobí – jako u špičkových aplikací ve velkých velikostech písma:
+
+| Kde | Co se stane |
+|---|---|
+| Úzký sloupec s jedním slovem (stat v Cílech, nadpisek výzvy, dlaždice Deníku) | `AppText wordFit` – text se zmenší přesně o tolik, aby se jeho nejdelší slovo vešlo (nejvýš na 0,6) |
+| Řádek, kde se nevejdou kousky vedle sebe | změří se a přeskládají: 4 rychlé akce → 2 × 2, přepínač období pod nadpis, tři čísla pod grafem → seznam „popisek vlevo, hodnota vpravo“ (`technical-guides:Home.md`) |
+| Jednořádková lišta (spodní lišta, dlaždice režimu) | `fit` (+ u lišty `maxScale`) |
+
+Pravidla v `src/components/ui/wordFitLogic.ts` (čisté funkce, test), měří `TextProbe`. Čtyři
+pasti Androidu, kvůli kterým to tak je:
+
+1. **`flexWrap` u textu nevěřit** – Yoga změřila nadpis „Your habits“ moc úzký a nechala ho vedle
+   přepínače rozlámat místo zalomení. Proto se měří a rozhoduje `fitsSideBySide` / `fitsColumns`.
+2. **Velikost písma se zaokrouhluje NAHORU na celý pixel** – zmenšení o 2 % (35,2 px) se vykreslilo
+   jako původních 36 px. Proto `snappedFontSize` (dolů na celý pixel) a rezerva `FIT_SLACK` 2 pt.
+3. **Za spojovníkem Android sám nezalomí** („DEZEMBER-HERA|USFORDERUNG“, „Self-pr|aise“) – `wordFit`
+   vkládá neviditelný bod zlomu (`breakAfterHyphens`); čtečka čte původní text.
+4. **`flex: 1` + `flexBasis` na Fabricu** nechalo dlaždice na nulové šířce – pro polovinu řádku
+   pevná `width`.
+
+`wordFit` potřebuje celé místo: v řádku mu dej `flex: 1`, ne jen `flexShrink` (krabice podle
+vlastního textu se s ním zužuje a není co měřit).
 
 ## Slovník pocitů
 
@@ -208,6 +235,10 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
     by se kreslila přes noc, která se zvedá ze splashe; hlídá test `launchCurtainLayer.test.ts`.
 13. **Emoji ⭐ 🔥 👑 🏆 v textu nebo v kódu** → na každém telefonu vypadá jinak a láme paletu; odměny
     jsou `SignatureIcon` / `InlineIcon` (R-34). Hlídá test `noRewardEmoji.test.ts`.
+14. **Popisek v úzkém sloupci bez `wordFit` / bez měřeného rozložení** → s největším písmem se slovo
+    rozlomí mezi písmeny (sekce „Největší systémové písmo“). Zkouška: malý telefon + písmo 200 % + němčina.
+15. **`lineHeight` u `Text` vynásobená velikostí systémového písma** → systém ji násobí znovu, text
+    sedí pod řádkem (`RollingNumber`, E27). Násob jen výšky `View`.
 
 ## Testování
 
@@ -226,6 +257,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `src/constants/__tests__/feel.test.ts` | zvuk jen u vzácných oken, krátké vzory, vypínače |
 | `src/services/__tests__/feelService.test.ts` | přehrávač: vzor v čase, jeden přehrávač na zvuk, vypínače, chyba zvuku |
 | `src/components/ui/__tests__/rollingNumberLogic.test.ts` | sloupce číslic a okraje celého čísla |
+| `src/components/ui/__tests__/wordFitLogic.test.ts` | nejdelší slovo, bod zlomu za spojovníkem, zmenšení s rezervou a na celý pixel, 4 / 2 dlaždice, vedle sebe / pod sebou, sloupce (E27) |
 
 ```bash
 PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/design src/components/ui src/constants src/services/__tests__/feelService
@@ -240,6 +272,7 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/design src/compo
 ## Device scénáře (po změně prvku nebo tokenu)
 
 - Světlý i tmavý režim, němčina (nejdelší texty), největší systémové písmo, snížený pohyb.
+- Malý telefon s největším písmem (emulátor: `wm size 720x1280`, `wm density 320`, `font_scale 2.0`): žádné slovo rozlomené mezi písmeny.
 - Rychlý posun stránky s kartami hned po odškrtnutí (měřilo se v laboratoři, kap. 7.4 plánu).
 - Tichý režim telefonu: velké okno nehraje zvuk, vibruje.
 - Snímky před/po: `.maestro/capture.sh` (`.maestro/README.md`).

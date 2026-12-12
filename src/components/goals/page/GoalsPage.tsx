@@ -286,7 +286,7 @@ function Stat({
           </AppText>
         ) : null}
       </View>
-      <AppText variant="caption" tone="muted" numberOfLines={2} style={styles.centered}>
+      <AppText variant="caption" tone="muted" numberOfLines={2} wordFit style={styles.centered}>
         {label}
       </AppText>
     </View>

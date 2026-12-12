@@ -316,7 +316,7 @@ export function MonthRecapWindow({
 
   return (
     <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
-      <AppText variant="overline" tone="muted" style={styles.centered}>
+      <AppText variant="overline" tone="muted" wordFit style={styles.centered}>
         {t('monthlyChallenge.card.overline', { month: monthName(challenge.startDate, locale) })}
       </AppText>
       <View style={styles.recapRing}>

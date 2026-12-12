@@ -32,6 +32,7 @@ import {
   TextStyle,
   View,
   ViewStyle,
+  useWindowDimensions,
 } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -76,6 +77,13 @@ import {
   withAlpha,
 } from '@/src/design/tokens';
 import { gridSafeLineHeight } from '@/src/design/textGrid';
+import {
+  breakAfterHyphens,
+  longestSegment,
+  snappedFontSize,
+  splitBoxStyle,
+  wordFitFactor,
+} from './wordFitLogic';
 import { IntroWindow, useIntroWindow } from './introTimeline';
 import { seenDelay, useCardSeen } from './scrollChoreography';
 
@@ -143,6 +151,18 @@ interface AppTextProps {
   style?: StyleProp<TextStyle>;
   /** What a screen reader says instead — for text with an icon glyph inside. */
   accessibilityLabel?: string;
+  /** A lower cap of the system text size, for tight chrome (the tab labels). */
+  maxScale?: number;
+  /** One line that shrinks a little instead of cutting off ("System Au…"). */
+  fit?: boolean;
+  /**
+   * Never break a word between letters (a narrow column with the largest system
+   * text): the label shrinks just enough for its widest word (wordFitLogic).
+   * Only for plain string children. The label's box must have its full room — in
+   * a row give it `flex: 1`, not just `flexShrink` (a box sized by its own text
+   * narrows as the text shrinks).
+   */
+  wordFit?: boolean;
   children: ReactNode;
 }
 
@@ -153,17 +173,137 @@ export function AppText({
   numberOfLines,
   style,
   accessibilityLabel,
+  maxScale,
+  fit,
+  wordFit,
   children,
 }: AppTextProps) {
   const { c } = useDesign();
+  const textStyle = [typeStyle(variant, toneColor(c, tone), italic), style];
+  const cap = maxScale ?? type[variant].maxScale;
+  if (wordFit && typeof children === 'string') {
+    return (
+      <WordFitText
+        text={children}
+        style={StyleSheet.flatten(textStyle)}
+        maxScale={cap}
+        numberOfLines={numberOfLines}
+        accessibilityLabel={accessibilityLabel}
+      />
+    );
+  }
   return (
     <Text
-      maxFontSizeMultiplier={type[variant].maxScale}
-      numberOfLines={numberOfLines}
+      maxFontSizeMultiplier={cap}
+      numberOfLines={fit ? 1 : numberOfLines}
+      {...(fit ? { adjustsFontSizeToFit: true, minimumFontScale: 0.75 } : null)}
       {...(accessibilityLabel ? { accessibilityLabel } : null)}
-      style={[typeStyle(variant, toneColor(c, tone), italic), style]}
+      style={textStyle}
     >
       {children}
+    </Text>
+  );
+}
+
+/**
+ * A label that keeps its widest word whole: a hidden probe measures that word at
+ * the current size, the wrapper measures the room, and the text shrinks by the
+ * difference (never below MIN_WORD_FIT). The wrapper stretches to the full room,
+ * so shrinking the text never narrows what is measured.
+ */
+function WordFitText({
+  text,
+  style,
+  maxScale,
+  numberOfLines,
+  accessibilityLabel,
+}: {
+  text: string;
+  style: TextStyle;
+  maxScale: number;
+  numberOfLines: number | undefined;
+  accessibilityLabel: string | undefined;
+}) {
+  const [width, setWidth] = useState(0);
+  const [wordWidth, setWordWidth] = useState(0);
+  const word = useMemo(() => longestSegment(text), [text]);
+  const { box, text: own } = splitBoxStyle(style);
+  const factor = wordFitFactor(width, wordWidth);
+  // Device pixels per font unit at the size in effect (the system scale, capped).
+  // From useWindowDimensions, so a text-size change re-renders and re-fits.
+  const { fontScale } = useWindowDimensions();
+  const pxPerUnit = PixelRatio.get() * Math.min(fontScale, maxScale);
+  const base = own.fontSize ?? 0;
+  const fitted = base > 0 ? snappedFontSize(base, factor, pxPerUnit) : base;
+  const ratio = base > 0 ? fitted / base : 1;
+  // Line height and letter spacing shrink with the letters (an overline's wide
+  // tracking would otherwise keep the word too wide).
+  const shrunk: TextStyle | null =
+    ratio < 1
+      ? {
+          fontSize: fitted,
+          // iOS: back off the pixel grid again (P81, design/textGrid.ts).
+          ...(own.lineHeight
+            ? {
+                lineHeight:
+                  Platform.OS === 'ios'
+                    ? gridSafeLineHeight(own.lineHeight * ratio, PixelRatio.get())
+                    : own.lineHeight * ratio,
+              }
+            : null),
+          ...(own.letterSpacing ? { letterSpacing: own.letterSpacing * ratio } : null),
+        }
+      : null;
+  const shown = breakAfterHyphens(text);
+  // A screen reader gets the words as written, without the invisible breaks.
+  const spoken = accessibilityLabel ?? (shown === text ? undefined : text);
+  return (
+    <View
+      style={[{ alignSelf: 'stretch' }, box as ViewStyle]}
+      onLayout={e => setWidth(e.nativeEvent.layout.width)}
+    >
+      <Text
+        maxFontSizeMultiplier={maxScale}
+        numberOfLines={numberOfLines}
+        {...(spoken ? { accessibilityLabel: spoken } : null)}
+        style={[own, shrunk]}
+      >
+        {shown}
+      </Text>
+      <TextProbe text={word} style={own} maxScale={maxScale} onWidth={setWordWidth} />
+    </View>
+  );
+}
+
+/**
+ * An invisible one-line copy of a text that reports how wide it draws at the
+ * current system text size — for deciding a layout before a word would break
+ * (E27). It sits absolutely in its parent, wide enough never to wrap, and screen
+ * readers skip it. Give it the same look and size cap as the real text.
+ */
+export function TextProbe({
+  text,
+  style,
+  maxScale,
+  onWidth,
+}: {
+  text: string;
+  style: StyleProp<TextStyle>;
+  maxScale: number;
+  onWidth: (width: number) => void;
+}) {
+  return (
+    <Text
+      maxFontSizeMultiplier={maxScale}
+      numberOfLines={1}
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      pointerEvents="none"
+      style={[style, styles.textProbe]}
+      onTextLayout={e => onWidth(Math.max(0, ...e.nativeEvent.lines.map(l => l.width)))}
+    >
+      {text}
     </Text>
   );
 }
@@ -1255,6 +1395,14 @@ export function Divider({ style }: { style?: StyleProp<ViewStyle> }) {
 }
 
 const styles = StyleSheet.create({
+  /** TextProbe: out of the way, wide enough never to wrap. */
+  textProbe: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    width: 4000,
+    opacity: 0,
+  },
   markerHit: {
     position: 'absolute',
     width: 40,

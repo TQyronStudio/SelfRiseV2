@@ -26,7 +26,7 @@ import { Canvas, RoundedRect } from '@shopify/react-native-skia';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
-import { chart, fonts, radius, space } from '@/src/design/tokens';
+import { chart, fonts, radius, space, type } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { DateString } from '@/src/types/common';
 import { Habit } from '@/src/types/habit';
@@ -43,7 +43,8 @@ import {
   lastDays,
   totalsOf,
 } from '@/src/screens/home/homeChartsLogic';
-import { AppText, Divider, Surface, typeStyle } from '@/src/components/ui';
+import { AppText, Divider, Surface, TextProbe, typeStyle } from '@/src/components/ui';
+import { fitsColumns, fitsSideBySide } from '@/src/components/ui/wordFitLogic';
 import { yearWindow } from './yearlyOverviewLogic';
 
 type Period = 'week' | 'month' | 'year';
@@ -83,6 +84,17 @@ export function HabitStatsCard() {
   const locale = t('common.locale');
   const today = todayString();
   const [period, setPeriod] = useState<Period>('week');
+  // Title and period switch share a line while both fit; with the largest system
+  // text the switch moves under the title (measured — see fitsSideBySide).
+  const [headerWidth, setHeaderWidth] = useState(0);
+  const [titleWidth, setTitleWidth] = useState(0);
+  const [switchWidth, setSwitchWidth] = useState(0);
+  const stacked = !fitsSideBySide({
+    width: headerWidth,
+    first: titleWidth,
+    second: switchWidth,
+    gap: space.sm,
+  });
   /** Index into the period's days; null = the last day (today). */
   const [picked, setPicked] = useState<number | null>(null);
 
@@ -167,11 +179,23 @@ export function HabitStatsCard() {
 
   return (
     <Surface style={styles.card}>
-      <View style={styles.header}>
-        <AppText variant="titleSm" style={styles.flex}>
+      <View
+        style={[styles.header, stacked && styles.headerStacked]}
+        onLayout={e => setHeaderWidth(e.nativeEvent.layout.width)}
+      >
+        <AppText variant="titleSm" style={stacked ? null : styles.flex}>
           {t('home.stats.title')}
         </AppText>
-        <View style={[styles.switch, { backgroundColor: c.surfaceRaised }]}>
+        <TextProbe
+          text={t('home.stats.title')}
+          style={typeStyle('titleSm', c.text)}
+          maxScale={type.titleSm.maxScale}
+          onWidth={setTitleWidth}
+        />
+        <View
+          style={[styles.switch, { backgroundColor: c.surfaceRaised }]}
+          onLayout={e => setSwitchWidth(e.nativeEvent.layout.width)}
+        >
           {PERIODS.map(option => {
             const active = option === period;
             return (
@@ -259,20 +283,22 @@ export function HabitStatsCard() {
       )}
 
       <Divider style={styles.divider} />
-      <View style={styles.facts}>
-        <Fact
-          label={t('home.stats.completed')}
-          value={t('home.stats.ofPlanned', {
-            done: totals.done,
-            planned: totals.scheduled,
-          })}
-        />
-        <Fact label={t('habits.bonus')} value={`${totals.bonus}`} />
-        <Fact
-          label={t('home.habitStats.bestDay')}
-          value={best === null ? '–' : weekdayName(best, 'short')}
-        />
-      </View>
+      <Facts
+        items={[
+          {
+            label: t('home.stats.completed'),
+            value: t('home.stats.ofPlanned', {
+              done: totals.done,
+              planned: totals.scheduled,
+            }),
+          },
+          { label: t('habits.bonus'), value: `${totals.bonus}` },
+          {
+            label: t('home.habitStats.bestDay'),
+            value: best === null ? '–' : weekdayName(best, 'short'),
+          },
+        ]}
+      />
     </Surface>
   );
 }
@@ -521,15 +547,64 @@ function Key({ color, label }: { color: string; label: string }) {
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+const FACT_GAP = space.sm;
+
+/**
+ * The facts under the chart: three columns while every label and value fits a
+ * third on one line; otherwise (the largest system text, E27) a list — label on
+ * the left, value on the right — instead of words cut or run together
+ * ("CompletedBonus"). Hidden probes measure, fitsColumns decides.
+ */
+function Facts({ items }: { items: { label: string; value: string }[] }) {
+  const { c } = useDesign();
+  const [width, setWidth] = useState(0);
+  const [sizes, setSizes] = useState<Record<string, number>>({});
+  // Keyed by slot, not by text: a value that changes (a check, another period)
+  // keeps its old width until the new one is measured — no jump back to columns.
+  const pieces = items.flatMap((item, i) => [
+    { key: `label:${i}`, text: item.label, variant: 'caption' as const },
+    { key: `value:${i}`, text: item.value, variant: 'numberSm' as const },
+  ]);
+  const measured = pieces.every(p => sizes[p.key] !== undefined);
+  const list = !fitsColumns({
+    width,
+    columns: items.length,
+    gap: FACT_GAP,
+    widest: measured ? Math.max(...pieces.map(p => sizes[p.key] ?? 0)) : 0,
+  });
   return (
-    <View style={styles.flex}>
-      <AppText variant="caption" tone="muted" numberOfLines={1}>
-        {label}
-      </AppText>
-      <AppText variant="numberSm" numberOfLines={1} style={styles.factValue}>
-        {value}
-      </AppText>
+    <View
+      style={list ? styles.factList : styles.facts}
+      onLayout={e => setWidth(e.nativeEvent.layout.width)}
+    >
+      {items.map(item =>
+        list ? (
+          <View key={item.label} style={styles.factRow}>
+            <AppText variant="caption" tone="muted" style={styles.flex}>
+              {item.label}
+            </AppText>
+            <AppText variant="numberSm">{item.value}</AppText>
+          </View>
+        ) : (
+          <View key={item.label} style={styles.flex}>
+            <AppText variant="caption" tone="muted" numberOfLines={1}>
+              {item.label}
+            </AppText>
+            <AppText variant="numberSm" numberOfLines={1} style={styles.factValue}>
+              {item.value}
+            </AppText>
+          </View>
+        )
+      )}
+      {pieces.map(p => (
+        <TextProbe
+          key={p.key}
+          text={p.text}
+          style={typeStyle(p.variant, c.text)}
+          maxScale={type[p.variant].maxScale}
+          onWidth={w => setSizes(prev => (prev[p.key] === w ? prev : { ...prev, [p.key]: w }))}
+        />
+      ))}
     </View>
   );
 }
@@ -547,6 +622,12 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: space.sm,
+  },
+  /** The switch under the title (largest system text, E27). */
+  headerStacked: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
   },
   switch: {
     flexDirection: 'row',
@@ -655,7 +736,17 @@ const styles = StyleSheet.create({
   },
   facts: {
     flexDirection: 'row',
+    gap: FACT_GAP,
     marginTop: space.md,
+  },
+  factList: {
+    gap: space.sm,
+    marginTop: space.md,
+  },
+  factRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: space.md,
   },
   factValue: {
     marginTop: 2,

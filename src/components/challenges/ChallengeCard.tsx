@@ -80,7 +80,7 @@ export function ChallengeCard({ challenge, progress, waited, onOpen }: Challenge
       >
         <Surface>
           <View style={styles.spaceBetween}>
-            <AppText variant="overline" tone="primary" style={styles.shrink}>
+            <AppText variant="overline" tone="primary" wordFit style={styles.overline}>
               {month}
             </AppText>
             <Stars count={challenge.starLevel} />
@@ -162,7 +162,7 @@ export function ChallengeCardPlaceholder({
           : null)}
     >
       <Surface>
-        <AppText variant="overline" tone="primary">
+        <AppText variant="overline" tone="primary" wordFit>
           {t('monthlyChallenge.card.overline', {
             month: new Date().toLocaleDateString(locale, { month: 'long' }),
           })}
@@ -244,8 +244,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  shrink: {
-    flexShrink: 1,
+  /** Takes the room beside the stars, so a long month line can fit its words. */
+  overline: {
+    flex: 1,
     marginRight: space.md,
   },
   titleRow: {
