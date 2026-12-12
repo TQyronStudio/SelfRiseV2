@@ -1163,19 +1163,6 @@ const de: Partial<TranslationKeys> = {
       xp_earned: 'XP Verdient',
     },
 
-    // Achievement Names (78 achievements)
-    achievementNames: {
-      'loyalty-first-week': 'Erste Woche',
-      'loyalty-two-weeks-strong': 'Zwei Wochen stark',
-      'loyalty-three-weeks-committed': 'Drei Wochen engagiert',
-      'loyalty-month-explorer': 'Monats-Entdecker',
-      'loyalty-two-month-veteran': 'Zwei-Monats-Veteran',
-      'loyalty-century-user': 'Jahrhundert-Nutzer',
-      'loyalty-half-year-hero': 'Halbjahres-Held',
-      'loyalty-year-legend': 'Jahres-Legende',
-      'loyalty-ultimate-veteran': 'Ultimativer Veteran',
-      'loyalty-master': 'Treue-Meister',
-    },
 
     // HABITS ACHIEVEMENTS (8 achievements)
     first_habit: {
@@ -1198,18 +1185,6 @@ const de: Partial<TranslationKeys> = {
       name: 'Gewohnheits-Serien-Champion',
       description: 'Erreiche eine 21-Tage-Serie mit jeder einzelnen Gewohnheit - baue dauerhafte Veränderung auf'
     },
-    century_streak: {
-      name: 'Jahrhundert-Serie',
-      description: 'Halte eine 75-Tage-Serie mit jeder Gewohnheit aufrecht - nähere dich dem legendären Status'
-    },
-    multi_tasker: {
-      name: 'Multitasker',
-      description: 'Schließe 5 verschiedene Gewohnheiten an einem einzigen Tag ab - zeige vielfältiges Engagement'
-    },
-    habit_legend: {
-      name: 'Gewohnheits-Legende',
-      description: 'Erreiche Level 50 "Spezialist V" mit XP, die hauptsächlich aus Gewohnheitsaktivitäten verdient wurden - wahre Meisterschaft'
-    },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
     first_journal: {
@@ -1222,71 +1197,39 @@ const de: Partial<TranslationKeys> = {
     },
     journal_enthusiast: {
       name: 'Tagebuch-Enthusiast',
-      description: 'Schreibe 100 Tagebuch-Einträge - du baust eine wunderbare Gewohnheit der Reflexion auf'
+      description: 'Schreibe 200 Tagebuch-Einträge - du baust eine wunderbare Gewohnheit der Reflexion auf'
     },
     gratitude_guru: {
       name: 'Dankbarkeits-Guru',
-      description: 'Erreiche eine 30-Tage-Serie beim Tagebuch-Schreiben - du bist ein Meister der täglichen Reflexion'
+      description: 'Erreiche eine 45-Tage-Serie beim Tagebuch-Schreiben - du bist ein Meister der täglichen Reflexion'
     },
     eternal_gratitude: {
       name: 'Ewige Dankbarkeit',
-      description: 'Halte eine 100-Tage-Tagebuch-Serie aufrecht - deine Dankbarkeitspraxis ist legendär'
-    },
-    bonus_seeker: {
-      name: 'Bonus-Sucher',
-      description: 'Schreibe 50 Bonus-Tagebuch-Einträge - du gehst in deiner Dankbarkeitspraxis über dich hinaus'
+      description: 'Halte eine 150-Tage-Tagebuch-Serie aufrecht - deine Dankbarkeitspraxis ist legendär'
     },
     journal_streaker: {
       name: 'Dankbarkeits-Wächter',
-      description: 'Schreibe 21 aufeinanderfolgende Tage in dein Tagebuch'
+      description: 'Schreibe 25 aufeinanderfolgende Tage in dein Tagebuch'
     },
     triple_crown: {
       name: 'Dreifache Krone',
-      description: 'Halte gleichzeitig 7+ Tage Serien in Gewohnheiten, Tagebuch und Zielen aufrecht'
-    },
-    lightning_start: {
-      name: 'Blitzstart',
-      description: 'Erstelle und schließe 3 Mal am selben Tag eine Gewohnheit ab - sofortiger Tatmensch'
+      description: 'Halte gleichzeitig 14+ Tage Serien in Gewohnheiten, Tagebuch und Zielen aufrecht'
     },
     first_star: {
       name: 'Erster Stern',
       description: 'Erhalte deinen ersten Stern (erster Bonus-Eintrag des Tages) - entdecke erweiterte Dankbarkeit'
     },
-    five_stars: {
-      name: 'Fünf Sterne',
-      description: 'Erhalte insgesamt 5 Mal einen Stern - regelmäßige Erweiterung der Dankbarkeitspraxis'
-    },
     flame_achiever: {
       name: 'Flammen-Erreicher',
-      description: 'Erhalte deine erste Flamme (5 Boni an einem Tag) - ein Tag intensiver Dankbarkeit und Reflexion'
-    },
-    bonus_week: {
-      name: 'Bonus-Woche',
-      description: '7 Tage in Folge mindestens 1 Bonus jeden Tag - eine Woche konsequenter erweiterter Praxis'
-    },
-    crown_royalty: {
-      name: 'Kronen-Königtum',
-      description: 'Erhalte deine erste Krone (10 Boni an einem Tag) - Höhepunkttag der Reflexion mit königlichem Status'
+      description: 'Erhalte 3 Flammen (Tage mit 5+ Boni) - Tage intensiver Dankbarkeit und Reflexion'
     },
     golden_bonus_streak: {
       name: 'Goldene Bonus-Serie',
-      description: '7 Tage in Folge mindestens 3 Boni jeden Tag - eine Woche tiefer und erweiterter Reflexion'
-    },
-    bonus_century: {
-      name: 'Bonus-Jahrhundert',
-      description: 'Schreibe insgesamt 200 Bonus-Einträge - ultimativer Meister der erweiterten Dankbarkeitspraxis'
-    },
-    star_beginner: {
-      name: 'Stern-Anfänger',
-      description: 'Erhalte insgesamt 10 Mal Sterne - beginnender Sammler von Bonus-Erfahrungen'
+      description: '18 Tage in Folge mindestens 3 Boni jeden Tag - Wochen tiefer und erweiterter Reflexion'
     },
     star_collector: {
       name: 'Stern-Sammler',
       description: 'Erhalte insgesamt 25 Mal Sterne - regelmäßiger Erweiterer der Dankbarkeitspraxis'
-    },
-    star_master: {
-      name: 'Stern-Meister',
-      description: 'Erhalte insgesamt 50 Mal Sterne - Meister der erweiterten täglichen Reflexion'
     },
     star_champion: {
       name: 'Stern-Champion',
@@ -1296,33 +1239,17 @@ const de: Partial<TranslationKeys> = {
       name: 'Stern-Legende',
       description: 'Erhalte insgesamt 200 Mal Sterne - legendärer Meister der Bonus-Erfahrungen'
     },
-    flame_starter: {
-      name: 'Flammen-Starter',
-      description: 'Erhalte insgesamt 5 Mal Flammen - beginnender Meister der intensiven Tage'
-    },
     flame_accumulator: {
       name: 'Flammen-Akkumulator',
       description: 'Erhalte insgesamt 10 Mal Flammen - Sammler außergewöhnlicher Dankbarkeitstage'
-    },
-    flame_master: {
-      name: 'Flammen-Meister',
-      description: 'Erhalte insgesamt 25 Mal Flammen - Meister systematischer intensiver Tage'
     },
     flame_champion: {
       name: 'Flammen-Champion',
       description: 'Erhalte insgesamt 50 Mal Flammen - Champion der tiefen täglichen Reflexion'
     },
-    flame_legend: {
-      name: 'Flammen-Legende',
-      description: 'Erhalte insgesamt 100 Mal Flammen - legendärer Meister der intensiven Dankbarkeitspraxis'
-    },
     crown_achiever: {
       name: 'Kronen-Erreicher',
       description: 'Erhalte insgesamt 3 Mal Kronen - erreiche königliche Reflexionstage'
-    },
-    crown_collector: {
-      name: 'Kronen-Sammler',
-      description: 'Erhalte insgesamt 5 Mal Kronen - Sammler königlicher Dankbarkeitserfahrungen'
     },
     crown_master: {
       name: 'Kronen-Meister',
@@ -1331,10 +1258,6 @@ const de: Partial<TranslationKeys> = {
     crown_champion: {
       name: 'Kronen-Champion',
       description: 'Erhalte insgesamt 25 Mal Kronen - Champion der königlichen Dankbarkeitstage'
-    },
-    crown_emperor: {
-      name: 'Kronen-Kaiser',
-      description: 'Erhalte insgesamt 50 Mal Kronen - kaiserlicher Status in der tiefen Reflexionspraxis'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1350,21 +1273,9 @@ const de: Partial<TranslationKeys> = {
       name: 'Ziel-Champion',
       description: 'Schließe 5 Ziele ab - du wirst zum Meister der Leistung'
     },
-    ambitious: {
-      name: 'Ehrgeizig',
-      description: 'Setze ein Ziel mit einem Zielwert von 1000 oder mehr - du träumst groß'
-    },
     progress_tracker: {
       name: 'Fortschritts-Tracker',
-      description: 'Mache 7 aufeinanderfolgende Tage Fortschritte bei Zielen - Beständigkeit führt zum Erfolg'
-    },
-    mega_dreamer: {
-      name: 'Mega-Träumer',
-      description: 'Setze ein Ziel mit einem Zielwert von 1.000.000 oder mehr - du träumst in Millionen'
-    },
-    million_achiever: {
-      name: 'Millionen-Erreicher',
-      description: 'Schließe ein Ziel mit einem Zielwert von 1.000.000 oder mehr ab - du verwandelst massive Träume in Realität'
+      description: 'Mache 12 aufeinanderfolgende Tage Fortschritte bei Zielen - Beständigkeit führt zum Erfolg'
     },
     goal_achiever: {
       name: 'Traum-Erfüller',
@@ -1383,14 +1294,6 @@ const de: Partial<TranslationKeys> = {
     hundred_days: {
       name: 'Zenturio',
       description: 'Erreiche 100 Tage Beständigkeit - tritt den Elite-Reihen der Gewohnheitsmeister bei'
-    },
-    daily_visitor: {
-      name: 'Täglicher Besucher',
-      description: 'Nutze die App 7 aufeinanderfolgende Tage - baue eine gesunde Gewohnheit auf'
-    },
-    dedicated_user: {
-      name: 'Engagierter Nutzer',
-      description: 'Nutze die App 30 aufeinanderfolgende Tage - dein Engagement ist inspirierend'
     },
     perfect_month: {
       name: 'Perfekter Monat',
@@ -1412,37 +1315,29 @@ const de: Partial<TranslationKeys> = {
     },
     balance_master: {
       name: 'Balance-Meister',
-      description: 'Nutze alle 3 Funktionen (Gewohnheiten, Tagebuch, Ziele) an einem einzigen Tag 10 Mal'
+      description: 'Nutze alle 3 Funktionen (Gewohnheiten, Tagebuch, Ziele) an einem einzigen Tag 9 Mal'
     },
     trophy_collector_basic: {
       name: 'Trophäen-Sammler',
-      description: 'Schalte 10 Erfolge frei - du baust eine beeindruckende Sammlung auf'
+      description: 'Schalte 15 Erfolge frei - du baust eine beeindruckende Sammlung auf'
     },
     trophy_collector_master: {
       name: 'Trophäen-Meister',
-      description: 'Schalte 25 Erfolge frei - dein Trophäenraum ist legendär'
+      description: 'Schalte 30 Erfolge frei - dein Trophäenraum ist legendär'
     },
     ultimate_selfrise_legend: {
       name: 'Ultimative SelfRise-Legende',
       description: 'Erreiche Level 100 "Mythisch V" - du hast die ultimative Meisterschaft der Selbstverbesserung erreicht'
     },
-    loyalty_ultimate_veteran: {
-      name: 'Ultimativer Veteran',
-      description: 'Insgesamt 500 aktive Tage - deine Hingabe ist unübertroffen'
-    },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
     grateful_heart: {
       name: 'Dankbares Herz',
-      description: 'Halte eine 7-Tage-Tagebuchschreib-Serie aufrecht - Beständigkeit baut Dankbarkeit auf'
+      description: 'Halte eine 10-Tage-Tagebuchschreib-Serie aufrecht - Beständigkeit baut Dankbarkeit auf'
     },
     achievement_unlocked: {
       name: 'Erfolg Freigeschaltet',
       description: 'Schließe 10 Ziele ab - du bist ein legendärer Ziel-Erreicher'
-    },
-    seven_wonder: {
-      name: 'Siebtes Weltwunder',
-      description: 'Habe gleichzeitig 7 oder mehr aktive Gewohnheiten - Meister der Organisation'
     },
     persistence_pays: {
       name: 'Beharrlichkeit Zahlt Sich Aus',
@@ -1459,10 +1354,6 @@ const de: Partial<TranslationKeys> = {
     loyalty_two_weeks_strong: {
       name: 'Zwei Wochen Stark',
       description: 'Insgesamt 14 aktive Tage - deine Hingabe wächst'
-    },
-    loyalty_three_weeks_committed: {
-      name: 'Drei Wochen Engagiert',
-      description: 'Insgesamt 21 aktive Tage - engagiert für dein Wachstum'
     },
     loyalty_month_explorer: {
       name: 'Monats-Entdecker',
@@ -2044,7 +1935,6 @@ const de: Partial<TranslationKeys> = {
       epicCollector: 'Alle epischen Errungenschaften freigeschaltet',
       universalBeginning: 'Erste Schritte in allen Bereichen',
       consistencyMaster: 'Meistern der Kunst der Beständigkeit',
-      timeMaster: 'Exzellenz in zeitbasierten Errungenschaften',
     },
     trophy_combinations: {
       collections: {
@@ -2055,7 +1945,6 @@ const de: Partial<TranslationKeys> = {
         'epic-hunter': 'Epischer Jäger',
         'first-steps': 'Grundsteinleger',
         'consistency-king': 'König der Beständigkeit',
-        'time-master': 'Zeitmeister',
       },
     },
     loyalty_progress: {

@@ -161,20 +161,7 @@ describe('wiring into the app', () => {
   });
 });
 
-describe('trophies that need a large goal', () => {
-  it.each(['mega-dreamer', 'million-achiever'])(
-    '%s can be reached through the goal form',
-    id => {
-      const trophy = CORE_ACHIEVEMENTS.find(a => a.id === id);
-      expect(trophy).toBeDefined();
-      // The 1 000 000 lives in the condition or in its evaluator.
-      expect(MAX_GOAL_VALUE).toBeGreaterThanOrEqual(1_000_000);
-      if (trophy!.condition.source === 'goal_target_value') {
-        expect(MAX_GOAL_VALUE).toBeGreaterThanOrEqual(trophy!.condition.target);
-      }
-    }
-  );
-
+describe('goal size limit', () => {
   it('onboarding and the forms share one limit', () => {
     expect(GOAL_TARGET_MAX).toBe(MAX_GOAL_VALUE);
   });

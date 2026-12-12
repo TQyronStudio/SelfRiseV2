@@ -1678,6 +1678,43 @@ Podle `achievements-rework-plan.md`: 75 → 51 trofejí, vzácnost podle času, 
 počítá až po 7 dnech. Vyřazené zmizí i těm, kdo je mají; XP zůstává. **Povinné vyčištění uložených trofejí**
 (počet se bere z délky seznamu). Průvodci `Achievements.md` a `Gamification-UI.md`.
 
+**Petr 2026-12-12: E29 se dělá TEĎ, před vydáním A** (vydání A + C půjdou ven spolu). Důvod: po vydání přijde
+přihlášení a záloha dat do cloudu – katalog a uložené trofeje musí být ustálené dřív, než se začnou zálohovat.
+Brána B5 („A venku a změřené“) tím pro E29 odpadá; dopad nového vzhledu a nových trofejí se změří společně.
+Katalog i 3 rozhodnutí platí z `achievements-rework-plan.md` (Petr 2026-10-31). Jedna oslava na akci už
+stojí (E8, `trophyBatch.ts` / `momentFor` – řídí se vzácností, takže nové vzácnosti převezme samo).
+
+**Petr 2026-12-12 schválil postup E29a–E29e** a k tomu: (1) žádná jednorázová poznámka pro stávající uživatele
+(„uvidí to reálně 2 lidi a těm je to jedno“); (2) cíl splněný dřív než za 7 dní se do trofejí započítá v den, kdy
+mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, nechá.
+
+**Postup (každý díl = jedno posezení, jeden commit):**
+- [x] **E29a – katalog a pravidla:** `achievementCatalog.ts` 75 → 51 (vzácnost, XP podle vzácnosti, nové cíle
+  podmínek), sbírky (`trophyCollections.ts`: Epic Hunter Dedicated User → Century User, Time Master končí –
+  udělený bonus zůstává), nápovědy pokroku. Testy katalogu: počty 8/15/14/14, XP = vzácnost, žádná sbírka
+  neukazuje na neexistující trofej, každá trofej má texty ve 3 jazycích.
+  ✅ 2026-12-12: `RETIRED_TROPHY_IDS` v katalogu (pro E29b); `LoyaltyService.LOYALTY_MILESTONES` se odvozuje
+  z katalogu (dřív druhý seznam s vlastními XP); texty 24 vyřazených + `achievementNames` + Time Master smazané
+  v EN/DE/ES; 12 popisů s novými čísly přepsáno rovnou (drobnost – rozhodnuto podle pravidla „texty rozhoduj
+  sám“, E29d je už jen projde v appce); demo data na nový katalog (posunuto z E29b). Nápovědy pokroku nemají
+  vlastní čísla – list trofeje bere popis i cíl z katalogu. Test `constants/__tests__/achievementCatalog.test.ts`
+  (11 testů, 5 negativních zkoušek chycených). Průvodce `Achievements.md`: sekce „Katalog 51 trofejí (E29)“ +
+  přehled pro majitele vygenerovaný z katalogu. tsc ✅, 161 sad / 3 240 testů ✅.
+  Postřeh: Epic Hunter dál chce Century Club a Persistence Pays, které jsou teď jen vzácné (rare) – sbírka
+  „epických“ tak obsahuje dvě méně vzácné; katalog to tak schválil, nechávám.
+- [ ] **E29b – vyčištění uložených trofejí (migrace, nejdřív Petrovo schválení postupu):** smazat řádky 24
+  vyřazených z `achievement_progress` (SQLite) i ze záložního AsyncStorage, přepočítat `achievement_stats_cache`;
+  jednorázově s verzí, opakovatelně bez škody. Navíc pojistka: počet získaných se bere jen z trofejí, které
+  katalog zná (ne z délky seznamu) – chrání i budoucí obnovu ze staré zálohy. XP, úroveň a bonusy sbírek se
+  nemění. Test nad daty staré verze (vč. Trophy Collector / Trophy Master získaných před poklesem).
+  Marketingová demo data převést na nový katalog.
+- [ ] **E29c – stáří cíle:** do trofejí cílů se cíl počítá, až je starý aspoň 7 dní; do XP se nesahá.
+- [ ] **E29d – texty a Síň trofejí:** nové popisy u změněných podmínek EN/DE/ES (tabulka ke schválení),
+  smazání textů vyřazených; Síň trofejí, okno trofeje a závěr úvodu s novým katalogem.
+- [ ] **E29e – ověření:** simulace tří typů uživatelů přes skutečné služby appky (ne model z října) – první
+  den jen běžné, souběhy; emulátor/simulátor (stávající uživatel po aktualizaci + nová instalace); přepsat
+  `technical-guides:Achievements.md` (+ `Gamification-UI.md`); nezávislá revize.
+
 ### E30 – Expo 55 → aktuální
 
 Až po vydáních. Samostatná práce s vlastním plánem (Reanimated, worklets, Skia, RN).
@@ -1906,7 +1943,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E26 – úklid | ✅ 2026-12-10, Petr prošel appku 2026-12-12 | **E26a** laboratoř smazána (D-8). **E26b+c** 49 mrtvých souborů + trasa `habit-stats` + šablona Expo, `XpAnimationContext` jen posluchač kapitoly (+ test), 1288 nepoužitých textů ×3 jazyky + typy, nevyplácené konstanty `SPECIAL.*`, menší výjimky stráží E24/E25, ráčna +20 souborů. Ověřeno: tsc, 159 sad testů, simulátor (5 záložek + Síň trofejí bez holých klíčů). Detail v kartě E26. | `HABIT_STREAK_MILESTONE` nechán (datový model); 12 souborů mimo ráčnu s důvodem |
 | E27 – vydání A (vyžaduje B4) | ◐ 2026-12-12: iOS schválen Petrem, Android projetý na emulátoru, opravy největšího písma | Detail v kartě E27 | Zbývá: opona na skutečném Androidu, snímky do obchodů, popis, marketing |
 | E28 – části dne | ✖ zrušeno (O-13) | | |
-| E29 – katalog trofejí | ☐ | | |
+| E29 – katalog trofejí | ◐ 2026-12-12: Petr – dělat teď, před vydáním A; postup schválen (karta E29) | | |
 | E30 – Expo | ☐ | | |
 
 Laboratorní dluhy (Petr prošel kola 41–49 na zařízení 2026-11-21: „všechno vypadá skvěle“): L-1 ✖ (zrušeno, O-13) · L-11 ☑ postaveno (kolo 53), čeká na schválení · L-2 ☑ (kolo 41–42) · L-3 ☑ (kolo 47, schváleno 2026-11-21) · L-4 ☑ (kola 48–49 + mapa 7.9, schváleno) · L-5 ☑ postaveno (kolo 51), čeká na schválení · L-6 ☑ postaveno (kolo 50), čeká na schválení; zvuky slyšet až po E0 · kolo 52 (plynulost posunu) postaveno, čeká na schválení · L-7 ☑ (kolo 45, schváleno 2026-11-21) · L-8 ☑ (kolo 46, schváleno 2026-11-21) · L-9 ☑ (ověřeno 2026-11-21) · L-10 ☑ (kolo 44, schváleno 2026-11-21)

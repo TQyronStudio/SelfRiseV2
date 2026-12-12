@@ -4,6 +4,10 @@
 // (trophyCollectionService). Every id MUST exist in CORE_ACHIEVEMENTS: until
 // October 2026 four collections pointed at trophies deleted long ago, so they could
 // never be completed. trophyCollections.test.ts now fails on such an id.
+//
+// E29 (2026-12-12): Epic Hunter swaps the retired Dedicated User for Century User; Time Master
+// ended (all three of its trophies were retired). A bonus already paid stays — it is an XP
+// transaction (`trophy_collection:<id>`), nothing takes it back.
 
 import { AchievementCategory, AchievementRarity } from '../types/gamification';
 
@@ -80,7 +84,7 @@ export const TROPHY_COLLECTIONS: TrophyCollectionDefinition[] = [
       'century-club',
       'journal-enthusiast',
       'goal-achiever',
-      'dedicated-user',
+      'loyalty-century-user',
       'persistence-pays',
     ],
     bonusXP: 300,
@@ -108,20 +112,6 @@ export const TROPHY_COLLECTIONS: TrophyCollectionDefinition[] = [
       'journal-streaker',
     ],
     bonusXP: 250,
-    rarity: AchievementRarity.EPIC,
-    category: AchievementCategory.CONSISTENCY,
-  },
-  {
-    id: 'time-master',
-    nameKey: 'social.trophy_combinations.collections.time-master',
-    descriptionKey: 'social.achievements_trophies.timeMaster',
-    icon: '⏰',
-    requiredAchievements: [
-      'daily-visitor',
-      'dedicated-user',
-      'lightning-start',
-    ],
-    bonusXP: 200,
     rarity: AchievementRarity.EPIC,
     category: AchievementCategory.CONSISTENCY,
   },

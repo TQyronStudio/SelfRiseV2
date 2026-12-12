@@ -1127,21 +1127,8 @@ const en: TranslationKeys = {
     },
 
 
-    // Achievement Names (78 achievements)
-    achievementNames: {
-      'loyalty-first-week': 'First Week',
-      'loyalty-two-weeks-strong': 'Two Weeks Strong',
-      'loyalty-three-weeks-committed': 'Three Weeks Committed',
-      'loyalty-month-explorer': 'Month Explorer',
-      'loyalty-two-month-veteran': 'Two Month Veteran',
-      'loyalty-century-user': 'Century User',
-      'loyalty-half-year-hero': 'Half Year Hero',
-      'loyalty-year-legend': 'Year Legend',
-      'loyalty-ultimate-veteran': 'Ultimate Veteran',
-      'loyalty-master': 'Loyalty Master',
-    },
 
-    // Individual achievement translations (78 achievements - 156 keys)
+    // Individual achievement translations (51 trophies — E29)
     // HABITS ACHIEVEMENTS (8 achievements)
     first_habit: {
       name: 'First Steps',
@@ -1163,18 +1150,6 @@ const en: TranslationKeys = {
       name: 'Habit Streak Champion',
       description: 'Achieve a 21-day streak with any single habit - building lasting change'
     },
-    century_streak: {
-      name: 'Century Streak',
-      description: 'Maintain a 75-day streak with any habit - approaching legendary status'
-    },
-    multi_tasker: {
-      name: 'Multi-Tasker',
-      description: 'Complete 5 different habits in a single day - showing diverse commitment'
-    },
-    habit_legend: {
-      name: 'Habit Legend',
-      description: 'Reach Level 50 "Specialist V" with XP earned primarily from habit activities - true mastery'
-    },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
     first_journal: {
@@ -1187,71 +1162,39 @@ const en: TranslationKeys = {
     },
     journal_enthusiast: {
       name: 'Journal Enthusiast',
-      description: 'Write 100 journal entries - you are building a beautiful habit of reflection'
+      description: 'Write 200 journal entries - you are building a beautiful habit of reflection'
     },
     gratitude_guru: {
       name: 'Gratitude Guru',
-      description: 'Achieve a 30-day journal writing streak - you are a master of daily reflection'
+      description: 'Achieve a 45-day journal writing streak - you are a master of daily reflection'
     },
     eternal_gratitude: {
       name: 'Eternal Gratitude',
-      description: 'Maintain a 100-day journal streak - your gratitude practice is legendary'
-    },
-    bonus_seeker: {
-      name: 'Bonus Seeker',
-      description: 'Write 50 bonus journal entries - you go above and beyond in your gratitude practice'
+      description: 'Maintain a 150-day journal streak - your gratitude practice is legendary'
     },
     journal_streaker: {
       name: 'Gratitude Guardian',
-      description: 'Write in your journal for 21 consecutive days'
+      description: 'Write in your journal for 25 consecutive days'
     },
     triple_crown: {
       name: 'Triple Crown',
-      description: 'Maintain 7+ day streaks in habits, journal, and goals simultaneously'
-    },
-    lightning_start: {
-      name: 'Lightning Start',
-      description: 'Create and complete a habit on the same day 3 times - instant action taker'
+      description: 'Maintain 14+ day streaks in habits, journal, and goals simultaneously'
     },
     first_star: {
       name: 'First Star',
       description: 'Get your first star (first bonus entry of the day) - discovering expanded gratitude'
     },
-    five_stars: {
-      name: 'Five Stars',
-      description: 'Get a star 5 times total - regular expansion of gratitude practice'
-    },
     flame_achiever: {
       name: 'Flame Achiever',
-      description: 'Get your first flame (5 bonuses in one day) - a day of intensive gratitude and reflection'
-    },
-    bonus_week: {
-      name: 'Bonus Week',
-      description: 'At least 1 bonus every day for 7 days in a row - a week of consistent expanded practice'
-    },
-    crown_royalty: {
-      name: 'Crown Royalty',
-      description: 'Get your first crown (10 bonuses in one day) - pinnacle day of reflection with royal status'
+      description: 'Earn 3 flames (days with 5+ bonuses) - days of intensive gratitude and reflection'
     },
     golden_bonus_streak: {
       name: 'Golden Bonus Streak',
-      description: 'At least 3 bonuses every day for 7 days in a row - a week of deep and expanded reflection'
-    },
-    bonus_century: {
-      name: 'Bonus Century',
-      description: 'Write 200 bonus entries total - ultimate master of expanded gratitude practice'
-    },
-    star_beginner: {
-      name: 'Star Beginner',
-      description: 'Get stars 10 times total - beginning collector of bonus experiences'
+      description: 'At least 3 bonuses every day for 18 days in a row - weeks of deep and expanded reflection'
     },
     star_collector: {
       name: 'Star Collector',
       description: 'Get stars 25 times total - regular expander of gratitude practice'
-    },
-    star_master: {
-      name: 'Star Master',
-      description: 'Get stars 50 times total - master of expanded daily reflection'
     },
     star_champion: {
       name: 'Star Champion',
@@ -1261,33 +1204,17 @@ const en: TranslationKeys = {
       name: 'Star Legend',
       description: 'Get stars 200 times total - legendary master of bonus experiences'
     },
-    flame_starter: {
-      name: 'Flame Starter',
-      description: 'Get flames 5 times total - beginning master of intensive days'
-    },
     flame_accumulator: {
       name: 'Flame Accumulator',
       description: 'Get flames 10 times total - collector of exceptional gratitude days'
-    },
-    flame_master: {
-      name: 'Flame Master',
-      description: 'Get flames 25 times total - master of systematic intensive days'
     },
     flame_champion: {
       name: 'Flame Champion',
       description: 'Get flames 50 times total - champion of deep daily reflection'
     },
-    flame_legend: {
-      name: 'Flame Legend',
-      description: 'Get flames 100 times total - legendary master of intensive gratitude practice'
-    },
     crown_achiever: {
       name: 'Crown Achiever',
       description: 'Get crowns 3 times total - achieve royal reflection days'
-    },
-    crown_collector: {
-      name: 'Crown Collector',
-      description: 'Get crowns 5 times total - collector of royal gratitude experiences'
     },
     crown_master: {
       name: 'Crown Master',
@@ -1296,10 +1223,6 @@ const en: TranslationKeys = {
     crown_champion: {
       name: 'Crown Champion',
       description: 'Get crowns 25 times total - champion of royal gratitude days'
-    },
-    crown_emperor: {
-      name: 'Crown Emperor',
-      description: 'Get crowns 50 times total - imperial status in deep reflection practice'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1315,21 +1238,9 @@ const en: TranslationKeys = {
       name: 'Goal Champion',
       description: 'Complete 5 goals - you are becoming a master of achievement'
     },
-    ambitious: {
-      name: 'Ambitious',
-      description: 'Set a goal with target value of 1000 or more - you dream big'
-    },
     progress_tracker: {
       name: 'Progress Tracker',
-      description: 'Make progress on goals for 7 consecutive days - consistency leads to success'
-    },
-    mega_dreamer: {
-      name: 'Mega Dreamer',
-      description: 'Set a goal with target value of 1,000,000 or more - you dream in millions'
-    },
-    million_achiever: {
-      name: 'Million Achiever',
-      description: 'Complete a goal with target value of 1,000,000 or more - you turn massive dreams into reality'
+      description: 'Make progress on goals for 12 consecutive days - consistency leads to success'
     },
     goal_achiever: {
       name: 'Dream Fulfiller',
@@ -1348,14 +1259,6 @@ const en: TranslationKeys = {
     hundred_days: {
       name: 'Centurion',
       description: 'Reach 100 days of consistency - join the elite ranks of habit masters'
-    },
-    daily_visitor: {
-      name: 'Daily Visitor',
-      description: 'Use the app for 7 consecutive days - building a healthy habit'
-    },
-    dedicated_user: {
-      name: 'Dedicated User',
-      description: 'Use the app for 30 consecutive days - your commitment is inspiring'
     },
     perfect_month: {
       name: 'Perfect Month',
@@ -1377,37 +1280,29 @@ const en: TranslationKeys = {
     },
     balance_master: {
       name: 'Balance Master',
-      description: 'Use all 3 features (habits, journal, goals) in a single day 10 times'
+      description: 'Use all 3 features (habits, journal, goals) in a single day 9 times'
     },
     trophy_collector_basic: {
       name: 'Trophy Collector',
-      description: 'Unlock 10 achievements - you are building an impressive collection'
+      description: 'Unlock 15 achievements - you are building an impressive collection'
     },
     trophy_collector_master: {
       name: 'Trophy Master',
-      description: 'Unlock 25 achievements - your trophy room is legendary'
+      description: 'Unlock 30 achievements - your trophy room is legendary'
     },
     ultimate_selfrise_legend: {
       name: 'Ultimate SelfRise Legend',
       description: 'Reach level 100 "Mythic V" - you have achieved the ultimate mastery of self-improvement'
     },
-    loyalty_ultimate_veteran: {
-      name: 'Ultimate Veteran',
-      description: '500 active days total - your dedication is unmatched'
-    },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
     grateful_heart: {
       name: 'Grateful Heart',
-      description: 'Maintain a 7-day journal writing streak - consistency builds gratitude'
+      description: 'Maintain a 10-day journal writing streak - consistency builds gratitude'
     },
     achievement_unlocked: {
       name: 'Achievement Unlocked',
       description: 'Complete 10 goals - you are a legendary goal achiever'
-    },
-    seven_wonder: {
-      name: 'Seven Wonder',
-      description: 'Have 7 or more active habits at the same time - master of organization'
     },
     persistence_pays: {
       name: 'Persistence Pays',
@@ -1424,10 +1319,6 @@ const en: TranslationKeys = {
     loyalty_two_weeks_strong: {
       name: 'Two Weeks Strong',
       description: '14 active days total - your dedication grows'
-    },
-    loyalty_three_weeks_committed: {
-      name: 'Three Weeks Committed',
-      description: '21 active days total - committed to your growth'
     },
     loyalty_month_explorer: {
       name: 'Month Explorer',
@@ -2098,7 +1989,6 @@ const en: TranslationKeys = {
       epicCollector: 'Unlock all epic achievements',
       universalBeginning: 'Take your first steps in all areas',
       consistencyMaster: 'Master the art of consistency',
-      timeMaster: 'Excel in time-based achievements',
     },
     trophy_combinations: {
       collections: {
@@ -2109,7 +1999,6 @@ const en: TranslationKeys = {
         'epic-hunter': 'Epic Hunter',
         'first-steps': 'Foundation Builder',
         'consistency-king': 'Consistency King',
-        'time-master': 'Time Master',
       },
     },
     loyalty_progress: {

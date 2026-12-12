@@ -8,9 +8,9 @@ import {
   LoyaltyProgress, 
   LoyaltyLevelDisplay,
   LoyaltyMilestone,
-  AchievementRarity,
 } from '../types/gamification';
 import { today, formatDateToString, subtractDays } from '../utils/date';
+import { CORE_ACHIEVEMENTS } from '../constants/achievementCatalog';
 
 /**
  * Loyalty Service
@@ -20,19 +20,20 @@ export class LoyaltyService {
   private static readonly STORAGE_KEY = 'gamification_loyalty_data';
   private static readonly OLD_STORAGE_KEY = 'loyalty_tracking_data'; // For migration
   
-  // Loyalty milestones (matching technical-guides:Achievements.md exactly)
-  static readonly LOYALTY_MILESTONES: LoyaltyMilestone[] = [
-    { days: 7, name: 'First Week', nameKey: 'achievements.achievementNames.loyalty-first-week', xpReward: 75, rarity: AchievementRarity.COMMON, isSecret: false },
-    { days: 14, name: 'Two Weeks Strong', nameKey: 'achievements.achievementNames.loyalty-two-weeks-strong', xpReward: 100, rarity: AchievementRarity.RARE, isSecret: false },
-    { days: 21, name: 'Three Weeks Committed', nameKey: 'achievements.achievementNames.loyalty-three-weeks-committed', xpReward: 125, rarity: AchievementRarity.RARE, isSecret: false },
-    { days: 30, name: 'Month Explorer', nameKey: 'achievements.achievementNames.loyalty-month-explorer', xpReward: 150, rarity: AchievementRarity.EPIC, isSecret: false },
-    { days: 60, name: 'Two Month Veteran', nameKey: 'achievements.achievementNames.loyalty-two-month-veteran', xpReward: 200, rarity: AchievementRarity.EPIC, isSecret: false },
-    { days: 100, name: 'Century User', nameKey: 'achievements.achievementNames.loyalty-century-user', xpReward: 300, rarity: AchievementRarity.EPIC, isSecret: false },
-    { days: 183, name: 'Half Year Hero', nameKey: 'achievements.achievementNames.loyalty-half-year-hero', xpReward: 500, rarity: AchievementRarity.LEGENDARY, isSecret: false },
-    { days: 365, name: 'Year Legend', nameKey: 'achievements.achievementNames.loyalty-year-legend', xpReward: 1000, rarity: AchievementRarity.LEGENDARY, isSecret: false },
-    { days: 500, name: 'Ultimate Veteran', nameKey: 'achievements.achievementNames.loyalty-ultimate-veteran', xpReward: 1500, rarity: AchievementRarity.LEGENDARY, isSecret: false },
-    { days: 1000, name: 'Loyalty Master', nameKey: 'achievements.achievementNames.loyalty-master', xpReward: 2000, rarity: AchievementRarity.LEGENDARY, isSecret: true },
-  ];
+  // Loyalty milestones — derived from the trophy catalog (E29): one source of truth for the
+  // days, XP, rarity and secrecy. A second hand-written copy here had drifted (old XP, and
+  // two milestones the catalog retired).
+  static readonly LOYALTY_MILESTONES: LoyaltyMilestone[] = CORE_ACHIEVEMENTS
+    .filter(a => a.condition.source === 'loyalty_total_active_days')
+    .map(a => ({
+      days: a.condition.target,
+      name: a.id,
+      nameKey: a.nameKey,
+      xpReward: a.xpReward,
+      rarity: a.rarity,
+      isSecret: a.isSecret,
+    }))
+    .sort((a, b) => a.days - b.days);
 
   // ========================================
   // CORE DATA MANAGEMENT

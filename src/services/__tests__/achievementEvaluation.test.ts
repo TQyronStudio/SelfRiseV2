@@ -80,8 +80,8 @@ describe('Achievement evaluation — every catalog condition reaches a live eval
     jest.spyOn(GamificationService, 'getAllTransactions').mockResolvedValue(fakeTransactions() as any);
   });
 
-  test('catalog sanity: 75 achievements loaded', () => {
-    expect(CORE_ACHIEVEMENTS.length).toBe(75);
+  test('catalog sanity: 51 achievements loaded (E29)', () => {
+    expect(CORE_ACHIEVEMENTS.length).toBe(51);
   });
 
   // One test per achievement → a dead condition names its achievement directly.
@@ -312,7 +312,7 @@ describe('Journal entry count follows storage (N-2.6)', () => {
   test('journal-enthusiast counts ALL entries, not just first-3-per-day transactions', async () => {
     jest.restoreAllMocks();
     const journalCondition = CORE_ACHIEVEMENTS.find(a => a.id === 'journal-enthusiast')!
-      .condition as AchievementCondition; // count journal_entry >= 100
+      .condition as AchievementCondition; // count journal_entry >= 200 (E29)
 
     // 30 positive journal_entry transactions (old path would report 30)…
     jest.spyOn(GamificationService, 'getAllTransactions').mockResolvedValue(
@@ -321,12 +321,12 @@ describe('Journal entry count follows storage (N-2.6)', () => {
         date: today(), createdAt: new Date(), updatedAt: new Date(), description: 't',
       })) as any
     );
-    // …but storage holds 100 real entries (incl. bonus positions 4+)
-    jest.spyOn(AchievementIntegration, 'getTotalJournalEntries').mockResolvedValue(100);
+    // …but storage holds 200 real entries (incl. bonus positions 4+)
+    jest.spyOn(AchievementIntegration, 'getTotalJournalEntries').mockResolvedValue(200);
 
     const result = await AchievementService.evaluateCondition(journalCondition, FAKE_STATS);
     expect(AchievementIntegration.getTotalJournalEntries).toHaveBeenCalled();
-    expect(result.currentValue).toBe(100);
+    expect(result.currentValue).toBe(200);
     expect(result.isMet).toBe(true);
   });
 });

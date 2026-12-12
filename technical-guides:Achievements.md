@@ -29,7 +29,7 @@ percentage → `getHabitXPRatio` (0–100). `await import()` v achievementServic
 `require()` (projektová konvence „for Jest compatibility").
 
 **Regresní síť**: `src/services/__tests__/achievementEvaluation.test.ts` — **jeden test
-na každý z 75 achievementů** prohání skutečnou podmínku z katalogu přes reálné dispatch
+na každý achievement v katalogu** prohání skutečnou podmínku z katalogu přes reálné dispatch
 switche (data mocky nenulové). Podmínka, která spadne do mrtvého defaultu, shodí test
 pojmenovaný přímo po achievementu. **Pravidlo pro nové achievementy: přidáš-li nový
 `source`, MUSÍ dostat handler — jinak tenhle test neprojde. To je záměr.**
@@ -68,7 +68,7 @@ po reverzi, kumulativní creation count.
 ## 🏆 Sbírky trofejí a jejich bonus (říjen 2026)
 
 **Co bylo špatně**: 4 z 8 sbírek (`habits-master`, `journal-sage`, `epic-hunter`, `time-master`)
-čekaly na trofeje smazané z katalogu, takže nešly dokončit, a bonus XP se jen ukazoval —
+čekaly na trofeje smazané z katalogu, takže nešly dokončit (Time Master pak E29 zrušila úplně), a bonus XP se jen ukazoval —
 žádný kód ho nevyplácel. Obrazovka tak slibovala 1 775 XP, které nikdo nikdy nedostal.
 
 **Jediný zdroj pravdy**: `src/constants/trophyCollections.ts` (obrazovka i výplata).
@@ -87,8 +87,8 @@ stav „vyplaceno“ nemůže rozejít s XP. `skipLimits: true`, protože jde o 
 
 **Regresní testy**: `src/services/__tests__/trophyCollections.test.ts` (proti skutečné SQLite
 a skutečnému `addXP`): každé id sbírky musí být v katalogu, výplata jen jednou i při souběhu,
-opakování po odmítnutí, napojení na `updateUserAchievements`, dosažitelnost Mega Dreamer
-a Million Achiever přes limit formuláře. Negativní kontrola: 7 záměrných chyb, každá test shodí.
+opakování po odmítnutí, napojení na `updateUserAchievements`, společný limit velikosti cíle
+v onboardingu a formuláři. (Mega Dreamer a Million Achiever E29 vyřadila.) Negativní kontrola: 7 záměrných chyb, každá test shodí.
 
 ---
 
@@ -109,9 +109,9 @@ a `nextHidden` a cesta ukazuje „?“.
 
 ```typescript
 // ✅ CORRECT – počet z katalogu, průběh hromadně
-roomCount(all).total            // = CORE_ACHIEVEMENTS.length (75, po přestavbě katalogu 51)
+roomCount(all).total            // = CORE_ACHIEVEMENTS.length (51 od E29)
 AchievementService.calculateAllProgressRealTime()   // jednou pro celou místnost
-// ❌ WRONG – „/75“ napsané v kódu; průběh počítaný v každé kartě
+// ❌ WRONG – „/51“ napsané v kódu; průběh počítaný v každé kartě
 ```
 
 - **Datum odemčení** = první událost odemčení (`getUnlockEvents`). Trofej odemčená dřív, než appka data
@@ -136,385 +136,124 @@ AchievementService.calculateAllProgressRealTime()   // jednou pro celou místnos
 
 ---
 
-# 📋 PŘEHLED VŠECH ACHIEVEMENTS - PRO MAJITELE
+## 🏛️ Katalog 51 trofejí (E29, 2026-12-12)
 
-*Kompletní katalog všech 75 achievements v SelfRise V2 aplikaci*
+Schválený katalog: `achievements-rework-plan.md` (Petr 2026-10-31). Plán a stav: karta E29 v `design-migration-plan.md`.
+Z 75 trofejí zbylo 51; 24 bylo vyřazeno (duplicity, nedosažitelné, trofeje za „velké číslo" v cíli).
 
-## 🏃‍♂️ **HABITS - Návyky (8 achievements)**
+```typescript
+// ✅ CORRECT – XP vždy z vzácnosti
+xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+// ❌ WRONG – vlastní částka u jedné trofeje (dřív 75/125/750/1500/2000 XP)
+xpReward: 750,
+```
+**Proč:** vzácnost je jediná řeč, kterou uživatel vidí (barva, oslava). Když dvě epické trofeje platí jinak,
+vzácnost lže. Hlídá `src/constants/__tests__/achievementCatalog.test.ts` (počty 8/15/14/14, XP, texty v EN/DE/ES).
 
-### **First Steps** 🌱 • 50 XP • Common
-**Co musí udělat**: Vytvořit svůj úplně první návyk
-**Výsledek**: Uživatel začne svou cestu ke zlepšování
+```typescript
+// ✅ CORRECT – věrnostní milníky se odvozují z katalogu
+LoyaltyService.LOYALTY_MILESTONES   // = trofeje se source 'loyalty_total_active_days', seřazené podle dnů
+// ❌ WRONG – druhý ručně psaný seznam milníků s vlastními XP a názvy
+```
+**Proč:** dřív žily dva seznamy vedle sebe (katalog + `LOYALTY_MILESTONES` s jinými XP). Vyřazení trofeje
+v jednom by ve druhém nechalo milník, který nic neodemkne.
 
-### **Habit Builder** 🏗️ • 100 XP • Rare  
-**Co musí udělat**: Vytvořit 5 návyků celkem (počítá se každé vytvoření —
-i návyk, který později smaže)
-**Výsledek**: Uživatel diverzifikuje své osobní rozvoj
+```typescript
+// ✅ CORRECT – vyřazené id je v RETIRED_TROPHY_IDS a nikdy se nevrátí
+// ❌ WRONG – „oživit" vyřazené id s novým významem
+```
+**Proč:** uložená data starších verzí to id mohou pořád mít (úklid E29b). Staré id s novým významem by
+odemklo trofej, kterou uživatel nezískal.
 
-### **Century Club** 💯 • 200 XP • Epic
-**Co musí udělat**: Dokončit 100 úkolů návyků (včetně bonusových;
-odškrtnutí dokončení počítadlo sníží — počítá se skutečný stav)
-**Výsledek**: Uživatel se připojí k elitním řadám konzistentních lidí
-
-### **Consistency King** 👑 • 500 XP • Legendary
-**Co musí udělat**: Dokončit 1000 úkolů návyků (stejná pravidla jako Century Club)
-**Výsledek**: Uživatel se stává mistrem konzistence
-
-### **Habit Streak Champion** 🏆 • 200 XP • Epic
-**Co musí udělat**: Dosáhnout 21denní série s jakýmkoliv návykem
-**Výsledek**: Uživatel buduje trvalou změnu
-
-### **Century Streak** 📈 • 500 XP • Legendary
-**Co musí udělat**: Udržet 75denní sérii s jakýmkoliv návykem
-**Výsledek**: Uživatel se blíží k legendárnímu statusu
-
-### **Multi-Tasker** 🎯 • 100 XP • Rare
-**Co musí udělat**: Dokončit 5 různých návyků v jednom dni
-**Výsledek**: Uživatel ukazuje rozmanitý závazek
-
-### **Habit Legend** 🏆 • 500 XP • Legendary
-**Co musí udělat**: Dosáhnout Level 50 "Specialist V" s XP převážně z aktivit návyků
-**Výsledek**: Uživatel dosahuje skutečného mistrovství
+- **Sbírky** (`trophyCollections.ts`): Time Master zrušena; Epic Hunter má `loyalty-century-user` místo `dedicated-user`.
+  Kdo sbírku už dostal, bonus mu zůstává (je to XP transakce).
+- **Texty** vyřazených trofejí jsou smazané ze všech jazyků; test hlídá, že se nevrátí.
+- **Handlery** zdrojů, které používaly jen vyřazené trofeje (`daily_habit_variety`, `app_usage_days`,
+  `goal_target_value`…), zůstávají – jsou to obecné čtečky dat, nic neodemykají.
 
 ---
 
-## 📝 **JOURNAL - Deník (29 achievements)**
-
-*Základní journaling achievements - denní praxe vděčnosti*
-
-### **First Reflection** 🌱 • 50 XP • Common
-**Co musí udělat**: Napsat svůj první zápis do deníku vděčnosti
-**Výsledek**: Uživatel začne praktikovat mindfulness
-
-### **Deep Thinker** 🧠 • 100 XP • Rare
-**Co musí udělat**: Napsat zápis do deníku s alespoň 200 znaky
-**Výsledek**: Uživatel ukazuje svou zamyšlenost
-
-### **Journal Enthusiast** 📚 • 200 XP • Epic  
-**Co musí udělat**: Napsat 100 zápisů do deníku (počítají se VŠECHNY
-zápisy včetně bonusových; smazané zápisy se odečítají)
-**Výsledek**: Uživatel buduje krásný návyk reflexe
-
-### **Grateful Heart** 💖 • 100 XP • Rare
-**Co musí udělat**: Udržet 7denní sérii psaní do deníku
-**Výsledek**: Konzistence buduje vděčnost
-
-### **Gratitude Guru** 🧘 • 200 XP • Epic
-**Co musí udělat**: Dosáhnout 30denní série psaní do deníku
-**Výsledek**: Uživatel se stává mistrem denní reflexe
-
-### **Eternal Gratitude** ♾️ • 500 XP • Legendary
-**Co musí udělat**: Udržet 100denní sérii deníku
-**Výsledek**: Praxe vděčnosti uživatele je legendární
-
-### **Bonus Seeker** ⭐ • 200 XP • Epic
-**Co musí udělat**: Napsat 50 bonusových zápisů do deníku
-**Výsledek**: Uživatel jde nad rámec své praxe vděčnosti
-
----
-
-*Bonus achievements - rozšířená praxe vděčnosti s bonusovými záznamy*
-
-### **First Star** ⭐ • 50 XP • Common
-**Co musí udělat**: Získat hvězdičku (první bonusový zápis za den)
-**Výsledek**: Uživatel objevuje rozšířenou vděčnost
-
-### **Five Stars** ⭐ • 100 XP • Rare
-**Co musí udělat**: Získat hvězdičku celkem 5krát
-**Výsledek**: Pravidelné rozšiřování praxe vděčnosti
-
-### **Flame Achiever** 🔥 • 125 XP • Rare
-**Co musí udělat**: Získat plamínek (5 bonusů za jeden den) poprvé
-**Výsledek**: Den intenzivní vděčnosti a reflexe
-
-### **Bonus Week** ⭐ • 125 XP • Rare
-**Co musí udělat**: Alespoň 1 bonus každý den po dobu 7 dní v řadě
-**Výsledek**: Týden konzistentní rozšířené praxe
-
-### **Crown Royalty** 👑 • 150 XP • Epic
-**Co musí udělat**: Získat korunku (10 bonusů za jeden den) poprvé
-**Výsledek**: Vrcholný den reflexe s královským statusem
-
-### **Golden Bonus Streak** ⭐ • 200 XP • Epic
-**Co musí udělat**: Alespoň 3 bonusy každý den po dobu 7 dní v řadě
-**Výsledek**: Týden hluboké a rozšířené reflexe
-
-### **Bonus Century** 💯 • 750 XP • Legendary
-**Co musí udělat**: Napsat 200 bonusových zápisů celkem
-**Výsledek**: Vrcholný mistr rozšířené praxe vděčnosti
-
----
-
-*Hvězdička Milestones - sbíraní hvězdiček za první bonusové záznamy*
-
-### **Star Beginner** ⭐ • 100 XP • Rare
-**Co musí udělat**: Získat hvězdičku celkem 10krát
-**Výsledek**: Začínající sběratel bonusových zážitků
-
-### **Star Collector** ⭐ • 150 XP • Epic
-**Co musí udělat**: Získat hvězdičku celkem 25krát
-**Výsledek**: Pravidelný rozšiřovatel praxe vděčnosti
-
-### **Star Master** ⭐ • 200 XP • Epic
-**Co musí udělat**: Získat hvězdičku celkem 50krát
-**Výsledek**: Mistr rozšířené denní reflexe
-
-### **Star Champion** ⭐ • 300 XP • Epic
-**Co musí udělat**: Získat hvězdičku celkem 100krát
-**Výsledek**: Šampion dlouhodobé rozšířené praxe
-
-### **Star Legend** ⭐ • 500 XP • Legendary
-**Co musí udělat**: Získat hvězdičku celkem 200krát
-**Výsledek**: Legendární mistr bonusových zážitků
-
----
-
-*Plamínek Milestones - sbírání plamínků za intenzivní dny vděčnosti*
-
-### **Flame Starter** 🔥 • 150 XP • Epic
-**Co musí udělat**: Získat plamínek celkem 5krát
-**Výsledek**: Začínající mistr intenzivních dní
-
-### **Flame Accumulator** 🔥 • 200 XP • Epic
-**Co musí udělat**: Získat plamínek celkem 10krát
-**Výsledek**: Sběratel výjimečných dní vděčnosti
-
-### **Flame Master** 🔥 • 300 XP • Epic
-**Co musí udělat**: Získat plamínek celkem 25krát
-**Výsledek**: Mistr systematických intenzivních dní
-
-### **Flame Champion** 🔥 • 400 XP • Legendary
-**Co musí udělat**: Získat plamínek celkem 50krát
-**Výsledek**: Šampion hluboké denní reflexe
-
-### **Flame Legend** 🔥 • 750 XP • Legendary
-**Co musí udělat**: Získat plamínek celkem 100krát
-**Výsledek**: Legendární mistr intenzivní praxe vděčnosti
-
----
-
-*Korunka Milestones - sbírání korunek za královské dny reflexe*
-
-### **Crown Achiever** 👑 • 200 XP • Epic
-**Co musí udělat**: Získat korunku celkem 3krát
-**Výsledek**: Dosáhne královských dnů reflexe
-
-### **Crown Collector** 👑 • 350 XP • Legendary
-**Co musí udělat**: Získat korunku celkem 5krát
-**Výsledek**: Sběratel královských zážitků vděčnosti
-
-### **Crown Master** 👑 • 500 XP • Legendary
-**Co musí udělat**: Získat korunku celkem 10krát
-**Výsledek**: Mistr královské úrovně reflexe
-
-### **Crown Champion** 👑 • 750 XP • Legendary
-**Co musí udělat**: Získat korunku celkem 25krát
-**Výsledek**: Šampion královských dnů vděčnosti
-
-### **Crown Emperor** 👑 • 1000 XP • Legendary
-**Co musí udělat**: Získat korunku celkem 50krát
-**Výsledek**: Císařský status v praxi hluboké reflexe
-
----
-
-## 🎯 **GOALS - Cíle (8 achievements)**
-
-### **First Vision** 🔮 • 50 XP • Common
-**Co musí udělat**: Nastavit svůj první cíl
-**Výsledek**: Uživatel definuje, kam má jeho cesta vést
-
-### **Goal Getter** 🎯 • 100 XP • Rare
-**Co musí udělat**: Dokončit svůj první cíl (počítají se cíle, které jsou
-AKTUÁLNĚ dokončené — vrácení cíle zpět počítadlo sníží)
-**Výsledek**: Uživatel přeměňuje sny na realitu
-
-### **Ambitious** 💪 • 100 XP • Rare
-**Co musí udělat**: Nastavit cíl s hodnotou 1000 nebo více
-**Výsledek**: Uživatel sní ve velkém
-
-### **Goal Champion** 🏆 • 200 XP • Epic
-**Co musí udělat**: Dokončit 5 cílů
-**Výsledek**: Uživatel se stává mistrem dosahování
-
-### **Progress Tracker** 📊 • 200 XP • Epic
-**Co musí udělat**: Dělat pokrok na cílech 7 po sobě jdoucích dní
-**Výsledek**: Konzistence vede k úspěchu
-
-### **Mega Dreamer** 🌟 • 200 XP • Epic
-**Co musí udělat**: Nastavit cíl s hodnotou 1,000,000 nebo více
-**Výsledek**: Uživatel sní v milionech
-
-### **Achievement Unlocked** 🔓 • 500 XP • Legendary
-**Co musí udělat**: Dokončit 10 cílů (10 současně dokončených cílů —
-stav, ne historie kliknutí; viz PRODUCTION FIX 1)
-**Výsledek**: Uživatel je legendární dosahování cílů
-
-### **Million Achiever** 💎 • 500 XP • Legendary
-**Co musí udělat**: Dokončit cíl s hodnotou 1,000,000 nebo více
-**Výsledek**: Uživatel přeměňuje masivní sny na realitu
-
----
-
-## 🔥 **CONSISTENCY - Konzistence (8 achievements)**
-
-### **Weekly Warrior** ⚔️ • 100 XP • Rare
-**Co musí udělat**: Udržet 7denní sérii v jakémkoliv návyku
-**Výsledek**: Uživatel prokázuje svou oddanost
-
-### **Monthly Master** 📅 • 200 XP • Epic
-**Co musí udělat**: Dosáhnout 30denní série
-**Výsledek**: Uživatel skutečně buduje trvalé návyky
-
-### **Centurion** 💯 • 500 XP • Legendary
-**Co musí udělat**: Dosáhnout 100 dní konzistence
-**Výsledek**: Uživatel se připojí k elitním řadám mistrů návyků
-
-### **Daily Visitor** 📱 • 100 XP • Rare
-**Co musí udělat**: Být v aplikaci aktivní 7 dní po sobě (za den se počítá
-den, kdy uživatel získal nějaké XP — splnil návyk, zápis nebo pokrok cíle)
-**Výsledek**: Uživatel buduje zdravý návyk
-
-### **Dedicated User** 🎯 • 200 XP • Epic
-**Co musí udělat**: Být v aplikaci aktivní 30 dní po sobě (stejné pravidlo
-„aktivního dne" jako Daily Visitor)
-**Výsledek**: Závazek uživatele je inspirující
-
-### **Perfect Month** 🌟 • 500 XP • Legendary
-**Co musí udělat**: Mít 28+ „perfektních dní" (den s návykem I zápisem I
-pokrokem cíle) v posledních klouzavých 30 dnech
-**Výsledek**: Uživatel dosahuje dokonalé balance
-
-### **Triple Crown** 👑 • 500 XP • Legendary
-**Co musí udělat**: Udržet 7+ denní série v návycích, deníku i cílech současně
-**Výsledek**: Uživatel dosahuje triple mastery
-
-### **Gratitude Guardian** 🛡️ • 100 XP • Rare
-**Co musí udělat**: Psát do deníku 21 po sobě jdoucích dní
-**Výsledek**: Uživatel chrání svou praxi vděčnosti
-
----
-
-## 👑 **MASTERY - Mistrovství (8 achievements)**
-
-### **Dream Fulfiller** ⭐ • 200 XP • Epic
-**Co musí udělat**: Dokončit 3 cíle
-**Výsledek**: Uživatel přeměňuje sny na realitu
-
-### **Level Up** 🆙 • 100 XP • Rare
-**Co musí udělat**: Dosáhnout level 10 "Beginner V"
-**Výsledek**: Uživatel roste silnější
-
-### **SelfRise Expert** 🎓 • 200 XP • Epic
-**Co musí udělat**: Dosáhnout level 25 "Adept V"
-**Výsledek**: Uživatel zvládl základy
-
-### **SelfRise Master** 🥇 • 500 XP • Legendary
-**Co musí udělat**: Dosáhnout level 50 "Specialist V"
-**Výsledek**: Uživatel je skutečným mistrem sebezdokonalování
-
-### **Ultimate SelfRise Legend** 🏆 • 500 XP • Legendary
-**Co musí udělat**: Dosáhnout level 100 "Mythic V"
-**Výsledek**: Uživatel dosáhl ultimátního mistrovství
-
-### **Balance Master** ⚖️ • 200 XP • Epic
-**Co musí udělat**: Použít všechny 3 funkce v jednom dni 10x
-**Výsledek**: Uživatel dosahuje životní balance
-
-### **Trophy Collector** 🏅 • 100 XP • Rare
-**Co musí udělat**: Odemknout 10 achievements
-**Výsledek**: Uživatel buduje impozantní kolekci
-
-### **Trophy Master** 🏆 • 500 XP • Legendary
-**Co musí udělat**: Odemknout 25 achievements
-**Výsledek**: Trophy room uživatele je legendární
-
----
-
-## ✨ **SPECIAL - Speciální (14 achievements včetně Loyalty)**
-
-### **Lightning Start** ⚡ • 100 XP • Rare
-**Co musí udělat**: Vytvořit a dokončit návyk ve stejný den 3x
-**Výsledek**: Uživatel jedná okamžitě
-
-### **Seven Wonder** 🌟 • 200 XP • Epic
-**Co musí udělat**: Mít 7 nebo více aktivních návyků současně
-**Výsledek**: Uživatel je mistr organizace
-
-### **Persistence Pays** 💪 • 200 XP • Epic
-**Co musí udělat**: Vrátit se po 3+ denní pauze a dokončit 7 aktivit
-**Výsledek**: Uživatel je comeback champion
-
-### **SelfRise Legend** 🏆 • 500 XP • Legendary
-**Co musí udělať**: Dosáhnout mistrovaní: 10 cílů + 500 návyků + 365 zápisů
-**Výsledek**: Uživatel dosahuje všestranného mistrovaní
-
----
-
-## 🏆 **LOYALTY - Věrnost (10 achievements)**
-*Hodnotí celkový počet aktivních dní (s mezerami je to OK)*
-
-### **First Week** 🌱 • 75 XP • Common
-**Co musí udělat**: 7 aktivních dní celkem
-**Výsledek**: Začátek věrnostní cesty
-
-### **Two Weeks Strong** 💪 • 100 XP • Rare
-**Co musí udělat**: 14 aktivních dní celkem
-**Výsledek**: Oddanost roste
-
-### **Three Weeks Committed** 🔥 • 125 XP • Rare
-**Co musí udělat**: 21 aktivních dní celkem
-**Výsledek**: Oddaný svému růstu
-
-### **Month Explorer** 🗺️ • 150 XP • Epic
-**Co musí udělat**: 30 aktivních dní celkem
-**Výsledek**: Objevuje svůj potenciál
-
-### **Two Month Veteran** ⚔️ • 200 XP • Epic
-**Co musí udělat**: 60 aktivních dní celkem
-**Výsledek**: Zkušený v osobním růstu
-
-### **Century User** 💯 • 300 XP • Epic
-**Co musí udělat**: 100 aktivních dní celkem
-**Výsledek**: Mezi elitou uživatelů
-
-### **Half Year Hero** 🦸‍♀️ • 500 XP • Legendary
-**Co musí udělat**: 183 aktivních dní celkem
-**Výsledek**: Závazek je legendární
-
-### **Year Legend** 👑 • 1000 XP • Legendary
-**Co musí udělat**: 365 aktivních dní celkem
-**Výsledek**: Dosáhli legendárního statusu
-
-### **Ultimate Veteran** 🏅 • 1500 XP • Legendary
-**Co musí udělat**: 500 aktivních dní celkem
-**Výsledek**: Oddanost je nepřekonatelná
-
-### **Loyalty Master** 🏆 • 2000 XP • Legendary
-**Co musí udělat**: 1000 aktivních dní celkem
-**Výsledek**: Dosáhli ultimátní věrnosti
-
----
-
-## 📊 **STATISTIKY PRO MAJITELE**
-
-### **Celkový Přehled**
-- **Celkem Achievements**: 75
-- **Celkové možné XP**: 24,150 XP
-- **Kategorie**: 6 (Habits: 8, Journal: 29, Goals: 8, Consistency: 8, Mastery: 8, Special: 14)
-
-### **Rozložení podle obtížnosti**
-- **Common (Běžné)**: 5 achievements • 50 XP každý
-- **Rare (Vzácné)**: 18 achievements • 100-125 XP každý
-- **Epic (Epické)**: 27 achievements • 150-300 XP každý
-- **Legendary (Legendární)**: 25 achievements • 350-2000 XP každý
-
-### **Motivační strategie**
-- **Rychlé výhry**: Common achievements pro nové uživatele
-- **Střednědobé cíle**: Rare a Epic achievements pro pravidelné uživatele
-- **Elitní status**: Legendary achievements pro oddané uživatele
-- **Dlouhodobé uznání**: Loyalty achievements pro trvalý závazek
-
----
+# 📋 PŘEHLED VŠECH TROFEJÍ – PRO MAJITELE
+
+*51 trofejí od E29 (2026-12-12). Vygenerováno z `src/constants/achievementCatalog.ts` a anglických textů –
+při změně katalogu přegenerovat, ne ručně opravovat. 🔒 = tajná, dokud není odemčená.*
+
+## Common – první kroky (8 × 50 XP)
+
+| | Trofej | id | Co musí udělat |
+|---|---|---|---|
+| 🌱 | **First Steps** | `first-habit` | Create your very first habit and begin your journey to self-improvement |
+| 🏗️ | **Habit Builder** | `habit-builder` | Create 5 different habits to diversify your personal development journey |
+| 📝 | **First Reflection** | `first-journal` | Write your first gratitude journal entry and start practicing mindfulness |
+| 🤔 | **Deep Thinker** | `deep-thinker` | Write a journal entry with at least 200 characters - show your thoughtfulness |
+| 🎯 | **First Vision** | `first-goal` | Set your first goal and define where you want your journey to lead |
+| ⚔️ | **Weekly Warrior** | `weekly-warrior` | Maintain a 7-day streak in any habit - prove your dedication |
+| 🌱 | **First Week** | `loyalty-first-week` | 7 active days total - beginning of your loyalty journey |
+| ⭐ | **First Star** | `first-star` | Get your first star (first bonus entry of the day) - discovering expanded gratitude |
+
+## Rare – týdny (15 × 100 XP)
+
+| | Trofej | id | Co musí udělat |
+|---|---|---|---|
+| 💯 | **Century Club** | `century-club` | Complete 100 habit tasks - join the elite ranks of consistent achievers |
+| 🏆 | **Habit Streak Champion** | `streak-champion` | Achieve a 21-day streak with any single habit - building lasting change |
+| 💝 | **Grateful Heart** | `grateful-heart` | Maintain a 10-day journal writing streak - consistency builds gratitude |
+| ✅ | **Goal Getter** | `goal-getter` | Complete your first goal - you turn dreams into reality |
+| 📈 | **Progress Tracker** | `progress-tracker` | Make progress on goals for 12 consecutive days - consistency leads to success |
+| 📖 | **Gratitude Guardian** | `journal-streaker` | Write in your journal for 25 consecutive days |
+| ⬆️ | **Level Up** | `level-up` | Reach level 10 "Beginner V" - you are growing stronger |
+| ⚖️ | **Balance Master** | `balance-master` | Use all 3 features (habits, journal, goals) in a single day 9 times |
+| 🏆 | **Trophy Collector** | `trophy-collector-basic` | Unlock 15 achievements - you are building an impressive collection |
+| 💪 | **Persistence Pays** | `persistence-pays` | Resume activity after a 3+ day break and complete 7 activities - comeback champion |
+| 💪 | **Two Weeks Strong** | `loyalty-two-weeks-strong` | 14 active days total - your dedication grows |
+| 🗺️ | **Month Explorer** | `loyalty-month-explorer` | 30 active days total - exploring your potential |
+| 🔥 | **Flame Achiever** | `flame-achiever` | Earn 3 flames (days with 5+ bonuses) - days of intensive gratitude and reflection |
+| ⭐ | **Star Collector** | `star-collector` | Get stars 25 times total - regular expander of gratitude practice |
+| 👑 | **Crown Achiever** | `crown-achiever` | Get crowns 3 times total - achieve royal reflection days |
+
+## Epic – měsíce (14 × 200 XP)
+
+| | Trofej | id | Co musí udělat |
+|---|---|---|---|
+| 📖 | **Journal Enthusiast** | `journal-enthusiast` | Write 200 journal entries - you are building a beautiful habit of reflection |
+| 🧘‍♀️ | **Gratitude Guru** | `gratitude-guru` | Achieve a 45-day journal writing streak - you are a master of daily reflection |
+| 🏆 | **Goal Champion** | `goal-champion` | Complete 5 goals - you are becoming a master of achievement |
+| 👑 | **Monthly Master** | `monthly-master` | Achieve a 30-day streak - you are truly building lasting habits |
+| 🌟 | **Dream Fulfiller** | `goal-achiever` | Complete 3 goals - you turn dreams into reality |
+| 🌟 | **Perfect Month** | `perfect-month` | Complete activities in all 3 areas (habits, journal, goals) for 28+ days in any month |
+| 👑 | **Triple Crown** 🔒 | `triple-crown` | Maintain 14+ day streaks in habits, journal, and goals simultaneously |
+| 🏆 | **Trophy Master** | `trophy-collector-master` | Unlock 30 achievements - your trophy room is legendary |
+| ⚔️ | **Two Month Veteran** | `loyalty-two-month-veteran` | 60 active days total - experienced in personal growth |
+| 💯 | **Century User** | `loyalty-century-user` | 100 active days total - among the elite users |
+| ⭐ | **Golden Bonus Streak** | `golden-bonus-streak` | At least 3 bonuses every day for 18 days in a row - weeks of deep and expanded reflection |
+| ⭐ | **Star Champion** | `star-champion` | Get stars 100 times total - champion of long-term expanded practice |
+| 🔥 | **Flame Accumulator** | `flame-accumulator` | Get flames 10 times total - collector of exceptional gratitude days |
+| 👑 | **Crown Master** | `crown-master` | Get crowns 10 times total - master of royal-level reflection |
+
+## Legendary – dlouhá cesta (14 × 500 XP)
+
+| | Trofej | id | Co musí udělat |
+|---|---|---|---|
+| 👑 | **Consistency King** | `consistency-king` | Complete 1000 habit tasks - you are the master of consistency |
+| 🌟 | **Eternal Gratitude** | `eternal-gratitude` | Maintain a 150-day journal streak - your gratitude practice is legendary |
+| 🎖️ | **Achievement Unlocked** | `achievement-unlocked` | Complete 10 goals - you are a legendary goal achiever |
+| 🏛️ | **Centurion** | `hundred-days` | Reach 100 days of consistency - join the elite ranks of habit masters |
+| 🎓 | **SelfRise Expert** | `selfrise-expert` | Reach level 25 "Adept V" - you have mastered the fundamentals |
+| 🏅 | **SelfRise Master** | `selfrise-master` | Reach level 50 "Specialist V" - you are a true master of self-improvement |
+| 🌟 | **Ultimate SelfRise Legend** 🔒 | `ultimate-selfrise-legend` | Reach level 100 "Mythic V" - you have achieved the ultimate mastery of self-improvement |
+| 🏆 | **SelfRise Legend** 🔒 | `legendary-master` | Achieve mastery in all areas: 10 goals completed, 500 habits done, 365 journal entries |
+| 🦸‍♀️ | **Half Year Hero** | `loyalty-half-year-hero` | 183 active days total - your commitment is legendary |
+| 👑 | **Year Legend** | `loyalty-year-legend` | 365 active days total - you have reached legendary status |
+| 🏆 | **Loyalty Master** 🔒 | `loyalty-master` | 1000 active days total - you have achieved ultimate loyalty |
+| ⭐ | **Star Legend** | `star-legend` | Get stars 200 times total - legendary master of bonus experiences |
+| 🔥 | **Flame Champion** | `flame-champion` | Get flames 50 times total - champion of deep daily reflection |
+| 👑 | **Crown Champion** | `crown-champion` | Get crowns 25 times total - champion of royal gratitude days |
+
+## 📊 Souhrn
+
+- **Celkem**: 51 trofejí  11 700 XP (bez bonusů sbírek)
+- **Vzácnost = XP**: Common 50 · Rare 100 · Epic 200 · Legendary 500 (`ACHIEVEMENT_XP_REWARDS`), bez výjimek
+- **Vyřazeno v E29**: 24 trofejí (`RETIRED_TROPHY_IDS`) – nesmí se vrátit
 
 ---
 
@@ -546,20 +285,18 @@ pokrokem cíle) v posledních klouzavých 30 dnech
 
 ### Complete Achievement System Overview
 
-The SelfRise V2 achievement system consists of **75 achievements** across **6 categories**:
+The SelfRise V2 achievement system consists of **51 trophies** (E29, 2026-12-12) — full list in
+„PŘEHLED VŠECH TROFEJÍ" above, rules in „Katalog 51 trofejí (E29)".
 
 #### **System Breakdown**
-- **Core System**: 42 achievements (original)
-- **Loyalty System**: 10 achievements
-- **Journal Bonus Achievements**: 22 achievements (⭐🔥👑 milestones)
-- **Goals Expansion**: 2 additional achievements
-- **Total Possible XP**: 24,150 XP from all achievements
-- **Categories**: 6 (Habits: 8, Journal: 29, Goals: 8, Consistency: 8, Mastery: 8, Special: 14)
+- **Rarity**: 8 common / 15 rare / 14 epic / 14 legendary
+- **Loyalty**: 8 trophies (`loyalty_total_active_days`)
+- **Total Possible XP**: 11 700 XP from trophies (+ collection bonuses)
 
 #### **User Experience Types**
 ```typescript
 // Different achievement styles serve different users:
-Perfectionists → Streak achievements (Daily Visitor, Eternal Gratitude)
+Perfectionists → Streak achievements (Weekly Warrior, Eternal Gratitude)
 Accumulators → Count achievements (Century Club, Journal Enthusiast)  
 Explorers → Level achievements (SelfRise Expert, Ultimate Legend)
 Loyalists → Time achievements (Century User, Year Legend)
@@ -599,7 +336,7 @@ Collectors → Meta achievements (Trophy Collector, Trophy Master)
 'first habit'          // spaces - NOT ALLOWED
 ```
 
-#### **ID Pattern Analysis (78 Achievements)**
+#### **ID Pattern Analysis**
 
 Based on analysis of all existing achievements in `achievementCatalog.ts`:
 
@@ -618,7 +355,7 @@ Based on analysis of all existing achievements in `achievementCatalog.ts`:
 
 // Streak achievements
 'streak-champion'      // Type + achievement
-'century-streak'       // Duration + type
+'hundred-days'         // Duration + type
 'grateful-heart'       // Descriptive + metaphor
 'weekly-warrior'       // Duration + metaphor
 ```
@@ -639,7 +376,7 @@ Based on analysis of all existing achievements in `achievementCatalog.ts`:
 
 **Category-Prefixed IDs (Special Categories)**
 ```typescript
-// Loyalty achievement series (10 achievements)
+// Loyalty achievement series (8 trophies)
 'loyalty-first-week'        // loyalty- prefix + milestone
 'loyalty-two-weeks-strong'  // loyalty- prefix + duration + modifier
 'loyalty-month-explorer'    // loyalty- prefix + duration + role
@@ -654,8 +391,8 @@ Based on analysis of all existing achievements in `achievementCatalog.ts`:
 // IDs MUST be self-explanatory
 'century-club'         // ✅ Clear: 100 completions milestone
 'eternal-gratitude'    // ✅ Clear: long-term journal commitment  
-'seven-wonder'         // ✅ Clear: 7 active habits simultaneously
-'lightning-start'      // ✅ Clear: fast action completion
+'triple-crown'         // ✅ Clear: three streaks at once
+'persistence-pays'     // ✅ Clear: coming back after a break
 
 // Avoid cryptic abbreviations
 'cc-100'              // ❌ Unclear: what does 'cc' mean?
@@ -667,7 +404,7 @@ Based on analysis of all existing achievements in `achievementCatalog.ts`:
 ```typescript
 // Include category context when helpful
 'journal-enthusiast'   // ✅ Category clear from name
-'habit-legend'         // ✅ Category clear from name
+'habit-builder'        // ✅ Category clear from name
 'goal-champion'        // ✅ Category clear from name
 'consistency-king'     // ✅ Category clear from name
 
@@ -733,7 +470,7 @@ validateAchievementId('-first-habit');          // ❌ false (starts with hyphen
 3. ✅ Is it consistent with similar achievement naming?
 4. ✅ Does it include appropriate category context?
 5. ✅ Does it follow progression patterns if part of a series?
-6. ✅ Is it unique across all 78 existing achievements?
+6. ✅ Is it unique across the catalog AND not in `RETIRED_TROPHY_IDS`?
 7. ✅ Would a new developer understand its purpose?
 ```
 
@@ -804,7 +541,7 @@ interface Achievement {
 
 #### **Existing Achievement Compliance (VERIFIED)**
 ```typescript
-// ALL 78 existing achievements verified as compliant:
+// ALL catalog achievements verified as compliant:
 ✅ Habits Category (8 achievements): All kebab-case
 ✅ Journal Category (8 achievements): All kebab-case  
 ✅ Goals Category (7 achievements): All kebab-case
@@ -923,11 +660,8 @@ RARE: 100 XP       // Blue theme
 EPIC: 200 XP       // Purple theme
 LEGENDARY: 500 XP  // Gold theme
 
-// Special Loyalty XP (higher rewards)
-LOYALTY_COMMON: 75 XP
-LOYALTY_RARE: 100-125 XP
-LOYALTY_EPIC: 150-300 XP
-LOYALTY_LEGENDARY: 500-2000 XP
+// Since E29 there are no exceptions — loyalty trophies pay by rarity too.
+// xpReward in the catalog = ACHIEVEMENT_XP_REWARDS[rarity] (guarded by achievementCatalog.test.ts)
 ```
 
 ---
@@ -938,14 +672,14 @@ LOYALTY_LEGENDARY: 500-2000 XP
 ```typescript
 describe('Achievement System Complete Testing', () => {
   describe('Achievement ID Compliance', () => {
-    it('should validate all 75 achievement IDs follow kebab-case', () => {
+    it('should validate all achievement IDs follow kebab-case', () => {
       // Test ID format compliance
     });
   });
 
   describe('Preview System Integration', () => {
     it('should show progress hints for all locked achievements', () => {
-      // Test progress hint generation for all 75 achievements
+      // Test progress hint generation for all achievements
     });
     
     it('should display completion requirements clearly', () => {
@@ -1001,7 +735,7 @@ describe('Achievement System Complete Testing', () => {
 
 ```typescript
 // ACHIEVEMENT DISPLAY PRIORITY ORDER - Crescendo Effect:
-1. COMMON (50-75 XP) 🤍 - Warm-up celebration, builds excitement
+1. COMMON (50 XP) 🤍 - Warm-up celebration, builds excitement
 2. RARE (100-125 XP) 💙 - Escalating achievement, momentum building  
 3. EPIC (150-300 XP) 💜 - Major milestone, tension peaks
 4. LEGENDARY (500-2000 XP) 🏆 - ULTIMATE CLIMAX! Maximum celebration!
@@ -1209,4 +943,4 @@ return <Modal visible={visible}...>
 
 ---
 
-*This complete achievement system provides comprehensive recognition for all user types while maintaining motivation for continued engagement across multiple commitment styles and usage patterns. The integration of all 75 achievements creates a robust ecosystem designed for sustained user engagement.*
+*This complete achievement system provides comprehensive recognition for all user types while maintaining motivation for continued engagement across multiple commitment styles and usage patterns. The integration of all 51 trophies creates a robust ecosystem designed for sustained user engagement.*

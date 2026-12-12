@@ -456,12 +456,12 @@ const unlockedAchievementIds = [
   'habit-builder',
   'century-club',
   'streak-champion',
-  'multi-tasker',
+  'loyalty-first-week',
   'first-journal',
   'deep-thinker',
   'journal-enthusiast',
   'grateful-heart',
-  'bonus-seeker',
+  'star-collector',
   'first-goal',
   'goal-getter',
   'progress-tracker',
@@ -470,10 +470,10 @@ const unlockedAchievementIds = [
   'level-up',
   'selfrise-expert',
   'first-star',
-  'five-stars',
+  'trophy-collector-basic',
   'flame-achiever',
-  'crown-royalty',
-  'bonus-week',
+  'crown-achiever',
+  'loyalty-two-weeks-strong',
 ];
 
 const id = (prefix: string, value: string | number) => `marketing-${prefix}-${value}`;

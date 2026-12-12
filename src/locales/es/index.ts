@@ -1163,19 +1163,6 @@ const es: Partial<TranslationKeys> = {
       xp_earned: 'XP Ganado',
     },
 
-    // Achievement Names (78 achievements)
-    achievementNames: {
-      'loyalty-first-week': 'Primera Semana',
-      'loyalty-two-weeks-strong': 'Dos Semanas Fuerte',
-      'loyalty-three-weeks-committed': 'Tres Semanas Comprometido',
-      'loyalty-month-explorer': 'Explorador de Mes',
-      'loyalty-two-month-veteran': 'Veterano de Dos Meses',
-      'loyalty-century-user': 'Usuario del Centenario',
-      'loyalty-half-year-hero': 'Héroe de Medio Año',
-      'loyalty-year-legend': 'Leyenda del Año',
-      'loyalty-ultimate-veteran': 'Veterano Definitivo',
-      'loyalty-master': 'Maestro de Lealtad',
-    },
 
     // HABITS ACHIEVEMENTS (8 achievements)
     first_habit: {
@@ -1198,18 +1185,6 @@ const es: Partial<TranslationKeys> = {
       name: 'Campeón de Rachas',
       description: 'Alcanza una racha de 21 días con cada hábito - construye un cambio duradero'
     },
-    century_streak: {
-      name: 'Racha del Siglo',
-      description: 'Mantén una racha de 75 días con cada hábito - acercándote al estado legendario'
-    },
-    multi_tasker: {
-      name: 'Multitarea',
-      description: 'Completa 5 hábitos diferentes en un solo día - demuestra compromiso diverso'
-    },
-    habit_legend: {
-      name: 'Leyenda de Hábitos',
-      description: 'Alcanza el nivel 50 "Especialista V" con XP ganada principalmente de actividades de hábitos - verdadera maestría'
-    },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
     first_journal: {
@@ -1222,71 +1197,39 @@ const es: Partial<TranslationKeys> = {
     },
     journal_enthusiast: {
       name: 'Entusiasta del Diario',
-      description: 'Escribe 100 entradas - estás construyendo un hábito maravilloso de reflexión'
+      description: 'Escribe 200 entradas - estás construyendo un hábito maravilloso de reflexión'
     },
     gratitude_guru: {
       name: 'Gurú de la Gratitud',
-      description: 'Alcanza una racha de 30 días escribiendo en el diario - eres un maestro de la reflexión diaria'
+      description: 'Alcanza una racha de 45 días escribiendo en el diario - eres un maestro de la reflexión diaria'
     },
     eternal_gratitude: {
       name: 'Gratitud Eterna',
-      description: 'Mantén una racha de 100 días en el diario - tu práctica de gratitud es legendaria'
-    },
-    bonus_seeker: {
-      name: 'Buscador de Bonos',
-      description: 'Escribe 50 entradas bonus - vas más allá en tu práctica de gratitud'
+      description: 'Mantén una racha de 150 días en el diario - tu práctica de gratitud es legendaria'
     },
     journal_streaker: {
       name: 'Guardián de la Gratitud',
-      description: 'Escribe en tu diario durante 21 días consecutivos'
+      description: 'Escribe en tu diario durante 25 días consecutivos'
     },
     triple_crown: {
       name: 'Triple Corona',
-      description: 'Mantén rachas de 7+ días en hábitos, diario y metas simultáneamente'
-    },
-    lightning_start: {
-      name: 'Inicio Relámpago',
-      description: 'Crea y completa un hábito 3 veces el mismo día - ejecutor inmediato'
+      description: 'Mantén rachas de 14+ días en hábitos, diario y metas simultáneamente'
     },
     first_star: {
       name: 'Primera Estrella',
       description: 'Gana tu primera estrella (primera entrada bonus del día) - descubre la gratitud expandida'
     },
-    five_stars: {
-      name: 'Cinco Estrellas',
-      description: 'Gana estrellas 5 veces en total - expansión regular de la práctica de gratitud'
-    },
     flame_achiever: {
       name: 'Logrador de Llamas',
-      description: 'Gana tu primera llama (5 bonos en un día) - un día de intensa gratitud y reflexión'
-    },
-    bonus_week: {
-      name: 'Semana Bonus',
-      description: '7 días consecutivos con al menos 1 bonus cada día - una semana de práctica expandida consistente'
-    },
-    crown_royalty: {
-      name: 'Realeza de la Corona',
-      description: 'Gana tu primera corona (10 bonos en un día) - día cumbre de reflexión con estatus real'
+      description: 'Gana 3 llamas (días con 5+ bonos) - días de intensa gratitud y reflexión'
     },
     golden_bonus_streak: {
       name: 'Racha Dorada de Bonos',
-      description: '7 días consecutivos con al menos 3 bonos cada día - una semana de reflexión profunda y expandida'
-    },
-    bonus_century: {
-      name: 'Siglo de Bonos',
-      description: 'Escribe 200 entradas bonus en total - maestro definitivo de la práctica de gratitud expandida'
-    },
-    star_beginner: {
-      name: 'Principiante Estelar',
-      description: 'Gana estrellas 10 veces en total - coleccionista inicial de experiencias bonus'
+      description: '18 días consecutivos con al menos 3 bonos cada día - semanas de reflexión profunda y expandida'
     },
     star_collector: {
       name: 'Coleccionista de Estrellas',
       description: 'Gana estrellas 25 veces en total - expansor regular de la práctica de gratitud'
-    },
-    star_master: {
-      name: 'Maestro de Estrellas',
-      description: 'Gana estrellas 50 veces en total - maestro de la reflexión diaria expandida'
     },
     star_champion: {
       name: 'Campeón de Estrellas',
@@ -1296,33 +1239,17 @@ const es: Partial<TranslationKeys> = {
       name: 'Leyenda de Estrellas',
       description: 'Gana estrellas 200 veces en total - maestro legendario de experiencias bonus'
     },
-    flame_starter: {
-      name: 'Iniciador de Llamas',
-      description: 'Gana llamas 5 veces en total - maestro inicial de días intensos'
-    },
     flame_accumulator: {
       name: 'Acumulador de Llamas',
       description: 'Gana llamas 10 veces en total - coleccionista de días excepcionales de gratitud'
-    },
-    flame_master: {
-      name: 'Maestro de Llamas',
-      description: 'Gana llamas 25 veces en total - maestro de días intensos sistemáticos'
     },
     flame_champion: {
       name: 'Campeón de Llamas',
       description: 'Gana llamas 50 veces en total - campeón de la reflexión diaria profunda'
     },
-    flame_legend: {
-      name: 'Leyenda de Llamas',
-      description: 'Gana llamas 100 veces en total - maestro legendario de la práctica intensa de gratitud'
-    },
     crown_achiever: {
       name: 'Logrador de Coronas',
       description: 'Gana coronas 3 veces en total - alcanza días de reflexión reales'
-    },
-    crown_collector: {
-      name: 'Coleccionista de Coronas',
-      description: 'Gana coronas 5 veces en total - coleccionista de experiencias reales de gratitud'
     },
     crown_master: {
       name: 'Maestro de Coronas',
@@ -1331,10 +1258,6 @@ const es: Partial<TranslationKeys> = {
     crown_champion: {
       name: 'Campeón de Coronas',
       description: 'Gana coronas 25 veces en total - campeón de días reales de gratitud'
-    },
-    crown_emperor: {
-      name: 'Emperador de Coronas',
-      description: 'Gana coronas 50 veces en total - estatus imperial en la práctica de reflexión profunda'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1350,21 +1273,9 @@ const es: Partial<TranslationKeys> = {
       name: 'Campeón de Metas',
       description: 'Completa 5 metas - te estás convirtiendo en maestro del logro'
     },
-    ambitious: {
-      name: 'Ambicioso',
-      description: 'Establece una meta con valor objetivo de 1000 o más - sueñas en grande'
-    },
     progress_tracker: {
       name: 'Rastreador de Progreso',
-      description: 'Haz progreso en metas durante 7 días consecutivos - la consistencia lleva al éxito'
-    },
-    mega_dreamer: {
-      name: 'Mega Soñador',
-      description: 'Establece una meta con valor objetivo de 1.000.000 o más - sueñas en millones'
-    },
-    million_achiever: {
-      name: 'Logrador Millonario',
-      description: 'Completa una meta con valor objetivo de 1.000.000 o más - conviertes sueños masivos en realidad'
+      description: 'Haz progreso en metas durante 12 días consecutivos - la consistencia lleva al éxito'
     },
     goal_achiever: {
       name: 'Realizador de Sueños',
@@ -1383,14 +1294,6 @@ const es: Partial<TranslationKeys> = {
     hundred_days: {
       name: 'Centurión',
       description: 'Alcanza 100 días de consistencia - únete a las filas élite de los maestros de hábitos'
-    },
-    daily_visitor: {
-      name: 'Visitante Diario',
-      description: 'Usa la app durante 7 días consecutivos - construye un hábito saludable'
-    },
-    dedicated_user: {
-      name: 'Usuario Dedicado',
-      description: 'Usa la app durante 30 días consecutivos - tu compromiso es inspirador'
     },
     perfect_month: {
       name: 'Mes Perfecto',
@@ -1412,37 +1315,29 @@ const es: Partial<TranslationKeys> = {
     },
     balance_master: {
       name: 'Maestro del Equilibrio',
-      description: 'Usa las 3 funciones (hábitos, diario, metas) en un solo día 10 veces'
+      description: 'Usa las 3 funciones (hábitos, diario, metas) en un solo día 9 veces'
     },
     trophy_collector_basic: {
       name: 'Coleccionista de Trofeos',
-      description: 'Desbloquea 10 logros - estás construyendo una colección impresionante'
+      description: 'Desbloquea 15 logros - estás construyendo una colección impresionante'
     },
     trophy_collector_master: {
       name: 'Maestro de Trofeos',
-      description: 'Desbloquea 25 logros - tu sala de trofeos es legendaria'
+      description: 'Desbloquea 30 logros - tu sala de trofeos es legendaria'
     },
     ultimate_selfrise_legend: {
       name: 'Leyenda Definitiva de SelfRise',
       description: 'Alcanza el nivel 100 "Mítico V" - has logrado la maestría definitiva de la superación personal'
     },
-    loyalty_ultimate_veteran: {
-      name: 'Veterano Definitivo',
-      description: '500 días activos en total - tu dedicación es inigualable'
-    },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
     grateful_heart: {
       name: 'Corazón Agradecido',
-      description: 'Mantén una racha de 7 días escribiendo en el diario - la consistencia construye gratitud'
+      description: 'Mantén una racha de 10 días escribiendo en el diario - la consistencia construye gratitud'
     },
     achievement_unlocked: {
       name: 'Logro Desbloqueado',
       description: 'Completa 10 metas - eres un conquistador legendario de metas'
-    },
-    seven_wonder: {
-      name: 'Séptima Maravilla',
-      description: 'Ten 7 o más hábitos activos simultáneamente - maestro de la organización'
     },
     persistence_pays: {
       name: 'La Persistencia Paga',
@@ -1459,10 +1354,6 @@ const es: Partial<TranslationKeys> = {
     loyalty_two_weeks_strong: {
       name: 'Dos Semanas Fuerte',
       description: '14 días activos en total - tu dedicación está creciendo'
-    },
-    loyalty_three_weeks_committed: {
-      name: 'Tres Semanas Comprometido',
-      description: '21 días activos en total - comprometido con tu crecimiento'
     },
     loyalty_month_explorer: {
       name: 'Explorador Mensual',
@@ -2043,7 +1934,6 @@ const es: Partial<TranslationKeys> = {
       epicCollector: 'Desbloquear todos los logros épicos',
       universalBeginning: 'Dar tus primeros pasos en todas las áreas',
       consistencyMaster: 'Dominar el arte de la consistencia',
-      timeMaster: 'Destacar en logros basados en el tiempo',
     },
     trophy_combinations: {
       collections: {
@@ -2054,7 +1944,6 @@ const es: Partial<TranslationKeys> = {
         'epic-hunter': 'Cazador Épico',
         'first-steps': 'Constructor de Fundamentos',
         'consistency-king': 'Rey de la Consistencia',
-        'time-master': 'Maestro del Tiempo',
       },
     },
     loyalty_progress: {

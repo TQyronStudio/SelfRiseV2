@@ -1,20 +1,32 @@
-// Complete Achievement Catalog (75 Total Achievements) 📜
-// (was 78 — 3 trophies deleted in super audit Fáze 2: recommendation-master,
-//  flame-collector, triple-crown-master)
+// Achievement catalog — 51 trophies (E29, 2026-12-12) 📜
+// Approved catalog: achievements-rework-plan.md (Petr 2026-10-31). Rarity follows how long a
+// trophy takes to earn; XP always = ACHIEVEMENT_XP_REWARDS[rarity]. 24 trophies were retired
+// (removed from the catalog and from stored data — E29b); retired ids must never come back.
 
 import { Achievement, AchievementCategory, AchievementRarity } from '../types/gamification';
 import { ACHIEVEMENT_XP_REWARDS } from './achievements';
 
 /**
- * Complete catalog of 75 achievements for SelfRise V2
- * Organized by category with balanced progression and long-term engagement
- * Categories: Habits (8), Journal (31), Goals (8), Consistency (8), Mastery (9), Special (14 including 10 Loyalty)
- * Updated: 2025-08-30 - Added 24 new Journal Bonus achievements for ⭐🔥👑 milestones
+ * Trophies removed in E29. Stored progress for these ids is cleaned up on upgrade
+ * and never counted; none of them may return to the catalog.
+ */
+export const RETIRED_TROPHY_IDS: readonly string[] = [
+  'multi-tasker', 'lightning-start', 'seven-wonder', 'habit-legend', 'century-streak',
+  'daily-visitor', 'dedicated-user', 'bonus-week', 'bonus-seeker', 'bonus-century',
+  'five-stars', 'star-beginner', 'star-master', 'flame-starter', 'flame-master',
+  'flame-legend', 'crown-royalty', 'crown-collector', 'crown-emperor', 'ambitious',
+  'mega-dreamer', 'million-achiever', 'loyalty-three-weeks-committed',
+  'loyalty-ultimate-veteran',
+];
+
+/**
+ * The trophy catalog: 8 common, 15 rare, 14 epic, 14 legendary
+ * (counts and XP guarded by __tests__/achievementCatalog.test.ts).
  */
 export const CORE_ACHIEVEMENTS: Achievement[] = [
   
   // ========================================
-  // FIRST STEPS ACHIEVEMENTS (3 achievements)  
+  // FIRST STEPS ACHIEVEMENTS  
   // ========================================
   
   {
@@ -44,8 +56,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.habit_builder.description',
     icon: '🏗️',
     category: AchievementCategory.HABITS,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
+    rarity: AchievementRarity.COMMON,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.COMMON], // 50 XP
     condition: {
       type: 'count',
       target: 5,
@@ -65,8 +77,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.century_club.description',
     icon: '💯',
     category: AchievementCategory.HABITS,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
       target: 100,
@@ -107,8 +119,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.streak_champion.description',
     icon: '🏆',
     category: AchievementCategory.HABITS,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'streak',
       target: 21,
@@ -120,88 +132,6 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     isSecret: false,
     createdAt: new Date('2025-08-06'),
     updatedAt: new Date('2025-08-06')
-  },
-
-  {
-    id: 'century-streak',
-    nameKey: 'achievements.century_streak.name',
-    descriptionKey: 'achievements.century_streak.description',
-    icon: '⚡',
-    category: AchievementCategory.HABITS,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
-    condition: {
-      type: 'streak',
-      target: 75,
-      source: 'habit_completion',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-06'),
-    updatedAt: new Date('2025-08-06')
-  },
-
-  {
-    id: 'multi-tasker',
-    nameKey: 'achievements.multi_tasker.name',
-    descriptionKey: 'achievements.multi_tasker.description',
-    icon: '⚡',
-    category: AchievementCategory.HABITS,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
-    condition: {
-      type: 'count',
-      target: 5,
-      source: 'daily_habit_variety',
-      operator: 'gte',
-      // 'all_time' (audit F2, N-2.3): the evaluator returns the MAX variety
-      // reached in any single day — "5 different habits in one day, ever".
-      // The former 'daily' value was silently ignored by the evaluator.
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-05'),
-    updatedAt: new Date('2025-08-05')
-  },
-
-  {
-    id: 'habit-legend',
-    nameKey: 'achievements.habit_legend.name',
-    descriptionKey: 'achievements.habit_legend.description',
-    icon: '🏆',
-    category: AchievementCategory.HABITS,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
-    condition: {
-      type: 'combination',
-      target: 2,
-      source: 'multi_source',
-      operator: 'eq',
-      timeframe: 'all_time',
-      additionalConditions: [
-        {
-          type: 'level',
-          target: 50,
-          source: 'xp_total',
-          operator: 'gte',
-          timeframe: 'all_time'
-        },
-        {
-          type: 'percentage',
-          target: 50,
-          source: 'habit_xp_ratio',
-          operator: 'gte',
-          timeframe: 'all_time'
-        }
-      ]
-    },
-    isProgressive: true,
-    isSecret: true,
-    createdAt: new Date('2025-08-05'),
-    updatedAt: new Date('2025-08-05')
   },
 
   {
@@ -231,8 +161,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.deep_thinker.description',
     icon: '🤔',
     category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
+    rarity: AchievementRarity.COMMON,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.COMMON], // 50 XP
     condition: {
       type: 'value',
       target: 200,
@@ -256,7 +186,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'count',
-      target: 100,
+      target: 200,
       source: 'journal_entry',
       operator: 'gte',
       timeframe: 'all_time'
@@ -278,7 +208,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'streak',
-      target: 7,
+      target: 10,
       source: 'journal_entry',
       operator: 'gte',
       timeframe: 'all_time'
@@ -299,7 +229,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'streak',
-      target: 30,
+      target: 45,
       source: 'journal_entry',
       operator: 'gte',
       timeframe: 'all_time'
@@ -320,33 +250,12 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
     condition: {
       type: 'streak',
-      target: 100,
+      target: 150,
       source: 'journal_entry',
       operator: 'gte',
       timeframe: 'all_time'
     },
     isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-05'),
-    updatedAt: new Date('2025-08-05')
-  },
-
-  {
-    id: 'bonus-seeker',
-    nameKey: 'achievements.bonus_seeker.name',
-    descriptionKey: 'achievements.bonus_seeker.description',
-    icon: '⭐',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
-    condition: {
-      type: 'count',
-      target: 50,
-      source: 'journal_bonus_entries',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
     isSecret: false,
     createdAt: new Date('2025-08-05'),
     updatedAt: new Date('2025-08-05')
@@ -437,37 +346,16 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   {
-    id: 'ambitious',
-    nameKey: 'achievements.ambitious.name',
-    descriptionKey: 'achievements.ambitious.description',
-    icon: '🚀',
-    category: AchievementCategory.GOALS,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
-    condition: {
-      type: 'value',
-      target: 1000,
-      source: 'goal_target_value',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-05'),
-    updatedAt: new Date('2025-08-05')
-  },
-
-  {
     id: 'progress-tracker',
     nameKey: 'achievements.progress_tracker.name',
     descriptionKey: 'achievements.progress_tracker.description',
     icon: '📈',
     category: AchievementCategory.GOALS,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'streak',
-      target: 7,
+      target: 12,
       source: 'goal_progress_consecutive_days',
       operator: 'gte',
       timeframe: 'all_time'
@@ -478,50 +366,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     updatedAt: new Date('2025-08-05')
   },
 
-  {
-    id: 'mega-dreamer',
-    nameKey: 'achievements.mega_dreamer.name',
-    descriptionKey: 'achievements.mega_dreamer.description',
-    icon: '🌟',
-    category: AchievementCategory.GOALS,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
-    condition: {
-      type: 'value',
-      target: 1000000,
-      source: 'goal_target_value',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-09-06'),
-    updatedAt: new Date('2025-09-06')
-  },
-
-  {
-    id: 'million-achiever',
-    nameKey: 'achievements.million_achiever.name',
-    descriptionKey: 'achievements.million_achiever.description',
-    icon: '💎',
-    category: AchievementCategory.GOALS,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
-    condition: {
-      type: 'count',
-      target: 1,
-      source: 'goal_completion_million_plus',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-09-06'),
-    updatedAt: new Date('2025-09-06')
-  },
-
   // ========================================
-  // CONSISTENCY ACHIEVEMENTS (4 achievements)
+  // CONSISTENCY ACHIEVEMENTS
   // ========================================
 
   {
@@ -530,8 +376,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.weekly_warrior.description',
     icon: '⚔️',
     category: AchievementCategory.CONSISTENCY,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
+    rarity: AchievementRarity.COMMON,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.COMMON], // 50 XP
     condition: {
       type: 'streak',
       target: 7,
@@ -597,7 +443,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'streak',
-      target: 21,
+      target: 25,
       source: 'journal_entry',
       operator: 'gte',
       timeframe: 'all_time'
@@ -609,7 +455,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   // ========================================
-  // MASTERY ACHIEVEMENTS (1 achievement)
+  // MASTERY ACHIEVEMENTS
   // ========================================
 
 
@@ -635,50 +481,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   // ========================================
-  // CONSISTENCY ACHIEVEMENTS - Advanced (8 achievements)
+  // CONSISTENCY ACHIEVEMENTS - Advanced
   // ========================================
-
-  {
-    id: 'daily-visitor',
-    nameKey: 'achievements.daily_visitor.name',
-    descriptionKey: 'achievements.daily_visitor.description',
-    icon: '📅',
-    category: AchievementCategory.CONSISTENCY,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
-    condition: {
-      type: 'streak',
-      target: 7,
-      source: 'app_usage_days',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-06'),
-    updatedAt: new Date('2025-08-06')
-  },
-
-  {
-    id: 'dedicated-user',
-    nameKey: 'achievements.dedicated_user.name',
-    descriptionKey: 'achievements.dedicated_user.description',
-    icon: '🎯',
-    category: AchievementCategory.CONSISTENCY,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
-    condition: {
-      type: 'streak',
-      target: 30,
-      source: 'app_usage_days',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-06'),
-    updatedAt: new Date('2025-08-06')
-  },
 
   {
     id: 'perfect-month',
@@ -686,8 +490,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.perfect_month.description',
     icon: '🌟',
     category: AchievementCategory.CONSISTENCY,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
+    rarity: AchievementRarity.EPIC,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'count',
       target: 28,
@@ -707,8 +511,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.triple_crown.description',
     icon: '👑',
     category: AchievementCategory.CONSISTENCY,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
+    rarity: AchievementRarity.EPIC,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'combination',
       target: 3,
@@ -718,21 +522,21 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
       additionalConditions: [
         {
           type: 'streak',
-          target: 7,
+          target: 14,
           source: 'habit_completion',
           operator: 'gte',
           timeframe: 'all_time'
         },
         {
           type: 'streak', 
-          target: 7,
+          target: 14,
           source: 'journal_entry',
           operator: 'gte',
           timeframe: 'all_time'
         },
         {
           type: 'streak',
-          target: 7,
+          target: 14,
           source: 'goal_progress_consecutive_days',
           operator: 'gte',
           timeframe: 'all_time'
@@ -746,7 +550,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   // ========================================
-  // MASTERY ACHIEVEMENTS - Advanced (8 achievements)
+  // MASTERY ACHIEVEMENTS - Advanced
   // ========================================
 
   {
@@ -776,8 +580,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.selfrise_expert.description',
     icon: '🎓',
     category: AchievementCategory.MASTERY,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+    rarity: AchievementRarity.LEGENDARY,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
     condition: {
       type: 'level',
       target: 25,
@@ -818,11 +622,11 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.balance_master.description',
     icon: '⚖️',
     category: AchievementCategory.MASTERY,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
-      target: 10,
+      target: 9,
       source: 'daily_feature_combo',
       operator: 'gte',
       timeframe: 'all_time'
@@ -843,7 +647,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
-      target: 10,
+      target: 15,
       source: 'achievements_unlocked',
       operator: 'gte',
       timeframe: 'all_time'
@@ -860,11 +664,11 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.trophy_collector_master.description',
     icon: '🏆',
     category: AchievementCategory.MASTERY,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
+    rarity: AchievementRarity.EPIC,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'count',
-      target: 25,
+      target: 30,
       source: 'achievements_unlocked',
       operator: 'gte',
       timeframe: 'all_time'
@@ -897,50 +701,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   // ========================================
-  // SPECIAL ACHIEVEMENTS (4 achievements)
+  // SPECIAL ACHIEVEMENTS
   // ========================================
-
-  {
-    id: 'lightning-start',
-    nameKey: 'achievements.lightning_start.name',
-    descriptionKey: 'achievements.lightning_start.description',
-    icon: '⚡',
-    category: AchievementCategory.SPECIAL,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
-    condition: {
-      type: 'count',
-      target: 3,
-      source: 'same_day_habit_creation_completion',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-06'),
-    updatedAt: new Date('2025-08-06')
-  },
-
-  {
-    id: 'seven-wonder',
-    nameKey: 'achievements.seven_wonder.name',
-    descriptionKey: 'achievements.seven_wonder.description',
-    icon: '🏛️',
-    category: AchievementCategory.SPECIAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
-    condition: {
-      type: 'count',
-      target: 7,
-      source: 'active_habits_simultaneous',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-06'),
-    updatedAt: new Date('2025-08-06')
-  },
 
   {
     id: 'persistence-pays',
@@ -948,8 +710,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.persistence_pays.description',
     icon: '💪',
     category: AchievementCategory.SPECIAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
       target: 7,
@@ -1008,7 +770,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   // ========================================
-  // LOYALTY ACHIEVEMENTS (10 achievements) - Sub-checkpoint 4.5.10.C
+  // LOYALTY ACHIEVEMENTS - Sub-checkpoint 4.5.10.C
   // ========================================
 
   {
@@ -1018,7 +780,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '🌱',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.COMMON,
-    xpReward: 75,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.COMMON], // 50 XP
     condition: {
       type: 'count',
       target: 7,
@@ -1039,31 +801,10 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '💪',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.RARE,
-    xpReward: 100,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
       target: 14,
-      source: 'loyalty_total_active_days',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-21'),
-    updatedAt: new Date('2025-08-21')
-  },
-
-  {
-    id: 'loyalty-three-weeks-committed',
-    nameKey: 'achievements.loyalty_three_weeks_committed.name',
-    descriptionKey: 'achievements.loyalty_three_weeks_committed.description',
-    icon: '🔥',
-    category: AchievementCategory.SPECIAL,
-    rarity: AchievementRarity.RARE,
-    xpReward: 125,
-    condition: {
-      type: 'count',
-      target: 21,
       source: 'loyalty_total_active_days',
       operator: 'gte',
       timeframe: 'all_time'
@@ -1080,8 +821,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.loyalty_month_explorer.description',
     icon: '🗺️',
     category: AchievementCategory.SPECIAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: 150,
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
       target: 30,
@@ -1102,7 +843,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '⚔️',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.EPIC,
-    xpReward: 200,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'count',
       target: 60,
@@ -1123,7 +864,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '💯',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.EPIC,
-    xpReward: 300,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'count',
       target: 100,
@@ -1144,7 +885,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '🦸‍♀️',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.LEGENDARY,
-    xpReward: 500,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
     condition: {
       type: 'count',
       target: 183,
@@ -1165,31 +906,10 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '👑',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.LEGENDARY,
-    xpReward: 1000,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
     condition: {
       type: 'count',
       target: 365,
-      source: 'loyalty_total_active_days',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-21'),
-    updatedAt: new Date('2025-08-21')
-  },
-
-  {
-    id: 'loyalty-ultimate-veteran',
-    nameKey: 'achievements.loyalty_ultimate_veteran.name',
-    descriptionKey: 'achievements.loyalty_ultimate_veteran.description',
-    icon: '🏅',
-    category: AchievementCategory.SPECIAL,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: 1500,
-    condition: {
-      type: 'count',
-      target: 500,
       source: 'loyalty_total_active_days',
       operator: 'gte',
       timeframe: 'all_time'
@@ -1207,7 +927,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '🏆',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.LEGENDARY,
-    xpReward: 2000,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
     condition: {
       type: 'count',
       target: 1000,
@@ -1222,11 +942,10 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   // ========================================
-  // JOURNAL BONUS ACHIEVEMENTS (24 achievements)
-  // Added: 2025-08-30 - Complete bonus system for ⭐🔥👑 milestones
+  // JOURNAL BONUS ACHIEVEMENTS (⭐🔥👑 milestones)
   // ========================================
 
-  // --- BASIC BONUS ACHIEVEMENTS (9 achievements) ---
+  // --- BASIC BONUS ACHIEVEMENTS ---
 
   {
     id: 'first-star',
@@ -1250,80 +969,17 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   {
-    id: 'five-stars',
-    nameKey: 'achievements.five_stars.name',
-    descriptionKey: 'achievements.five_stars.description',
-    icon: '⭐',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
-    condition: {
-      type: 'count',
-      target: 5,
-      source: 'journal_star_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  {
     id: 'flame-achiever',
     nameKey: 'achievements.flame_achiever.name',
     descriptionKey: 'achievements.flame_achiever.description',
     icon: '🔥',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.RARE,
-    xpReward: 125, // Custom XP for this milestone
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
-      target: 1,
+      target: 3,
       source: 'journal_flame_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  {
-    id: 'bonus-week',
-    nameKey: 'achievements.bonus_week.name',
-    descriptionKey: 'achievements.bonus_week.description',
-    icon: '⭐',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.RARE,
-    xpReward: 125, // Custom XP for this milestone
-    condition: {
-      type: 'streak',
-      target: 7,
-      source: 'journal_bonus_streak',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: false,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  {
-    id: 'crown-royalty',
-    nameKey: 'achievements.crown_royalty.name',
-    descriptionKey: 'achievements.crown_royalty.description',
-    icon: '👑',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: 150, // Custom XP for this milestone
-    condition: {
-      type: 'count',
-      target: 1,
-      source: 'journal_crown_count',
       operator: 'gte',
       timeframe: 'all_time'
     },
@@ -1343,7 +999,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'streak',
-      target: 7,
+      target: 18,
       source: 'journal_golden_bonus_streak',
       operator: 'gte',
       timeframe: 'all_time'
@@ -1354,49 +1010,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     updatedAt: new Date('2025-08-30')
   },
 
-  {
-    id: 'bonus-century',
-    nameKey: 'achievements.bonus_century.name',
-    descriptionKey: 'achievements.bonus_century.description',
-    icon: '💯',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: 750, // Custom high XP for this ultimate milestone
-    condition: {
-      type: 'count',
-      target: 200,
-      source: 'journal_bonus_entries',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  // --- STAR MILESTONE ACHIEVEMENTS (5 achievements) ---
-
-  {
-    id: 'star-beginner',
-    nameKey: 'achievements.star_beginner.name',
-    descriptionKey: 'achievements.star_beginner.description',
-    icon: '⭐',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.RARE,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
-    condition: {
-      type: 'count',
-      target: 10,
-      source: 'journal_star_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
+  // --- STAR MILESTONE ACHIEVEMENTS ---
 
   {
     id: 'star-collector',
@@ -1404,32 +1018,11 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.star_collector.description',
     icon: '⭐',
     category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: 150, // Custom XP for this milestone
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
       target: 25,
-      source: 'journal_star_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  {
-    id: 'star-master',
-    nameKey: 'achievements.star_master.name',
-    descriptionKey: 'achievements.star_master.description',
-    icon: '⭐',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
-    condition: {
-      type: 'count',
-      target: 50,
       source: 'journal_star_count',
       operator: 'gte',
       timeframe: 'all_time'
@@ -1447,7 +1040,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '⭐',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.EPIC,
-    xpReward: 300, // Higher XP for significant milestone
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'count',
       target: 100,
@@ -1482,28 +1075,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     updatedAt: new Date('2025-08-30')
   },
 
-  // --- FLAME MILESTONE ACHIEVEMENTS (5 achievements) ---
-
-  {
-    id: 'flame-starter',
-    nameKey: 'achievements.flame_starter.name',
-    descriptionKey: 'achievements.flame_starter.description',
-    icon: '🔥',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: 150, // Custom XP for this milestone
-    condition: {
-      type: 'count',
-      target: 5,
-      source: 'journal_flame_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
+  // --- FLAME MILESTONE ACHIEVEMENTS ---
 
   {
     id: 'flame-accumulator',
@@ -1527,34 +1099,13 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
   },
 
   {
-    id: 'flame-master',
-    nameKey: 'achievements.flame_master.name',
-    descriptionKey: 'achievements.flame_master.description',
-    icon: '🔥',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: 300, // Higher XP for advanced milestone
-    condition: {
-      type: 'count',
-      target: 25,
-      source: 'journal_flame_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  {
     id: 'flame-champion',
     nameKey: 'achievements.flame_champion.name',
     descriptionKey: 'achievements.flame_champion.description',
     icon: '🔥',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.LEGENDARY,
-    xpReward: 400, // Custom high XP for this milestone
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
     condition: {
       type: 'count',
       target: 50,
@@ -1568,28 +1119,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     updatedAt: new Date('2025-08-30')
   },
 
-  {
-    id: 'flame-legend',
-    nameKey: 'achievements.flame_legend.name',
-    descriptionKey: 'achievements.flame_legend.description',
-    icon: '🔥',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: 750, // High XP for ultimate flame milestone
-    condition: {
-      type: 'count',
-      target: 100,
-      source: 'journal_flame_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  // --- CROWN MILESTONE ACHIEVEMENTS (5 achievements) ---
+  // --- CROWN MILESTONE ACHIEVEMENTS ---
 
   {
     id: 'crown-achiever',
@@ -1597,32 +1127,11 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.crown_achiever.description',
     icon: '👑',
     category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.EPIC,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
+    rarity: AchievementRarity.RARE,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
     condition: {
       type: 'count',
       target: 3,
-      source: 'journal_crown_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  },
-
-  {
-    id: 'crown-collector',
-    nameKey: 'achievements.crown_collector.name',
-    descriptionKey: 'achievements.crown_collector.description',
-    icon: '👑',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: 350, // Custom XP for this rare milestone
-    condition: {
-      type: 'count',
-      target: 5,
       source: 'journal_crown_count',
       operator: 'gte',
       timeframe: 'all_time'
@@ -1639,8 +1148,8 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     descriptionKey: 'achievements.crown_master.description',
     icon: '👑',
     category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
+    rarity: AchievementRarity.EPIC,
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
     condition: {
       type: 'count',
       target: 10,
@@ -1661,7 +1170,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     icon: '👑',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.LEGENDARY,
-    xpReward: 750, // High XP for advanced crown milestone
+    xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
     condition: {
       type: 'count',
       target: 25,
@@ -1674,27 +1183,6 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     createdAt: new Date('2025-08-30'),
     updatedAt: new Date('2025-08-30')
   },
-
-  {
-    id: 'crown-emperor',
-    nameKey: 'achievements.crown_emperor.name',
-    descriptionKey: 'achievements.crown_emperor.description',
-    icon: '👑',
-    category: AchievementCategory.JOURNAL,
-    rarity: AchievementRarity.LEGENDARY,
-    xpReward: 1000, // Ultimate XP reward for the highest crown achievement
-    condition: {
-      type: 'count',
-      target: 50,
-      source: 'journal_crown_count',
-      operator: 'gte',
-      timeframe: 'all_time'
-    },
-    isProgressive: true,
-    isSecret: false,
-    createdAt: new Date('2025-08-30'),
-    updatedAt: new Date('2025-08-30')
-  }
 ];
 
 /**

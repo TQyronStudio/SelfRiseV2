@@ -884,19 +884,6 @@ export interface TranslationKeys {
     };
 
 
-    // Achievement names (78 achievements)
-    achievementNames: {
-      'loyalty-first-week': string;
-      'loyalty-two-weeks-strong': string;
-      'loyalty-three-weeks-committed': string;
-      'loyalty-month-explorer': string;
-      'loyalty-two-month-veteran': string;
-      'loyalty-century-user': string;
-      'loyalty-half-year-hero': string;
-      'loyalty-year-legend': string;
-      'loyalty-ultimate-veteran': string;
-      'loyalty-master': string;
-    };
 
     // Individual achievement translations (78 achievements - 156 keys)
     // Each achievement has nameKey and descriptionKey
@@ -1368,7 +1355,6 @@ export interface TranslationKeys {
       epicCollector: string;
       universalBeginning: string;
       consistencyMaster: string;
-      timeMaster: string;
     };
     trophy_combinations: {
       collections: {
@@ -1379,7 +1365,6 @@ export interface TranslationKeys {
         'epic-hunter': string;
         'first-steps': string;
         'consistency-king': string;
-        'time-master': string;
       };
     };
     loyalty_progress: {
