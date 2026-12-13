@@ -7,6 +7,7 @@ import { AchievementCategory, AchievementRarity, XPSourceType } from '../types/g
 import { DayOfWeek, HabitColor, HabitIcon } from '../types/common';
 import { GoalCategory, GoalStatus } from '../types/goal';
 import { addDays, formatDateToString, getDayOfWeek, subtractDays, today } from '../utils/date';
+import { LoyaltyService } from './loyaltyService';
 import { setMarketingDemoModeEnabled } from './marketingDemoModeService';
 
 type DemoHabit = {
@@ -77,7 +78,16 @@ const legacyGamificationKeys = {
   LAST_ACTIVITY: 'gamification_last_activity',
   XP_MULTIPLIER: 'gamification_xp_multiplier',
   LEVEL_UP_HISTORY: 'gamification_level_up_history',
+  // LoyaltyService reads AsyncStorage, not the loyalty_state table.
+  LOYALTY: 'gamification_loyalty_data',
 } as const;
+
+/**
+ * Active days of the demo user: between the unlocked 14-day and the locked
+ * 30-day loyalty trophy, so the Trophy Room says "4 more active days" (design
+ * review 2026-12-13: it said "1 active day" next to an unlocked 14-day trophy).
+ */
+const DEMO_ACTIVE_DAYS = 26;
 
 const allDays = [
   DayOfWeek.MONDAY,
@@ -975,8 +985,8 @@ async function seedXPAndActivity(content: MarketingDemoContent): Promise<void> {
     `INSERT OR REPLACE INTO loyalty_state (
       id, total_active_days, current_streak, longest_streak,
       last_active_date, milestones_unlocked, updated_at
-    ) VALUES (1, 74, 30, 46, ?, ?, ?)`,
-    [today(), JSON.stringify(['loyalty-first-week', 'loyalty-two-weeks-strong']), now]
+    ) VALUES (1, ?, 24, 24, ?, ?, ?)`,
+    [DEMO_ACTIVE_DAYS, today(), JSON.stringify(['loyalty-first-week', 'loyalty-two-weeks-strong']), now]
   );
 }
 
@@ -1055,6 +1065,17 @@ async function seedLegacyGamificationData(content: MarketingDemoContent): Promis
     [legacyGamificationKeys.LAST_ACTIVITY, today()],
     [legacyGamificationKeys.XP_MULTIPLIER, JSON.stringify(null)],
     [legacyGamificationKeys.LEVEL_UP_HISTORY, JSON.stringify(levelUpHistory)],
+    [
+      legacyGamificationKeys.LOYALTY,
+      JSON.stringify({
+        totalActiveDays: DEMO_ACTIVE_DAYS,
+        lastActiveDate: today(),
+        registrationDate: subtractDays(today(), 60),
+        longestActiveStreak: 24,
+        currentActiveStreak: 24,
+        loyaltyLevel: LoyaltyService.calculateLoyaltyLevel(DEMO_ACTIVE_DAYS),
+      }),
+    ],
   ]);
 }
 
@@ -1324,7 +1345,6 @@ export async function loadMarketingDemoData(locale: MarketingDemoLocale = 'en'):
 
   await seedLegacyGamificationData(content);
   const totalXP = getDemoTotalXP();
-  const currentLevel = getCurrentLevel(totalXP);
 
   DeviceEventEmitter.emit('marketing_demo_data_loaded');
   DeviceEventEmitter.emit('xpGained', {
@@ -1333,13 +1353,8 @@ export async function loadMarketingDemoData(locale: MarketingDemoLocale = 'en'):
     source: XPSourceType.DAILY_ACTIVITY,
     totalXP,
   });
-  DeviceEventEmitter.emit('levelUp', {
-    newLevel: currentLevel,
-    previousLevel: Math.max(1, currentLevel - 1),
-    totalXP,
-    triggerSource: XPSourceType.DAILY_ACTIVITY,
-    isMilestone: false,
-  });
+  // No 'levelUp' here: the badge reconciled the whole store as one gain and
+  // counted it twice. It re-reads the store on 'marketing_demo_data_loaded'.
   DeviceEventEmitter.emit('monthly_challenge_challenge_generated', { challengeId: 'marketing-challenge-balanced-month' });
   DeviceEventEmitter.emit('monthly_progress_updated', { challengeId: 'marketing-challenge-balanced-month' });
 

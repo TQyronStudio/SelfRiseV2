@@ -424,7 +424,16 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
     const sub = AppState.addEventListener('change', state => {
       if (state === 'active') void sync();
     });
-    return () => sub.remove();
+    // The whole XP store was replaced (developer demo data): read it again —
+    // reconciling the difference flew it in as one huge gain and counted it
+    // twice (Level 26 on the badge, 16 in the panel; design review 2026-12-13).
+    const loaded = addAppEventListener('marketing_demo_data_loaded', () => void sync());
+    const cleared = addAppEventListener('marketing_demo_data_cleared', () => void sync());
+    return () => {
+      sub.remove();
+      loaded.remove();
+      cleared.remove();
+    };
   }, [sync]);
 
   // --- Landing -----------------------------------------------------------------------

@@ -618,7 +618,7 @@ const de: Partial<TranslationKeys> = {
       title: 'Neues Ziel',
       create: 'Ziel erstellen',
       previewTitle: 'Dein neues Ziel',
-      paceHint: 'Das sind etwa {{amount}} {{unit}} pro Woche',
+      paceHint: 'Das sind etwa {{amount}} pro Woche',
       ideas: 'Mit einer Idee starten',
       deadline: 'Termin',
       presetMonths_one: '{{count}} Monat',

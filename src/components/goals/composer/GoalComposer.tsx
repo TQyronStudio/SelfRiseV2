@@ -53,7 +53,7 @@ import {
   useOverlayCover,
 } from '@/src/components/ui';
 import { monthRows } from '@/src/screens/journal/journalHistoryLogic';
-import { formatGoalNumber, GOAL_MILESTONES } from '@/src/screens/goals/goalsPageLogic';
+import { formatGoalAmount, formatGoalNumber, GOAL_MILESTONES } from '@/src/screens/goals/goalsPageLogic';
 import {
   DEADLINE_PRESETS,
   DeadlinePreset,
@@ -329,7 +329,7 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
               {perWeek !== null && (
                 <Animated.View key={`${deadline}-${targetText}`} entering={FadeIn.duration(220)}>
                   <AppText variant="caption" style={[styles.paceHint, { color }]}>
-                    {t('goals.composer.paceHint', { amount: formatGoalNumber(perWeek, locale), unit: unitLabel })}
+                    {t('goals.composer.paceHint', { amount: formatGoalAmount(perWeek, unitLabel, locale) })}
                   </AppText>
                 </Animated.View>
               )}

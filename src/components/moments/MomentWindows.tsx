@@ -44,6 +44,7 @@ import { rankTitle } from '@/src/services/levels/rankTitle';
 import { getJournalStreakMilestoneTexts, getJournalStreakReward } from '@/src/utils/journalStreakMilestones';
 import { Achievement } from '@/src/types/gamification';
 import { Goal } from '@/src/types/goal';
+import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import { daysBetween, formatDateToString } from '@/src/utils/date';
 import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
 
@@ -397,7 +398,7 @@ export function GoalDoneWindow({ goal, xp, onClose }: { goal: Goal; xp: number; 
         {message}
       </AppText>
       <AppText variant="caption" tone="faint" style={[styles.centered, styles.gapXs]}>
-        {`${new Intl.NumberFormat(locale).format(goal.targetValue)} ${goal.unit} · ${t('goals.completion.doneIn', { count: days })}`}
+        {`${formatGoalAmount(goal.targetValue, goal.unit, locale)} · ${t('goals.completion.doneIn', { count: days })}`}
       </AppText>
       <Reward xp={xp} />
       <PrimaryButton label={t('goals.completion.continue')} onPress={close} buttonRef={buttonRef} />

@@ -51,7 +51,7 @@ import {
   RollingNumber,
   Surface,
 } from '@/src/components/ui';
-import { formatGoalNumber } from '@/src/screens/goals/goalsPageLogic';
+import { formatGoalAmount, formatGoalNumber, unitGoesFirst } from '@/src/screens/goals/goalsPageLogic';
 import {
   axisLabels,
   chartDomain,
@@ -120,7 +120,8 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   const fraction = fractionOf(goal);
   const done = pace.state === 'done';
   const unit = goal.unit.trim();
-  const withUnit = (n: number) => `${formatGoalNumber(n, locale)}${unit ? ` ${unit}` : ''}`;
+  const withUnit = (n: number) => formatGoalAmount(n, unit, locale);
+  const unitFirst = unitGoesFirst(unit, locale);
   /** "−0.6 kg" / "+0.4 kg" — a reading's change from the one before (none when equal). */
   const changeText = (delta: number) =>
     Math.abs(delta) < 1e-9 ? null : `${delta < 0 ? '−' : '+'}${withUnit(Math.abs(delta))}`;
@@ -181,8 +182,12 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
             <Ring fraction={fraction} color={color} />
             <View style={styles.heroText}>
               <View style={styles.valueRow}>
-                <RollingNumber text={formatGoalNumber(goal.currentValue, locale)} variant="numberMd" rollIn={false} />
-                {unit ? (
+                <RollingNumber
+                  text={unitFirst ? withUnit(goal.currentValue) : formatGoalNumber(goal.currentValue, locale)}
+                  variant="numberMd"
+                  rollIn={false}
+                />
+                {unit && !unitFirst ? (
                   <AppText variant="label" tone="muted" style={styles.valueUnit}>
                     {unit}
                   </AppText>
@@ -490,7 +495,7 @@ function PlanChart({
       <View style={styles.readout}>
         {picked ? (
           <AppText variant="label" numberOfLines={1}>
-            {`${short(picked.date)} · ${formatGoalNumber(picked.value, locale)}${unit ? ` ${unit}` : ''}`}
+            {`${short(picked.date)} · ${formatGoalAmount(picked.value, unit, locale)}`}
           </AppText>
         ) : (
           <AppText variant="caption" tone="faint">
@@ -507,7 +512,7 @@ function PlanChart({
         onResponderGrant={e => choose(indexAt(e.nativeEvent.locationX))}
         onResponderMove={e => choose(indexAt(e.nativeEvent.locationX))}
         accessible
-        accessibilityLabel={`${t('goals.detail.paceTitle')}: ${formatGoalNumber(current.value, locale)} / ${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`}
+        accessibilityLabel={`${t('goals.detail.paceTitle')}: ${formatGoalAmount(current.value, unit, locale)} / ${formatGoalAmount(goal.targetValue, unit, locale)}`}
       >
         {width > 0 && (
           <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -555,7 +560,7 @@ function PlanChart({
         )}
         {width > 0 && (
           <AppText variant="micro" tone="muted" style={[styles.targetLabel, { top: y(goal.targetValue) - 16 }]}>
-            {`${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`}
+            {formatGoalAmount(goal.targetValue, unit, locale)}
           </AppText>
         )}
       </View>
@@ -669,7 +674,7 @@ function Milestones({ goal, entries, color }: { goal: Goal; entries: GoalProgres
                 ? t('goals.detail.reached', {
                     date: parseDate(row.reachedOn!).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
                   })
-                : `${formatGoalNumber(row.at, locale)}${unit ? ` ${unit}` : ''}`}
+                : formatGoalAmount(row.at, unit, locale)}
             </AppText>
             <AppText variant="caption" tone={reached ? 'reward' : 'faint'} style={styles.semibold}>
               {t('achievements.card.xpReward', { xp: xpOf(row.percent) })}

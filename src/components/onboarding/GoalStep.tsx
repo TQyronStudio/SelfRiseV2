@@ -7,6 +7,7 @@
  * calendar inside a seven-tap flow is friction, and editing the goal later has it.
  * Validation and the cap are goalDraft's — the same rules as the goal form.
  */
+import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useDesign } from '@/src/contexts/ThemeContext';
@@ -114,7 +115,7 @@ export function GoalStep({
           <Tile
             key={template.id}
             label={template.title}
-            detail={`${template.suggestedTargetValue} ${template.unit}`}
+            detail={formatGoalAmount(template.suggestedTargetValue, template.unit, t('common.locale'))}
             icon={template.icon as IoniconName}
             color={c.habit[goalLook(template.category).color]}
             selected={selected === template.id}

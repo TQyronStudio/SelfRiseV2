@@ -66,6 +66,7 @@ import {
 } from '@/src/components/ui';
 import {
   dayStatuses,
+  doneFirst,
   doneToday,
   pausedDays,
   scheduleLabel,
@@ -369,7 +370,6 @@ function HabitsListContent({
           today={today}
           letters={letters}
           makeupText={makeupText}
-          bonusLabel={t('habits.bonus')}
           moreLabel={t('habits.list.more')}
           checkLabel={habit.name}
           checkActionLabel={t(
@@ -489,7 +489,9 @@ function HabitsListContent({
               </View>
               {planned.length > 0 && (
                 <View style={styles.segments}>
-                  {planned.map(habit => (
+                  {/* Done habits first, so the bar fills from the left and each
+                      piece keeps its habit's colour (design review 2026-12-13). */}
+                  {doneFirst(planned, habit => doneToday(habit.id, completions, today)).map(habit => (
                     <ProgressBar
                       key={habit.id}
                       progress={doneToday(habit.id, completions, today) ? 1 : 0}
@@ -508,10 +510,7 @@ function HabitsListContent({
         {planned.length > 0 && (
           <ScrollCard>
             <Rise window={sectionWindow(1)}>
-              <SectionTitle
-                title={t('common.dates.today')}
-                trailing={`${plannedDone}/${planned.length}`}
-              />
+              <SectionTitle title={t('common.dates.today')} />
               {planned.map(habit => renderCard(habit, 'planned'))}
             </Rise>
           </ScrollCard>

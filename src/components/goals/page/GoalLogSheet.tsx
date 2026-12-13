@@ -41,6 +41,7 @@ import {
   typeStyle,
 } from '@/src/components/ui';
 import {
+  formatGoalAmount,
   formatGoalNumber,
   groupTyped,
   logAmountError,
@@ -49,7 +50,9 @@ import {
   logInput,
   LogMode,
   typeKey,
+  unitGoesFirst,
   valueAfter,
+  withGoalUnit,
 } from '@/src/screens/goals/goalsPageLogic';
 
 type DayChoice = 'today' | 'yesterday' | 'other';
@@ -73,6 +76,7 @@ export function GoalLogSheet({
   const look = goalLook(goal.category);
   const color = c.habit[look.color];
   const unit = goal.unit.trim();
+  const unitFirst = unitGoesFirst(unit, locale);
   // A measure goal logs a reading (E16): "Set to" only, starting at the last value.
   const measure = goal.kind === 'measure';
   const [mode, setMode] = useState<LogMode>(measure ? 'set' : 'add');
@@ -227,15 +231,15 @@ export function GoalLogSheet({
                   adjustsFontSizeToFit
                   accessibilityLiveRegion="polite"
                 >
-                  {`${sign}${groupTyped(text, locale) || '0'}`}
-                  {unit ? (
+                  {withGoalUnit(`${sign}${groupTyped(text, locale) || '0'}`, unitFirst ? unit : '', locale)}
+                  {unit && !unitFirst ? (
                     <Text
                       style={typeStyle('title', c.textMuted)}
                     >{` ${unit}`}</Text>
                   ) : null}
                 </Text>
                 <AppText variant="caption" tone="muted">
-                  {`${formatGoalNumber(goal.currentValue, locale)} → ${formatGoalNumber(after, locale)}${unit ? ` ${unit}` : ''} · ${percentAfter} %`}
+                  {`${formatGoalNumber(goal.currentValue, locale)} → ${formatGoalAmount(after, unit, locale)} · ${percentAfter} %`}
                 </AppText>
               </View>
               {measure && (

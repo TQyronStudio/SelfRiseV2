@@ -6,6 +6,7 @@ import { DayOfWeek } from '@/src/types/common';
 import { Habit, HabitCompletion } from '@/src/types/habit';
 import {
   dayStatuses,
+  doneFirst,
   dotLook,
   doneToday,
   keptRate,
@@ -330,5 +331,14 @@ describe('scheduleLabel', () => {
   it('other days in week order, whatever order they were stored in', () => {
     const habit = { ...base, scheduledDays: ['friday', 'monday', 'wednesday'] } as Habit;
     expect(scheduleLabel(habit, '2026-11-25', 'en-US', 'Every day')).toBe('Mon · Wed · Fri');
+  });
+});
+
+// Design review 2026-12-13: one of three done lit the MIDDLE piece of the bar.
+describe('doneFirst', () => {
+  it('puts done items first and keeps each group in its order', () => {
+    const done = new Set(['b', 'd']);
+    expect(doneFirst(['a', 'b', 'c', 'd'], x => done.has(x))).toEqual(['b', 'd', 'a', 'c']);
+    expect(doneFirst([], () => true)).toEqual([]);
   });
 });

@@ -44,7 +44,7 @@ export function QuickActions() {
       href: '/(tabs)/journal?quickAction=addGratitude',
     },
     {
-      icon: 'star',
+      icon: 'sparkles',
       label: t('home.quickActions.selfPraise'),
       tint: c.successText,
       background: c.successSoft,

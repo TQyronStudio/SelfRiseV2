@@ -1780,6 +1780,38 @@ mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, n
 ### E30 – Expo 55 → aktuální
 
 Až po vydáních. Samostatná práce s vlastním plánem (Reanimated, worklets, Skia, RN).
+- **Ověřit po povýšení – useknutý text po přepnutí motivu (Android):** po přepnutí světlý ↔ tmavý ukazuje
+  karta série deníku na Home „Write an“ místo „Write an entry“, dokud se appka nerestartuje. Rám textu má
+  před i po stejné rozměry, druhé slovo se jen nevykreslí (pixely vpravo = čisté pozadí). Nepomohlo:
+  nové vykreslení textu (`key` podle motivu), vypnuté zmrazení záložek, `numberOfLines={1}` (ani tři
+  tečky). Deník po přepnutí v pořádku. Závěr: chyba vykreslení textu RN Android / Fabric, ne naše
+  rozvržení → po povýšení RN zkusit znovu; přetrvá-li, nahlásit upstream s minimální ukázkou.
+
+### E31 – Prémiová revize designu (Petr 2026-12-13: „je dost prémiový?“)
+
+Revize ostré appky na emulátoru s marketingovými daty (design-critique). Petr odpověděl „ano“ na tři body:
+- ☐ **E31a – jednotný styl medailí trofejí:** 2–3 varianty k porovnání (dnes 51 systémových emoji);
+  appku neměnit, dokud Petr nevybere. ◐ 2026-12-13 náhled hotový (A ražená medaile / B smaltový odznak /
+  C tichý emblém, celá zeď 51): vlastní symbol pro každou trofej ze sady Phosphor (MIT, dvouvrstvá jako ikony
+  appky), hvězda / plamen / koruna / pohár = ikony appky. Doporučení A. Čeká na Petrovu volbu.
+- ☐ **E31b – skutečná animace ohně a ledu:** dnešní Lottie oheň / led / led→oheň jsou dvě elipsy; najít
+  nebo vytvořit opravdovou (licence ověřit). ◐ 2026-12-13 náhled hotový: vlastní Lottie generované kódem
+  z tvaru ikony plamene (oheň 2 s smyčka, broušený ledový krystal 3 s, zahřátí 2,9 s končí na snímku 0 ohně);
+  jen tvary a přechody, bez rozmazání a masek. Výměna tří souborů, komponenta beze změny. Čeká na Petra.
+- ☑ **E31c – drobnosti konzistence (2026-12-13):**
+  - Částky v měně: v angličtině znak před číslem („$2,750 / $5,000“, „+$1“) všude, kde se částka cíle
+    ukazuje (karta, detail, zápis, splněné, okno splnění, tempo při tvorbě, šablony úvodu); DE/ES za číslem.
+  - Home: přizpůsobení má ikonu mřížky (posuvníky má Nastavení), pochvala má jiskry jako v Deníku.
+    Vděčnost zůstává růžová záměrně (dlaždice mají rozlišovat).
+  - Návyky: segmenty karty Dnes se plní zleva, nadpis „Dnes“ bez opakovaného počtu, bonusová karta bez
+    štítku „Bonus“ (je pod nadpisem Bonus).
+  - Síň trofejí: popis v „Blíží se“ na 2 řádky (useknutý).
+  - Demo data: věrnost zapsaná tam, odkud ji appka čte (bylo „1 aktivní den“, teď 26); úroveň v odznaku
+    po načtení / smazání dema sedí s panelem (byla 26 místo 16 – falešné povýšení letělo jako zisk XP).
+  - Useknutý text po přepnutí motivu → chyba RN, zapsáno k E30.
+  - Ponecháno: „Sleep Early – 106 %“ (víc než 100 % má smysl – plnil i mimo plán).
+- ☐ Zbývá z revize (Petr zatím nezadal): výška sbaleného horního řádku, dlaždice Home přetékají přes kartu
+  při rolování, Síň trofejí se ve vývojovém sestavení načítá ~10 s.
 
 ---
 
@@ -2007,5 +2039,6 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E28 – části dne | ✖ zrušeno (O-13) | | |
 | E29 – katalog trofejí | ✅ kód 2026-12-13: E29a–e hotové (katalog 51, úklid uložených, stáří cíle, Síň odemyká splněné, simulace + oprava sérií, revize) – detail v kartě E29 | 058c80b…0af1074 + revize | postup ✅ 2026-12-12 |
 | E30 – Expo | ☐ | | |
+| E31 – prémiová revize | ◐ 2026-12-13: E31c drobnosti hotové; E31a medaile a E31b oheň/led – náhledy hotové, čekají na volbu | Detail v kartě E31 | |
 
 Laboratorní dluhy (Petr prošel kola 41–49 na zařízení 2026-11-21: „všechno vypadá skvěle“): L-1 ✖ (zrušeno, O-13) · L-11 ☑ postaveno (kolo 53), čeká na schválení · L-2 ☑ (kolo 41–42) · L-3 ☑ (kolo 47, schváleno 2026-11-21) · L-4 ☑ (kola 48–49 + mapa 7.9, schváleno) · L-5 ☑ postaveno (kolo 51), čeká na schválení · L-6 ☑ postaveno (kolo 50), čeká na schválení; zvuky slyšet až po E0 · kolo 52 (plynulost posunu) postaveno, čeká na schválení · L-7 ☑ (kolo 45, schváleno 2026-11-21) · L-8 ☑ (kolo 46, schváleno 2026-11-21) · L-9 ☑ (ověřeno 2026-11-21) · L-10 ☑ (kolo 44, schváleno 2026-11-21)

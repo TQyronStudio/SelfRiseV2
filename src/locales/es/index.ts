@@ -618,7 +618,7 @@ const es: Partial<TranslationKeys> = {
       title: 'Nueva meta',
       create: 'Crear meta',
       previewTitle: 'Tu nueva meta',
-      paceHint: 'Son unos {{amount}} {{unit}} por semana',
+      paceHint: 'Son unos {{amount}} por semana',
       ideas: 'Empieza con una idea',
       deadline: 'Fecha límite',
       presetMonths_one: '{{count}} mes',

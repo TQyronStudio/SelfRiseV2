@@ -615,7 +615,7 @@ const en: TranslationKeys = {
       title: 'New goal',
       create: 'Create goal',
       previewTitle: 'Your new goal',
-      paceHint: 'That’s about {{amount}} {{unit}} a week',
+      paceHint: 'That’s about {{amount}} a week',
       ideas: 'Start from an idea',
       deadline: 'Deadline',
       presetMonths_one: '{{count}} month',

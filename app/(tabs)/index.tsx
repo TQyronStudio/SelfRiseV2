@@ -178,7 +178,7 @@ export default function HomeScreen() {
               onPress={() => router.push('/achievements')}
             />
             <RoundButton
-              icon="options-outline"
+              icon="grid-outline"
               label={t('home.customization.title')}
               onPress={() => DeviceEventEmitter.emit('openHomeCustomization')}
             />

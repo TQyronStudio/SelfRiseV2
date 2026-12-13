@@ -151,7 +151,8 @@ snímky rolování.
 ### Rychlé akce
 `/(tabs)/habits?quickAction=addHabit`, `/(tabs)/journal?quickAction=addGratitude` / `addSelfPraise`,
 `/(tabs)/goals?quickAction=addGoal` – cílové záložky na ně poslouchají. Bublina nápovědy
-`home.quickActions` zanikla (plán 7.10, `technical-guides:Help-Tooltips.md`).
+`home.quickActions` zanikla (plán 7.10, `technical-guides:Help-Tooltips.md`). Ikony = ikony Deníku
+(pochvala `sparkles`, ne hvězda); barvy dlaždic se liší záměrně (vděčnost růžová).
 
 ### Karta série deníku (E11c)
 `src/components/home/JournalStreakCard.tsx` nad `useStreakWarmUp` a `useJournalFlame`
@@ -238,7 +239,7 @@ nahoře a v přizpůsobení není (R-4b). Stránka sama kreslí `quickActions`, 
   zůstane skrytá (test „the trap“).
 
 **Sheet přizpůsobení** (`src/components/home/HomeCustomizeSheet.tsx`, otevírá ho tlačítko horního
-řádku přes `openHomeCustomization`): přetažení za úchyt + přepínač u každé sekce. Sekce se jmenuje
+řádku s ikonou `grid-outline` – ne posuvníky, ty má záložka Nastavení – přes `openHomeCustomization`): přetažení za úchyt + přepínač u každé sekce. Sekce se jmenuje
 přesně jako nadpis své karty (E11/4). Při přetažení se posílají **všechna** id, i skrytá – chybějící
 by se vrátilo jako nová viditelná sekce. Neuložená změna = přepínač zůstane a pruh `ProblemNote`
 „Změna Home se neuložila“ (akce kontextu vracejí `true`/`false`); „Obnovit výchozí“ se neptá.

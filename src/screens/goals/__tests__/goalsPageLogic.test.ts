@@ -1,6 +1,7 @@
 import { Goal, GoalCategory, GoalStatus } from '@/src/types/goal';
 import {
   deadlineLayout,
+  formatGoalAmount,
   formatGoalNumber,
   groupTyped,
   logAmountError,
@@ -77,9 +78,26 @@ describe('logging', () => {
   it('names the logged amount with its sign and unit', () => {
     expect(loggedAmount('add', 1, 'books', 'en-US')).toBe('+1');
     expect(loggedAmount('add', 2, 'books', 'en-US')).toBe('+2 books');
-    expect(loggedAmount('subtract', 50, '$', 'en-US')).toBe('−50 $');
+    expect(loggedAmount('subtract', 50, '$', 'en-US')).toBe('−$50');
+    expect(loggedAmount('add', 1, '$', 'en-US')).toBe('+$1');
+    expect(loggedAmount('subtract', 50, '$', 'de-DE')).toBe('−50 $');
     expect(loggedAmount('set', 84.6, 'kg', 'de-DE')).toBe('84,6 kg');
     expect(loggedAmount('add', 3, ' ', 'en-US')).toBe('+3');
+  });
+});
+
+// Design review 2026-12-13: "Save $5,000" sat above "2,750 / 5,000 $".
+describe('formatGoalAmount', () => {
+  it('puts a currency sign first in English only', () => {
+    expect(formatGoalAmount(5000, '$', 'en-US')).toBe('$5,000');
+    expect(formatGoalAmount(20, '€', 'en-US')).toBe('€20');
+    expect(formatGoalAmount(5000, '$', 'de-DE')).toBe('5.000 $');
+    expect(formatGoalAmount(5000, '€', 'es-ES')).toBe('5000 €');
+  });
+  it('keeps a word after the number, and a minus before the sign', () => {
+    expect(formatGoalAmount(12, 'books', 'en-US')).toBe('12 books');
+    expect(formatGoalAmount(12, ' ', 'en-US')).toBe('12');
+    expect(formatGoalAmount(-50, '$', 'en-US')).toBe('-$50');
   });
 });
 

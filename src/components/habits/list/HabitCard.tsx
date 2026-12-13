@@ -64,7 +64,6 @@ export interface HabitCardProps {
   letters: string[];
   /** Today's check rescued a missed day: "Make-up · covers Tue". */
   makeupText: string | null;
-  bonusLabel: string;
   moreLabel: string;
   checkLabel: string;
   /** Screen reader action names: tick / untick, and the sheet. */
@@ -92,7 +91,6 @@ function HabitCardView(props: HabitCardProps) {
     today,
     letters,
     makeupText,
-    bonusLabel,
     moreLabel,
     checkLabel,
     checkActionLabel,
@@ -195,27 +193,11 @@ function HabitCardView(props: HabitCardProps) {
                   </AppText>
                 </>
               ) : (
-                <>
-                  <AppText variant="caption" tone="muted">
-                    {schedule}
-                  </AppText>
-                  {kind === 'bonus' && (
-                    <View
-                      style={[
-                        styles.bonusTag,
-                        { backgroundColor: c.rewardSoft },
-                      ]}
-                    >
-                      <AppText
-                        variant="caption"
-                        tone="reward"
-                        style={{ fontFamily: fonts.semibold }}
-                      >
-                        {bonusLabel}
-                      </AppText>
-                    </View>
-                  )}
-                </>
+                // No "Bonus" tag: a bonus card only ever sits under the Bonus
+                // heading, which already says it (design review 2026-12-13).
+                <AppText variant="caption" tone="muted">
+                  {schedule}
+                </AppText>
               )}
             </View>
             <WeekDots
@@ -472,12 +454,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     marginLeft: 4,
-  },
-  bonusTag: {
-    marginLeft: space.sm,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: radius.pill,
   },
   dots: {
     flexDirection: 'row',

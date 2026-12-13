@@ -375,9 +375,11 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
 - Překrývající se páry mají každý vlastní dráhu závorek (P22); pod tečkami písmeno dne (P23).
 - Týden nahoře = podíl splněného plánu za den (zachráněný den se počítá jako splněný, bonus mimo plán),
   sedm kroužků v **jednom** plátně.
-- Karta „Dnes“: počet splněných plánovaných a **„+N XP“ jen za návyky** – `GamificationService.getTodayHabitXP()`
+- Karta „Dnes“: počet splněných plánovaných, segmenty se plní **zleva** (splněné první, `doneFirst`),
+  a **„+N XP“ jen za návyky** – `GamificationService.getTodayHabitXP()`
   (denní záznam, zdroje `habit_*`; obnovuje se při `xpGained`).
-- Sekce: Dnes (plánované), **Bonus** (aktivní, dnes neplánované), **Pozastavené** („Pozastaveno N dní –
+- Sekce: Dnes (plánované; nadpis bez počtu – ten už nese karta), **Bonus** (aktivní, dnes neplánované;
+  karta bez štítku „Bonus“ – říká to nadpis sekce), **Pozastavené** („Pozastaveno N dní –
   nikdy se nepočítá jako vynechané“; pauza od dneška = „dnes“; i pozastavený má „⋯“).
 - **Série návyku se na kartě nekreslí:** `calculateCurrentStreak` počítá kalendářní dny za sebou, takže
   návyk Po·St·Pá by měl nejvýš 1 a ráno 0 (laboratoř ukazovala jiná čísla; rozhodnuto 2026-11-23).

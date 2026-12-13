@@ -49,7 +49,12 @@ import {
   RollingNumber,
   Surface,
 } from '@/src/components/ui';
-import { formatGoalNumber, GOAL_MILESTONES } from '@/src/screens/goals/goalsPageLogic';
+import {
+  formatGoalAmount,
+  formatGoalNumber,
+  GOAL_MILESTONES,
+  unitGoesFirst,
+} from '@/src/screens/goals/goalsPageLogic';
 import type { GoalLogNote } from '@/src/hooks/useGoalActions';
 import { GoalLogCaption, UndoRing } from './GoalLogNote';
 
@@ -240,6 +245,7 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
   const percent = Math.round(fraction * 100);
   const done = pace.state === 'done';
   const unit = goal.unit.trim();
+  const unitFirst = unitGoesFirst(unit, locale);
   // A measure goal logs a reading (E16): one wide button, no amounts.
   const measure = goal.kind === 'measure';
   const quick = measure ? [] : quickAmounts(goal.targetValue);
@@ -320,14 +326,18 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
 
         <View style={styles.valueRow}>
           <RollingNumber
-            text={formatGoalNumber(goal.currentValue, locale)}
+            text={
+              unitFirst
+                ? formatGoalAmount(goal.currentValue, unit, locale)
+                : formatGoalNumber(goal.currentValue, locale)
+            }
             variant="numberMd"
             rollIn={false}
           />
           <AppText variant="label" tone="muted" numberOfLines={1} style={styles.target}>
             {measure
-              ? `${unit ? `${unit} ` : ''}→ ${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`
-              : `/ ${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''}`}
+              ? `${unit && !unitFirst ? `${unit} ` : ''}→ ${formatGoalAmount(goal.targetValue, unit, locale)}`
+              : `/ ${formatGoalAmount(goal.targetValue, unit, locale)}`}
           </AppText>
           <View style={styles.flex} />
           <RollingNumber

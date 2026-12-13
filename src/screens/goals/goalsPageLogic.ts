@@ -24,6 +24,33 @@ export function formatGoalNumber(value: number, locale: string): string {
   });
 }
 
+/** Currency signs English writes before the number ("$5,000", "€20"). */
+const PREFIX_SIGNS = new Set(['$', '£', '€', '¥', '₹', '₩', '₽', '₺', '₪', '₱', 'US$', 'A$', 'C$']);
+
+/**
+ * Whether the goal's unit goes BEFORE the number (design review 2026-12-13):
+ * English writes "$5,000", German and Spanish "5.000 $"; a word ("books")
+ * always follows the number.
+ */
+export function unitGoesFirst(unit: string, locale: string): boolean {
+  return locale.toLowerCase().startsWith('en') && PREFIX_SIGNS.has(unit.trim());
+}
+
+/** A goal's amount with its unit: "$5,000", "5.000 $", "12 books", "12". */
+export function formatGoalAmount(value: number, unit: string, locale: string): string {
+  return withGoalUnit(formatGoalNumber(value, locale), unit, locale);
+}
+
+/** An already formatted number with the unit on the right side of it. */
+export function withGoalUnit(number: string, unit: string, locale: string): string {
+  const u = unit.trim();
+  if (!u) return number;
+  if (!unitGoesFirst(u, locale)) return `${number} ${u}`;
+  // The sign stays in front: "−$50", not "$−50".
+  const sign = /^[-−+]/.test(number) ? number.charAt(0) : '';
+  return `${sign}${u}${number.slice(sign.length)}`;
+}
+
 /** "4500000.5" → "4,500,000.5" in the locale, while typing on the pad. */
 export function groupTyped(text: string, locale: string): string {
   if (!text) return text;
@@ -100,6 +127,8 @@ export function loggedAmount(
   const number = formatGoalNumber(amount, locale);
   // The unit is the user's own word ("books"): it cannot be made singular, so
   // a 1 goes without it rather than as "+1 books".
+  // A currency sign is not a word: "+$1" keeps it.
+  if (unitGoesFirst(unit, locale)) return withGoalUnit(`${sign}${number}`, unit, locale);
   return unit.trim() && amount !== 1 ? `${sign}${number} ${unit.trim()}` : `${sign}${number}`;
 }
 

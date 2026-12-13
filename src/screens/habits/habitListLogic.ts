@@ -385,3 +385,11 @@ export function monthLayout(year: number, month: number): {
   }
   return { days, lead: (first.getDay() + 6) % 7 };
 }
+
+/**
+ * Today's pieces in the Habits progress bar: done habits first, each in its
+ * own order — the bar fills from the left (design review 2026-12-13).
+ */
+export function doneFirst<T>(items: readonly T[], isDone: (item: T) => boolean): T[] {
+  return [...items.filter(isDone), ...items.filter(item => !isDone(item))];
+}

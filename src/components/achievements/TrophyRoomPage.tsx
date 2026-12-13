@@ -271,7 +271,9 @@ export function TrophyRoomPage({
                   <AppText variant="bodyStrong" numberOfLines={1}>
                     {nameOf(x)}
                   </AppText>
-                  <AppText variant="caption" tone="muted" numberOfLines={1}>
+                  {/* Two lines: the description says what to do (trophy audit
+                      2026-12-13), cut after one line it hid exactly that. */}
+                  <AppText variant="caption" tone="muted" numberOfLines={2}>
                     {t(x.achievement.descriptionKey)}
                   </AppText>
                   <ProgressBar

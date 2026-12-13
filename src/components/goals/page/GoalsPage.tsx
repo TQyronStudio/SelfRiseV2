@@ -39,6 +39,7 @@ import {
   usePageScrollFrame,
 } from '@/src/components/ui';
 import {
+  formatGoalAmount,
   deadlineLayout,
   formatGoalNumber,
   LogMode,
@@ -408,7 +409,7 @@ function CompletedRow({
             {goal.title}
           </AppText>
           <AppText variant="caption" tone="muted" numberOfLines={1}>
-            {`${formatGoalNumber(goal.targetValue, locale)}${unit ? ` ${unit}` : ''} · ${parseDate(doneOn).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}`}
+            {`${formatGoalAmount(goal.targetValue, unit, locale)} · ${parseDate(doneOn).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}`}
           </AppText>
         </View>
         <Ionicons name="checkmark-circle" size={22} color={c.success} />

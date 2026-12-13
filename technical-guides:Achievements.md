@@ -263,7 +263,8 @@ Nedávné, Blíží se, Sbírky, Věrnostní cesta, zeď všech trofejí s hled�
 spodní list). Pravidla: `src/services/achievements/trophyRoom.ts`, data: `useTrophyRoom`.
 - **Datum odemčení** = první událost odemčení. Trofej odemčená dřív, než appka data ukládala, je bez data.
 - **„Kdy“:** dnes / včera / 2–6 dní / týdny (7–34 dní) / starší = datum (`whenUnlocked`).
-- **Blíží se** = zamčené s průběhem > 0, nikdy tajná; bez nich sekce není.
+- **Blíží se** = zamčené s průběhem > 0, nikdy tajná; bez nich sekce není. Popis na **2 řádky** (jeden
+  řádek usekl i krátké podmínky).
 - **Věrnostní cesta:** číslo = `LoyaltyService.getLoyaltyData().totalActiveDays`; dosažená zastávka = odemčená trofej.
 - **Obnova:** při návratu na obrazovku a po `achievementUnlocked`; otevřený list drží id, takže ukáže čerstvý stav.
 - **Splněná, ale zamčená (E29d):** `dueForUnlock` = zamčené se 100 %. Místnost je po načtení pošle do

@@ -170,7 +170,11 @@ stav `goals.noGoals` + `noGoalsHint`. Horní řada: řazení (od 2 cílů), **š
 uvnitř okna tvorby)**, „+“.
 
 **Karta:** ikona a barva kategorie (`goalLook`), název, „Kategorie · do 31. 12. / Bez termínu“, „⋯“; hodnota
-„/ cíl jednotka“ a procento (čísla se při otevření neodvalují, P44); pruh se zářezy 25/50/75 % (rozsvítí
+„/ cíl jednotka“ a procento (čísla se při otevření neodvalují, P44); **částka s jednotkou vždy přes
+`formatGoalAmount` / `withGoalUnit`** (`goalsPageLogic.ts`) – v angličtině jde znak měny před číslo
+(„$2,750 / $5,000“, „+$1“, „−$50“; `unitGoesFirst`), jinde a u ostatních jednotek za číslo („5.000 $“,
+„12 knih“); platí pro kartu, detail, zápis, splněné, okno splnění, tvorbu (`paceHint` má jen `{{amount}}`)
+a šablony v úvodu; pruh se zářezy 25/50/75 % (rozsvítí
 se při dosažení procenta – vyplacení milníku je věc úložiště) a ryskou plánu dnes; čip tempa + „zbývá N dní“
 (`paceOf`); rychlé částky (`quickAmounts`) a „Jiné“; po zápisu potvrzení v kartě (níže). Karta je `memo`
 a nečte datový kontext (P42).
