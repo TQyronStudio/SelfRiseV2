@@ -372,6 +372,73 @@ describe('Persistence Pays counts activities AFTER a comeback, not the number of
   });
 });
 
+// Audit 2026-12-13: a "3+ day break" means 3 whole days without activity,
+// and only what the user did counts — trophy XP or the welcome-back bonus is
+// not an activity and must not hide a break.
+describe('Persistence Pays: what a break is and what an activity is (audit 2026-12-13)', () => {
+  const T = today();
+  const tx = (date: string, i: number, source: XPSourceType = XPSourceType.HABIT_COMPLETION) => ({
+    id: `cb2_${date}_${i}_${source}`, amount: 20, source,
+    date, createdAt: new Date(), updatedAt: new Date(), description: 't',
+  });
+  const seven = () => [1, 2, 3, 4, 5, 6, 7].map(i => tx(T, i));
+
+  beforeEach(() => jest.restoreAllMocks());
+
+  test('two missed days are not a break; three are', async () => {
+    const run = async (gapDays: number) => {
+      jest.spyOn(GamificationService, 'getAllTransactions')
+        .mockResolvedValue([tx(subtractDays(T, gapDays + 1), 0), ...seven()] as any);
+      return AchievementIntegration.getComebackActivitiesCount();
+    };
+    expect(await run(2)).toBe(0);
+    expect(await run(3)).toBe(7);
+  });
+
+  test('trophy XP during the break does not hide it, and is not counted after it', async () => {
+    const txs = [
+      tx(subtractDays(T, 6), 0),
+      tx(subtractDays(T, 3), 0, XPSourceType.ACHIEVEMENT_UNLOCK),
+      tx(subtractDays(T, 2), 0, XPSourceType.MONTHLY_CHALLENGE),
+      ...seven(),
+      tx(T, 8, XPSourceType.ACHIEVEMENT_UNLOCK),
+      tx(T, 9, XPSourceType.INACTIVE_USER_RETURN),
+    ];
+    jest.spyOn(GamificationService, 'getAllTransactions').mockResolvedValue(txs as any);
+    expect(await AchievementIntegration.getComebackActivitiesCount()).toBe(7);
+  });
+});
+
+// Audit 2026-12-13: the step back was `Date.parse(day) − 24 h` read in local
+// time — west of UTC it landed two days back and the streak never passed 1.
+describe('Progress Tracker: days in a row with goal progress (audit 2026-12-13)', () => {
+  const T = today();
+  const tx = (date: string, amount: number, i = 0) => ({
+    id: `gp_${date}_${i}_${amount}`, amount, source: XPSourceType.GOAL_PROGRESS,
+    date, createdAt: new Date(), updatedAt: new Date(), description: 't',
+  });
+  const days = (n: number) => Array.from({ length: n }, (_, i) => tx(subtractDays(T, i), 35));
+
+  beforeEach(() => jest.restoreAllMocks());
+
+  // The timezone half lives in goalProgressStreak.tz.test.ts (jest cannot
+  // switch the zone inside a running worker).
+  test('12 days in a row are 12', async () => {
+    jest.spyOn(GamificationService, 'getAllTransactions').mockResolvedValue(days(12) as any);
+    expect(await AchievementIntegration.getGoalProgressConsecutiveDays()).toBe(12);
+  });
+
+  test('a log taken back with Undo, or a subtraction, is not a progress day', async () => {
+    const undone = [...days(3), tx(subtractDays(T, 3), 35, 1), tx(subtractDays(T, 3), -35, 2), ...days(8).map(t => ({ ...t, date: subtractDays(t.date, 4), id: `${t.id}_b` }))];
+    jest.spyOn(GamificationService, 'getAllTransactions').mockResolvedValue(undone as any);
+    expect(await AchievementIntegration.getGoalProgressConsecutiveDays()).toBe(3);
+
+    const subtracted = [...days(2), tx(subtractDays(T, 2), -35), tx(subtractDays(T, 3), 35)];
+    jest.spyOn(GamificationService, 'getAllTransactions').mockResolvedValue(subtracted as any);
+    expect(await AchievementIntegration.getGoalProgressConsecutiveDays()).toBe(2);
+  });
+});
+
 describe('Seven Wonder counts only ACTIVE habits (N-2.12)', () => {
   test('paused habits (isActive=false) are excluded', async () => {
     jest.restoreAllMocks();

@@ -1765,6 +1765,17 @@ mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, n
   a jednou místo až 6× za kontrolu; (2) dvojí odemčení při souběhu dvou kontrol (trofej bez řádku → obě
   vyplatily XP) – `storeUnlockEvent` kontroluje i vložení, test `trophyUnlockOnce.test.ts`. Ponecháno vědomě:
   „XP earned“ v Síni = XP katalogu (liší se jen u trofejí z doby před E29). tsc ✅, 168 sad / 3 284 ✅.
+  ✅ 2026-12-13 – audit všech 51 trofejí (Petr: výpočet, smysl, překlady ve všech oknech). **Chyby výpočtu:**
+  (1) série pokroku v cílech se na západ od UTC počítala vždy 1 → Progress Tracker a Triple Crown v Americe
+  nešly získat; teď porovnání dat jako řetězců a den se počítá, jen když XP za pokrok dá v součtu víc než 0
+  (vrácený zápis ani odečet nejsou pokrok); test se spouští ve vlastním procesu s `TZ`; (2) Persistence Pays:
+  pauza teď 3 celé dny (dřív stačily 2) a počítá se jen to, co uživatel udělal (ne XP za trofeje / výzvu /
+  bonus za návrat). **Texty EN/DE/ES:** „jakýkoli návyk“ místo „každý“ (DE/ES), série 30/100 řečeno u návyku,
+  „trofeje“ místo „achievements“, ⭐🔥👑 vysvětlené jako den se 4+/8+/13+ zápisy (jako statistiky deníku),
+  Balance Master / Perfect Month srozumitelně, Triple Crown bez „současně“ (výpočet to nevyžaduje), DE
+  „Mythos V“ podle hodnosti, ES názvy Cazador de Llamas/Coronas, Goal Getter vlastní podtitul. Klíče ve všech
+  oknech (okno trofeje, Síň, tichá poznámka, závěr úvodu, okno kapitoly, cesta úrovní) existují v EN/DE/ES.
+  Průvodce opraven (názvy trofejí jsou přeložené) a doplněn o tabulku výpočtů. tsc ✅, 169 sad / 3 290 ✅.
 
 ### E30 – Expo 55 → aktuální
 

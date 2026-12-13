@@ -186,7 +186,9 @@ special 10), vzácnost, `xpReward` = vzácnost, `isSecret`, klíče textů a pod
 | `level` | úroveň | Level Up – úroveň 10 |
 | `combination` | všechny podpodmínky naráz | Triple Crown – 14 dní série ve všech třech oblastech |
 
-Texty: `achievements.*` v `src/locales/{en,de,es}` (názvy trofejí jsou ve všech jazycích anglicky). Nová
+Texty: `achievements.*` v `src/locales/{en,de,es}` – názvy i popisy jsou přeložené, anglicky zůstávají jen
+názvy vzácností (Common, Rare…). Popis říká přesně to, co výpočet počítá (série = u jednoho návyku, ⭐🔥👑 =
+den se 4+/8+/13+ zápisy). Nová
 trofej = katalog + texty ve 3 jazycích + výpočet jejího `source` (pravidlo 3) + řádek v přehledu níže.
 
 ### Kdy se trofeje kontrolují
@@ -211,6 +213,15 @@ návyky a jejich splnění (`getHabitStorageImpl`), deník (`getGratitudeStorage
 cíle (`getGoalStorageImpl` – vždy přes tyhle pomocníky, nikdy `new GoalStorage()`), XP transakce, věrnostní dny
 (`LoyaltyService`). Postup v Síni počítá `calculateAllProgressRealTime()` stejnými funkcemi, takže 100 % v Síni
 = splněná podmínka.
+
+**Výpočty, u kterých na detailu záleží** (audit 2026-12-13, testy v `achievementEvaluation.test.ts`):
+
+| Trofej | Co se počítá |
+|---|---|
+| Progress Tracker, Triple Crown (cíle) | dny v řadě, kdy XP za pokrok v cílech dá **v součtu víc než 0** – zápis i bližší měření ano, zápis vrácený přes Zpět (+35 −35) nebo odečet ne. Poslední série; data se porovnávají jako řetězce (`subtractDays`), ne přes `Date.parse` ± 24 h (to na západ od UTC skákalo o dva dny a série tam nikdy nepřesáhla 1 – test `goalProgressStreak.tz.test.ts` se kvůli tomu pouští ve vlastním procesu s `TZ`). |
+| Persistence Pays | pauza = **3 celé dny** bez aktivity (po → pá); aktivita = jen to, co uživatel udělal (`COMEBACK_ACTIVITY_SOURCES`: návyk, bonus návyku, zápis, bonusový zápis, pokrok a splnění cíle). XP za trofeje, výzvu ani bonus za návrat pauzu nepřeruší a nezapočítá se. |
+| Balance Master, Perfect Month | den, kdy existuje splnění návyku, zápis v deníku **a** záznam u cíle; Perfect Month bere posledních 31 dní („v jednom měsíci“). |
+| Triple Crown | návyk = nejlepší série (pravidlo 6), deník = aktuální série, cíle = poslední série. Nevyžaduje, aby všechny tři běžely ve stejný den – proto text neříká „současně“. |
 
 ### Úložiště
 
@@ -308,7 +319,8 @@ musí být v katalogu (test).
 | Test | Co hlídá |
 |---|---|
 | `src/services/__tests__/trophySimulation.test.ts` | 3 typy uživatelů × 30 dní přes skutečná úložiště, XP, věrnost a kontrolu trofejí: první den jen běžné, žádná záplava (≤ 6 za den, ≤ 3 neběžné), žádná legendární v 1. měsíci, cíl 1. dne → trofej 8. den, série 7/21/30, Po/St/Pá návyk se záchranou, sdílený výsledek série |
-| `src/services/__tests__/achievementEvaluation.test.ts` | každá trofej katalogu má živý výpočet; počty ze stavu úložiště |
+| `src/services/__tests__/achievementEvaluation.test.ts` | každá trofej katalogu má živý výpočet; počty ze stavu úložiště; pauza a aktivity u Persistence Pays; série pokroku v cílech bez vrácených zápisů |
+| `src/services/__tests__/goalProgressStreak.tz.test.ts` | série pokroku v cílech v Los Angeles a Tokiu (spouští sám sebe s `TZ`, ~5 s na pásmo) |
 | `src/constants/__tests__/achievementCatalog.test.ts` | 51 trofejí, 8/15/14/14, XP = vzácnost, texty EN/DE/ES, vyřazené se nevrací |
 | `src/services/__tests__/retiredTrophies.test.ts` | úklid nad daty staré verze, XP beze změny, opakované spuštění, ochrana při čtení |
 | `src/services/achievements/__tests__/goalAge.test.ts` | stáří cíle (hranice 7 dní, místní den) |
@@ -375,7 +387,7 @@ při změně katalogu upravit podle nich. 🔒 = tajná, dokud není odemčená.
 | 🎯 | **First Vision** | `first-goal` | Set your first goal and define where you want your journey to lead |
 | ⚔️ | **Weekly Warrior** | `weekly-warrior` | Maintain a 7-day streak in any habit - prove your dedication |
 | 🌱 | **First Week** | `loyalty-first-week` | 7 active days total - beginning of your loyalty journey |
-| ⭐ | **First Star** | `first-star` | Get your first star (first bonus entry of the day) - discovering expanded gratitude |
+| ⭐ | **First Star** | `first-star` | Get your first star - a day with 4 or more journal entries |
 
 ## Rare – týdny (15 × 100 XP)
 
@@ -384,18 +396,18 @@ při změně katalogu upravit podle nich. 🔒 = tajná, dokud není odemčená.
 | 💯 | **Century Club** | `century-club` | Complete 100 habit tasks - join the elite ranks of consistent achievers |
 | 🏆 | **Habit Streak Champion** | `streak-champion` | Achieve a 21-day streak with any single habit - building lasting change |
 | 💝 | **Grateful Heart** | `grateful-heart` | Maintain a 10-day journal writing streak - consistency builds gratitude |
-| ✅ | **Goal Getter** | `goal-getter` | Complete a goal that is at least a week old - you turn dreams into reality |
+| ✅ | **Goal Getter** | `goal-getter` | Complete a goal that is at least a week old - your first big win |
 | 📈 | **Progress Tracker** | `progress-tracker` | Make progress on goals for 12 consecutive days - consistency leads to success |
 | 📖 | **Gratitude Guardian** | `journal-streaker` | Write in your journal for 25 consecutive days |
 | ⬆️ | **Level Up** | `level-up` | Reach level 10 "Beginner V" - you are growing stronger |
-| ⚖️ | **Balance Master** | `balance-master` | Use all 3 features (habits, journal, goals) in a single day 9 times |
-| 🏆 | **Trophy Collector** | `trophy-collector-basic` | Unlock 15 achievements - you are building an impressive collection |
-| 💪 | **Persistence Pays** | `persistence-pays` | Resume activity after a 3+ day break and complete 7 activities - comeback champion |
+| ⚖️ | **Balance Master** | `balance-master` | Check off a habit, write in your journal and log goal progress on the same day - on 9 different days |
+| 🏆 | **Trophy Collector** | `trophy-collector-basic` | Unlock 15 trophies - you are building an impressive collection |
+| 💪 | **Persistence Pays** | `persistence-pays` | Come back after 3 or more days away and complete 7 activities - comeback champion |
 | 💪 | **Two Weeks Strong** | `loyalty-two-weeks-strong` | 14 active days total - your dedication grows |
 | 🗺️ | **Month Explorer** | `loyalty-month-explorer` | 30 active days total - exploring your potential |
-| 🔥 | **Flame Achiever** | `flame-achiever` | Earn 3 flames (days with 5+ bonuses) - days of intensive gratitude and reflection |
-| ⭐ | **Star Collector** | `star-collector` | Get stars 25 times total - regular expander of gratitude practice |
-| 👑 | **Crown Achiever** | `crown-achiever` | Get crowns 3 times total - achieve royal reflection days |
+| 🔥 | **Flame Achiever** | `flame-achiever` | Earn 3 flames (days with 8+ entries) - days of intense gratitude and reflection |
+| ⭐ | **Star Collector** | `star-collector` | Collect 25 stars (days with 4+ entries) - going the extra mile is becoming a habit |
+| 👑 | **Crown Achiever** | `crown-achiever` | Earn 3 crowns (days with 13+ entries) - royal days of reflection |
 
 ## Epic – měsíce (14 × 200 XP)
 
@@ -404,17 +416,17 @@ při změně katalogu upravit podle nich. 🔒 = tajná, dokud není odemčená.
 | 📖 | **Journal Enthusiast** | `journal-enthusiast` | Write 200 journal entries - you are building a beautiful habit of reflection |
 | 🧘‍♀️ | **Gratitude Guru** | `gratitude-guru` | Achieve a 45-day journal writing streak - you are a master of daily reflection |
 | 🏆 | **Goal Champion** | `goal-champion` | Complete 5 goals, each at least a week old - you are becoming a master of achievement |
-| 👑 | **Monthly Master** | `monthly-master` | Achieve a 30-day streak - you are truly building lasting habits |
+| 👑 | **Monthly Master** | `monthly-master` | Reach a 30-day streak with any habit - you are truly building lasting habits |
 | 🌟 | **Dream Fulfiller** | `goal-achiever` | Complete 3 goals, each at least a week old - you turn dreams into reality |
-| 🌟 | **Perfect Month** | `perfect-month` | Complete activities in all 3 areas (habits, journal, goals) for 28+ days in any month |
-| 👑 | **Triple Crown** 🔒 | `triple-crown` | Maintain 14+ day streaks in habits, journal, and goals simultaneously |
-| 🏆 | **Trophy Master** | `trophy-collector-master` | Unlock 30 achievements - your trophy room is legendary |
+| 🌟 | **Perfect Month** | `perfect-month` | Check off a habit, write in your journal and log goal progress on the same day - on 28 days within one month |
+| 👑 | **Triple Crown** 🔒 | `triple-crown` | Reach a 14-day streak in a habit, in your journal and in goal progress |
+| 🏆 | **Trophy Master** | `trophy-collector-master` | Unlock 30 trophies - your trophy room is legendary |
 | ⚔️ | **Two Month Veteran** | `loyalty-two-month-veteran` | 60 active days total - experienced in personal growth |
 | 💯 | **Century User** | `loyalty-century-user` | 100 active days total - among the elite users |
-| ⭐ | **Golden Bonus Streak** | `golden-bonus-streak` | At least 3 bonuses every day for 18 days in a row - weeks of deep and expanded reflection |
-| ⭐ | **Star Champion** | `star-champion` | Get stars 100 times total - champion of long-term expanded practice |
-| 🔥 | **Flame Accumulator** | `flame-accumulator` | Get flames 10 times total - collector of exceptional gratitude days |
-| 👑 | **Crown Master** | `crown-master` | Get crowns 10 times total - master of royal-level reflection |
+| ⭐ | **Golden Bonus Streak** | `golden-bonus-streak` | At least 3 bonus entries a day, 18 days in a row - weeks of deep reflection |
+| ⭐ | **Star Champion** | `star-champion` | Collect 100 stars (days with 4+ entries) - extra gratitude is part of who you are |
+| 🔥 | **Flame Accumulator** | `flame-accumulator` | Collect 10 flames (days with 8+ entries) - exceptional days of gratitude |
+| 👑 | **Crown Master** | `crown-master` | Collect 10 crowns (days with 13+ entries) - master of royal reflection |
 
 ## Legendary – dlouhá cesta (14 × 500 XP)
 
@@ -423,7 +435,7 @@ při změně katalogu upravit podle nich. 🔒 = tajná, dokud není odemčená.
 | 👑 | **Consistency King** | `consistency-king` | Complete 1000 habit tasks - you are the master of consistency |
 | 🌟 | **Eternal Gratitude** | `eternal-gratitude` | Maintain a 150-day journal streak - your gratitude practice is legendary |
 | 🎖️ | **Achievement Unlocked** | `achievement-unlocked` | Complete 10 goals, each at least a week old - you are a legendary goal achiever |
-| 🏛️ | **Centurion** | `hundred-days` | Reach 100 days of consistency - join the elite ranks of habit masters |
+| 🏛️ | **Centurion** | `hundred-days` | Reach a 100-day streak with any habit - join the elite ranks of habit masters |
 | 🎓 | **SelfRise Expert** | `selfrise-expert` | Reach level 25 "Adept V" - you have mastered the fundamentals |
 | 🏅 | **SelfRise Master** | `selfrise-master` | Reach level 50 "Specialist V" - you are a true master of self-improvement |
 | 🌟 | **Ultimate SelfRise Legend** 🔒 | `ultimate-selfrise-legend` | Reach level 100 "Mythic V" - you have achieved the ultimate mastery of self-improvement |
@@ -431,9 +443,9 @@ při změně katalogu upravit podle nich. 🔒 = tajná, dokud není odemčená.
 | 🦸‍♀️ | **Half Year Hero** | `loyalty-half-year-hero` | 183 active days total - your commitment is legendary |
 | 👑 | **Year Legend** | `loyalty-year-legend` | 365 active days total - you have reached legendary status |
 | 🏆 | **Loyalty Master** 🔒 | `loyalty-master` | 1000 active days total - you have achieved ultimate loyalty |
-| ⭐ | **Star Legend** | `star-legend` | Get stars 200 times total - legendary master of bonus experiences |
-| 🔥 | **Flame Champion** | `flame-champion` | Get flames 50 times total - champion of deep daily reflection |
-| 👑 | **Crown Champion** | `crown-champion` | Get crowns 25 times total - champion of royal gratitude days |
+| ⭐ | **Star Legend** | `star-legend` | Collect 200 stars (days with 4+ entries) - a legend of extra gratitude |
+| 🔥 | **Flame Champion** | `flame-champion` | Collect 50 flames (days with 8+ entries) - champion of deep reflection |
+| 👑 | **Crown Champion** | `crown-champion` | Collect 25 crowns (days with 13+ entries) - champion of royal gratitude days |
 
 ## 📊 Souhrn
 

@@ -4,7 +4,7 @@
 import { goalSpan } from '../utils/goalCalculations';
 import { DateString } from '../types/common';
 import { XPSourceType } from '../types/gamification';
-import { today, formatDateToString, subtractDays, getDateRange } from '../utils/date';
+import { today, formatDateToString, subtractDays, getDateRange, daysBetween } from '../utils/date';
 import { applySmartBonusConversion } from '../utils/smartBonusConversion';
 import { dayStatuses, planStreaks } from '../screens/habits/habitListLogic';
 import { getDatabase } from './database/init';
@@ -18,6 +18,19 @@ const HABIT_DATA_FINGERPRINT_SQL = `SELECT
   (SELECT COUNT(*) || ':' || IFNULL(MAX(updated_at), 0) || ':' || IFNULL(SUM(completed), 0) FROM habit_completions) || '|' ||
   (SELECT COUNT(*) || ':' || IFNULL(MAX(created_at), 0) FROM habit_schedule_history) || '|' ||
   (SELECT COUNT(*) || ':' || IFNULL(GROUP_CONCAT(IFNULL(end_date, '-')), '') FROM habit_pause_periods) AS k`;
+
+/** Persistence Pays: whole days without any activity that make a break. */
+const COMEBACK_BREAK_DAYS = 3;
+
+/** Persistence Pays: XP sources that are something the user did. */
+const COMEBACK_ACTIVITY_SOURCES: ReadonlySet<string> = new Set([
+  XPSourceType.HABIT_COMPLETION,
+  XPSourceType.HABIT_BONUS,
+  XPSourceType.JOURNAL_ENTRY,
+  XPSourceType.JOURNAL_BONUS,
+  XPSourceType.GOAL_PROGRESS,
+  XPSourceType.GOAL_COMPLETION,
+]);
 import { LoyaltyService } from './loyaltyService';
 import { isGoalOldEnoughForTrophies } from './achievements/goalAge';
 import { getGratitudeStorageImpl, getHabitStorageImpl, getGoalStorageImpl } from '../config/featureFlags';
@@ -503,62 +516,38 @@ export class AchievementIntegration {
   // ========================================
 
   /**
-   * Get consecutive days of goal progress
-   * Used for Progress Tracker achievement to track daily goal engagement
+   * Days in a row with goal progress (Progress Tracker, Triple Crown).
+   *
+   * A day counts when its goal-progress XP adds up to more than zero: a log
+   * or a closer reading counts, a log taken back with Undo (+35 −35) or a
+   * subtraction does not. The run is the most recent one — the checks run
+   * after every XP gain, so a run reaching the target unlocks while it lasts.
+   *
+   * Audit 2026-12-13: the step back was `Date.parse(day) − 24 h` read in
+   * LOCAL time — west of UTC that landed two days back, so the streak never
+   * passed 1 in the Americas. Dates are compared as strings now.
    */
   static async getGoalProgressConsecutiveDays(timeframe?: string): Promise<number> {
     try {
       const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
       const transactions = await GamificationService.getAllTransactions();
-      
-      if (transactions.length === 0) {
-        return 0;
+
+      const netByDay = new Map<string, number>();
+      for (const t of transactions) {
+        if (t.source !== XPSourceType.GOAL_PROGRESS) continue;
+        netByDay.set(t.date, (netByDay.get(t.date) ?? 0) + t.amount);
       }
-      
-      // Filter for goal progress transactions
-      const goalProgressTransactions = transactions.filter(t => 
-        t.source === 'goal_progress' && t.amount > 0
-      );
-      
-      if (goalProgressTransactions.length === 0) {
-        return 0;
+      const progressDays = [...netByDay].filter(([, net]) => net > 0).map(([day]) => day).sort();
+
+      const last = progressDays[progressDays.length - 1];
+      if (!last) return 0;
+
+      let streak = 1;
+      for (let i = progressDays.length - 2; i >= 0; i--) {
+        if (progressDays[i] !== subtractDays(progressDays[i + 1] as DateString, 1)) break;
+        streak++;
       }
-      
-      // Get unique dates with goal progress, sorted chronologically
-      const progressDates = [...new Set(goalProgressTransactions.map(t => t.date))]
-        .sort((a, b) => a.localeCompare(b));
-      
-      // Find longest consecutive streak ending with today or in the past
-      let maxConsecutive = 0;
-      let currentConsecutive = 0;
-      const todayStr = today();
-      
-      // Check consecutive days from the end (most recent)
-      for (let i = progressDates.length - 1; i >= 0; i--) {
-        const currentDate = progressDates[i];
-        
-        if (i === progressDates.length - 1) {
-          // First iteration (most recent date)
-          currentConsecutive = 1;
-          maxConsecutive = 1;
-        } else {
-          // Check if current date is exactly one day before the previous date
-          const nextDate = progressDates[i + 1];
-          if (!nextDate) break; // Safety check
-          
-          const expectedDate = formatDateToString(new Date(Date.parse(nextDate) - 24 * 60 * 60 * 1000));
-          
-          if (currentDate === expectedDate) {
-            currentConsecutive++;
-            maxConsecutive = Math.max(maxConsecutive, currentConsecutive);
-          } else {
-            // Gap found, streak broken
-            break;
-          }
-        }
-      }
-      
-      return maxConsecutive;
+      return streak;
     } catch (error) {
       console.error('AchievementIntegration.getGoalProgressConsecutiveDays error:', error);
       return 0;
@@ -865,8 +854,11 @@ export class AchievementIntegration {
       const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
       const transactions = await GamificationService.getAllTransactions();
 
+      // Only what the user DID counts (audit 2026-12-13): trophy XP, the
+      // monthly challenge or the welcome-back bonus are not activities, and
+      // they must not hide a break either.
       const positive = transactions
-        .filter(t => t.amount > 0)
+        .filter(t => t.amount > 0 && COMEBACK_ACTIVITY_SOURCES.has(t.source))
         .sort((a, b) => a.date.localeCompare(b.date));
 
       if (positive.length === 0) {
@@ -874,7 +866,8 @@ export class AchievementIntegration {
       }
 
       // Unique activity days, ascending; find the start of the current
-      // activity era = first day after the most recent 3+ day gap.
+      // activity era = first day after the most recent break of 3+ whole
+      // days ("Mon … Fri" = Tue, Wed, Thu missed = a 3-day break).
       const days = [...new Set(positive.map(t => t.date))].sort();
       let comebackStartDate: string | null = null;
 
@@ -883,7 +876,7 @@ export class AchievementIntegration {
         const previous = days[i - 1];
         if (!current || !previous) break;
 
-        if (this.calculateDaysBetween(previous, current) >= 3) {
+        if (daysBetween(previous as DateString, current as DateString) - 1 >= COMEBACK_BREAK_DAYS) {
           comebackStartDate = current;
           break;
         }
@@ -994,15 +987,6 @@ export class AchievementIntegration {
     }
   }
 
-  /**
-   * Calculate days between two date strings
-   */
-  private static calculateDaysBetween(date1: string, date2: string): number {
-    const d1 = new Date(date1);
-    const d2 = new Date(date2);
-    const timeDiff = Math.abs(d2.getTime() - d1.getTime());
-    return Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-  }
 
   // ========================================
   // PUBLIC API FOR ACHIEVEMENT SERVICE

@@ -1185,7 +1185,7 @@ const de: Partial<TranslationKeys> = {
     },
     streak_champion: {
       name: 'Gewohnheits-Serien-Champion',
-      description: 'Erreiche eine 21-Tage-Serie mit jeder einzelnen Gewohnheit - baue dauerhafte Veränderung auf'
+      description: 'Erreiche eine 21-Tage-Serie mit einer beliebigen Gewohnheit - baue dauerhafte Veränderung auf'
     },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
@@ -1215,51 +1215,51 @@ const de: Partial<TranslationKeys> = {
     },
     triple_crown: {
       name: 'Dreifache Krone',
-      description: 'Halte gleichzeitig 14+ Tage Serien in Gewohnheiten, Tagebuch und Zielen aufrecht'
+      description: 'Erreiche eine 14-Tage-Serie bei einer Gewohnheit, im Tagebuch und beim Fortschritt an Zielen'
     },
     first_star: {
       name: 'Erster Stern',
-      description: 'Erhalte deinen ersten Stern (erster Bonus-Eintrag des Tages) - entdecke erweiterte Dankbarkeit'
+      description: 'Hol dir deinen ersten Stern - ein Tag mit 4 oder mehr Tagebucheinträgen'
     },
     flame_achiever: {
       name: 'Flammen-Erreicher',
-      description: 'Erhalte 3 Flammen (Tage mit 5+ Boni) - Tage intensiver Dankbarkeit und Reflexion'
+      description: 'Erhalte 3 Flammen (Tage mit 8+ Einträgen) - Tage intensiver Dankbarkeit und Reflexion'
     },
     golden_bonus_streak: {
       name: 'Goldene Bonus-Serie',
-      description: '18 Tage in Folge mindestens 3 Boni jeden Tag - Wochen tiefer und erweiterter Reflexion'
+      description: 'Mindestens 3 Bonus-Einträge am Tag, 18 Tage in Folge - Wochen tiefer Reflexion'
     },
     star_collector: {
       name: 'Stern-Sammler',
-      description: 'Erhalte insgesamt 25 Mal Sterne - regelmäßiger Erweiterer der Dankbarkeitspraxis'
+      description: 'Sammle 25 Sterne (Tage mit 4+ Einträgen) - die Extrameile wird zur Gewohnheit'
     },
     star_champion: {
       name: 'Stern-Champion',
-      description: 'Erhalte insgesamt 100 Mal Sterne - Champion der langfristigen erweiterten Praxis'
+      description: 'Sammle 100 Sterne (Tage mit 4+ Einträgen) - zusätzliche Dankbarkeit gehört zu dir'
     },
     star_legend: {
       name: 'Stern-Legende',
-      description: 'Erhalte insgesamt 200 Mal Sterne - legendärer Meister der Bonus-Erfahrungen'
+      description: 'Sammle 200 Sterne (Tage mit 4+ Einträgen) - eine Legende der zusätzlichen Dankbarkeit'
     },
     flame_accumulator: {
       name: 'Flammen-Akkumulator',
-      description: 'Erhalte insgesamt 10 Mal Flammen - Sammler außergewöhnlicher Dankbarkeitstage'
+      description: 'Sammle 10 Flammen (Tage mit 8+ Einträgen) - außergewöhnliche Tage der Dankbarkeit'
     },
     flame_champion: {
       name: 'Flammen-Champion',
-      description: 'Erhalte insgesamt 50 Mal Flammen - Champion der tiefen täglichen Reflexion'
+      description: 'Sammle 50 Flammen (Tage mit 8+ Einträgen) - Champion der tiefen Reflexion'
     },
     crown_achiever: {
       name: 'Kronen-Erreicher',
-      description: 'Erhalte insgesamt 3 Mal Kronen - erreiche königliche Reflexionstage'
+      description: 'Erhalte 3 Kronen (Tage mit 13+ Einträgen) - königliche Tage der Reflexion'
     },
     crown_master: {
       name: 'Kronen-Meister',
-      description: 'Erhalte insgesamt 10 Mal Kronen - Meister der königlichen Reflexion'
+      description: 'Sammle 10 Kronen (Tage mit 13+ Einträgen) - Meister der königlichen Reflexion'
     },
     crown_champion: {
       name: 'Kronen-Champion',
-      description: 'Erhalte insgesamt 25 Mal Kronen - Champion der königlichen Dankbarkeitstage'
+      description: 'Sammle 25 Kronen (Tage mit 13+ Einträgen) - Champion der königlichen Dankbarkeitstage'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1269,7 +1269,7 @@ const de: Partial<TranslationKeys> = {
     },
     goal_getter: {
       name: 'Ziel-Erreicher',
-      description: 'Schließe ein Ziel ab, das mindestens eine Woche alt ist - du verwandelst Träume in Realität'
+      description: 'Schließe ein Ziel ab, das mindestens eine Woche alt ist - dein erster großer Erfolg'
     },
     goal_champion: {
       name: 'Ziel-Champion',
@@ -1287,19 +1287,19 @@ const de: Partial<TranslationKeys> = {
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
     weekly_warrior: {
       name: 'Wöchentlicher Krieger',
-      description: 'Halte eine 7-Tage-Serie in jeder Gewohnheit aufrecht - beweise deine Hingabe'
+      description: 'Halte eine 7-Tage-Serie mit einer beliebigen Gewohnheit - beweise deine Hingabe'
     },
     monthly_master: {
       name: 'Monatlicher Meister',
-      description: 'Erreiche eine 30-Tage-Serie - du baust wirklich dauerhafte Gewohnheiten auf'
+      description: 'Erreiche eine 30-Tage-Serie mit einer beliebigen Gewohnheit - du baust wirklich dauerhafte Gewohnheiten auf'
     },
     hundred_days: {
       name: 'Zenturio',
-      description: 'Erreiche 100 Tage Beständigkeit - tritt den Elite-Reihen der Gewohnheitsmeister bei'
+      description: 'Erreiche eine 100-Tage-Serie mit einer beliebigen Gewohnheit - tritt in die Elite der Gewohnheitsmeister ein'
     },
     perfect_month: {
       name: 'Perfekter Monat',
-      description: 'Schließe Aktivitäten in allen 3 Bereichen (Gewohnheiten, Tagebuch, Ziele) für 28+ Tage in einem beliebigen Monat ab'
+      description: 'Hake eine Gewohnheit ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 28 Tagen innerhalb eines Monats'
     },
 
     // MASTERY ACHIEVEMENTS (9 achievements)
@@ -1317,19 +1317,19 @@ const de: Partial<TranslationKeys> = {
     },
     balance_master: {
       name: 'Balance-Meister',
-      description: 'Nutze alle 3 Funktionen (Gewohnheiten, Tagebuch, Ziele) an einem einzigen Tag 9 Mal'
+      description: 'Hake eine Gewohnheit ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 9 verschiedenen Tagen'
     },
     trophy_collector_basic: {
       name: 'Trophäen-Sammler',
-      description: 'Schalte 15 Erfolge frei - du baust eine beeindruckende Sammlung auf'
+      description: 'Schalte 15 Trophäen frei - du baust eine beeindruckende Sammlung auf'
     },
     trophy_collector_master: {
       name: 'Trophäen-Meister',
-      description: 'Schalte 30 Erfolge frei - dein Trophäenraum ist legendär'
+      description: 'Schalte 30 Trophäen frei - dein Trophäenraum ist legendär'
     },
     ultimate_selfrise_legend: {
       name: 'Ultimative SelfRise-Legende',
-      description: 'Erreiche Level 100 "Mythisch V" - du hast die ultimative Meisterschaft der Selbstverbesserung erreicht'
+      description: 'Erreiche Level 100 "Mythos V" - du hast die ultimative Meisterschaft der Selbstverbesserung erreicht'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
@@ -1343,7 +1343,7 @@ const de: Partial<TranslationKeys> = {
     },
     persistence_pays: {
       name: 'Beharrlichkeit Zahlt Sich Aus',
-      description: 'Setze die Aktivität nach einer 3+ Tage Pause fort und schließe 7 Aktivitäten ab - Comeback-Champion'
+      description: 'Komm nach 3 oder mehr Tagen Pause zurück und schließe 7 Aktivitäten ab - Comeback-Champion'
     },
     legendary_master: {
       name: 'SelfRise-Legende',

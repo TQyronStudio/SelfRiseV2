@@ -1185,7 +1185,7 @@ const es: Partial<TranslationKeys> = {
     },
     streak_champion: {
       name: 'Campeón de Rachas',
-      description: 'Alcanza una racha de 21 días con cada hábito - construye un cambio duradero'
+      description: 'Alcanza una racha de 21 días con cualquier hábito - construye un cambio duradero'
     },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
@@ -1215,51 +1215,51 @@ const es: Partial<TranslationKeys> = {
     },
     triple_crown: {
       name: 'Triple Corona',
-      description: 'Mantén rachas de 14+ días en hábitos, diario y metas simultáneamente'
+      description: 'Alcanza una racha de 14 días en un hábito, en el diario y en el progreso de metas'
     },
     first_star: {
       name: 'Primera Estrella',
-      description: 'Gana tu primera estrella (primera entrada bonus del día) - descubre la gratitud expandida'
+      description: 'Consigue tu primera estrella - un día con 4 o más entradas en el diario'
     },
     flame_achiever: {
-      name: 'Logrador de Llamas',
-      description: 'Gana 3 llamas (días con 5+ bonos) - días de intensa gratitud y reflexión'
+      name: 'Cazador de Llamas',
+      description: 'Gana 3 llamas (días con 8+ entradas) - días de intensa gratitud y reflexión'
     },
     golden_bonus_streak: {
       name: 'Racha Dorada de Bonos',
-      description: '18 días consecutivos con al menos 3 bonos cada día - semanas de reflexión profunda y expandida'
+      description: 'Al menos 3 entradas de bonificación al día durante 18 días seguidos - semanas de reflexión profunda'
     },
     star_collector: {
       name: 'Coleccionista de Estrellas',
-      description: 'Gana estrellas 25 veces en total - expansor regular de la práctica de gratitud'
+      description: 'Reúne 25 estrellas (días con 4+ entradas) - ir más allá se vuelve un hábito'
     },
     star_champion: {
       name: 'Campeón de Estrellas',
-      description: 'Gana estrellas 100 veces en total - campeón de la práctica expandida a largo plazo'
+      description: 'Reúne 100 estrellas (días con 4+ entradas) - la gratitud extra es parte de ti'
     },
     star_legend: {
       name: 'Leyenda de Estrellas',
-      description: 'Gana estrellas 200 veces en total - maestro legendario de experiencias bonus'
+      description: 'Reúne 200 estrellas (días con 4+ entradas) - leyenda de la gratitud extra'
     },
     flame_accumulator: {
       name: 'Acumulador de Llamas',
-      description: 'Gana llamas 10 veces en total - coleccionista de días excepcionales de gratitud'
+      description: 'Reúne 10 llamas (días con 8+ entradas) - días excepcionales de gratitud'
     },
     flame_champion: {
       name: 'Campeón de Llamas',
-      description: 'Gana llamas 50 veces en total - campeón de la reflexión diaria profunda'
+      description: 'Reúne 50 llamas (días con 8+ entradas) - campeón de la reflexión profunda'
     },
     crown_achiever: {
-      name: 'Logrador de Coronas',
-      description: 'Gana coronas 3 veces en total - alcanza días de reflexión reales'
+      name: 'Cazador de Coronas',
+      description: 'Gana 3 coronas (días con 13+ entradas) - días de reflexión dignos de una corona'
     },
     crown_master: {
       name: 'Maestro de Coronas',
-      description: 'Gana coronas 10 veces en total - maestro de la reflexión real'
+      description: 'Reúne 10 coronas (días con 13+ entradas) - maestro de los días de corona'
     },
     crown_champion: {
       name: 'Campeón de Coronas',
-      description: 'Gana coronas 25 veces en total - campeón de días reales de gratitud'
+      description: 'Reúne 25 coronas (días con 13+ entradas) - campeón de los días de corona'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1269,7 +1269,7 @@ const es: Partial<TranslationKeys> = {
     },
     goal_getter: {
       name: 'Conquistador de Metas',
-      description: 'Completa una meta de al menos una semana - estás convirtiendo sueños en realidad'
+      description: 'Completa una meta de al menos una semana - tu primera gran victoria'
     },
     goal_champion: {
       name: 'Campeón de Metas',
@@ -1287,19 +1287,19 @@ const es: Partial<TranslationKeys> = {
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
     weekly_warrior: {
       name: 'Guerrero Semanal',
-      description: 'Mantén una racha de 7 días en cada hábito - prueba tu dedicación'
+      description: 'Mantén una racha de 7 días con cualquier hábito - demuestra tu dedicación'
     },
     monthly_master: {
       name: 'Maestro Mensual',
-      description: 'Alcanza una racha de 30 días - realmente estás construyendo hábitos duraderos'
+      description: 'Alcanza una racha de 30 días con cualquier hábito - realmente estás construyendo hábitos duraderos'
     },
     hundred_days: {
       name: 'Centurión',
-      description: 'Alcanza 100 días de consistencia - únete a las filas élite de los maestros de hábitos'
+      description: 'Alcanza una racha de 100 días con cualquier hábito - únete a la élite de los maestros de hábitos'
     },
     perfect_month: {
       name: 'Mes Perfecto',
-      description: 'Completa actividades en las 3 áreas (hábitos, diario, metas) durante 28+ días en cualquier mes'
+      description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día - 28 días en un mes'
     },
 
     // MASTERY ACHIEVEMENTS (9 achievements)
@@ -1317,15 +1317,15 @@ const es: Partial<TranslationKeys> = {
     },
     balance_master: {
       name: 'Maestro del Equilibrio',
-      description: 'Usa las 3 funciones (hábitos, diario, metas) en un solo día 9 veces'
+      description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día - en 9 días distintos'
     },
     trophy_collector_basic: {
       name: 'Coleccionista de Trofeos',
-      description: 'Desbloquea 15 logros - estás construyendo una colección impresionante'
+      description: 'Desbloquea 15 trofeos - estás construyendo una colección impresionante'
     },
     trophy_collector_master: {
       name: 'Maestro de Trofeos',
-      description: 'Desbloquea 30 logros - tu sala de trofeos es legendaria'
+      description: 'Desbloquea 30 trofeos - tu sala de trofeos es legendaria'
     },
     ultimate_selfrise_legend: {
       name: 'Leyenda Definitiva de SelfRise',
@@ -1343,7 +1343,7 @@ const es: Partial<TranslationKeys> = {
     },
     persistence_pays: {
       name: 'La Persistencia Paga',
-      description: 'Reanuda la actividad después de un descanso de 3+ días y completa 7 actividades - campeón del regreso'
+      description: 'Vuelve tras 3 o más días de pausa y completa 7 actividades - campeón del regreso'
     },
     legendary_master: {
       name: 'Leyenda SelfRise',
