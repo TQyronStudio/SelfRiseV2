@@ -4,7 +4,9 @@
 import { goalSpan } from '../utils/goalCalculations';
 import { DateString } from '../types/common';
 import { XPSourceType } from '../types/gamification';
-import { today, formatDateToString, subtractDays } from '../utils/date';
+import { today, formatDateToString, subtractDays, getDateRange } from '../utils/date';
+import { applySmartBonusConversion } from '../utils/smartBonusConversion';
+import { dayStatuses, planStreaks } from '../screens/habits/habitListLogic';
 import { LoyaltyService } from './loyaltyService';
 import { isGoalOldEnoughForTrophies } from './achievements/goalAge';
 import { getGratitudeStorageImpl, getHabitStorageImpl, getGoalStorageImpl } from '../config/featureFlags';
@@ -87,20 +89,33 @@ export class AchievementIntegration {
   }
 
   /**
-   * Get maximum habit streak across all habits
+   * The best habit streak, in PLANNED days — the same number the habit detail
+   * shows as its best streak (planStreaks over dayStatuses, with the app's
+   * make-up pairing). A kept planned day adds one, a missed one ends the run,
+   * days off the plan and paused days leave it as it is.
+   *
+   * Until 2026-12-13 this used a calendar-day count that compared the gap to
+   * the growing streak while also moving the anchor, so it never got past 2:
+   * Weekly Warrior, Streak Champion, Monthly Master, Hundred Days and the habit
+   * part of Triple Crown could not unlock (found by the E29e simulation).
    */
   static async getMaxHabitStreak(): Promise<number> {
     try {
       const habits = await this.habitStorage.getAll();
+      const todayDate = today();
       let maxStreak = 0;
-      
+
       for (const habit of habits) {
-        const habitStats = await this.getHabitStats(habit.id);
-        if (habitStats?.currentStreak && habitStats.currentStreak > maxStreak) {
-          maxStreak = habitStats.currentStreak;
-        }
+        const created = formatDateToString(
+          habit.createdAt instanceof Date ? habit.createdAt : new Date(habit.createdAt)
+        );
+        const from = created > todayDate ? todayDate : created;
+        const days = getDateRange(from, todayDate);
+        const converted = applySmartBonusConversion(habit, await this.getHabitCompletions(habit.id));
+        const { best } = planStreaks(days, dayStatuses(habit, converted, days, todayDate));
+        if (best > maxStreak) maxStreak = best;
       }
-      
+
       return maxStreak;
     } catch (error) {
       console.error('AchievementIntegration.getMaxHabitStreak error:', error);
@@ -454,7 +469,7 @@ export class AchievementIntegration {
    */
   static async getGoalProgressConsecutiveDays(timeframe?: string): Promise<number> {
     try {
-      const { GamificationService } = await import('./gamificationService');
+      const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
       const transactions = await GamificationService.getAllTransactions();
       
       if (transactions.length === 0) {
@@ -517,7 +532,7 @@ export class AchievementIntegration {
    */
   static async getHabitXPRatio(timeframe?: string): Promise<number> {
     try {
-      const { GamificationService } = await import('./gamificationService');
+      const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
       const transactions = await GamificationService.getAllTransactions();
       
       if (transactions.length === 0) {
@@ -622,7 +637,7 @@ export class AchievementIntegration {
    */
   static async getConsecutiveAppUsageDays(): Promise<number> {
     try {
-      const { GamificationService } = await import('./gamificationService');
+      const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
       const transactions = await GamificationService.getAllTransactions();
       
       if (transactions.length === 0) {
@@ -1170,76 +1185,6 @@ export class AchievementIntegration {
   // ========================================
   // HELPER METHODS FOR MISSING STORAGE FUNCTIONS
   // ========================================
-
-  /**
-   * Get habit statistics - real implementation
-   */
-  private static async getHabitStats(habitId: string): Promise<any> {
-    try {
-      const habit = await this.habitStorage.getById(habitId);
-      if (!habit) {
-        return { currentStreak: 0, totalCompletions: 0, longestStreak: 0 };
-      }
-
-      const completions = await this.getHabitCompletions(habitId);
-      
-      // Calculate current streak
-      const sortedCompletions = completions
-        .filter(c => c.completed)
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-      
-      let currentStreak = 0;
-      let currentDate = new Date();
-      
-      for (const completion of sortedCompletions) {
-        const completionDate = new Date(completion.date + 'T00:00:00');
-        const daysDiff = Math.floor((currentDate.getTime() - completionDate.getTime()) / (1000 * 60 * 60 * 24));
-        
-        if (daysDiff === currentStreak) {
-          currentStreak++;
-          currentDate = completionDate;
-        } else {
-          break;
-        }
-      }
-      
-      // Calculate longest streak
-      let longestStreak = 0;
-      let tempStreak = 0;
-      let lastDate: Date | null = null;
-      
-      const ascendingCompletions = completions
-        .filter(c => c.completed)
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-      
-      for (const completion of ascendingCompletions) {
-        const completionDate = new Date(completion.date + 'T00:00:00');
-        
-        if (lastDate) {
-          const daysDiff = Math.floor((completionDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
-          if (daysDiff === 1) {
-            tempStreak++;
-          } else {
-            tempStreak = 1;
-          }
-        } else {
-          tempStreak = 1;
-        }
-        
-        longestStreak = Math.max(longestStreak, tempStreak);
-        lastDate = completionDate;
-      }
-      
-      return {
-        currentStreak,
-        totalCompletions: completions.filter(c => c.completed).length,
-        longestStreak
-      };
-    } catch (error) {
-      console.error('AchievementIntegration.getHabitStats error:', error);
-      return { currentStreak: 0, totalCompletions: 0, longestStreak: 0 };
-    }
-  }
 
   /**
    * Get habit completions - real implementation  

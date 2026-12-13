@@ -1746,6 +1746,14 @@ mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, n
 - [ ] **E29e – ověření:** simulace tří typů uživatelů přes skutečné služby appky (ne model z října) – první
   den jen běžné, souběhy; emulátor/simulátor (stávající uživatel po aktualizaci + nová instalace); přepsat
   `technical-guides:Achievements.md` (+ `Gamification-UI.md`); nezávislá revize.
+  🔶 2026-12-13 – simulace hotová: `trophySimulation.test.ts` (3 typy × 30 dní přes skutečná úložiště, XP,
+  věrnost a kontrolu trofejí; 10 testů). První den jen běžné (přehnaně aktivní 6, jako model), žádná záplava,
+  žádná legendární v 1. měsíci, cíl 1. dne → trofej 8. den. **Nález + oprava:** série návyků pro trofeje
+  nikdy nepřesáhla 2 → Weekly Warrior, Streak Champion, Monthly Master, Hundred Days a část Triple Crown
+  nešly získat. Teď nejlepší série v plánovaných dnech jako detail návyku (`getMaxHabitStreak` →
+  `smartBonusConversion.ts` + `planStreaks`); kdo sérii už má, dostane trofej při nejbližší kontrole.
+  Průvodci `Achievements.md` + `Habits.md`. tsc ✅, 166 sad / 3 278 ✅. Zbývá: nová instalace na emulátoru
+  (úvod → první trofeje), přepis průvodce, nezávislá revize.
 
 ### E30 – Expo 55 → aktuální
 

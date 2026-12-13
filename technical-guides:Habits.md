@@ -413,7 +413,9 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
 - **Série v detailu se počítá v NAPLÁNOVANÝCH dnech** (`planStreaks`, rozhodnuto 2026-11-24): splněný nebo
   zachráněný plánovaný den +1, vynechaný ji ukončí; dny mimo plán, pauza a dnešek, dokud běží, ji
   nepřeruší. Úspěšnost = `keptRate` za 30 dní (zachráněný = splněný; bez plánu „–“, nikdy vymyšlených 100 %).
-  `useHabitsData().getHabitStats` (kalendářní dny) dál slouží starým místům.
+  Stejné číslo (nejlepší série) počítají od 2026-12-13 i trofeje za sérii (`AchievementIntegration.getMaxHabitStreak`,
+  viz `Achievements.md` – „Série návyků pro trofeje“). `useHabitsData().getHabitStats().currentStreak` (kalendářní
+  dny) má stejnou chybu, jakou měly trofeje (nedojde za 2), a žádná obrazovka ho nečte – nepoužívat.
 - Pravidlo nahrazování je tiché „i“ u legendy (`HelpLink`, `src/components/ui/help.tsx`, texty
   `help.rules.makeUp` – jeden zdroj se stránkou „Jak SelfRise funguje“ v E22).
 
@@ -570,7 +572,7 @@ function getHabitCompletionsWithConversion(habitId: string): HabitCompletion[] {
     return conversionCacheRef.current.get(habitId)!;
   }
 
-  // Compute and cache conversion
+  // Compute and cache conversion (pure rule: src/utils/smartBonusConversion.ts — the trophy check uses it too)
   const convertedCompletions = applySmartBonusConversion(habit, rawCompletions);
   conversionCacheRef.current.set(habitId, convertedCompletions);
 

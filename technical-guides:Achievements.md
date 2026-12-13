@@ -196,6 +196,41 @@ nemění** – `getCompletedGoalsCount` čtou jen trofeje.
 - Pravidlo: `src/services/achievements/goalAge.ts` (`GOAL_TROPHY_MIN_AGE_DAYS = 7`), test
   `src/services/achievements/__tests__/goalAge.test.ts` (3 negativní zkoušky chycené).
 
+### Série návyků pro trofeje (oprava z E29e, 2026-12-13)
+
+```typescript
+// ✅ CORRECT – nejlepší série v NAPLÁNOVANÝCH dnech, stejná jako „Best streak“ v detailu návyku
+AchievementIntegration.getMaxHabitStreak()
+//   → applySmartBonusConversion (utils/smartBonusConversion.ts) → dayStatuses → planStreaks(...).best
+// ❌ WRONG – vlastní počítání po kalendářních dnech v trofejích
+```
+**Proč:** starý výpočet porovnával rozdíl dnů s rostoucí sérií a zároveň posouval kotvu, takže **nikdy
+nepřesáhl 2** – Weekly Warrior (7), Streak Champion (21), Monthly Master (30), Hundred Days (100) a návyková
+část Triple Crown (14) nešly získat (všechny `streak` + `habit_completion`). Našla to simulace níže. Kalendářní
+dny by navíc návyku Po/St/Pá nikdy nedovolily 7; uživatel vidí série v plánovaných dnech (Habits.md, E6).
+- Zachráněný den (nahrazení bonusem) sérii drží, pauza a dny mimo plán ji nepřeruší, vynechaný plánovaný den ji ukončí.
+- Bere se **nejlepší** série, ne aktuální: trofej odměňuje, že jsi tam došel; postup v Síni po přerušení neklesá.
+- Stávající uživatelé, kteří takovou sérii už mají, trofej dostanou při nejbližší kontrole (akce nebo otevření
+  Síně – `dueForUnlock`); víc trofejí z jedné akce = jedna oslava (E8).
+- Výpočet je čistá funkce nad daty návyku: `smartBonusConversion.ts` je pravidlo přesunuté beze změny
+  z `useHabitsData`, `dayStatuses`/`planStreaks` z `screens/habits/habitListLogic.ts`.
+
+### Simulace tří uživatelů (E29e)
+
+`src/services/__tests__/trophySimulation.test.ts` – běžný, aktivní a přehnaně aktivní uživatel (typy
+z `achievements-rework-plan.md`) žijí 30 dní přes **skutečná úložiště** (platí i skutečné XP), věrnostní
+dny a `runBatchAchievementCheck` nad skutečnou SQLite; mění se jen datum. Hlídá:
+- první den jen běžné trofeje (přehnaně aktivní: 6 – First Steps, Habit Builder, First Reflection,
+  Deep Thinker, First Star, First Vision – stejně jako model z října);
+- žádný den víc než 6 trofejí ani víc než 3 neběžné; žádná legendární v prvním měsíci;
+- trofej za cíl splněný 1. den přijde 8. den (E29c);
+- série: denní návyk → Weekly Warrior 7. den, Streak Champion 21., Monthly Master 30.; Po/St/Pá návyk
+  počítá v plánovaných dnech včetně záchrany.
+
+Výsledek (30 dní): běžný 8 trofejí (první vzácná 17. den), aktivní 12, přehnaně aktivní 24 (první epická
+18. den – Golden Bonus Streak). Negativní kontrola: série omezená na 2 → spadne test sérií; vypnuté stáří
+cíle → spadnou 3 testy.
+
 ### Uložené trofeje po vyřazení (E29b)
 
 ```typescript
