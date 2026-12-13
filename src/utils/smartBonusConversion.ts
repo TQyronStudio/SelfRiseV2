@@ -7,112 +7,81 @@
  * oldest first, with a completion on an unplanned day of that week: the bonus
  * becomes a make-up (`isConverted`, `convertedFromDate`), the missed day is
  * marked `isCovered`. Unpaired missed days come back as `completed: false`.
+ *
+ * Speed (2026-12-13): the trophy check runs this over a habit's whole history,
+ * so lookups go through Maps and the week is found from its Monday instead of
+ * building all 7 dates per completion. The result is identical to the original
+ * (guarded by smartBonusConversion.test.ts against a verbatim copy of it).
  */
 import { DateString } from '../types/common';
 import { Habit, HabitCompletion } from '../types/habit';
-import { formatDateToString, getDayOfWeekFromDateString, getWeekDates } from './date';
+import { formatDateToString, getDayOfWeekFromDateString, getWeekDates, getWeekStart } from './date';
 import { wasScheduledOnDate } from './habitImmutability';
 
 export function applySmartBonusConversion(habit: Habit, completions: HabitCompletion[]): HabitCompletion[] {
-  // Group completions by week
+  // Group completions by week (Monday = key)
   const weeklyCompletions = new Map<string, HabitCompletion[]>();
-  
-  completions.forEach(completion => {
-    const weekDates = getWeekDates(completion.date);
-    const weekKey = weekDates[0]; // Use Monday as week key
-    
-    if (weekKey && !weeklyCompletions.has(weekKey)) {
-      weeklyCompletions.set(weekKey, []);
-    }
-    if (weekKey) {
-      weeklyCompletions.get(weekKey)!.push(completion);
-    }
-  });
+  for (const completion of completions) {
+    const weekKey = getWeekStart(completion.date);
+    const week = weeklyCompletions.get(weekKey);
+    if (week) week.push(completion);
+    else weeklyCompletions.set(weekKey, [completion]);
+  }
 
-  // Apply conversion logic for each week
+  // Only PAST days count as missed for make-up pairing — today is still in
+  // progress, so a bonus must not be consumed to "cover" a day the user can
+  // still complete (N-4.2). Days before habit creation never count.
+  const todayStr = formatDateToString(new Date());
+  const habitCreationDate = habit.createdAt instanceof Date ? habit.createdAt : new Date(habit.createdAt);
+  const creationDateString = formatDateToString(habitCreationDate);
+
   const convertedCompletions: HabitCompletion[] = [];
-  
+
   weeklyCompletions.forEach((weekCompletions, weekKey) => {
-    const weekDates = getWeekDates(weekKey);
-    
-    // Find missed scheduled days (days that were scheduled but not completed)
+    // The first completion of each date, as the original `find` returned it.
+    const byDate = new Map<DateString, HabitCompletion>();
+    for (const c of weekCompletions) if (!byDate.has(c.date)) byDate.set(c.date, c);
+
     const missedScheduledDays: DateString[] = [];
     const bonusCompletions: HabitCompletion[] = [];
-    const scheduledCompletions: HabitCompletion[] = [];
-    
-    weekDates.forEach(date => {
-      const dayOfWeek = getDayOfWeekFromDateString(date);
-      // IMMUTABILITY PRINCIPLE: Use historical scheduled days for each date
-      const isScheduled = wasScheduledOnDate(habit, date, dayOfWeek);
-      const completion = weekCompletions.find(c => c.date === date);
-      
-      if (isScheduled) {
-        if (completion?.completed) {
-          scheduledCompletions.push(completion);
-        } else {
-          // Only PAST days count as missed for make-up pairing — today is
-          // still in progress, so a bonus must not be consumed to "cover"
-          // a day the user can still complete (N-4.2). Days before habit
-          // creation never count.
-          const todayStr = formatDateToString(new Date());
-          const habitCreationDate = habit.createdAt instanceof Date ? habit.createdAt : new Date(habit.createdAt);
-          const creationDateString = formatDateToString(habitCreationDate);
 
-          if (date < todayStr && date >= creationDateString) {
-            missedScheduledDays.push(date);
-          }
+    for (const date of getWeekDates(weekKey)) {
+      // IMMUTABILITY PRINCIPLE: Use historical scheduled days for each date
+      const isScheduled = wasScheduledOnDate(habit, date, getDayOfWeekFromDateString(date));
+      const completion = byDate.get(date);
+      if (isScheduled) {
+        if (!completion?.completed && date < todayStr && date >= creationDateString) {
+          missedScheduledDays.push(date);
         }
       } else if (completion?.completed) {
         bonusCompletions.push(completion);
       }
-    });
-
-    // Pair missed scheduled days with bonus completions chronologically
-    const sortedMissed = [...missedScheduledDays].sort();
-    const sortedBonuses = [...bonusCompletions].sort((a, b) => a.date.localeCompare(b.date));
-    
-    const conversions: Array<{ missedDate: DateString; bonusCompletion: HabitCompletion }> = [];
-    
-    // Create pairings (1:1)
-    const pairCount = Math.min(sortedMissed.length, sortedBonuses.length);
-    for (let i = 0; i < pairCount; i++) {
-      const missedDate = sortedMissed[i];
-      const bonusCompletion = sortedBonuses[i];
-      
-      if (missedDate && bonusCompletion) {
-        conversions.push({
-          missedDate,
-          bonusCompletion
-        });
-      }
     }
 
-    // Apply conversions
-    weekCompletions.forEach(completion => {
-      const conversion = conversions.find(c => c.bonusCompletion.id === completion.id);
-      
-      if (conversion) {
-        // Convert bonus to makeup completion (bonus day becomes makeup)
-        convertedCompletions.push({
-          ...completion,
-          isBonus: false, // No longer a bonus
-          isConverted: true,
-          convertedFromDate: conversion.missedDate // Reference to the missed day this covers
-        });
-        
-        // NOTE: Missed scheduled day is intentionally NOT added to convertedCompletions
-        // This effectively "hides" the missed day - it won't show as red anymore
-      } else {
-        // Keep original completion unchanged
-        convertedCompletions.push(completion);
-      }
-    });
-    
-    // Add covered missed days as "covered" entries (for UI to show blue dot only)
-    const convertedMissed = sortedMissed.slice(0, pairCount);
-    convertedMissed.forEach(missedDate => {
-      const existingCompletion = weekCompletions.find(c => c.date === missedDate);
-      if (!existingCompletion) {
+    // Pair missed scheduled days with bonus completions chronologically (1:1)
+    const sortedMissed = [...missedScheduledDays].sort();
+    const sortedBonuses = [...bonusCompletions].sort((a, b) => a.date.localeCompare(b.date));
+    const pairCount = Math.min(sortedMissed.length, sortedBonuses.length);
+    const missedByBonusId = new Map<string, DateString>();
+    for (let i = 0; i < pairCount; i++) {
+      const id = sortedBonuses[i]!.id;
+      if (!missedByBonusId.has(id)) missedByBonusId.set(id, sortedMissed[i]!);
+    }
+
+    // Apply conversions: the bonus day becomes a make-up; the missed day it
+    // covers is NOT added as missed (it won't show as red anymore).
+    for (const completion of weekCompletions) {
+      const missedDate = missedByBonusId.get(completion.id);
+      convertedCompletions.push(
+        missedDate !== undefined
+          ? { ...completion, isBonus: false, isConverted: true, convertedFromDate: missedDate }
+          : completion
+      );
+    }
+
+    // Covered missed days (UI shows a blue dot only)
+    for (const missedDate of sortedMissed.slice(0, pairCount)) {
+      if (!byDate.has(missedDate)) {
         convertedCompletions.push({
           id: `covered-${missedDate}-${habit.id}`,
           habitId: habit.id,
@@ -121,17 +90,14 @@ export function applySmartBonusConversion(habit: Habit, completions: HabitComple
           isBonus: false,
           createdAt: new Date(),
           updatedAt: new Date(),
-          isCovered: true // New flag to indicate this missed day is covered by makeup
+          isCovered: true,
         });
       }
-    });
+    }
 
-    // Add any remaining missed days as failed completions (for display purposes)
-    const unconvertedMissed = sortedMissed.slice(pairCount);
-    unconvertedMissed.forEach(missedDate => {
-      // Only add if not already present
-      const existingCompletion = weekCompletions.find(c => c.date === missedDate);
-      if (!existingCompletion) {
+    // Remaining missed days as failed completions (for display purposes)
+    for (const missedDate of sortedMissed.slice(pairCount)) {
+      if (!byDate.has(missedDate)) {
         convertedCompletions.push({
           id: `missed-${missedDate}-${habit.id}`,
           habitId: habit.id,
@@ -139,10 +105,10 @@ export function applySmartBonusConversion(habit: Habit, completions: HabitComple
           completed: false,
           isBonus: false,
           createdAt: new Date(),
-          updatedAt: new Date()
+          updatedAt: new Date(),
         });
       }
-    });
+    }
   });
 
   return convertedCompletions;

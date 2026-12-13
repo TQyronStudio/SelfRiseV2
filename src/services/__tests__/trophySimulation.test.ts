@@ -199,6 +199,7 @@ describe('Trophy simulation through the real services (E29e)', () => {
       }
     }
     await AsyncStorage.clear();
+    AchievementIntegration.streakMemo = null;
   }
 
   const timelines = new Map<string, Timeline>();
@@ -281,6 +282,39 @@ describe('Trophy simulation through the real services (E29e)', () => {
       }
       expect(await AchievementIntegration.getMaxHabitStreak()).toBe(10);
     } finally {
+      jest.useRealTimers();
+    }
+  });
+  test('one check shares the habit streak; any change to the habit data recomputes it', async () => {
+    await freshInstallNow();
+    jest.useFakeTimers(DATE_ONLY as any);
+    const compute = jest.spyOn(AchievementIntegration as any, 'computeMaxHabitStreak');
+    try {
+      setDay(1);
+      const h = await habits.create({ name: 'Walk', color: HabitColor.GREEN, icon: HabitIcon.BOOK, scheduledDays: ALL_DAYS });
+      await habits.toggleCompletion(h.id, today(), false);
+      compute.mockClear();
+
+      // A trophy check asks several times in a row → computed once.
+      expect(await AchievementIntegration.getMaxHabitStreak()).toBe(1);
+      expect(await AchievementIntegration.getMaxHabitStreak()).toBe(1);
+      expect(await AchievementIntegration.getMaxHabitStreak()).toBe(1);
+      expect(compute).toHaveBeenCalledTimes(1);
+
+      // Next day's check-off changes the data → a fresh number.
+      setDay(2);
+      await habits.toggleCompletion(h.id, today(), false);
+      expect(await AchievementIntegration.getMaxHabitStreak()).toBe(2);
+      // Undoing it (row deleted) changes it again.
+      await habits.toggleCompletion(h.id, today(), false);
+      expect(await AchievementIntegration.getMaxHabitStreak()).toBe(1);
+      // A schedule change alone (habit row updated) is seen too.
+      compute.mockClear();
+      await habits.update(h.id, { scheduledDays: [DayOfWeek.MONDAY] });
+      await AchievementIntegration.getMaxHabitStreak();
+      expect(compute).toHaveBeenCalledTimes(1);
+    } finally {
+      compute.mockRestore();
       jest.useRealTimers();
     }
   });

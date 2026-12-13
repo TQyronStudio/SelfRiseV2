@@ -257,19 +257,14 @@ enqueueModal({
 
 ### User Experience Flow Example
 ```
-User napíše 10. bonus gratitude → triggers achievement + level-up:
+Uživatel napíše 10. zápis dne (👑) → XP otevře novou kapitolu úrovní a odemkne epickou trofej:
 
-1. enqueue: celebration_bonus_milestone (priority 1)
-2. enqueue: achievement (priority 6)
-3. enqueue: level_up (priority 7)
+1. 👑 okno milníku deníku (ACTIVITY_CELEBRATION) → zavře
+2. JEDNO okno kapitoly s trofejí uvnitř (L-8) → zavře
+   – posluchač levelUp tutéž kapitolu podruhé neotevře (`chapterShown`)
 
-Queue sorts: [bonus(1), achievement(6), level_up(7)]
-
-User experience:
-- 👑 "Tenth Bonus Milestone!" → user closes
-- 🏆 "Achievement Unlocked!" → user closes
-- 🎉 "Level 16 achieved!" → user closes
-- ✅ Perfect sequence, no concurrent modals
+Bez nové kapitoly: trofej common/rare = tiché oznámení, epic/legendary = okno trofeje; úroveň = odznak + LEVEL UP.
+Nikdy dvě okna současně, jedna akce = jeden moment trofejí (`technical-guides:Achievements.md`, Oslava).
 ```
 
 ### Architecture

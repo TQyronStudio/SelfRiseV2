@@ -7,6 +7,17 @@ import { XPSourceType } from '../types/gamification';
 import { today, formatDateToString, subtractDays, getDateRange } from '../utils/date';
 import { applySmartBonusConversion } from '../utils/smartBonusConversion';
 import { dayStatuses, planStreaks } from '../screens/habits/habitListLogic';
+import { getDatabase } from './database/init';
+
+/** How long a shared habit-streak result may be reused (getMaxHabitStreak). */
+const STREAK_MEMO_MS = 5000;
+
+/** Changes whenever anything the habit streak reads changes (habits, checks, schedules, pauses). */
+const HABIT_DATA_FINGERPRINT_SQL = `SELECT
+  (SELECT COUNT(*) || ':' || IFNULL(MAX(updated_at), 0) FROM habits) || '|' ||
+  (SELECT COUNT(*) || ':' || IFNULL(MAX(updated_at), 0) || ':' || IFNULL(SUM(completed), 0) FROM habit_completions) || '|' ||
+  (SELECT COUNT(*) || ':' || IFNULL(MAX(created_at), 0) FROM habit_schedule_history) || '|' ||
+  (SELECT COUNT(*) || ':' || IFNULL(GROUP_CONCAT(IFNULL(end_date, '-')), '') FROM habit_pause_periods) AS k`;
 import { LoyaltyService } from './loyaltyService';
 import { isGoalOldEnoughForTrophies } from './achievements/goalAge';
 import { getGratitudeStorageImpl, getHabitStorageImpl, getGoalStorageImpl } from '../config/featureFlags';
@@ -100,6 +111,30 @@ export class AchievementIntegration {
    * part of Triple Crown could not unlock (found by the E29e simulation).
    */
   static async getMaxHabitStreak(): Promise<number> {
+    // One trophy check evaluates up to 5 streak trophies (+ Triple Crown) one after
+    // another, each asking for this number, and the walk covers every habit's whole
+    // history. The result is shared while the habit data and the day are unchanged
+    // (fingerprint of the 4 habit tables) — and for at most a few seconds.
+    let key: string | null = null;
+    try {
+      const row = await getDatabase().getFirstAsync<{ k: string }>(HABIT_DATA_FINGERPRINT_SQL);
+      key = `${today()}|${row?.k ?? ''}`;
+    } catch {
+      key = null; // no SQLite (legacy storage) → no sharing
+    }
+    const memo = this.streakMemo;
+    if (key !== null && memo && memo.key === key && Date.now() - memo.at < STREAK_MEMO_MS) {
+      return memo.value;
+    }
+    const value = this.computeMaxHabitStreak();
+    if (key !== null) this.streakMemo = { key, at: Date.now(), value };
+    return value;
+  }
+
+  /** Shared result of getMaxHabitStreak (see there). Tests may reset it. */
+  static streakMemo: { key: string; at: number; value: Promise<number> } | null = null;
+
+  private static async computeMaxHabitStreak(): Promise<number> {
     try {
       const habits = await this.habitStorage.getAll();
       const todayDate = today();
@@ -109,9 +144,13 @@ export class AchievementIntegration {
         const created = formatDateToString(
           habit.createdAt instanceof Date ? habit.createdAt : new Date(habit.createdAt)
         );
+        const completions = await this.getHabitCompletions(habit.id);
+        // Kept days (done + rescued) can't outnumber the completions: each kept
+        // day is a completion or is rescued by one. Such a habit can't beat the best.
+        if (completions.length <= maxStreak) continue;
         const from = created > todayDate ? todayDate : created;
         const days = getDateRange(from, todayDate);
-        const converted = applySmartBonusConversion(habit, await this.getHabitCompletions(habit.id));
+        const converted = applySmartBonusConversion(habit, completions);
         const { best } = planStreaks(days, dayStatuses(habit, converted, days, todayDate));
         if (best > maxStreak) maxStreak = best;
       }

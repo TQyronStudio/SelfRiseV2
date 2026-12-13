@@ -296,13 +296,20 @@ export class AchievementStorage {
             return false;
           }
         } else {
-          // Row doesn't exist - INSERT new row
-          await db.runAsync(
+          // Row doesn't exist - INSERT new row. A concurrent check may have inserted
+          // it after our pre-check (two checks overlap, e.g. an action and the Trophy
+          // Room): IGNORE then changes nothing, and that caller must not pay again.
+          const insertResult = await db.runAsync(
             `INSERT OR IGNORE INTO achievement_progress (
               achievement_id, current_value, target_value, unlocked, unlocked_at, xp_awarded, updated_at
             ) VALUES (?, 100, 100, 1, ?, ?, ?)`,
             [achievementId, now, achievement.xpReward, now]
           );
+
+          if (insertResult.changes === 0) {
+            console.warn(`🛡️ Duplicate unlock prevented (race lost on insert): ${achievementId}`);
+            return false;
+          }
         }
 
         // Successfully marked as unlocked - now insert the event record

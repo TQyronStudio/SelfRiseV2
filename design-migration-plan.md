@@ -1743,7 +1743,7 @@ mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, n
   (`dueForUnlock` v `trophyRoom.ts` → `useTrophyRoom`), s běžnou oslavou. Test v `trophyRoom.test.ts`
   (2 negativní zkoušky). Emulátor: smazaný Balance Master → otevření Síně → 19/51, „Today“. Průvodce
   `Achievements.md` – Síň trofejí. tsc ✅, 165 sad / 3 268 ✅.
-- [ ] **E29e – ověření:** simulace tří typů uživatelů přes skutečné služby appky (ne model z října) – první
+- [x] **E29e – ověření:** simulace tří typů uživatelů přes skutečné služby appky (ne model z října) – první
   den jen běžné, souběhy; emulátor/simulátor (stávající uživatel po aktualizaci + nová instalace); přepsat
   `technical-guides:Achievements.md` (+ `Gamification-UI.md`); nezávislá revize.
   🔶 2026-12-13 – simulace hotová: `trophySimulation.test.ts` (3 typy × 30 dní přes skutečná úložiště, XP,
@@ -1752,8 +1752,19 @@ mu 7 dní uplyne; (3) trofej, které se zvedla laťka, si ten, kdo ji už má, n
   nikdy nepřesáhla 2 → Weekly Warrior, Streak Champion, Monthly Master, Hundred Days a část Triple Crown
   nešly získat. Teď nejlepší série v plánovaných dnech jako detail návyku (`getMaxHabitStreak` →
   `smartBonusConversion.ts` + `planStreaks`); kdo sérii už má, dostane trofej při nejbližší kontrole.
-  Průvodci `Achievements.md` + `Habits.md`. tsc ✅, 166 sad / 3 278 ✅. Zbývá: nová instalace na emulátoru
-  (úvod → první trofeje), přepis průvodce, nezávislá revize.
+  Průvodci `Achievements.md` + `Habits.md`. tsc ✅, 166 sad / 3 278 ✅.
+  ✅ 2026-12-13 – emulátor, nová instalace: úvod → závěr se 3 trofejemi (First Steps, First Vision, First
+  Reflection), žádné další okno; Síň 3/51, 3/8 Common, 150 XP. (Stávající uživatel ověřen v E29b.)
+  ✅ 2026-12-13 – `technical-guides:Achievements.md` přepsaný podle kostry průvodců (1 034 → ~430 řádků: 11
+  kritických pravidel, spouštěče kontroly, oslava, Síň, úklid, testy, device scénáře, přehled pro majitele);
+  pryč zastaralé části (vymyšlené `ACHIEVEMENT_IDS`, AsyncStorage, postupné okno po okně, smazané modaly).
+  `Gamification-UI.md`: příklad fronty oken podle L-8 (trofej v okně kapitoly).
+  ✅ 2026-12-13 – nezávislá revize E29a–e: nic kritického. Opraveno: (1) výkon série – výpočet záchran
+  zrychlen (stejný výsledek, test na 3 000 náhodných historiích), výsledek série sdílený v rámci kontroly
+  (otisk dat návyků), přeskočení návyků, které nejlepší sérii překonat nemůžou: 15 návyků × 2 roky 231 → ~100 ms
+  a jednou místo až 6× za kontrolu; (2) dvojí odemčení při souběhu dvou kontrol (trofej bez řádku → obě
+  vyplatily XP) – `storeUnlockEvent` kontroluje i vložení, test `trophyUnlockOnce.test.ts`. Ponecháno vědomě:
+  „XP earned“ v Síni = XP katalogu (liší se jen u trofejí z doby před E29). tsc ✅, 168 sad / 3 284 ✅.
 
 ### E30 – Expo 55 → aktuální
 
@@ -1983,7 +1994,7 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E26 – úklid | ✅ 2026-12-10, Petr prošel appku 2026-12-12 | **E26a** laboratoř smazána (D-8). **E26b+c** 49 mrtvých souborů + trasa `habit-stats` + šablona Expo, `XpAnimationContext` jen posluchač kapitoly (+ test), 1288 nepoužitých textů ×3 jazyky + typy, nevyplácené konstanty `SPECIAL.*`, menší výjimky stráží E24/E25, ráčna +20 souborů. Ověřeno: tsc, 159 sad testů, simulátor (5 záložek + Síň trofejí bez holých klíčů). Detail v kartě E26. | `HABIT_STREAK_MILESTONE` nechán (datový model); 12 souborů mimo ráčnu s důvodem |
 | E27 – vydání A (vyžaduje B4) | ◐ 2026-12-12: iOS schválen Petrem, Android projetý na emulátoru, opravy největšího písma | Detail v kartě E27 | Zbývá: opona na skutečném Androidu, snímky do obchodů, popis, marketing |
 | E28 – části dne | ✖ zrušeno (O-13) | | |
-| E29 – katalog trofejí | ◐ 2026-12-12: Petr – dělat teď, před vydáním A; postup schválen (karta E29) | | |
+| E29 – katalog trofejí | ✅ kód 2026-12-13: E29a–e hotové (katalog 51, úklid uložených, stáří cíle, Síň odemyká splněné, simulace + oprava sérií, revize) – detail v kartě E29 | 058c80b…0af1074 + revize | postup ✅ 2026-12-12 |
 | E30 – Expo | ☐ | | |
 
 Laboratorní dluhy (Petr prošel kola 41–49 na zařízení 2026-11-21: „všechno vypadá skvěle“): L-1 ✖ (zrušeno, O-13) · L-11 ☑ postaveno (kolo 53), čeká na schválení · L-2 ☑ (kolo 41–42) · L-3 ☑ (kolo 47, schváleno 2026-11-21) · L-4 ☑ (kola 48–49 + mapa 7.9, schváleno) · L-5 ☑ postaveno (kolo 51), čeká na schválení · L-6 ☑ postaveno (kolo 50), čeká na schválení; zvuky slyšet až po E0 · kolo 52 (plynulost posunu) postaveno, čeká na schválení · L-7 ☑ (kolo 45, schváleno 2026-11-21) · L-8 ☑ (kolo 46, schváleno 2026-11-21) · L-9 ☑ (ověřeno 2026-11-21) · L-10 ☑ (kolo 44, schváleno 2026-11-21)
