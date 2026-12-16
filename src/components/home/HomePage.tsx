@@ -43,7 +43,6 @@ import {
   View,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import Animated, {
   Easing,
@@ -106,6 +105,7 @@ import {
   useScrollRest,
 } from '@/src/components/ui';
 import { useLaunch } from '@/src/components/ui/launchCurtain';
+import { TOP_ROW_HEIGHT } from '@/src/components/ui/TopRow';
 import { ForYouCard } from './ForYouCard';
 import { HabitStatsCard } from './HabitStatsCard';
 import { HomeCustomizeSheet } from './HomeCustomizeSheet';
@@ -120,8 +120,6 @@ const COLLAPSE_START = 8;
 const COLLAPSE_END = 56;
 /** Past this offset the hero is behind the compact bar — its loops can rest. */
 const HERO_VISIBLE_UNTIL = 460;
-/** Enough to hide the compact bar completely under the top row. */
-const COMPACT_HEIGHT = 64;
 /** The morning light behind the top of the screen. */
 const GLOW_HEIGHT = 380;
 /** Ids the page draws itself; every other section comes from `renderSection`. */
@@ -180,7 +178,6 @@ function HomeContent({
   const { c, mode } = useDesign();
   const { t } = useI18n();
   const { timeline, t: introT } = useIntro();
-  const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
   const focused = useIsFocused();
   const { habits, completions } = useHabitsData();
@@ -361,22 +358,31 @@ function HomeContent({
     }),
     [scrollY]
   );
+  // Where the hero's arc sits in the scroll content: the small arc in the top row
+  // takes over exactly as the big one scrolls under it (E31e), so the day is never
+  // on screen twice. Until both are measured: as the greeting leaves.
+  const [heroTop, setHeroTop] = useState<number | null>(null);
+  const [arcBox, setArcBox] = useState<{ y: number; h: number } | null>(null);
+  const handover =
+    heroTop !== null && arcBox !== null
+      ? [heroTop + arcBox.y + arcBox.h * 0.35, heroTop + arcBox.y + arcBox.h * 0.75]
+      : [COLLAPSE_START, COLLAPSE_END];
+  const [handFrom, handTo] = handover as [number, number];
   const compactStyle = useMemo(
     () => ({
       transform: [
         {
           translateY: scrollY.interpolate({
-            inputRange: [COLLAPSE_START, COLLAPSE_END],
-            outputRange: [-COMPACT_HEIGHT, 0],
+            inputRange: [handFrom, handTo],
+            // Waits below the top row's clipped middle, slides up into it (E31e).
+            outputRange: [TOP_ROW_HEIGHT, 0],
             extrapolate: 'clamp',
           }),
         },
       ],
     }),
-    [scrollY]
+    [scrollY, handFrom, handTo]
   );
-  // Where the compact bar starts on screen, so its light matches the page's.
-  const [topRowHeight, setTopRowHeight] = useState(insets.top + 56);
 
   const arcWidth = Math.min(
     getContentWidth(windowWidth) - SCREEN_PADDING * 2 - space.xl * 2,
@@ -424,17 +430,37 @@ function HomeContent({
     return null;
   };
 
+  // The compact title: takes over from the greeting once it scrolls away — in the
+  // middle of the top row (one row, E31e). The day in miniature: the small arc and
+  // x/y, carrying on the hero's arc as it scrolls away. The greeting would not fit
+  // beside them (it was just seen big); a day without a plan has no arc, so the
+  // greeting stands there. Slides in, never fades: the arc is a canvas (rule 5).
+  const compact = (
+    <RNAnimated.View pointerEvents="none" style={[styles.compactInner, compactStyle]}>
+      {total > 0 ? (
+        <>
+          <MiniArc sun={sunValue} sunColor={sunColors[mode][daypart]} />
+          <View style={[styles.compactPill, { backgroundColor: c.primarySoft }]}>
+            <RollingNumber
+              text={`${doneCount}/${total}`}
+              variant="caption"
+              tone="primary"
+              style={{ fontFamily: fonts.semibold }}
+            />
+          </View>
+        </>
+      ) : (
+        <AppText variant="titleSm" numberOfLines={1} style={styles.compactTitle}>
+          {greeting}
+        </AppText>
+      )}
+    </RNAnimated.View>
+  );
+
   return (
     <View style={[styles.flex, { backgroundColor: c.canvas }]}>
       {glow}
-      <View
-        onLayout={e => {
-          const h = e.nativeEvent.layout.height;
-          setTopRowHeight(prev => (prev === h ? prev : h));
-        }}
-      >
-        <TopRow>{actions}</TopRow>
-      </View>
+      <TopRow center={compact}>{actions}</TopRow>
 
       <View style={styles.page}>
         <ScrollFrameProvider value={frame}>
@@ -492,7 +518,10 @@ function HomeContent({
             </RNAnimated.View>
 
             {/* HERO — today. The one main movement here is the sun on its arc. */}
-            <ScrollCard variant="hero">
+            <ScrollCard
+              variant="hero"
+              onPlaced={y => setHeroTop(prev => (prev === y ? prev : y))}
+            >
               <Rise window={timeline.hero} scaleFrom={0.96} distance={16}>
                 <Surface gradient={sky[mode][daypart]} style={styles.hero}>
                   {/* The sky warms as the day fills (opacity changes on a check only). */}
@@ -510,7 +539,13 @@ function HomeContent({
                   <AppText variant="overline" tone="primary">
                     {t('home.today')}
                   </AppText>
-                  <View style={styles.arc}>
+                  <View
+                    style={styles.arc}
+                    onLayout={e => {
+                      const { y, height } = e.nativeEvent.layout;
+                      setArcBox(prev => (prev && prev.y === y && prev.h === height ? prev : { y, h: height }));
+                    }}
+                  >
                     <DayArc
                       sun={sunValue}
                       draw={drawIntro}
@@ -597,47 +632,6 @@ function HomeContent({
             ))}
           </RNAnimated.ScrollView>
         </ScrollFrameProvider>
-
-        {/* Compact bar: takes over from the greeting once it scrolls away. */}
-        <RNAnimated.View
-          pointerEvents="none"
-          style={[
-            styles.compact,
-            { backgroundColor: c.canvas, borderBottomColor: c.border },
-            compactStyle,
-          ]}
-        >
-          {/* The same light as behind the page, placed where the bar sits. */}
-          <View
-            style={[StyleSheet.absoluteFill, styles.compactGlowClip]}
-            pointerEvents="none"
-          >
-            <LinearGradient
-              colors={[c.canvasGlow, 'transparent']}
-              style={[styles.glow, { top: -topRowHeight }]}
-            />
-          </View>
-          <View style={[contentColumn, styles.compactInner]}>
-            <AppText variant="titleSm" numberOfLines={1} style={styles.flex}>
-              {greeting}
-            </AppText>
-            {total > 0 && (
-              <>
-                <MiniArc sun={sunValue} sunColor={sunColors[mode][daypart]} />
-                <View
-                  style={[styles.compactPill, { backgroundColor: c.primarySoft }]}
-                >
-                  <RollingNumber
-                    text={`${doneCount}/${total}`}
-                    variant="caption"
-                    tone="primary"
-                    style={{ fontFamily: fonts.semibold }}
-                  />
-                </View>
-              </>
-            )}
-          </View>
-        </RNAnimated.View>
 
         {customizing && (
           <HomeCustomizeSheet
@@ -772,22 +766,14 @@ const styles = StyleSheet.create({
     // new look already, on the page's own padding like every other card.
     marginTop: space.lg,
   },
-  compact: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: COMPACT_HEIGHT,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: SCREEN_PADDING,
-    justifyContent: 'center',
-  },
-  compactGlowClip: {
-    overflow: 'hidden',
-  },
   compactInner: {
+    height: TOP_ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  compactTitle: {
+    flexShrink: 1,
   },
   compactPill: {
     paddingHorizontal: space.md,

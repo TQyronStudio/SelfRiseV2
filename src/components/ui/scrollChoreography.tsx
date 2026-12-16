@@ -4,8 +4,10 @@
  *
  * Each section is a ScrollCard:
  * - entering from the bottom it rises into place (it "surfaces" over the banner);
- * - leaving at the top it recedes into depth (slightly smaller, slower), and the
- *   next card glides over it like a stack;
+ * - leaving at the top it recedes into depth: it shrinks towards its own bottom
+ *   edge, which stays put — so the next section never covers it (E31d: sliding it
+ *   down under the next section let the hero's text show between the quick-action
+ *   tiles and under section titles, which have no solid background);
  * - the first time it is really on screen, the fills and counters inside start
  *   (`useCardSeen`), so they play when someone can see them, not below the fold.
  *
@@ -38,6 +40,7 @@ import {
   NativeSyntheticEvent,
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
+import { recedeEnd } from './scrollChoreographyLogic';
 
 export interface ScrollFrame {
   /** Native-driven scroll offset (Animated.event → useNativeDriver). */
@@ -93,6 +96,8 @@ interface ScrollCardProps {
   children: ReactNode;
   /** The hero recedes more — it hands the day over to the compact header. */
   variant?: 'card' | 'hero';
+  /** The card's place in the scroll content (y, height) — e.g. to hand over to a compact header. */
+  onPlaced?: (y: number, height: number) => void;
 }
 
 /**
@@ -139,7 +144,7 @@ export function usePageScrollFrame(bottomInset: number, enabled: boolean) {
   return { frame, onScroll, onLayout };
 }
 
-export function ScrollCard({ children, variant = 'card' }: ScrollCardProps) {
+export function ScrollCard({ children, variant = 'card', onPlaced }: ScrollCardProps) {
   const frame = useScrollFrame();
   const reducedMotion = useReducedMotion();
   const enabled = frame.enabled && !reducedMotion;
@@ -190,6 +195,7 @@ export function ScrollCard({ children, variant = 'card' }: ScrollCardProps) {
       outputRange: [0, 1],
       extrapolate: 'clamp',
     });
+    const end = recedeEnd(h, hero);
     const rise = surface.interpolate({
       inputRange: [0, 1],
       outputRange: [30, 0],
@@ -198,14 +204,14 @@ export function ScrollCard({ children, variant = 'card' }: ScrollCardProps) {
       rise,
       recede.interpolate({
         inputRange: [0, 1],
-        outputRange: [0, h * (hero ? 0.35 : 0.22)],
+        outputRange: [0, end.shift],
       })
     );
     const scale = RNAnimated.multiply(
       surface.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }),
       recede.interpolate({
         inputRange: [0, 1],
-        outputRange: [1, hero ? 0.9 : 0.94],
+        outputRange: [1, end.scale],
       })
     );
     return { transform: [{ translateY }, { scale }] };
@@ -220,6 +226,7 @@ export function ScrollCard({ children, variant = 'card' }: ScrollCardProps) {
     <RNAnimated.View
       onLayout={e => {
         const { y, height } = e.nativeEvent.layout;
+        onPlaced?.(y, height);
         setLayout(prev =>
           prev && prev.y === y && prev.h === height ? prev : { y, h: height }
         );

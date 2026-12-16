@@ -5,7 +5,9 @@
  * then the place is simply empty.
  *
  * It has no background: the screen's own background shows through, up to the
- * status bar. On a tablet it follows the content column (technical-guides:
+ * status bar. `center` (E31e): the room between the badge and the buttons, for a
+ * screen's compact title once its big header scrolls away — one row, not a second
+ * bar under this one. It clips, so its content can slide in from below. On a tablet it follows the content column (technical-guides:
  * Large-Screens.md).
  */
 import React, { ReactNode } from 'react';
@@ -21,14 +23,15 @@ import { SignatureIcon, SignatureName } from './SignatureIcon';
 /** The row's height and the badge's square. */
 export const TOP_ROW_HEIGHT = 48;
 
-export function TopRow({ children }: { children?: ReactNode }) {
+export function TopRow({ children, center }: { children?: ReactNode; center?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ paddingTop: insets.top }}>
       <View style={[contentColumn, styles.row]}>
         {/* Reserved for the level badge (E7). */}
         <View style={styles.badgeSlot} />
-        <View style={styles.actions}>{children}</View>
+        {center !== undefined && <View style={styles.center}>{center}</View>}
+        <View style={[styles.actions, center !== undefined && styles.actionsTight]}>{children}</View>
       </View>
     </View>
   );
@@ -96,6 +99,15 @@ const styles = StyleSheet.create({
   badgeSlot: {
     width: TOP_ROW_HEIGHT,
     height: TOP_ROW_HEIGHT,
+  },
+  center: {
+    flex: 1,
+    height: TOP_ROW_HEIGHT,
+    marginHorizontal: space.md,
+    overflow: 'hidden',
+  },
+  actionsTight: {
+    flex: 0,
   },
   actions: {
     flex: 1,

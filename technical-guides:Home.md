@@ -31,8 +31,8 @@ výzvy měsíce (přijde v E17).*
 Home je první obrazovka po otevření appky. Má odpovědět na jedinou otázku: **„Jak jsem na tom
 dnes a jaký je další malý krok?“** Proto je nahoře jeden hrdina (dnešek jako cesta slunce po
 obloze), hned pod ním další krok (rychlé akce, dnešní návyky) a teprve potom pomalejší
-statistiky. Každé číslo je na obrazovce **jednou** (P60) – „x/y“ jen v hrdinovi a v kompaktní
-hlavičce, série deníku jen ve své kartě, úroveň jen na odznaku (R-31).
+statistiky. Každé číslo je na obrazovce **jednou** (P60) – „x/y“ jen v hrdinovi a v kompaktním
+titulku, série deníku jen ve své kartě, úroveň jen na odznaku (R-31).
 
 Home nic nerozhoduje: co je naplánované, co je hotové a kolik XP padlo, říkají pravidla appky
 (úložiště návyků, `GamificationService`). Home je jen čte.
@@ -103,13 +103,14 @@ je), proto platí přísnější: **den dokončilo zaškrtnutí udělané na Hom
 // ❌ WRONG – useAnimatedScrollHandler / Reanimated styl podle scrollY (commit za snímek)
 ```
 
-**Proč:** nejdražší lekce laboratoře (P1–P3). Hlavička, kompaktní lišta i karty se hýbou bez
+**Proč:** nejdražší lekce laboratoře (P1–P3). Hlavička, kompaktní titulek i karty se hýbou bez
 JS za snímek (`src/components/ui/scrollChoreography.tsx`).
 
-### Pravidlo 5: Kompaktní lišta vyjíždí, nikdy se neprolíná
+### Pravidlo 5: Kompaktní titulek vyjíždí, nikdy se neprolíná
 
-**Proč:** nese plátno Skia (malý oblouk). Průhlednost nad plátnem nutí systém skládat ji mimo
-obrazovku v každém snímku rolování. Lišta proto jen posouvá `translateY`.
+**Proč:** posunem řízená průhlednost nutí systém skládat vrstvu mimo obrazovku v každém snímku rolování
+(malý oblouk je navíc plátno Skia). Titulek proto jen posouvá `translateY`
+v ořezaném středu horního řádku.
 
 ---
 
@@ -118,7 +119,7 @@ obrazovku v každém snímku rolování. Lišta proto jen posouvá `translateY`.
 | Část | Soubor | Poznámka |
 |---|---|---|
 | Obrazovka (data, okna, pořadí sekcí) | `app/(tabs)/index.tsx` | horní řádek: Síň trofejí, přizpůsobení (`openHomeCustomization`) |
-| Stránka: pozdrav, hrdina, kompaktní lišta, sekce | `src/components/home/HomePage.tsx` | `IntroProvider kind="settle"`; pod oponou (první studený start dne, E23) `kind="launch"` na **hodinách opony** (`useLaunch().clock`) + jemné ťuknutí za každý hotový návyk, který stoupající slunce mine. Rozhodne se jednou, při připojení stránky |
+| Stránka: pozdrav, hrdina, kompaktní titulek, sekce | `src/components/home/HomePage.tsx` | `IntroProvider kind="settle"`; pod oponou (první studený start dne, E23) `kind="launch"` na **hodinách opony** (`useLaunch().clock`) + jemné ťuknutí za každý hotový návyk, který stoupající slunce mine. Rozhodne se jednou, při připojení stránky |
 | Pravidla hrdiny | `src/screens/home/homeHeroLogic.ts` | `greetingKey`, `encouragementOf`, `arcOrder`, `finishedTheDay` (test) |
 | Dnešní návyky | `src/components/home/TodayHabits.tsx` | řádek se překreslí jen při změně svého návyku |
 | Rychlé akce | `src/components/home/QuickActions.tsx` | čtyři v řadě; když se nejširší slovo popisku nevejde do dlaždice (největší písmo), 2 × 2 – změří `TextProbe`, rozhodne `quickTileColumns` (E27) |
@@ -135,13 +136,16 @@ není – v jednu ráno je člověk pořád vzhůru. **Barva nebe** se dál ří
 - Povzbuzení (`encouragementOf`): nic v plánu → věta o volném dni (žádná pochvala za nic,
   rozhodnutí E11/2a), vše → pochvala, nic → nový začátek, jinak „zbývá N“. Věta má vždy **dvě
   řádky místa** (P79), aby změna věty nezměnila výšku hrdiny.
-- Den bez plánu: oblouk bez značek, bez „0/0“ a bez nápovědy oblouku; v kompaktní liště jen pozdrav.
+- Den bez plánu: oblouk bez značek, bez „0/0“ a bez nápovědy oblouku; v kompaktním titulku jen pozdrav.
 
-### Kompaktní lišta
-Horní řádek (odznak vlevo, tlačítka vpravo) je pevný jako na všech záložkách. Lišta (pozdrav,
-malý oblouk, x/y) vyjede **pod ním** mezi posunem 8 a 56 bodů. Jemné ranní světlo (`canvasGlow`)
-leží za celou horní částí obrazovky; lišta nese stejné světlo posunuté o výšku horního řádku,
-takže mezi nimi není schod.
+### Kompaktní titulek (E31e, Petr 2026-12-16: „rozhodně to zúžit“)
+Horní řádek (odznak vlevo, tlačítka vpravo) je pevný jako na všech záložkách. Kompaktní titulek
+= **malý oblouk + x/y** vyjede zespodu **do středu horního řádku** (`TopRow` prop `center`, ořezaný) –
+jeden řádek, ne druhé patro pod ním (to bralo ~64 bodů obsahu). Vyjede **přesně ve chvíli, kdy velký
+oblouk hrdiny zajíždí pod horní řádek** (35–75 % výšky oblouku; poloha z `ScrollCard onPlaced` + rozvržení
+oblouku), takže den není na obrazovce dvakrát a malý oblouk na velký navazuje. Pozdrav v kompaktním
+titulku není – vedle oblouku se nevejde a viděl ho uživatel velký o vteřinu dřív; jen den bez plánu
+(žádný oblouk) ukáže pozdrav.
 
 ### Smyčky slunce
 Paprsky a dýchání slunce běží jen když: Home je vpředu (`useIsFocused`), stránka stojí (ne táhnutí,
@@ -256,7 +260,7 @@ ignoruje – úložiště čte a pak píše, dva zápisy naráz by mohly dát XP
 1. **Vlastní definice „dnes“ nebo „hotovo“** → Home a Návyky ukážou jiné x/y.
 2. **Oslava bez `focused`** → vibrace z neviditelné záložky.
 3. **Reanimated styl podle rolování** → zadrhávání na Androidu (P1–P3).
-4. **Průhlednost na kompaktní liště** → skládání mimo obrazovku v každém snímku.
+4. **Průhlednost na kompaktním titulku** → skládání mimo obrazovku v každém snímku.
 5. **Povzbuzení bez `minHeight`** → poslední návyk posune všechny karty pod hrdinou.
 6. **Konstanta XP v obrazovce** → lže při bonusu, násobiči i stropu.
 7. **Smazání posluchače `openHomeCustomization`** → tlačítko přizpůsobení přestane fungovat.
@@ -309,7 +313,7 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
    prolne; poslední → záblesk na konci oblouku + jedna vibrace.
 3. **Dokonči den v záložce Návyky** a vrať se → Home ukazuje vše hotovo, **bez** vibrace.
 4. **Den bez naplánovaného návyku** → věta o volném dni, žádné „0/0“.
-5. **Rychle roluj nahoru a dolů** → bez zadrhnutí; lišta vyjede pod horním řádkem bez schodu ve světle.
+5. **Rychle roluj nahoru a dolů** → bez zadrhnutí; až velký oblouk zajede pod horní řádek, vyjede v jeho středu malý oblouk + x/y, nic pod ním.
 6. **Ťukni na každou rychlou akci** → správná záložka a správné okno.
 7. **Zamrzlá série** (vynech den deníku) → karta zledovatí; „Zahřát“ → reklama → vločka se změní ve
    slunce; poslední den → led praskne a chytne jednou; při dalším otevření Home už jen oheň.

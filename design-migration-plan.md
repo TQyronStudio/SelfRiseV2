@@ -1811,8 +1811,13 @@ Revize ostré appky na emulátoru s marketingovými daty (design-critique). Petr
     po načtení / smazání dema sedí s panelem (byla 26 místo 16 – falešné povýšení letělo jako zisk XP).
   - Useknutý text po přepnutí motivu → chyba RN, zapsáno k E30.
   - Ponecháno: „Sleep Early – 106 %“ (víc než 100 % má smysl – plnil i mimo plán).
-- ☐ Zbývá z revize (Petr zatím nezadal): výška sbaleného horního řádku, dlaždice Home přetékají přes kartu
-  při rolování, Síň trofejí se ve vývojovém sestavení načítá ~10 s.
+- ☑ **E31d – karta při rolování nezajíždí pod další sekci (2026-12-16):** mezi dlaždicemi rychlých akcí
+  prosvítal text hrdiny. Odjíždějící karta se teď zmenšuje ke svému spodnímu okraji, který stojí (všech 5
+  záložek, `recedeEnd` + test s negativní kontrolou); ověřeno na emulátoru.
+- ✖ Síň trofejí pomalá – Petr 2026-12-16: na iOS se načte ihned (10 s bylo jen vývojové sestavení).
+- ☑ **E31e – sbalený horní řádek jen jeden (Petr 2026-12-16):** druhé patro pod horním řádkem zrušeno;
+  malý oblouk + x/y vyjedou do středu horního řádku (`TopRow` `center`) přesně, když velký oblouk zajede
+  pod něj (Petr chtěl oblouk zachovat – „hezky navazoval“). Pozdrav jen u dne bez plánu. Ověřeno na emulátoru.
 
 ---
 
