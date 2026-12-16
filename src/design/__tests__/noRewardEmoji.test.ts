@@ -26,8 +26,8 @@ const ROOT = path.resolve(__dirname, '../../..');
 const REWARD_EMOJI = /⭐|🔥|👑|🏆/u;
 
 const ALLOWED_FILES: Record<string, string> = {
-  // Trophy emblems (per-trophy art, as in the lab).
-  'src/constants/achievementCatalog.ts': 'trophy emblems',
+  // Trophy emblems (per-trophy art, as in the lab). The catalog left the list in E31a: every
+  // trophy has its own picture now, none of them a reward symbol.
   'src/constants/achievements.ts': 'trophy emblems',
   'src/constants/trophyCollections.ts': 'trophy collection emblems',
   'src/services/loyaltyService.ts': 'loyalty level emblems (data)',

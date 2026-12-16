@@ -165,7 +165,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `CheckButton` | odškrtnutí (`feel('check')` / `feel('uncheck')`) |
 | `Chip`, `IconBadge`, `Divider` | drobnosti |
 | `Ring`, `Stars` | kruh s procenty; pět hvězd |
-| `StreakFlame` | plamen série deníku; stav zvenku, hraje jen na zaměřené obrazovce (`useIsFocused` – musí být uvnitř obrazovky navigace); konec zahřátí hlásí `onWarmed`, při sníženém pohybu hned |
+| `StreakFlame` | plamen série deníku; stav zvenku, hraje jen na zaměřené obrazovce (`useIsFocused` – musí být uvnitř obrazovky navigace); konec zahřátí hlásí `onWarmed`, při sníženém pohybu hned. Animace (`assets/animations/fire-effect`, `ice-effect`, `ice-to-fire-transition`) jsou živá verze ikony plamene a mění je **jen** `scripts/build-streak-flame.py` (E31b): poslední snímek zahřátí = snímek 0 ohně (výměna bez skoku), plamen vyšlehne až na konci (vibrace `ignite` při `onAnimationFinish` na něj padne); jen tvary a přechody, žádné rozmazání ani masky |
 | `SignatureIcon`, `InlineIcon` | podpisové ikony ⭐ 🔥 👑 🏆 a záložky z písma `SelfRiseIcons` |
 | `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu |
 | `TabBar` (+ `tabBarLogic.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test) |

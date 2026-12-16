@@ -1794,10 +1794,11 @@ Revize ostré appky na emulátoru s marketingovými daty (design-critique). Petr
   appku neměnit, dokud Petr nevybere. ◐ 2026-12-13 náhled hotový (A ražená medaile / B smaltový odznak /
   C tichý emblém, celá zeď 51): vlastní symbol pro každou trofej ze sady Phosphor (MIT, dvouvrstvá jako ikony
   appky), hvězda / plamen / koruna / pohár = ikony appky. Doporučení A. Čeká na Petrovu volbu.
-- ☐ **E31b – skutečná animace ohně a ledu:** dnešní Lottie oheň / led / led→oheň jsou dvě elipsy; najít
-  nebo vytvořit opravdovou (licence ověřit). ◐ 2026-12-13 náhled hotový: vlastní Lottie generované kódem
-  z tvaru ikony plamene (oheň 2 s smyčka, broušený ledový krystal 3 s, zahřátí 2,9 s končí na snímku 0 ohně);
-  jen tvary a přechody, bez rozmazání a masek. Výměna tří souborů, komponenta beze změny. Čeká na Petra.
+- ☑ **E31b – skutečná animace ohně a ledu (Petr 2026-12-13: „mnohem hezčí, chci v aplikaci“):** vlastní
+  Lottie z tvaru ikony plamene, generuje `scripts/build-streak-flame.py`: oheň 2 s smyčka, broušený ledový
+  krystal 3 s, zahřátí ~1,5 s (otřes, praskliny, rozlet, pára, uhlík vyšlehne až na konci → vibrace `ignite`
+  sedí; poslední snímek = snímek 0 ohně, výměna bez skoku – ověřeno skriptem). Jen tvary a přechody, bez
+  rozmazání a masek. Komponenta beze změny; nový plamen má i závěr úvodu (sdílí soubor ohně).
 - ☑ **E31c – drobnosti konzistence (2026-12-13):**
   - Částky v měně: v angličtině znak před číslem („$2,750 / $5,000“, „+$1“) všude, kde se částka cíle
     ukazuje (karta, detail, zápis, splněné, okno splnění, tempo při tvorbě, šablony úvodu); DE/ES za číslem.
@@ -2039,6 +2040,6 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E28 – části dne | ✖ zrušeno (O-13) | | |
 | E29 – katalog trofejí | ✅ kód 2026-12-13: E29a–e hotové (katalog 51, úklid uložených, stáří cíle, Síň odemyká splněné, simulace + oprava sérií, revize) – detail v kartě E29 | 058c80b…0af1074 + revize | postup ✅ 2026-12-12 |
 | E30 – Expo | ☐ | | |
-| E31 – prémiová revize | ◐ 2026-12-13: E31c drobnosti hotové; E31a medaile a E31b oheň/led – náhledy hotové, čekají na volbu | Detail v kartě E31 | |
+| E31 – prémiová revize | ◐ 2026-12-13: E31c drobnosti ✅ (b366438), E31b oheň/led ✅; E31a trofeje: Petr chce dnešní styl, jen různé obrázky | Detail v kartě E31 | |
 
 Laboratorní dluhy (Petr prošel kola 41–49 na zařízení 2026-11-21: „všechno vypadá skvěle“): L-1 ✖ (zrušeno, O-13) · L-11 ☑ postaveno (kolo 53), čeká na schválení · L-2 ☑ (kolo 41–42) · L-3 ☑ (kolo 47, schváleno 2026-11-21) · L-4 ☑ (kola 48–49 + mapa 7.9, schváleno) · L-5 ☑ postaveno (kolo 51), čeká na schválení · L-6 ☑ postaveno (kolo 50), čeká na schválení; zvuky slyšet až po E0 · kolo 52 (plynulost posunu) postaveno, čeká na schválení · L-7 ☑ (kolo 45, schváleno 2026-11-21) · L-8 ☑ (kolo 46, schváleno 2026-11-21) · L-9 ☑ (ověřeno 2026-11-21) · L-10 ☑ (kolo 44, schváleno 2026-11-21)

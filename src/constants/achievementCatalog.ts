@@ -96,7 +96,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'consistency-king',
     nameKey: 'achievements.consistency_king.name',
     descriptionKey: 'achievements.consistency_king.description',
-    icon: '👑',
+    icon: '🏔️',
     category: AchievementCategory.HABITS,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -117,7 +117,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'streak-champion',
     nameKey: 'achievements.streak_champion.name',
     descriptionKey: 'achievements.streak_champion.description',
-    icon: '🏆',
+    icon: '🔗',
     category: AchievementCategory.HABITS,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -180,7 +180,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'journal-enthusiast',
     nameKey: 'achievements.journal_enthusiast.name',
     descriptionKey: 'achievements.journal_enthusiast.description',
-    icon: '📖',
+    icon: '📚',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -223,7 +223,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'gratitude-guru',
     nameKey: 'achievements.gratitude_guru.name',
     descriptionKey: 'achievements.gratitude_guru.description',
-    icon: '🧘‍♀️',
+    icon: '🧘',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -244,7 +244,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'eternal-gratitude',
     nameKey: 'achievements.eternal_gratitude.name',
     descriptionKey: 'achievements.eternal_gratitude.description',
-    icon: '🌟',
+    icon: '🕊️',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -307,7 +307,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'goal-champion',
     nameKey: 'achievements.goal_champion.name',
     descriptionKey: 'achievements.goal_champion.description',
-    icon: '🏆',
+    icon: '🏁',
     category: AchievementCategory.GOALS,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -395,7 +395,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'monthly-master',
     nameKey: 'achievements.monthly_master.name',
     descriptionKey: 'achievements.monthly_master.description',
-    icon: '👑',
+    icon: '📅',
     category: AchievementCategory.CONSISTENCY,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -437,7 +437,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'journal-streaker',
     nameKey: 'achievements.journal_streaker.name',
     descriptionKey: 'achievements.journal_streaker.description',
-    icon: '📖',
+    icon: '🛡️',
     category: AchievementCategory.CONSISTENCY,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -463,7 +463,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'goal-achiever',
     nameKey: 'achievements.goal_achiever.name',
     descriptionKey: 'achievements.goal_achiever.description',
-    icon: '🌟',
+    icon: '🌈',
     category: AchievementCategory.MASTERY,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -488,7 +488,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'perfect-month',
     nameKey: 'achievements.perfect_month.name',
     descriptionKey: 'achievements.perfect_month.description',
-    icon: '🌟',
+    icon: '💎',
     category: AchievementCategory.CONSISTENCY,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -509,7 +509,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'triple-crown',
     nameKey: 'achievements.triple_crown.name',
     descriptionKey: 'achievements.triple_crown.description',
-    icon: '👑',
+    icon: '🔱',
     category: AchievementCategory.CONSISTENCY,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -557,7 +557,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'level-up',
     nameKey: 'achievements.level_up.name',
     descriptionKey: 'achievements.level_up.description',
-    icon: '⬆️',
+    icon: '🚀',
     category: AchievementCategory.MASTERY,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -641,7 +641,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'trophy-collector-basic',
     nameKey: 'achievements.trophy_collector_basic.name',
     descriptionKey: 'achievements.trophy_collector_basic.description',
-    icon: '🏆',
+    icon: '🏵️',
     category: AchievementCategory.MASTERY,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -662,7 +662,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'trophy-collector-master',
     nameKey: 'achievements.trophy_collector_master.name',
     descriptionKey: 'achievements.trophy_collector_master.description',
-    icon: '🏆',
+    icon: '🥇',
     category: AchievementCategory.MASTERY,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -683,7 +683,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'ultimate-selfrise-legend',
     nameKey: 'achievements.ultimate_selfrise_legend.name',
     descriptionKey: 'achievements.ultimate_selfrise_legend.description',
-    icon: '🌟',
+    icon: '🐉',
     category: AchievementCategory.MASTERY,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -708,7 +708,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'persistence-pays',
     nameKey: 'achievements.persistence_pays.name',
     descriptionKey: 'achievements.persistence_pays.description',
-    icon: '💪',
+    icon: '🌅',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -729,7 +729,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'legendary-master',
     nameKey: 'achievements.legendary_master.name',
     descriptionKey: 'achievements.legendary_master.description',
-    icon: '🏆',
+    icon: '🦁',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -777,7 +777,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'loyalty-first-week',
     nameKey: 'achievements.loyalty_first_week.name',
     descriptionKey: 'achievements.loyalty_first_week.description',
-    icon: '🌱',
+    icon: '🐣',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.COMMON,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.COMMON], // 50 XP
@@ -840,7 +840,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'loyalty-two-month-veteran',
     nameKey: 'achievements.loyalty_two_month_veteran.name',
     descriptionKey: 'achievements.loyalty_two_month_veteran.description',
-    icon: '⚔️',
+    icon: '🌿',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -861,7 +861,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'loyalty-century-user',
     nameKey: 'achievements.loyalty_century_user.name',
     descriptionKey: 'achievements.loyalty_century_user.description',
-    icon: '💯',
+    icon: '⏳',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -882,7 +882,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'loyalty-half-year-hero',
     nameKey: 'achievements.loyalty_half_year_hero.name',
     descriptionKey: 'achievements.loyalty_half_year_hero.description',
-    icon: '🦸‍♀️',
+    icon: '🦅',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -903,7 +903,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'loyalty-year-legend',
     nameKey: 'achievements.loyalty_year_legend.name',
     descriptionKey: 'achievements.loyalty_year_legend.description',
-    icon: '👑',
+    icon: '🎆',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -924,7 +924,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'loyalty-master',
     nameKey: 'achievements.loyalty_master.name',
     descriptionKey: 'achievements.loyalty_master.description',
-    icon: '🏆',
+    icon: '🌳',
     category: AchievementCategory.SPECIAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -951,7 +951,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'first-star',
     nameKey: 'achievements.first_star.name',
     descriptionKey: 'achievements.first_star.description',
-    icon: '⭐',
+    icon: '✨',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.COMMON,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.COMMON], // 50 XP
@@ -972,7 +972,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'flame-achiever',
     nameKey: 'achievements.flame_achiever.name',
     descriptionKey: 'achievements.flame_achiever.description',
-    icon: '🔥',
+    icon: '🕯️',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -993,7 +993,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'golden-bonus-streak',
     nameKey: 'achievements.golden_bonus_streak.name',
     descriptionKey: 'achievements.golden_bonus_streak.description',
-    icon: '⭐',
+    icon: '🌻',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -1016,7 +1016,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'star-collector',
     nameKey: 'achievements.star_collector.name',
     descriptionKey: 'achievements.star_collector.description',
-    icon: '⭐',
+    icon: '🌟',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -1037,7 +1037,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'star-champion',
     nameKey: 'achievements.star_champion.name',
     descriptionKey: 'achievements.star_champion.description',
-    icon: '⭐',
+    icon: '💫',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -1058,7 +1058,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'star-legend',
     nameKey: 'achievements.star_legend.name',
     descriptionKey: 'achievements.star_legend.description',
-    icon: '⭐',
+    icon: '🌠',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -1081,7 +1081,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'flame-accumulator',
     nameKey: 'achievements.flame_accumulator.name',
     descriptionKey: 'achievements.flame_accumulator.description',
-    icon: '🔥',
+    icon: '🏮',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -1102,7 +1102,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'flame-champion',
     nameKey: 'achievements.flame_champion.name',
     descriptionKey: 'achievements.flame_champion.description',
-    icon: '🔥',
+    icon: '🌋',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP
@@ -1125,7 +1125,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'crown-achiever',
     nameKey: 'achievements.crown_achiever.name',
     descriptionKey: 'achievements.crown_achiever.description',
-    icon: '👑',
+    icon: '💍',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.RARE,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.RARE], // 100 XP
@@ -1146,7 +1146,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'crown-master',
     nameKey: 'achievements.crown_master.name',
     descriptionKey: 'achievements.crown_master.description',
-    icon: '👑',
+    icon: '🦄',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.EPIC,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.EPIC], // 200 XP
@@ -1167,7 +1167,7 @@ export const CORE_ACHIEVEMENTS: Achievement[] = [
     id: 'crown-champion',
     nameKey: 'achievements.crown_champion.name',
     descriptionKey: 'achievements.crown_champion.description',
-    icon: '👑',
+    icon: '🏰',
     category: AchievementCategory.JOURNAL,
     rarity: AchievementRarity.LEGENDARY,
     xpReward: ACHIEVEMENT_XP_REWARDS[AchievementRarity.LEGENDARY], // 500 XP

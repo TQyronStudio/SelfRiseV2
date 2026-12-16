@@ -29,6 +29,15 @@ describe('trophy catalog', () => {
     expect(count(AchievementRarity.LEGENDARY)).toBe(14);
   });
 
+  // E31a (Petr 2026-12-13): the emoji-in-a-ring style stays, but no two trophies share a picture —
+  // 13 of them used to be just 🏆 / 👑 / 🌟 and looked the same on the wall. The reward symbols
+  // ⭐ 🔥 👑 🏆 are the app's own icons (noRewardEmoji.test.ts), so no trophy wears them.
+  it('gives every trophy its own picture, never a reward symbol', () => {
+    const icons = CORE_ACHIEVEMENTS.map(a => a.icon);
+    expect(new Set(icons).size).toBe(icons.length);
+    expect(icons.filter(icon => /⭐|🔥|👑|🏆/u.test(icon))).toEqual([]);
+  });
+
   it('pays the XP of its rarity, nothing else', () => {
     const off = CORE_ACHIEVEMENTS.filter(a => a.xpReward !== ACHIEVEMENT_XP_REWARDS[a.rarity]);
     expect(off.map(a => a.id)).toEqual([]);

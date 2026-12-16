@@ -191,6 +191,11 @@ názvy vzácností (Common, Rare…). Popis říká přesně to, co výpočet po
 den se 4+/8+/13+ zápisy). Nová
 trofej = katalog + texty ve 3 jazycích + výpočet jejího `source` (pravidlo 3) + řádek v přehledu níže.
 
+**Obrázek (`icon`):** emoji v prstenu vzácnosti (`TrophyMedal`) – Petrova volba 2026-12-13 (E31a) proti
+vlastním medailím. Každá trofej má **jiné** emoji a žádná nenese ⭐🔥👑🏆 (to jsou ikony appky, E24) – hlídá
+`achievementCatalog.test.ts`. Jen emoji z Unicode ≤ 9 (Android 7 z nich jiné neumí a ukázal by čtvereček);
+série jedné rodiny (hvězdy, plameny, koruny) mají příbuzné obrázky, stupeň říká prsten.
+
 ### Kdy se trofeje kontrolují
 
 Appka trofeje kontroluje po akci uživatele, ne průběžně:
@@ -387,66 +392,66 @@ při změně katalogu upravit podle nich. 🔒 = tajná, dokud není odemčená.
 | 🤔 | **Deep Thinker** | `deep-thinker` | Write a journal entry with at least 200 characters - show your thoughtfulness |
 | 🎯 | **First Vision** | `first-goal` | Set your first goal and define where you want your journey to lead |
 | ⚔️ | **Weekly Warrior** | `weekly-warrior` | Maintain a 7-day streak in any habit - prove your dedication |
-| 🌱 | **First Week** | `loyalty-first-week` | 7 active days total - beginning of your loyalty journey |
-| ⭐ | **First Star** | `first-star` | Get your first star - a day with 4 or more journal entries |
+| 🐣 | **First Week** | `loyalty-first-week` | 7 active days total - beginning of your loyalty journey |
+| ✨ | **First Star** | `first-star` | Get your first star - a day with 4 or more journal entries |
 
 ## Rare – týdny (15 × 100 XP)
 
 | | Trofej | id | Co musí udělat |
 |---|---|---|---|
 | 💯 | **Century Club** | `century-club` | Complete 100 habit tasks - join the elite ranks of consistent achievers |
-| 🏆 | **Habit Streak Champion** | `streak-champion` | Achieve a 21-day streak with any single habit - building lasting change |
+| 🔗 | **Habit Streak Champion** | `streak-champion` | Achieve a 21-day streak with any single habit - building lasting change |
 | 💝 | **Grateful Heart** | `grateful-heart` | Maintain a 10-day journal writing streak - consistency builds gratitude |
 | ✅ | **Goal Getter** | `goal-getter` | Complete a goal that is at least a week old - your first big win |
 | 📈 | **Progress Tracker** | `progress-tracker` | Make progress on goals for 12 consecutive days - consistency leads to success |
-| 📖 | **Gratitude Guardian** | `journal-streaker` | Write in your journal for 25 consecutive days |
-| ⬆️ | **Level Up** | `level-up` | Reach level 10 "Beginner V" - you are growing stronger |
+| 🛡️ | **Gratitude Guardian** | `journal-streaker` | Write in your journal for 25 consecutive days |
+| 🚀 | **Level Up** | `level-up` | Reach level 10 "Beginner V" - you are growing stronger |
 | ⚖️ | **Balance Master** | `balance-master` | Check off a habit, write in your journal and log goal progress on the same day - on 9 different days |
-| 🏆 | **Trophy Collector** | `trophy-collector-basic` | Unlock 15 trophies - you are building an impressive collection |
-| 💪 | **Persistence Pays** | `persistence-pays` | Come back after 3 or more days away and complete 7 activities - comeback champion |
+| 🏵️ | **Trophy Collector** | `trophy-collector-basic` | Unlock 15 trophies - you are building an impressive collection |
+| 🌅 | **Persistence Pays** | `persistence-pays` | Come back after 3 or more days away and complete 7 activities - comeback champion |
 | 💪 | **Two Weeks Strong** | `loyalty-two-weeks-strong` | 14 active days total - your dedication grows |
 | 🗺️ | **Month Explorer** | `loyalty-month-explorer` | 30 active days total - exploring your potential |
-| 🔥 | **Flame Achiever** | `flame-achiever` | Earn 3 flames (days with 8+ entries) - days of intense gratitude and reflection |
-| ⭐ | **Star Collector** | `star-collector` | Collect 25 stars (days with 4+ entries) - going the extra mile is becoming a habit |
-| 👑 | **Crown Achiever** | `crown-achiever` | Earn 3 crowns (days with 13+ entries) - royal days of reflection |
+| 🕯️ | **Flame Achiever** | `flame-achiever` | Earn 3 flames (days with 8+ entries) - days of intense gratitude and reflection |
+| 🌟 | **Star Collector** | `star-collector` | Collect 25 stars (days with 4+ entries) - going the extra mile is becoming a habit |
+| 💍 | **Crown Achiever** | `crown-achiever` | Earn 3 crowns (days with 13+ entries) - royal days of reflection |
 
 ## Epic – měsíce (14 × 200 XP)
 
 | | Trofej | id | Co musí udělat |
 |---|---|---|---|
-| 📖 | **Journal Enthusiast** | `journal-enthusiast` | Write 200 journal entries - you are building a beautiful habit of reflection |
-| 🧘‍♀️ | **Gratitude Guru** | `gratitude-guru` | Achieve a 45-day journal writing streak - you are a master of daily reflection |
-| 🏆 | **Goal Champion** | `goal-champion` | Complete 5 goals, each at least a week old - you are becoming a master of achievement |
-| 👑 | **Monthly Master** | `monthly-master` | Reach a 30-day streak with any habit - you are truly building lasting habits |
-| 🌟 | **Dream Fulfiller** | `goal-achiever` | Complete 3 goals, each at least a week old - you turn dreams into reality |
-| 🌟 | **Perfect Month** | `perfect-month` | Check off a habit, write in your journal and log goal progress on the same day - on 28 days within one month |
-| 👑 | **Triple Crown** 🔒 | `triple-crown` | Reach a 14-day streak in a habit, in your journal and in goal progress |
-| 🏆 | **Trophy Master** | `trophy-collector-master` | Unlock 30 trophies - your trophy room is legendary |
-| ⚔️ | **Two Month Veteran** | `loyalty-two-month-veteran` | 60 active days total - experienced in personal growth |
-| 💯 | **Century User** | `loyalty-century-user` | 100 active days total - among the elite users |
-| ⭐ | **Golden Bonus Streak** | `golden-bonus-streak` | At least 3 bonus entries a day, 18 days in a row - weeks of deep reflection |
-| ⭐ | **Star Champion** | `star-champion` | Collect 100 stars (days with 4+ entries) - extra gratitude is part of who you are |
-| 🔥 | **Flame Accumulator** | `flame-accumulator` | Collect 10 flames (days with 8+ entries) - exceptional days of gratitude |
-| 👑 | **Crown Master** | `crown-master` | Collect 10 crowns (days with 13+ entries) - master of royal reflection |
+| 📚 | **Journal Enthusiast** | `journal-enthusiast` | Write 200 journal entries - you are building a beautiful habit of reflection |
+| 🧘 | **Gratitude Guru** | `gratitude-guru` | Achieve a 45-day journal writing streak - you are a master of daily reflection |
+| 🏁 | **Goal Champion** | `goal-champion` | Complete 5 goals, each at least a week old - you are becoming a master of achievement |
+| 📅 | **Monthly Master** | `monthly-master` | Reach a 30-day streak with any habit - you are truly building lasting habits |
+| 🌈 | **Dream Fulfiller** | `goal-achiever` | Complete 3 goals, each at least a week old - you turn dreams into reality |
+| 💎 | **Perfect Month** | `perfect-month` | Check off a habit, write in your journal and log goal progress on the same day - on 28 days within one month |
+| 🔱 | **Triple Crown** 🔒 | `triple-crown` | Reach a 14-day streak in a habit, in your journal and in goal progress |
+| 🥇 | **Trophy Master** | `trophy-collector-master` | Unlock 30 trophies - your trophy room is legendary |
+| 🌿 | **Two Month Veteran** | `loyalty-two-month-veteran` | 60 active days total - experienced in personal growth |
+| ⏳ | **Century User** | `loyalty-century-user` | 100 active days total - among the elite users |
+| 🌻 | **Golden Bonus Streak** | `golden-bonus-streak` | At least 3 bonus entries a day, 18 days in a row - weeks of deep reflection |
+| 💫 | **Star Champion** | `star-champion` | Collect 100 stars (days with 4+ entries) - extra gratitude is part of who you are |
+| 🏮 | **Flame Accumulator** | `flame-accumulator` | Collect 10 flames (days with 8+ entries) - exceptional days of gratitude |
+| 🦄 | **Crown Master** | `crown-master` | Collect 10 crowns (days with 13+ entries) - master of royal reflection |
 
 ## Legendary – dlouhá cesta (14 × 500 XP)
 
 | | Trofej | id | Co musí udělat |
 |---|---|---|---|
-| 👑 | **Consistency King** | `consistency-king` | Complete 1000 habit tasks - you are the master of consistency |
-| 🌟 | **Eternal Gratitude** | `eternal-gratitude` | Maintain a 150-day journal streak - your gratitude practice is legendary |
+| 🏔️ | **Consistency King** | `consistency-king` | Complete 1000 habit tasks - you are the master of consistency |
+| 🕊️ | **Eternal Gratitude** | `eternal-gratitude` | Maintain a 150-day journal streak - your gratitude practice is legendary |
 | 🎖️ | **Achievement Unlocked** | `achievement-unlocked` | Complete 10 goals, each at least a week old - you are a legendary goal achiever |
 | 🏛️ | **Centurion** | `hundred-days` | Reach a 100-day streak with any habit - join the elite ranks of habit masters |
 | 🎓 | **SelfRise Expert** | `selfrise-expert` | Reach level 25 "Adept V" - you have mastered the fundamentals |
 | 🏅 | **SelfRise Master** | `selfrise-master` | Reach level 50 "Specialist V" - you are a true master of self-improvement |
-| 🌟 | **Ultimate SelfRise Legend** 🔒 | `ultimate-selfrise-legend` | Reach level 100 "Mythic V" - you have achieved the ultimate mastery of self-improvement |
-| 🏆 | **SelfRise Legend** 🔒 | `legendary-master` | Achieve mastery in all areas: 10 goals completed, 500 habits done, 365 journal entries |
-| 🦸‍♀️ | **Half Year Hero** | `loyalty-half-year-hero` | 183 active days total - your commitment is legendary |
-| 👑 | **Year Legend** | `loyalty-year-legend` | 365 active days total - you have reached legendary status |
-| 🏆 | **Loyalty Master** 🔒 | `loyalty-master` | 1000 active days total - you have achieved ultimate loyalty |
-| ⭐ | **Star Legend** | `star-legend` | Collect 200 stars (days with 4+ entries) - a legend of extra gratitude |
-| 🔥 | **Flame Champion** | `flame-champion` | Collect 50 flames (days with 8+ entries) - champion of deep reflection |
-| 👑 | **Crown Champion** | `crown-champion` | Collect 25 crowns (days with 13+ entries) - champion of royal gratitude days |
+| 🐉 | **Ultimate SelfRise Legend** 🔒 | `ultimate-selfrise-legend` | Reach level 100 "Mythic V" - you have achieved the ultimate mastery of self-improvement |
+| 🦁 | **SelfRise Legend** 🔒 | `legendary-master` | Achieve mastery in all areas: 10 goals completed, 500 habits done, 365 journal entries |
+| 🦅 | **Half Year Hero** | `loyalty-half-year-hero` | 183 active days total - your commitment is legendary |
+| 🎆 | **Year Legend** | `loyalty-year-legend` | 365 active days total - you have reached legendary status |
+| 🌳 | **Loyalty Master** 🔒 | `loyalty-master` | 1000 active days total - you have achieved ultimate loyalty |
+| 🌠 | **Star Legend** | `star-legend` | Collect 200 stars (days with 4+ entries) - a legend of extra gratitude |
+| 🌋 | **Flame Champion** | `flame-champion` | Collect 50 flames (days with 8+ entries) - champion of deep reflection |
+| 🏰 | **Crown Champion** | `crown-champion` | Collect 25 crowns (days with 13+ entries) - champion of royal gratitude days |
 
 ## 📊 Souhrn
 
