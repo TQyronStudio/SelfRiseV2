@@ -14,7 +14,7 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
 import { space } from '@/src/design/tokens';
-import { today as todayString } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import {
   habitRates,
   hasInsights,
@@ -30,7 +30,7 @@ export function InsightsCard() {
   const { c } = useDesign();
   const { t } = useI18n();
   const { habits, getHabitsByDate } = useHabitsData();
-  const today = todayString();
+  const today = useToday();
 
   const insights = useMemo(
     () =>

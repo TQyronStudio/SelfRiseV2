@@ -496,7 +496,11 @@ Uvnitř jedné záložky             stránka → její sheety a detaily (ne tra
      v `assets/sounds/`. Nainstalováno 2026-11-22 (`~55.0.18`). **Plugin má výchozí nastavení, které by
      přidalo oprávnění k mikrofonu, zvuk na pozadí a službu na popředí (Android) – v `app.json` je vypnuté**
      (`microphonePermission`, `recordAudioAndroid`, `enableBackgroundPlayback`, `enableBackgroundRecording`
-     = false). Nikdy nevracet bez důvodu – obchody by chtěly zdůvodnění. Hmat zvládá
+     = false). Nikdy nevracet bez důvodu – obchody by chtěly zdůvodnění. **Pozor (audit vydání 2026-12-17):**
+     `recordAudioAndroid: false` oprávnění jen nepřidá – knihovna má `RECORD_AUDIO` ve vlastním manifestu
+     a Gradle ho do appky stejně vmíchal (ověřeno na emulátoru). Odebírá ho až
+     `android.blockedPermissions` v `app.json` (`tools:node="remove"`); kontrola v Play Console → App bundle
+     explorer → Permissions. Hmat zvládá
      stávající `expo-haptics` (vzory jsou časované tapy, `labFeel.ts`) – další knihovna **není potřeba**.
    Přepínač Reanimatedu je od verze 4.3 výchozí – při přechodu na nové Expo (E30) se z konfigurace odstraní.
 4. Měření v laboratoři na novém buildu (kap. 7.4): odškrtnutí návyku na Home a v Návycích, zápis pokroku
@@ -1660,6 +1664,19 @@ největší písmo. Nové snímky do obchodů a popis novinky; předání market
   „System Au…“. Na běžném písmu beze změny (ověřeno na emulátoru po čistém startu).
 - [ ] **Opona při spuštění na skutečném Androidu nebo vydávacím buildu:** předání ze splashe plynulé, ale
   samotné zvednutí na emulátoru s ladicím buildem nebylo vidět (logcat: 44 přeskočených snímků přesně v okně zvednutí).
+- [x] **Číslo verze 7.1.0** (Petr 2026-12-16; nabídnuté 8.0.0 odmítl) – `app.json`; čísla sestavení počítá EAS (`appVersionSource: remote`).
+- [x] **Finální audit vydání 2026-12-17** (3 nezávislé revize + živá zkouška): aktualizace 7.0.2 → 7.1.0 na emulátoru
+  s reálnými daty (návyk, cíl v $, deník, 2 trofeje, běžící násobič) – bez úvodu, nic neztraceno, XP/úroveň/násobič
+  sedí, 10 vyřazených trofejí uklizeno. Opraveno: Android hlásil mikrofon (`android.blockedPermissions`),
+  španělská večerní notifikace bez `{{count}}` (+ nový test shody proměnných v `localeParity`).
+  Zbývá: Android release build na zařízení (zvuk + opona), screenshoty, „co je nového“, merge + EAS.
+  Po nahrání sledovat e-mail od Apple (ITMS-90683 kvůli knihovně zvuku – jen varování).
+- [x] **Druhé kolo auditu 2026-12-17** (pády, XP a data, obchody + živě nová instalace DE/tmavý): opraveno –
+  „dnes“ po noci na pozadí (Návyky, Deník, Domů, statistiky, zápis cíle → `useToday`, test `noStaleToday`;
+  ráno se odškrtával včerejšek a bral XP – stejné už ve 7.0.2) a souběh přidání/odebrání XP (`subtractXP` ve frontě,
+  test `xpAddSubtractRace`). Čeká na Petra: banner těsně pod tlačítkem Uložit v editoru (AdMob), farma XP za cíl
+  (založit → splnit → smazat; už ve 7.0.2). Na 7.1.1: dotykové plochy < 44 pt, DE „Gewohnheit/Routine“,
+  ES velká písmena, iOS jazyky + ATT text, opakované okno kapitoly, `getTotalXP` při chybě čtení vrací 0.
 - [ ] Snímky do obchodů, popis novinky, předání marketingu; po vydání D1/D7 a trychtýř.
 - Postřeh (ne z E27, nízká priorita): po změně velikosti systémového písma **za běhu appky** Android někdy nechá
   starý zlom textu („Write an“ místo „Write an entry“); po novém spuštění v pořádku.
@@ -1790,10 +1807,12 @@ Až po vydáních. Samostatná práce s vlastním plánem (Reanimated, worklets,
 ### E31 – Prémiová revize designu (Petr 2026-12-13: „je dost prémiový?“)
 
 Revize ostré appky na emulátoru s marketingovými daty (design-critique). Petr odpověděl „ano“ na tři body:
-- ☐ **E31a – jednotný styl medailí trofejí:** 2–3 varianty k porovnání (dnes 51 systémových emoji);
+- ☑ **E31a – jednotný styl medailí trofejí:** 2–3 varianty k porovnání (dnes 51 systémových emoji);
   appku neměnit, dokud Petr nevybere. ◐ 2026-12-13 náhled hotový (A ražená medaile / B smaltový odznak /
   C tichý emblém, celá zeď 51): vlastní symbol pro každou trofej ze sady Phosphor (MIT, dvouvrstvá jako ikony
-  appky), hvězda / plamen / koruna / pohár = ikony appky. Doporučení A. Čeká na Petrovu volbu.
+  appky), hvězda / plamen / koruna / pohár = ikony appky. Doporučení A. **Rozhodnutí Petra: medaile ne –
+  zůstává dnešní styl emoji v kroužku vzácnosti, jen každá trofej vlastní obrázek** – hotovo v 6755ab7
+  (51 různých emoji, žádné ⭐🔥👑🏆; hlídá test katalogu).
 - ☑ **E31b – skutečná animace ohně a ledu (Petr 2026-12-13: „mnohem hezčí, chci v aplikaci“):** vlastní
   Lottie z tvaru ikony plamene, generuje `scripts/build-streak-flame.py`: oheň 2 s smyčka, broušený ledový
   krystal 3 s, zahřátí ~1,5 s (otřes, praskliny, rozlet, pára, uhlík vyšlehne až na konci → vibrace `ignite`
@@ -2045,6 +2064,6 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E28 – části dne | ✖ zrušeno (O-13) | | |
 | E29 – katalog trofejí | ✅ kód 2026-12-13: E29a–e hotové (katalog 51, úklid uložených, stáří cíle, Síň odemyká splněné, simulace + oprava sérií, revize) – detail v kartě E29 | 058c80b…0af1074 + revize | postup ✅ 2026-12-12 |
 | E30 – Expo | ☐ | | |
-| E31 – prémiová revize | ◐ 2026-12-13: E31c drobnosti ✅ (b366438), E31b oheň/led ✅; E31a trofeje: Petr chce dnešní styl, jen různé obrázky | Detail v kartě E31 | |
+| E31 – prémiová revize | ✅ 2026-12-16: E31a trofeje (vlastní obrázky) + E31b oheň/led (6755ab7), E31c (b366438), E31d+e (ab05944) | Detail v kartě E31 | |
 
 Laboratorní dluhy (Petr prošel kola 41–49 na zařízení 2026-11-21: „všechno vypadá skvěle“): L-1 ✖ (zrušeno, O-13) · L-11 ☑ postaveno (kolo 53), čeká na schválení · L-2 ☑ (kolo 41–42) · L-3 ☑ (kolo 47, schváleno 2026-11-21) · L-4 ☑ (kola 48–49 + mapa 7.9, schváleno) · L-5 ☑ postaveno (kolo 51), čeká na schválení · L-6 ☑ postaveno (kolo 50), čeká na schválení; zvuky slyšet až po E0 · kolo 52 (plynulost posunu) postaveno, čeká na schválení · L-7 ☑ (kolo 45, schváleno 2026-11-21) · L-8 ☑ (kolo 46, schváleno 2026-11-21) · L-9 ☑ (ověřeno 2026-11-21) · L-10 ☑ (kolo 44, schváleno 2026-11-21)

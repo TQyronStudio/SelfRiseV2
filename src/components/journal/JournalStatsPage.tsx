@@ -28,7 +28,8 @@ import { useI18n } from '@/src/hooks/useI18n';
 import { useJournalFlame } from '@/src/hooks/useJournalFlame';
 import { chart, fonts, radius, space } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
-import { parseDate, today as todayString } from '@/src/utils/date';
+import { parseDate } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
 import { JOURNAL_DAILY_GOAL, JournalMilestone } from '@/src/utils/journalXp';
 import {
@@ -284,7 +285,7 @@ function Last30({ locale }: { locale: string }) {
   const { t } = useI18n();
   const { state } = useGratitude();
   const colors = chart[mode];
-  const today = todayString();
+  const today = useToday();
   const days = useMemo(
     () => lastDaysCounts(state.gratitudes, today),
     [state.gratitudes, today]

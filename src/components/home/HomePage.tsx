@@ -71,7 +71,8 @@ import {
 import { feel } from '@/src/services/feelService';
 import { GamificationService } from '@/src/services/gamificationService';
 import { addAppEventListener } from '@/src/utils/appEvents';
-import { parseDate, today as todayString } from '@/src/utils/date';
+import { parseDate } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import { contentColumn, getContentWidth } from '@/src/utils/layout';
 import {
   doneToday,
@@ -182,7 +183,7 @@ function HomeContent({
   const focused = useIsFocused();
   const { habits, completions } = useHabitsData();
   const locale = t('common.locale');
-  const today = todayString();
+  const today = useToday();
 
   // --- Today's plan (the Habits tab's own rules) --------------------------------
   const planned = useMemo(

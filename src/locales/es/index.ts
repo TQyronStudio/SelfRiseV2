@@ -1894,7 +1894,7 @@ const es: Partial<TranslationKeys> = {
         },
         bonus_opportunity: {
           title: '¡Oportunidad de Bonus! ⭐',
-          body: '¡Has completado tu diario diario! Añade entradas bonus para ganar XP extra.'
+          body: '¡Todavía tienes tiempo para entradas bonus! (llevas {{count}}/10)'
         },
         goal_progress: {
           title: 'Tus metas te esperan 🎯',

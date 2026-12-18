@@ -31,8 +31,8 @@ import {
   formatDateToString,
   parseDate,
   subtractDays,
-  today as todayString,
 } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
 import { JOURNAL_DAILY_GOAL } from '@/src/utils/journalXp';
 import {
@@ -80,7 +80,7 @@ export function JournalHistoryPage({
   const { state, actions } = useGratitude();
   const { showProblem } = useProblemNote();
   const locale = t('common.locale');
-  const today = todayString();
+  const today = useToday();
   const entries = state.gratitudes;
 
   const [term, setTerm] = useState('');

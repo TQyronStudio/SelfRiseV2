@@ -51,8 +51,8 @@ import {
   getDateRange,
   parseDate,
   subtractDays,
-  today as todayString,
 } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import {
   AppText,
   DetailFrame,
@@ -157,7 +157,7 @@ function HabitDetailBody({
   const { t } = useI18n();
   const { getHabitCompletionsWithConversion, completions } = useHabitsData();
   const locale = t('common.locale');
-  const today = todayString();
+  const today = useToday();
   const habitColor = c.habit[habit.color];
   // The app's pairing; recomputed when the checks change.
   const converted = useMemo(

@@ -40,7 +40,8 @@ import { useStreakWarmUp } from '@/src/hooks/useStreakWarmUp';
 import { space } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { Gratitude } from '@/src/types/gratitude';
-import { parseDate, today as todayString } from '@/src/utils/date';
+import { parseDate } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
 import { blockingDebtDays } from '@/src/screens/journal/journalWritingGate';
 import { JOURNAL_DAILY_GOAL } from '@/src/utils/journalXp';
@@ -99,7 +100,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
   const rest = useScrollRest();
   const { frame, onScroll, onLayout } = usePageScrollFrame(bottomInset, true);
 
-  const today = todayString();
+  const today = useToday();
   const entries = useMemo(
     () =>
       state.gratitudes

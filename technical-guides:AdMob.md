@@ -135,7 +135,6 @@ SelfRise V2 integrates Google AdMob for monetization through:
 | **Goals Screen** | Bottom (above tab bar) | 320x50 | Always | ✅ Production |
 | **Settings Screen** | Bottom (above tab bar) | 320x50 | Always | ✅ Production |
 | **Trophy Room** | Bottom | 320x50 | Always | ✅ Production |
-| **Active Habits Stats** | Bottom | 320x50 | Always | ✅ Production |
 | **Journal History** | Bottom | 320x50 | Always | ✅ Production |
 | **Journal Statistics** | Bottom | 320x50 | Always | ✅ Production |
 | **Goal Detail** | Bottom | 320x50 | Always | ✅ Production |
@@ -168,7 +167,7 @@ All banners follow the same consistent pattern:
    - Banner appears above the tab navigation
    - SafeAreaView with edges={['bottom']} ensures proper spacing
 
-2. **Modal Screens** (Journal History, Journal Stats, Habit Stats, Goal Detail, Trophy Room):
+2. **Modal Screens** (Journal History, Journal Stats, Goal Detail, Trophy Room):
    - Banner appears at absolute bottom of screen
    - Content scrolls above the banner
 

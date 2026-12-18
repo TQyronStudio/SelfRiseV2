@@ -30,7 +30,8 @@ import { chart, fonts, radius, space, type } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { DateString } from '@/src/types/common';
 import { Habit } from '@/src/types/habit';
-import { parseDate, today as todayString } from '@/src/utils/date';
+import { parseDate } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import {
   activeDays,
   barScale,
@@ -82,7 +83,7 @@ export function HabitStatsCard() {
   const { getDataDateRange } = useHabitsData();
   const colors = chart[mode];
   const locale = t('common.locale');
-  const today = todayString();
+  const today = useToday();
   const [period, setPeriod] = useState<Period>('week');
   // Title and period switch share a line while both fit; with the largest system
   // text the switch moves under the title (measured — see fitsSideBySide).

@@ -43,6 +43,12 @@ My Journal (Gratitude) system allows users to record daily gratitude entries wit
 
 ## Daily Requirements
 
+### 🚨 Datum nového zápisu = `useToday()` (audit vydání 7.1.0, 2026-12-17)
+
+Stránka deníku (i historie a statistiky) bere „dnes“ z `useToday()`, nikdy z `today()` spočítaného
+v těle komponenty – jinak zápis ráno po noci na pozadí dostal včerejší datum. Pravidlo a test viz
+`technical-guides:Habits.md` → „Dnes“ na obrazovce sleduje hodiny.
+
 ### 🚨 Číslování záznamů: VŽDY souvislá řada 1..N (fix 26. 7. 2026)
 
 `gratitude_number` **není jen popisek** — znamená „N-tý záznam toho dne" a všechno

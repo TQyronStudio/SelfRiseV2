@@ -98,4 +98,28 @@ describe('locale parity (EN master vs DE/ES)', () => {
       .filter((key) => !(key in flat[lang]));
     expect(missing).toEqual([]);
   });
+
+  /**
+   * A translation that drops or renames a `{{placeholder}}` still passes every
+   * check above, yet shows the wrong text: the Spanish evening bonus push lost
+   * `{{count}}` and became a different message ("¡Has completado tu diario
+   * diario!"), and nothing noticed until a release audit. `{{count}}` may be left
+   * out of a plural form (e.g. "one habit" for `_one`), so only that pair is exempt.
+   */
+  it.each(TRANSLATIONS)('%s uses the same {{placeholders}} as EN', (lang) => {
+    const placeholders = (value: Leaf | undefined) =>
+      typeof value === 'string'
+        ? [...new Set(value.match(/\{\{\s*[\w.]+\s*\}\}/g)?.map((p) => p.replace(/\s/g, '')) ?? [])].sort()
+        : [];
+    const mismatched = Object.entries(flat.en)
+      .filter(([key, value]) => {
+        const isPlural = PLURAL_SUFFIXES.some((suffix) => key.endsWith(suffix));
+        const ignore = (p: string) => isPlural && p === '{{count}}';
+        const expected = placeholders(value).filter((p) => !ignore(p));
+        const actual = placeholders(flat[lang][key]).filter((p) => !ignore(p));
+        return expected.join() !== actual.join();
+      })
+      .map(([key]) => `${key}: EN ${placeholders(flat.en[key])} vs ${placeholders(flat[lang][key])}`);
+    expect(mismatched).toEqual([]);
+  });
 });

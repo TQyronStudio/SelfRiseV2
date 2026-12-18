@@ -30,7 +30,8 @@ import {
   goalSpan,
   quickAmounts,
 } from '@/src/utils/goalCalculations';
-import { subtractDays, today as todayString } from '@/src/utils/date';
+import { subtractDays } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import { progressDateError } from '@/src/components/goals/progressEntryRules';
 import {
   AppText,
@@ -110,7 +111,7 @@ export function GoalLogSheet({
     setText(prev => typeKey(prev, key));
   };
 
-  const today = todayString();
+  const today = useToday();
   const dateOf = (): DateString =>
     day === 'today'
       ? today

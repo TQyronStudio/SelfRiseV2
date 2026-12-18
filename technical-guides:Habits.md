@@ -209,6 +209,16 @@ Smazání, pozastavení / obnovení, nové pořadí a odškrtnutí, které se ne
 nikdy `error.message` (ten jde do logu). Odškrtnutí **nemá „Zkusit znovu“**: je to jedno ťuknutí a
 opakovat napůl provedené přepnutí by ho vrátilo.
 
+### 🚨 „Dnes“ na obrazovce sleduje hodiny — `useToday()` (audit vydání 7.1.0, 2026-12-17)
+
+✅ CORRECT: `const today = useToday();` v komponentě (nebo `today()` čtené až v obsluze ťuknutí).
+❌ WRONG: `const today = today();` v těle komponenty.
+
+**Proč:** záložky zůstávají připojené a po návratu z pozadí je nic nepřekreslí. Hodnota spočítaná
+při vykreslení tak ráno pořád říká „včera“ – ťuknutí na návyk pak **odškrtlo včerejšek a vzalo jeho XP**
+a zápis v deníku dostal včerejší datum (stejně už ve 7.0.2). `useToday` se obnoví o půlnoci i při návratu
+do appky. Hlídá `src/hooks/__tests__/noStaleToday.test.ts` (Návyky, Deník, Domů, statistiky, zápis cíle).
+
 ### Core Data Models
 ```typescript
 // Core Habit Entity

@@ -124,10 +124,14 @@ Před přidáním nebo upgradem knihovny se složkou `android/`:
    v `expo-module.config.json` se berou jako hotový AAR:
    `find node_modules/<modul> -name '*.aar' -exec unzip -l {} \; | grep -c proguard.txt`
    (0 = pravidla knihovny se do buildu nedostanou → musí být v `app.json`)
-5. Pak **release build + logcat + test přes aktualizaci** (Device scénáře níže)
+5. **Oprávnění v manifestu knihovny?** `grep uses-permission node_modules/<modul>/android/src/main/AndroidManifest.xml`.
+   Gradle je vmíchá do appky, i když je config plugin „vypne“ – nevyužité se odebírají přes
+   `android.blockedPermissions` v `app.json`. Dnes tam je `RECORD_AUDIO` z `expo-audio`.
+6. Pak **release build + logcat + test přes aktualizaci** (Device scénáře níže)
 
 **Proč**: přesně takhle vznikl případ expo-notifications – pravidlo ve zdroji existuje, do buildu
-se nedostane.
+se nedostane. A `expo-audio` s `recordAudioAndroid: false` by appce pro návyky stejně přidal mikrofon
+do výpisu oprávnění v Google Play (audit vydání 7.1.0, 2026-12-17).
 
 ### Pravidlo 5: R8 se testuje jen v release buildu
 

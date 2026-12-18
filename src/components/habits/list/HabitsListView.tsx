@@ -46,8 +46,8 @@ import { Habit } from '@/src/types/habit';
 import { addAppEventListener } from '@/src/utils/appEvents';
 import {
   parseDate,
-  today as todayString,
 } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
 import {
   AppText,
@@ -125,7 +125,7 @@ function HabitsListContent({
     useHabitsData();
   const { state: tutorialState, onboardingHabitId } = useTutorial();
   const locale = t('common.locale');
-  const today = todayString();
+  const today = useToday();
   const days = useMemo(() => weekOf(today), [today]);
 
   const letters = useMemo(

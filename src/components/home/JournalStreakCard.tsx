@@ -26,7 +26,7 @@ import { useI18n } from '@/src/hooks/useI18n';
 import { useJournalFlame } from '@/src/hooks/useJournalFlame';
 import { useStreakWarmUp } from '@/src/hooks/useStreakWarmUp';
 import { fixed, radius, space } from '@/src/design/tokens';
-import { today as todayString } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 import { entriesTodayText } from '@/src/screens/home/journalCardText';
 import {
   AppText,
@@ -74,7 +74,7 @@ export function JournalStreakCard({
     }, [])
   );
 
-  const today = todayString();
+  const today = useToday();
   const todayCount = useMemo(
     () => state.gratitudes.filter(g => g.date === today).length,
     [state.gratitudes, today]

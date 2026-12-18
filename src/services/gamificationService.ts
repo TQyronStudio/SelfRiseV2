@@ -1069,7 +1069,23 @@ export class GamificationService {
     return null;
   }
 
-  static async subtractXP(amount: number, options: XPAdditionOptions): Promise<XPTransactionResult> {
+  /**
+   * Takes XP back (un-tick, deleted entry, goal un-completed). Runs in the SAME queue as
+   * additions: both read the total and open a transaction on the one connection, so an
+   * add and a subtract at once (untick habit A while habit B's XP is being stored) made
+   * one of them fail with "cannot start a transaction within a transaction" — XP kept
+   * after an untick, or a tick stored with 0 XP (release audit 7.1.0, 2026-12-17).
+   * The queue is kept alive even if this step rejects.
+   */
+  static subtractXP(amount: number, options: XPAdditionOptions): Promise<XPTransactionResult> {
+    const run = this.operationQueue
+      .catch(() => undefined)
+      .then(() => this.performXPSubtraction(amount, options));
+    this.operationQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  private static async performXPSubtraction(amount: number, options: XPAdditionOptions): Promise<XPTransactionResult> {
     try {
       // Input validation
       if (amount <= 0) {
