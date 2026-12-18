@@ -27,6 +27,7 @@ import {
   PressableScale,
   RollingNumber,
 } from '@/src/components/ui';
+import { highlightParts } from './highlightParts';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export type EntryType = 'gratitude' | 'self-praise';
@@ -144,6 +145,7 @@ export const EntryCard = memo(function EntryCard({
           {time}
         </AppText>
         <PressableScale
+          hitSlop={4}
           onPress={() => {
             feel('tap');
             onMore(id);
@@ -171,21 +173,8 @@ export const EntryCard = memo(function EntryCard({
 /** Text with the search term picked out (case-insensitive). */
 function Highlighted({ text, term }: { text: string; term: string }) {
   const { c } = useDesign();
-  const needle = term.trim().toLowerCase();
-  if (!needle) return <>{text}</>;
-  const parts: { s: string; hit: boolean }[] = [];
-  const lower = text.toLowerCase();
-  let i = 0;
-  while (i < text.length) {
-    const at = lower.indexOf(needle, i);
-    if (at === -1) {
-      parts.push({ s: text.slice(i), hit: false });
-      break;
-    }
-    if (at > i) parts.push({ s: text.slice(i, at), hit: false });
-    parts.push({ s: text.slice(at, at + needle.length), hit: true });
-    i = at + needle.length;
-  }
+  if (!term.trim()) return <>{text}</>;
+  const parts = highlightParts(text, term);
   return (
     <>
       {parts.map((part, k) =>

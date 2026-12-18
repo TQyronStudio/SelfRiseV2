@@ -181,6 +181,7 @@ export function JournalHistoryPage({
         />
         {term.length > 0 && (
           <PressableScale
+            hitSlop={6}
             onPress={() => setTerm('')}
             pressScale={0.85}
             accessibilityLabel={t('journal.historyPage.clearSearch')}
@@ -653,6 +654,7 @@ function StepButton({
   const { c } = useDesign();
   return (
     <PressableScale
+      hitSlop={4}
       {...(disabled ? null : { onPress })}
       feel={disabled ? null : 'tap'}
       pressScale={0.88}

@@ -65,6 +65,7 @@ import {
   presetDeadline,
   weeklyPace,
 } from '../goalFormRules';
+import { insetWithoutBanner, useHoldBannerOff } from '@/src/components/ads/bannerGate';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -91,7 +92,11 @@ export interface GoalComposerProps {
   onClosed: () => void;
 }
 
-export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: GoalComposerProps) {
+export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, onClosed }: GoalComposerProps) {
+  // The ad banner is not drawn while the composer is open — its Create/Save button would sit
+  // right above the ad (AdMob accidental clicks); the composer takes the banner's room back.
+  useHoldBannerOff();
+  const bottomInset = insetWithoutBanner(hostInset);
   const { c } = useDesign();
   const { t } = useI18n();
   useOverlayCover();
@@ -300,7 +305,7 @@ export function GoalComposer({ goal, today, bottomInset, onSubmit, onClosed }: G
                   <AppText variant="bodyStrong" tone={trimmed ? 'text' : 'faint'} numberOfLines={2}>
                     {trimmed || t('goals.composer.previewTitle')}
                   </AppText>
-                  <AppText variant="caption" tone="muted" numberOfLines={1}>
+                  <AppText variant="caption" tone="muted" numberOfLines={2}>
                     {`${t(`goals.category.${category}`)} · ${
                       deadline ? t('goals.card.by', { date: shortDate(deadline) }) : t('goals.card.noDeadline')
                     }`}
@@ -758,6 +763,7 @@ function DeadlineCalendar({
     <Surface style={styles.calendar}>
       <View style={styles.calHead}>
         <PressableScale
+          hitSlop={4}
           {...(canBack ? { onPress: () => go(-1) } : null)}
           feel={null}
           pressScale={0.88}
@@ -770,6 +776,7 @@ function DeadlineCalendar({
           {title}
         </AppText>
         <PressableScale
+          hitSlop={4}
           onPress={() => go(1)}
           feel={null}
           pressScale={0.88}

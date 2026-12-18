@@ -1102,7 +1102,8 @@ export class GamificationService {
         };
       }
 
-      const currentTotalXP = await this.getTotalXP();
+      // Strict read: a failed read must fail the undo, never subtract from a phantom 0.
+      const currentTotalXP = await this.readTotalXPOrThrow();
       const previousLevel = getCurrentLevel(currentTotalXP);
 
       // ─────────────────────────────────────────────────────────────────────
@@ -1208,10 +1209,11 @@ export class GamificationService {
             ]
           );
 
-          // 2. UPDATE xp_state with new total
+          // 2. UPDATE xp_state — relative, like the addition: the row's own total minus
+          //    the amount, never an absolute number computed from an earlier read.
           await db.runAsync(
-            'UPDATE xp_state SET total_xp = ?, current_level = ?, last_activity = ?, updated_at = ? WHERE id = 1',
-            [newTotalXP, newLevel, timestamp, timestamp]
+            'UPDATE xp_state SET total_xp = MAX(0, total_xp - ?), current_level = ?, last_activity = ?, updated_at = ? WHERE id = 1',
+            [effectiveAmount, newLevel, timestamp, timestamp]
           );
 
           // 3. UPDATE daily summary (subtract from totals)
@@ -1488,30 +1490,33 @@ export class GamificationService {
    */
   static async getTotalXP(): Promise<number> {
     try {
-
-      if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
-        // SQLite implementation - query xp_state table
-
-        const db = getDatabase();
-
-        const result = await db.getFirstAsync<{ total_xp: number }>(
-          'SELECT total_xp FROM xp_state WHERE id = 1'
-        );
-
-        return result?.total_xp || 0;
-      } else {
-        // Legacy AsyncStorage implementation
-        const stored = await AsyncStorage.getItem(STORAGE_KEYS.TOTAL_XP);
-        if (!stored) return 0;
-
-        const parsed = parseFloat(stored);
-        // Safety check: if parseFloat returns NaN, default to 0
-        return isNaN(parsed) ? 0 : parsed;
-      }
+      return await this.readTotalXPOrThrow();
     } catch (error) {
       console.error('GamificationService.getTotalXP error:', error);
       return 0;
     }
+  }
+
+  /**
+   * The stored total, or a thrown error when it cannot be read. For anything that
+   * WRITES from the value it read: `getTotalXP()` turns a read failure into 0 (fine for
+   * a display), and a write computed from that 0 would wipe the user's XP (release
+   * audit 7.1.0).
+   */
+  private static async readTotalXPOrThrow(): Promise<number> {
+    if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
+      const db = getDatabase();
+      const result = await db.getFirstAsync<{ total_xp: number }>(
+        'SELECT total_xp FROM xp_state WHERE id = 1'
+      );
+      return result?.total_xp || 0;
+    }
+    // Legacy AsyncStorage implementation
+    const stored = await AsyncStorage.getItem(STORAGE_KEYS.TOTAL_XP);
+    if (!stored) return 0;
+    const parsed = parseFloat(stored);
+    // Safety check: if parseFloat returns NaN, default to 0
+    return isNaN(parsed) ? 0 : parsed;
   }
 
   /**

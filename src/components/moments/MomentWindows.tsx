@@ -47,6 +47,7 @@ import { Goal } from '@/src/types/goal';
 import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import { daysBetween, formatDateToString } from '@/src/utils/date';
 import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
+import { goalCompletionBlock } from '@/src/services/gamification/goalCompletionGuard';
 
 type AnimatedViewStyle = React.ComponentProps<typeof Animated.View>['style'];
 
@@ -400,7 +401,18 @@ export function GoalDoneWindow({ goal, xp, onClose }: { goal: Goal; xp: number; 
       <AppText variant="caption" tone="faint" style={[styles.centered, styles.gapXs]}>
         {`${formatGoalAmount(goal.targetValue, goal.unit, locale)} · ${t('goals.completion.doneIn', { count: days })}`}
       </AppText>
-      <Reward xp={xp} />
+      {xp > 0 ? (
+        <Reward xp={xp} />
+      ) : (
+        // No bonus (goalCompletionGuard): say why, calmly — the goal is still a win.
+        <AppText variant="caption" tone="muted" style={[styles.centered, styles.gapSm]}>
+          {t(
+            goalCompletionBlock(goal.createdAt, goal.completedDate ?? formatDateToString(new Date()), 0) === 'too_young'
+              ? 'goals.completion.noBonusYoung'
+              : 'goals.completion.noBonusLimit'
+          )}
+        </AppText>
+      )}
       <PrimaryButton label={t('goals.completion.continue')} onPress={close} buttonRef={buttonRef} />
     </Frame>
   );

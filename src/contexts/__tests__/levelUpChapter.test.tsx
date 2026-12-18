@@ -9,7 +9,7 @@ import { DeviceEventEmitter } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, render } from '@testing-library/react-native';
 import { XpAnimationProvider } from '../XpAnimationContext';
-import { markChapterShown } from '../../services/moments/chapterShown';
+import { claimChapter, resetChapterClaims } from '../../services/moments/chapterShown';
 import { TUTORIAL_STORAGE_KEYS } from '../../constants/tutorialStorageKeys';
 
 const mockEnqueue = jest.fn();
@@ -39,6 +39,7 @@ async function levelUp(previousLevel: number, newLevel: number) {
 
 beforeEach(async () => {
   jest.useFakeTimers();
+  resetChapterClaims();
   mockEnqueue.mockClear();
   addListener.mockClear();
   await AsyncStorage.setItem(TUTORIAL_STORAGE_KEYS.COMPLETED, 'true');
@@ -74,11 +75,19 @@ it('stays quiet while the first-day guide runs', async () => {
   view.unmount();
 });
 
-it('skips once when the trophies already showed this chapter', async () => {
+it('stays quiet when the trophies already showed this chapter', async () => {
   const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
-  markChapterShown(21);
+  expect(claimChapter(21)).toBe(true); // the trophies' chapter window
   await levelUp(20, 21);
   expect(mockEnqueue).not.toHaveBeenCalled();
+  view.unmount();
+});
+
+it('claims the chapter when it comes first, so late trophies do not show it again', async () => {
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  await levelUp(20, 21);
+  expect(mockEnqueue).toHaveBeenCalledTimes(1);
+  expect(claimChapter(21)).toBe(false); // the trophies step back to their ordinary window
   view.unmount();
 });
 

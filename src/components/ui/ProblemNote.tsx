@@ -34,7 +34,8 @@ import { TAB_BAR_HEIGHT } from './TabBar';
 
 /** The note stays this long, then goes by itself. */
 export const PROBLEM_HOLD_MS = 6000;
-/** The ad banner's room (above the tab bar on the tabs, at the bottom elsewhere). */
+/** The ad banner's room (above the tab bar on the tabs, at the bottom elsewhere). The note keeps
+ *  a clear gap above it (`space.xl`): its "Try again" must not sit right on the ad (AdMob). */
 const BANNER_ROOM = 60;
 
 export interface Problem {
@@ -139,7 +140,7 @@ function ProblemNoteView({
           styles.note,
           {
             marginBottom:
-              insets.bottom + (onTabs ? TAB_BAR_HEIGHT : 0) + BANNER_ROOM + space.sm,
+              insets.bottom + (onTabs ? TAB_BAR_HEIGHT : 0) + BANNER_ROOM + space.xl,
             backgroundColor: c.surface,
             borderColor: c.border,
             boxShadow: c.shadow,

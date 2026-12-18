@@ -393,6 +393,12 @@ interface PressableScaleProps {
    * a finger that starts a scroll does not start a spring (kolo 23).
    */
   pressDelay?: number;
+  /**
+   * Extra touch area around a small visual (an icon button, a pill), so every tap target
+   * reaches 44 pt (Apple HIG) without growing the drawing. Between neighbours give at most
+   * half the gap, or one chip steals the other's taps.
+   */
+  hitSlop?: React.ComponentProps<typeof Pressable>['hitSlop'];
 }
 
 export function PressableScale({
@@ -408,6 +414,7 @@ export function PressableScale({
   onAccessibilityAction,
   onLayout,
   pressDelay,
+  hitSlop,
 }: PressableScaleProps) {
   const scale = useRef(new RNAnimated.Value(1)).current;
   const reducedMotion = useReducedMotion();
@@ -429,6 +436,7 @@ export function PressableScale({
         ? { accessibilityActions, onAccessibilityAction }
         : null)}
       onLayout={onLayout}
+      hitSlop={hitSlop}
       {...(pressDelay ? { unstable_pressDelay: pressDelay } : null)}
       onPressIn={() => springTo(pressScale)}
       onPressOut={() => springTo(1)}

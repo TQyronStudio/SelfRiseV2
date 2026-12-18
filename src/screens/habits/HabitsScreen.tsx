@@ -63,10 +63,8 @@ export function HabitsScreen() {
     if (params.quickAction === 'addHabit') {
       setEditingHabit(undefined);
       setModalVisible(true);
-      // Clear the quick action parameter after a brief delay to prevent re-triggering
-      setTimeout(() => {
-        router.replace('/(tabs)/habits');
-      }, 100);
+      // Clear the parameter so it does not fire again — in place, no second navigation.
+      router.setParams({ quickAction: undefined });
     }
   }, [params.quickAction]);
 

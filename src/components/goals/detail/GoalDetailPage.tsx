@@ -65,6 +65,7 @@ import { PaceChip } from '../page/GoalCard';
 import { GoalLogSheet } from '../page/GoalLogSheet';
 import { GoalLogCaption, UndoRing } from '../page/GoalLogNote';
 import { GoalComposer } from '../composer/GoalComposer';
+import { goalCompletionPaysFrom } from '@/src/services/gamification/goalCompletionGuard';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -312,6 +313,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
                         </AppText>
                       )}
                       <PressableScale
+                        hitSlop={4}
                         onPress={() => {
                           feel('tap');
                           setDeleting(entry);
@@ -642,6 +644,19 @@ function Milestones({ goal, entries, color }: { goal: Goal; entries: GoalProgres
           Math.max(0, daysBetween(goalDate(goal.startDate) ?? todayString(), todayString())),
           entries.length + 1
         );
+  // A goal younger than a week pays no completion bonus (goalCompletionGuard): the
+  // 100 % row says from when it will; a completion that paid none shows no XP.
+  const bonusFrom = goal.status === GoalStatus.COMPLETED ? null : goalCompletionPaysFrom(goal.createdAt);
+  const finishLabel =
+    goal.status === GoalStatus.COMPLETED
+      ? finishXp > 0
+        ? t('achievements.card.xpReward', { xp: finishXp })
+        : ''
+      : bonusFrom && bonusFrom > todayString()
+        ? t('goals.detail.bonusFrom', {
+            date: parseDate(bonusFrom).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
+          })
+        : t('achievements.card.xpReward', { xp: finishXp });
   const xpOf = (percent: number) =>
     percent === 100
       ? finishXp
@@ -677,7 +692,7 @@ function Milestones({ goal, entries, color }: { goal: Goal; entries: GoalProgres
                 : formatGoalAmount(row.at, unit, locale)}
             </AppText>
             <AppText variant="caption" tone={reached ? 'reward' : 'faint'} style={styles.semibold}>
-              {t('achievements.card.xpReward', { xp: xpOf(row.percent) })}
+              {row.percent === 100 ? finishLabel : t('achievements.card.xpReward', { xp: xpOf(row.percent) })}
             </AppText>
           </View>
         );

@@ -156,7 +156,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `AppText`, `typeStyle()`, `toneColor()` | každý text; strop zvětšení písma podle varianty; `accessibilityLabel` pro text s ikonou. `maxScale` = nižší strop (popisky spodní lišty 1,3), `fit` = jeden řádek, který se radši trochu zmenší (do 0,75), než aby skončil „…“, `wordFit` = slovo se nikdy nerozdělí mezi písmeny (sekce „Největší systémové písmo“) |
 | `TextProbe` (+ `wordFitLogic.ts`) | neviditelná jednořádková kopie textu, která nahlásí svou šířku – rozhodnutí o rozložení dřív, než se slovo rozláme (E27) |
 | `Surface` | karta (povrch, okraj, stín, volitelný přechod) |
-| `PressableScale` | každé ťuknutí: stisk na nativním ovladači + okamžik `feel` (`'tap'` výchozí = jemné ťuknutí z laboratoře, `'press'` pevnější, `null` když si ho volá sám) |
+| `PressableScale` | každé ťuknutí: stisk na nativním ovladači + okamžik `feel` (`'tap'` výchozí = jemné ťuknutí z laboratoře, `'press'` pevnější, `null` když si ho volá sám). `hitSlop` = dotyková plocha kolem malé kresby, aby každý cíl měl aspoň 44 pt (ikona 32 pt → `hitSlop={6}`, 36 pt → `4`); mezi sousedy nejvýš polovina mezery, jinak jeden čip krade ťuknutí druhému |
 | `Rise` | nájezd ve svém okně společné časové osy (`IntroProvider`, `useIntroWindow`) |
 | `LaunchProvider`, `LaunchCurtainLayer`, `useLaunch` (`launchCurtain.tsx`) | opona při spuštění (E23): hodiny spuštění v kořeni appky, Domov je čte přes `IntroProvider clock`; okna fronty čekají, dokud je opona nahoře. Import přímo ze souboru (ne z `index`). Pravidla startu: `technical-guides:Startup-Orchestrator.md`, „Výjimka: opona“ |
 | `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree). `RollingNumber`: na `Text` jde **základní** `lineHeight` (systém ho zvětší sám), na `View` (okno sloupce, krok pásu) výška už zvětšená – dvojí zvětšení posadilo číslice pod řádek (E27) |
@@ -170,7 +170,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu. Karta odjíždějící nahoru se zmenšuje ke **svému spodnímu okraji, který stojí** (`recedeEnd` v `scrollChoreographyLogic.ts`, test) – nikdy nezajede pod další sekci; dřív se posouvala o 22–35 % výšky a text hrdiny prosvítal mezi dlaždicemi rychlých akcí a pod nadpisy sekcí (E31d) |
 | `TabBar` (+ `tabBarLogic.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test) |
 | `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + 48 pt, vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |
-| `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `PageTopBar` (`sheets.tsx`) | spodní okno (nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), horní řádek karty s křížkem (E4). Lišta s vrácením (`UndoToast`) smazána 2026-12-11 – potvrzení zápisu je v kartě cíle (`technical-guides:Goals.md`) |
+| `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `PageTopBar` (`sheets.tsx`) | spodní okno (dokud je otevřené, reklamní banner se nekreslí a okno sjede k dolnímu okraji – `bannerGate`, `technical-guides:AdMob.md`; nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), horní řádek karty s křížkem (E4). Lišta s vrácením (`UndoToast`) smazána 2026-12-11 – potvrzení zápisu je v kartě cíle (`technical-guides:Goals.md`) |
 | `DetailFrame` | detail rostoucí z karty a zpět do ní – jeden díl pro deník, návyk i výzvu; obsah přes `children(close, p)` (E4) |
 | `useDragToClose`, `DetailScroll` (+ `dragToCloseLogic.ts`) | zavírání tažením: po puštění zavřít, nebo vrátit celé (E4) |
 | `useOverlayCover`, `useOverlayCovered`, `useOverlayBack` (`overlayRegistry.ts`) | „něco je otevřeno“ pro panel úrovně; Android zpět jen na zaměřené obrazovce (E4) |
@@ -239,6 +239,10 @@ vlastního textu se s ním zužuje a není co měřit).
     rozlomí mezi písmeny (sekce „Největší systémové písmo“). Zkouška: malý telefon + písmo 200 % + němčina.
 15. **`lineHeight` u `Text` vynásobená velikostí systémového písma** → systém ji násobí znovu, text
     sedí pod řádkem (`RollingNumber`, E27). Násob jen výšky `View`.
+16. **Ťukací cíl menší než 44 pt bez `hitSlop`** → malé ikony (vymazat hledání, ⋯, šipky kalendáře)
+    se netrefují palcem (audit vydání 7.1.0).
+17. **Vlastní spodní panel bez `useHoldBannerOff()`** → jeho tlačítka sedí těsně nad reklamou, AdMob to
+    zakazuje (náhodná kliknutí). Nový panel = `BottomSheet`, nebo hák + `insetWithoutBanner` (`technical-guides:AdMob.md`).
 
 ## Testování
 

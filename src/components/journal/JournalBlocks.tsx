@@ -156,6 +156,7 @@ export function QuoteCard({ today }: { today: string }) {
           {t('home.dailyQuote')}
         </AppText>
         <PressableScale
+          hitSlop={6}
           pressScale={0.85}
           accessibilityLabel={t('journal.quote.another')}
           onPress={() => {

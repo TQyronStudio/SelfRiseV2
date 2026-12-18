@@ -234,6 +234,7 @@ export function EntryComposer({
                   )}
                 </Animated.View>
                 <PressableScale
+                  hitSlop={4}
                   onPress={nextPrompt}
                   pressScale={0.88}
                   accessibilityLabel={t('journal.composer.anotherPrompt')}

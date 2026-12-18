@@ -515,6 +515,33 @@ by dokončení dnes dalším zápisem vyneslo.
 - Hlídají `sqliteGoalStorage.progressXP.test.ts` („completion bonus by effort“), `…targetEdit.test.ts`,
   `src/constants/__tests__/goalCompletionXP.test.ts`.
 
+### 🚨 Bonus za dokončení: cíl starý týden, nejvýš 3 denně (audit vydání 7.1.0 – Petr 2026-12-18)
+
+Bonus za dokončení je vyjmutý ze všech limitů XP (skutečný cíl trvá týdny). To otevíralo farmu:
+založit cíl „1“, jedním ťuknutím splnit (+250 XP), smazat, opakovat. `payCompletion` proto bonus vyplatí,
+jen když (`src/services/gamification/goalCompletionGuard.ts`):
+1. je cíl v den dokončení **aspoň týden starý** (`created_at`, stejný týden jako u trofejí –
+   `isGoalOldEnoughForTrophies`; `start_date` ne, ten si uživatel může posunout), a
+2. dnes nebyly vyplaceny už **3** bonusy (`MAX_PAID_GOAL_COMPLETIONS_PER_DAY`; počítá se z
+   `xp_transactions` – granty minus vrácení, stejně jako strop zápisů; smazání cíle XP nevrací, takže
+   mazáním se místo neuvolní).
+
+Zablokované dokončení cíl **dokončí**, vyplatí 0 a uloží `completion_xp = 0` – zrušení pak nic nebere.
+Okno „Cíl splněn“ místo „+0 XP“ klidně řekne proč (`goals.completion.noBonusYoung` / `noBonusLimit`);
+detail u 100 % ukazuje u mladého cíle „XP od {datum}“ (`goals.detail.bonusFrom`). Nápověda „Mezníky“
+pravidlo uvádí.
+
+```typescript
+// ✅ CORRECT – každé vyplacení bonusu jde přes payCompletion (stráž uvnitř)
+await this.payCompletion(goal, completedOn);
+// ❌ WRONG – přímé addXP(GOAL_COMPLETION) mimo payCompletion obejde obě pojistky
+await GamificationService.addXP(250, { source: XPSourceType.GOAL_COMPLETION, sourceId: goal.id });
+```
+
+Testy: `src/services/gamification/__tests__/goalCompletionGuard.test.ts`,
+`src/services/storage/__tests__/sqliteGoalStorage.completionFarm.test.ts` (živé SQLite: farma 5×, 5 týden
+starých cílů → 3 vyplacené, zrušení nevyplaceného). Testy výše bonusu zakládají cíl 8 dní starý.
+
 ### 🚨 Druh cíle: „Přičítat“ × „Měřit“ (E16)
 
 `Goal.kind`: `count` (přičítá se od 0 – knihy, peníze, hodiny; všechny cíle z doby před E16) nebo

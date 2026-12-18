@@ -475,6 +475,7 @@ function ReminderRow({
       />
       {enabled && (
         <PressableScale
+          hitSlop={5}
           onPress={onTime}
           pressScale={0.96}
           accessibilityLabel={`${title}, ${time}. ${t('settings.reminders.changeTime')}`}

@@ -425,12 +425,14 @@ function MultiplierPart({
   return (
     <View style={styles.harmony}>
       <View style={styles.row}>
-        <AppText variant="label" tone="muted" numberOfLines={1} style={styles.rowLabel}>
+        {/* Both sides may wrap to a second line: long DE/ES texts and large system
+            text would otherwise cut the label ("Racha de armo…"). */}
+        <AppText variant="label" tone="muted" numberOfLines={2} style={styles.rowLabel}>
           {harmonyLabel}
         </AppText>
         <HelpLink topic="multiplier" bottomInset={0} onOpen={onHelp} />
         <View style={styles.flex} />
-        <AppText variant="numberSm" numberOfLines={1}>
+        <AppText variant="numberSm" numberOfLines={2} style={styles.rowValue}>
           {status.kind === 'building' && status.cooldownDays > 0
             ? t('gamification.levelPanel.harmonyNext', { count: status.cooldownDays })
             : daysText}
@@ -511,6 +513,7 @@ const styles = StyleSheet.create({
   dividerTop: { marginTop: space.lg },
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowLabel: { flexShrink: 1, marginRight: space.xs },
+  rowValue: { flexShrink: 1, textAlign: 'right', marginLeft: space.sm },
   harmony: { paddingBottom: space.md },
   segments: { flexDirection: 'row', gap: 4 },
   segment: { flex: 1, height: 6, borderRadius: radius.pill },

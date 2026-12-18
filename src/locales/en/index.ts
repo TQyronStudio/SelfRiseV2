@@ -636,6 +636,7 @@ const en: TranslationKeys = {
       chartHint: 'Tap or slide along the line',
       milestones: 'Milestones',
       reached: 'reached {{date}}',
+      bonusFrom: 'XP from {{date}}',
     },
     errors: {
       entryDeleteFailed: 'The entry wasn’t deleted. It’s still in the goal’s history.',
@@ -847,6 +848,8 @@ const en: TranslationKeys = {
     completion: {
       doneIn_one: 'reached in {{count}} day',
       doneIn_other: 'reached in {{count}} days',
+      noBonusYoung: 'The completion bonus comes once a goal is a week old. Your progress XP stays yours.',
+      noBonusLimit: 'Three completion bonuses a day are the most. This goal counts all the same.',
       continue: 'Continue',
       title: 'Goal Completed!',
       statusComplete: 'Complete',
@@ -1671,7 +1674,7 @@ const en: TranslationKeys = {
       },
       goalMilestones: {
         title: 'Milestones pay more',
-        text: 'Reaching 25, 50 and 75 % adds {{m25}}, {{m50}} and {{m75}} XP. Finishing a goal adds at least {{done}} XP.',
+        text: 'Reaching 25, 50 and 75 % adds {{m25}}, {{m50}} and {{m75}} XP. Finishing a goal adds at least {{done}} XP once the goal is a week old, for up to {{perDay}} goals a day.',
       },
       badge: {
         title: 'One badge, every screen',

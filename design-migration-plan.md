@@ -1674,9 +1674,18 @@ největší písmo. Nové snímky do obchodů a popis novinky; předání market
 - [x] **Druhé kolo auditu 2026-12-17** (pády, XP a data, obchody + živě nová instalace DE/tmavý): opraveno –
   „dnes“ po noci na pozadí (Návyky, Deník, Domů, statistiky, zápis cíle → `useToday`, test `noStaleToday`;
   ráno se odškrtával včerejšek a bral XP – stejné už ve 7.0.2) a souběh přidání/odebrání XP (`subtractXP` ve frontě,
-  test `xpAddSubtractRace`). Čeká na Petra: banner těsně pod tlačítkem Uložit v editoru (AdMob), farma XP za cíl
-  (založit → splnit → smazat; už ve 7.0.2). Na 7.1.1: dotykové plochy < 44 pt, DE „Gewohnheit/Routine“,
-  ES velká písmena, iOS jazyky + ATT text, opakované okno kapitoly, `getTotalXP` při chybě čtení vrací 0.
+  test `xpAddSubtractRace`).
+- [x] **Drobnosti z auditu hned do 7.1.0 (Petr 2026-12-18)**: banner se při otevřeném panelu / editoru nekreslí
+  (`bannerGate`, AdMob – Petr „souhlasím“; ověřeno na emulátoru), dotykové plochy ≥ 44 pt (`hitSlop`),
+  DE jednotně „Routine“ + „Tagebuch“, ES malá písmena v popiscích, iOS jazyky DE/ES + přeložený dotaz na
+  sledování (`assets/locales`, **nativní – projeví se až v novém buildu**), okno kapitoly jen jednou (`claimChapter`),
+  odečet XP nesmaže stav při chybě čtení (`readTotalXPOrThrow`, relativní zápis), zvýraznění hledání za „İ“,
+  oříznuté texty (panel úrovně, náhled cíle), rychlá akce bez druhé navigace (`setParams`). Testy s negativní kontrolou.
+- [x] Farma XP za cíl (založit → splnit → smazat; už ve 7.0.2): bonus za dokončení jen u cíle starého týden
+  a nejvýš 3 denně (Petr 2026-12-18, `goalCompletionGuard`, `technical-guides:Goals.md`).
+- Zbytek téže farmy (mezníky 25/50/75 % + zápis = 260 XP za cíl „1“, drží je jen strop 1 500 XP/den; zdrojový
+  strop 400 pro mezníky nefunguje – jejich součet se nečte): **Petr 2026-12-18 nechat, jak je** – appka je
+  nástroj pro uživatele, kdo ji chce obejít, obejde ji.
 - [ ] Snímky do obchodů, popis novinky, předání marketingu; po vydání D1/D7 a trychtýř.
 - Postřeh (ne z E27, nízká priorita): po změně velikosti systémového písma **za běhu appky** Android někdy nechá
   starý zlom textu („Write an“ místo „Write an entry“); po novém spuštění v pořádku.

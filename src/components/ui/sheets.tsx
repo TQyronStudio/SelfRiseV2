@@ -48,6 +48,7 @@ import { useDragToClose } from './dragToClose';
 import { useOverlayBack, useOverlayCover } from './overlayRegistry';
 import { AppText, PressableScale } from './primitives';
 import { TOP_ROW_HEIGHT } from './TopRow';
+import { insetWithoutBanner, useHoldBannerOff } from '../ads/bannerGate';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -154,7 +155,8 @@ export function BottomSheet({
   label,
   children,
 }: {
-  /** Banner + tab bar: the rows must sit above them. */
+  /** The host's bottom room (it includes the ad banner's `AD_BANNER_ROOM`). The banner is
+   *  not drawn while a sheet is open (bannerGate), so the sheet gives that room back. */
   bottomInset: number;
   onClosed: () => void;
   keyboardAware?: boolean;
@@ -166,6 +168,9 @@ export function BottomSheet({
 }) {
   const { c } = useDesign();
   useOverlayCover();
+  // No ad right under the sheet's buttons (AdMob accidental clicks) — see bannerGate.
+  useHoldBannerOff();
+  const inset = insetWithoutBanner(bottomInset);
   const rootRef = useRef<View>(null);
   const p = useSharedValue(0);
 
@@ -200,7 +205,7 @@ export function BottomSheet({
 
   useOverlayBack(() => dismiss());
 
-  const { lift } = useKeyboardLift(rootRef, bottomInset, keyboardAware);
+  const { lift } = useKeyboardLift(rootRef, inset, keyboardAware);
 
   const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.35 * p.value }));
   const panelStyle = useAnimatedStyle(() => ({
@@ -239,7 +244,7 @@ export function BottomSheet({
             {
               backgroundColor: c.surface,
               borderColor: c.border,
-              paddingBottom: bottomInset + space.lg,
+              paddingBottom: inset + space.lg,
             },
             panelStyle,
           ]}

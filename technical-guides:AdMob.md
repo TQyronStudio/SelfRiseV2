@@ -157,7 +157,8 @@ SelfRise V2 integrates Google AdMob for monetization through:
 
 All banners follow the same consistent pattern:
 - **Position**: Fixed at bottom using absolute positioning
-- **Display**: Always visible
+- **Display**: Visible, EXCEPT while a sheet or a composer is open (see below), during the first-day guide,
+  in marketing demo mode and while the banner waits for a retry
 - **Content Padding**: ScrollView/FlatList has 60-80px paddingBottom to prevent content overlap
 - **Container Style**: Background matches theme (colors.backgroundSecondary)
 
@@ -170,6 +171,41 @@ All banners follow the same consistent pattern:
 2. **Modal Screens** (Journal History, Journal Stats, Goal Detail, Trophy Room):
    - Banner appears at absolute bottom of screen
    - Content scrolls above the banner
+
+### 🚨 No banner under a sheet or composer (release audit 7.1.0)
+
+**Rule:** while any bottom sheet (`BottomSheet` in `src/components/ui/sheets.tsx` — every action sheet,
+confirm sheet, the journal composer, notification settings…) or the habit / goal composer is open, the
+banner is NOT drawn. The sheet takes the banner's room back and sits at the bottom edge.
+
+**Why:** the sheets' buttons (Save, Create, Delete) sat ~15 pt above the ad. AdMob's placement policy
+forbids ads right next to interactive elements because of accidental clicks
+(https://support.google.com/admob/answer/6275345) — the account can be limited for it.
+
+**How:** `src/components/ads/bannerGate.ts`
+- `useHoldBannerOff()` — a sheet/composer calls it while mounted; counted, so stacked sheets stay correct.
+- `useBannerHeldOff()` — `AdBanner` returns `null` while any sheet holds it off (unmounted, never
+  hidden with opacity — hiding an ad is a policy breach of its own).
+- `insetWithoutBanner(bottomInset)` — hosts pass a `bottomInset` that INCLUDES `AD_BANNER_ROOM` (60);
+  the sheet subtracts it, so on stack screens only the safe-area part remains.
+
+```tsx
+// ✅ CORRECT – a new kind of bottom panel
+function MyPanel({ bottomInset }) {
+  useHoldBannerOff();
+  const inset = insetWithoutBanner(bottomInset);
+  …
+}
+// ❌ WRONG – the panel's buttons end up right above the ad
+function MyPanel({ bottomInset }) { … paddingBottom: bottomInset … }
+```
+
+Prefer `BottomSheet` for any new panel — it does this already. Test:
+`src/components/ads/__tests__/bannerGate.test.ts` (also checks that `BottomSheet`, both composers and
+`AdBanner` stay wired).
+
+The journal tab additionally hides the banner while the keyboard is visible (`app/(tabs)/journal.tsx`).
+The problem note keeps its "Try again" button `space.xl` above the banner (`ProblemNote.tsx`).
 
 ---
 

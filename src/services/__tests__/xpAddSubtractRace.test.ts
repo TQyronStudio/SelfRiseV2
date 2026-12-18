@@ -9,6 +9,7 @@
  * (total 50 instead of 25) or the tick was stored with 0 XP (total 0).
  */
 import { GamificationService } from '../gamificationService';
+import { getDatabase } from '../database/init';
 import { XPSourceType } from '../../types/gamification';
 import { today } from '../../utils/date';
 
@@ -46,5 +47,43 @@ describe('XP add and subtract at the same moment', () => {
     expect(up.success).toBe(true);
     expect(down.success).toBe(true);
     expect(await GamificationService.getTotalXP()).toBe(REWARD);
+  });
+});
+
+/**
+ * Release audit 7.1.0: `getTotalXP()` turns a read failure into 0 (fine for a display).
+ * The undo used that 0 and stored `max(0, 0 - 25)` = 0 as the new total — one failed
+ * read wiped every XP the user had.
+ */
+describe('XP undo when the total cannot be read', () => {
+  beforeEach(async () => {
+    await GamificationService.clearAllData();
+  });
+
+  it('fails the undo instead of wiping the total', async () => {
+    await GamificationService.addXP(100, { source: XPSourceType.JOURNAL_ENTRY, sourceId: 'j1' });
+    await tick('A');
+    const before = await GamificationService.getTotalXP();
+    expect(before).toBe(100 + REWARD);
+
+    const db = getDatabase();
+    const realGetFirst = db.getFirstAsync.bind(db);
+    let failed = false;
+    const spy = jest.spyOn(db, 'getFirstAsync').mockImplementation(((sql: string, ...rest: unknown[]) => {
+      if (!failed && /SELECT total_xp FROM xp_state/.test(sql)) {
+        failed = true;
+        return Promise.reject(new Error('disk I/O error'));
+      }
+      return (realGetFirst as (...a: unknown[]) => Promise<unknown>)(sql, ...rest);
+    }) as typeof db.getFirstAsync);
+
+    try {
+      const down = await untick('A');
+      expect(failed).toBe(true);
+      expect(down.success).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await GamificationService.getTotalXP()).toBe(before);
   });
 });

@@ -52,8 +52,8 @@ export function GoalsScreen() {
     if (params.quickAction === 'addGoal') {
       setEditingGoal(undefined);
       setModalVisible(true);
-      // Clear the parameter after a moment so it does not fire again.
-      setTimeout(() => router.replace('/(tabs)/goals'), 100);
+      // Clear the parameter so it does not fire again — in place, no second navigation.
+      router.setParams({ quickAction: undefined });
     }
   }, [params.quickAction]);
 

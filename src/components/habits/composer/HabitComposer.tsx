@@ -49,6 +49,7 @@ import {
 } from '@/src/components/ui';
 import { weekOf } from '@/src/screens/habits/habitListLogic';
 import { HABIT_DESCRIPTION_MAX, HABIT_NAME_MAX, habitFormErrors } from '../habitFormRules';
+import { insetWithoutBanner, useHoldBannerOff } from '@/src/components/ads/bannerGate';
 
 /** The palette in the lab's order (red stays: the missed mark is a × on grey, never a colour alone). */
 export const COMPOSER_COLORS: HabitColor[] = [
@@ -77,7 +78,11 @@ export interface HabitComposerProps {
   onClosed: () => void;
 }
 
-export function HabitComposer({ habit, bottomInset, onSubmit, onClosed }: HabitComposerProps) {
+export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClosed }: HabitComposerProps) {
+  // The ad banner is not drawn while the composer is open — its Create/Save button would sit
+  // right above the ad (AdMob accidental clicks); the composer takes the banner's room back.
+  useHoldBannerOff();
+  const bottomInset = insetWithoutBanner(hostInset);
   const { c } = useDesign();
   const { t } = useI18n();
   useOverlayCover();
@@ -566,6 +571,7 @@ function QuickChip({ label, onPress }: { label: string; onPress: () => void }) {
   const { c } = useDesign();
   return (
     <PressableScale
+      hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
       feel={null}
       pressScale={0.94}
       accessibilityLabel={label}

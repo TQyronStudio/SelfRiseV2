@@ -489,6 +489,7 @@ export interface TranslationKeys {
       chartHint: string;
       milestones: string;
       reached: string;
+      bonusFrom: string;
     };
     errors: {
       entryDeleteFailed: string;
@@ -671,6 +672,8 @@ export interface TranslationKeys {
       message3: string;
       message4: string;
       message5: string;
+      noBonusYoung: string;
+      noBonusLimit: string;
     };
   };
 

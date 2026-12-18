@@ -9,6 +9,7 @@ import {
   MARKETING_DEMO_MODE_CHANGED_EVENT,
 } from '@/src/services/marketingDemoModeService';
 import { useBannerRetry } from './useBannerRetry';
+import { useBannerHeldOff } from './bannerGate';
 
 /**
  * AdBanner Component
@@ -47,6 +48,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   const { colors } = useTheme();
   const { state: tutorialState } = useTutorial();
   const isFocused = useIsFocused();
+  const heldOff = useBannerHeldOff();
   const retry = useBannerRetry(isFocused);
   const [isMarketingDemoMode, setIsMarketingDemoMode] = useState<boolean | null>(null);
 
@@ -91,9 +93,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
     retry.onFailed(error);
   };
 
-  // Hide ads during tutorial, in marketing demo mode, and while waiting for a
+  // Hide ads during tutorial, in marketing demo mode, while a sheet or composer is open
+  // (its buttons would sit right above the ad — bannerGate), and while waiting for a
   // retry / after giving up (no empty space)
-  if (!retry.shouldRender || tutorialState.isActive || isMarketingDemoMode !== false) {
+  if (heldOff || !retry.shouldRender || tutorialState.isActive || isMarketingDemoMode !== false) {
     return null;
   }
 

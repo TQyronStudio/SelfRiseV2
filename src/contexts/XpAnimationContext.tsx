@@ -3,7 +3,7 @@ import { DeviceEventEmitter } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useModalQueue, ModalPriority } from './ModalQueueContext';
 import { tierEntered } from '../services/moments/momentRules';
-import { takeChapterShown } from '../services/moments/chapterShown';
+import { claimChapter } from '../services/moments/chapterShown';
 
 // Tutorial storage keys — shared, dependency-free module (no circular import with
 // TutorialContext). Duplicating these literals silently broke level-up modal
@@ -52,10 +52,11 @@ export const XpAnimationProvider: React.FC<XpAnimationProviderProps> = ({ childr
           const level: number = eventData.newLevel;
           const tier = tierEntered(eventData.previousLevel ?? level - 1, level);
           if (!tier) return;
-          // The trophies of the same action may have shown this chapter already
-          // (their XP opened it — AchievementContext): give them time, skip once.
+          // The trophies of the same action may show this chapter WITH them (their
+          // XP opened it — AchievementContext): give them time; whoever comes
+          // first claims it, the other steps back (chapterShown).
           setTimeout(() => {
-            if (takeChapterShown(level)) return;
+            if (!claimChapter(level)) return;
             enqueueModalRef.current({
               type: 'level_up',
               priority: ModalPriority.LEVEL_UP,

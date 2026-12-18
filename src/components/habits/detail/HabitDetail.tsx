@@ -445,6 +445,7 @@ function MonthButton({
   const { c } = useDesign();
   return (
     <PressableScale
+      hitSlop={4}
       onPress={() => {
         if (enabled) onPress();
       }}

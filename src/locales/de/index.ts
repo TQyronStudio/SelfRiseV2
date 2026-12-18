@@ -110,7 +110,7 @@ const de: Partial<TranslationKeys> = {
     quoteCategories: {
       motivation: 'Motivation',
       gratitude: 'Dankbarkeit',
-      habits: 'Gewohnheiten',
+      habits: 'Routinen',
       goals: 'Ziele',
       achievement: 'Erfolg',
       level: 'Level',
@@ -140,13 +140,13 @@ const de: Partial<TranslationKeys> = {
       journal: {
         buildStreak: {
           title: 'Bau deine Serie auf',
-          description: 'Regelmäßiges Journaling fördert Achtsamkeit. Beginne heute mit nur 3 Einträgen.',
+          description: 'Regelmäßiges Tagebuchschreiben fördert Achtsamkeit. Beginne heute mit nur 3 Einträgen.',
           prompt: 'Was hat dich heute zum Lächeln gebracht?',
         },
         onFire: {
           title: 'Du bist richtig in Fahrt!',
-          description: 'Deine Journaling-Kontinuität ist beeindruckend. Halte den Schwung!',
-          prompt: 'Reflektiere, wie das Journaling diese Woche deine Denkweise beeinflusst hat.',
+          description: 'Deine Beständigkeit beim Tagebuchschreiben ist beeindruckend. Halte den Schwung!',
+          prompt: 'Reflektiere, wie das Tagebuchschreiben diese Woche deine Denkweise beeinflusst hat.',
         },
         trySelfPraise: {
           title: 'Versuch es mit Selbstlob',
@@ -337,26 +337,26 @@ const de: Partial<TranslationKeys> = {
     reorder: 'Neu ordnen',
     bonus: 'Bonus',
     accessibility: {
-      markComplete: 'Gewohnheit als erledigt markieren',
-      markIncomplete: 'Gewohnheit als nicht erledigt markieren',
+      markComplete: 'Routine als erledigt markieren',
+      markIncomplete: 'Routine als nicht erledigt markieren',
     },
     confirmDelete: 'Löschen bestätigen',
-    deleteMessage: 'Bist du sicher, dass du diese Gewohnheit löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
+    deleteMessage: 'Bist du sicher, dass du diese Routine löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
     delete: 'Löschen',
     form: {
-      name: 'Gewohnheitsname',
+      name: 'Name der Routine',
       color: 'Farbe wählen',
       icon: 'Symbol wählen',
       scheduledDays: 'Geplante Tage',
       description: 'Beschreibung (Optional)',
-      descriptionPlaceholder: 'Füge eine Beschreibung für deine Gewohnheit hinzu...',
+      descriptionPlaceholder: 'Füge eine Beschreibung für deine Routine hinzu...',
       errors: {
-        nameRequired: 'Gewohnheitsname ist erforderlich',
-        nameTooShort: 'Gewohnheitsname muss mindestens 2 Zeichen lang sein',
-        nameTooLong: 'Gewohnheitsname muss weniger als 50 Zeichen lang sein',
+        nameRequired: 'Name der Routine ist erforderlich',
+        nameTooShort: 'Der Name der Routine muss mindestens 2 Zeichen lang sein',
+        nameTooLong: 'Der Name der Routine muss weniger als 50 Zeichen lang sein',
         daysRequired: 'Bitte wähle mindestens einen Tag aus',
         descriptionTooLong: 'Beschreibung muss weniger als 200 Zeichen lang sein',
-        submitFailed: 'Gewohnheit konnte nicht gespeichert werden. Bitte versuche es erneut.',
+        submitFailed: 'Routine konnte nicht gespeichert werden. Bitte versuche es erneut.',
       },
     },
     emptyStateWithCompletion: {
@@ -639,6 +639,7 @@ const de: Partial<TranslationKeys> = {
       chartHint: 'Tippe oder streiche über die Linie',
       milestones: 'Meilensteine',
       reached: 'erreicht am {{date}}',
+      bonusFrom: 'XP ab {{date}}',
     },
     errors: {
       entryDeleteFailed: 'Der Eintrag wurde nicht gelöscht. Er ist noch im Verlauf des Ziels.',
@@ -831,6 +832,8 @@ const de: Partial<TranslationKeys> = {
     completion: {
       doneIn_one: 'erreicht in {{count}} Tag',
       doneIn_other: 'erreicht in {{count}} Tagen',
+      noBonusYoung: 'Den Abschlussbonus gibt es, sobald ein Ziel eine Woche alt ist. Deine XP für Fortschritte bleiben dir.',
+      noBonusLimit: 'Mehr als drei Abschlussboni pro Tag gibt es nicht. Dieses Ziel zählt trotzdem.',
       continue: 'Weiter',
       title: 'Ziel Erreicht!',
       statusComplete: 'Abgeschlossen',
@@ -1099,7 +1102,7 @@ const de: Partial<TranslationKeys> = {
     // Categories
     categories: {
       all: 'Alle',
-      habits: 'Gewohnheiten',
+      habits: 'Routinen',
       journal: 'Tagebuch',
       goals: 'Ziele',
       consistency: 'Beständigkeit',
@@ -1111,7 +1114,7 @@ const de: Partial<TranslationKeys> = {
     // Category metadata (for constants)
     categoryMeta: {
       habits: {
-        name: 'Gewohnheiten',
+        name: 'Routinen',
         description: 'Konsistente tägliche Routinen aufbauen',
       },
       journal: {
@@ -1169,23 +1172,23 @@ const de: Partial<TranslationKeys> = {
     // HABITS ACHIEVEMENTS (8 achievements)
     first_habit: {
       name: 'Erste Schritte',
-      description: 'Erstelle deine allererste Gewohnheit und beginne deine Reise zur Selbstverbesserung'
+      description: 'Erstelle deine allererste Routine und beginne deine Reise zur Selbstverbesserung'
     },
     habit_builder: {
-      name: 'Gewohnheits-Baumeister',
-      description: 'Erstelle 5 verschiedene Gewohnheiten, um deine persönliche Entwicklung zu diversifizieren'
+      name: 'Routinen-Baumeister',
+      description: 'Erstelle 5 verschiedene Routinen, um deine persönliche Entwicklung zu diversifizieren'
     },
     century_club: {
       name: 'Hunderter-Club',
-      description: 'Schließe 100 Gewohnheitsaufgaben ab - tritt den Elite-Reihen der konsequenten Leistungsträger bei'
+      description: 'Schließe 100 Routinen ab - tritt den Elite-Reihen der konsequenten Leistungsträger bei'
     },
     consistency_king: {
       name: 'König der Beständigkeit',
-      description: 'Schließe 1000 Gewohnheitsaufgaben ab - du bist der Meister der Beständigkeit'
+      description: 'Schließe 1000 Routinen ab - du bist der Meister der Beständigkeit'
     },
     streak_champion: {
-      name: 'Gewohnheits-Serien-Champion',
-      description: 'Erreiche eine 21-Tage-Serie mit einer beliebigen Gewohnheit - baue dauerhafte Veränderung auf'
+      name: 'Routinen-Serien-Champion',
+      description: 'Erreiche eine 21-Tage-Serie mit einer beliebigen Routine - baue dauerhafte Veränderung auf'
     },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
@@ -1215,7 +1218,7 @@ const de: Partial<TranslationKeys> = {
     },
     triple_crown: {
       name: 'Dreifache Krone',
-      description: 'Erreiche eine 14-Tage-Serie bei einer Gewohnheit, im Tagebuch und beim Fortschritt an Zielen'
+      description: 'Erreiche eine 14-Tage-Serie bei einer Routine, im Tagebuch und beim Fortschritt an Zielen'
     },
     first_star: {
       name: 'Erster Stern',
@@ -1287,19 +1290,19 @@ const de: Partial<TranslationKeys> = {
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
     weekly_warrior: {
       name: 'Wöchentlicher Krieger',
-      description: 'Halte eine 7-Tage-Serie mit einer beliebigen Gewohnheit - beweise deine Hingabe'
+      description: 'Halte eine 7-Tage-Serie mit einer beliebigen Routine - beweise deine Hingabe'
     },
     monthly_master: {
       name: 'Monatlicher Meister',
-      description: 'Erreiche eine 30-Tage-Serie mit einer beliebigen Gewohnheit - du baust wirklich dauerhafte Gewohnheiten auf'
+      description: 'Erreiche eine 30-Tage-Serie mit einer beliebigen Routine - du baust wirklich dauerhafte Gewohnheiten auf'
     },
     hundred_days: {
       name: 'Zenturio',
-      description: 'Erreiche eine 100-Tage-Serie mit einer beliebigen Gewohnheit - tritt in die Elite der Gewohnheitsmeister ein'
+      description: 'Erreiche eine 100-Tage-Serie mit einer beliebigen Routine - tritt in die Elite der Routinen-Meister ein'
     },
     perfect_month: {
       name: 'Perfekter Monat',
-      description: 'Hake eine Gewohnheit ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 28 Tagen innerhalb eines Monats'
+      description: 'Hake eine Routine ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 28 Tagen innerhalb eines Monats'
     },
 
     // MASTERY ACHIEVEMENTS (9 achievements)
@@ -1317,7 +1320,7 @@ const de: Partial<TranslationKeys> = {
     },
     balance_master: {
       name: 'Balance-Meister',
-      description: 'Hake eine Gewohnheit ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 9 verschiedenen Tagen'
+      description: 'Hake eine Routine ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 9 verschiedenen Tagen'
     },
     trophy_collector_basic: {
       name: 'Trophäen-Sammler',
@@ -1347,7 +1350,7 @@ const de: Partial<TranslationKeys> = {
     },
     legendary_master: {
       name: 'SelfRise-Legende',
-      description: 'Erreiche Meisterschaft in allen Bereichen: 10 abgeschlossene Ziele, 500 erledigte Gewohnheiten, 365 Tagebuch-Einträge'
+      description: 'Erreiche Meisterschaft in allen Bereichen: 10 abgeschlossene Ziele, 500 erledigte Routinen, 365 Tagebuch-Einträge'
     },
     loyalty_first_week: {
       name: 'Erste Woche',
@@ -1509,7 +1512,7 @@ const de: Partial<TranslationKeys> = {
       multiplierActivatedMessage: 'Multiplikator aktiviert! {{multiplier}}x XP für {{hours}} Stunden',
 
       // Modal Content
-      achievementDescription: 'Du hast alle drei Funktionen (Gewohnheiten, Tagebuch, Ziele) täglich für {{days}} aufeinanderfolgende Tage genutzt! Genieße doppelte XP-Belohnungen für die nächsten 24 Stunden.',
+      achievementDescription: 'Du hast alle drei Funktionen (Routinen, Tagebuch, Ziele) täglich für {{days}} aufeinanderfolgende Tage genutzt! Genieße doppelte XP-Belohnungen für die nächsten 24 Stunden.',
       shareButton: '🎉 Teilen',
       shareAccessibility: 'Teile deinen Erfolg',
 
@@ -1546,7 +1549,7 @@ const de: Partial<TranslationKeys> = {
     // Level tier descriptions
     levelTiers: {
       common: 'Gewöhnlich - Aufbau der Grundlage deiner persönlichen Wachstumsreise.',
-      rare: 'Selten - Entwicklung von Konsistenz und tieferem Verständnis deiner Gewohnheiten.',
+      rare: 'Selten - Entwicklung von Konsistenz und tieferem Verständnis deiner Routinen.',
       epic: 'Episch - Meisterung der Kunst der Selbstverbesserung mit fortgeschrittenen Techniken.',
       legendary: 'Legendär - Außergewöhnliches Wachstum erreichen und andere inspirieren.',
       mythic: 'Mythisch - Gewöhnliche Grenzen überschreiten und ein wahrer Meister werden.',
@@ -1555,9 +1558,9 @@ const de: Partial<TranslationKeys> = {
 
     // XP Source descriptions
     xpSources: {
-      habitCompletion: 'Geplante Gewohnheit abgeschlossen',
-      habitBonus: 'Gewohnheit an nicht geplantem Tag abgeschlossen',
-      habitStreakMilestone: 'Gewohnheits-Serie-Meilenstein erreicht',
+      habitCompletion: 'Geplante Routine abgeschlossen',
+      habitBonus: 'Routine an nicht geplantem Tag abgeschlossen',
+      habitStreakMilestone: 'Routinen-Serie: Meilenstein erreicht',
       journalEntry: 'Tagebucheintrag erstellt',
       journalBonus: 'Bonus-Tagebucheintrag erstellt',
       journalBonusMilestone: 'Tagebuch-Bonus-Meilenstein erreicht',
@@ -1635,7 +1638,7 @@ const de: Partial<TranslationKeys> = {
       },
       goalMilestones: {
         title: 'Meilensteine bringen mehr',
-        text: '25, 50 und 75 % bringen {{m25}}, {{m50}} und {{m75}} XP. Ein geschafftes Ziel bringt mindestens {{done}} XP.',
+        text: '25, 50 und 75 % bringen {{m25}}, {{m50}} und {{m75}} XP. Ein geschafftes Ziel bringt mindestens {{done}} XP, sobald es eine Woche alt ist – für bis zu {{perDay}} Ziele pro Tag.',
       },
       badge: {
         title: 'Ein Abzeichen, auf jedem Bildschirm',
@@ -1682,22 +1685,22 @@ const de: Partial<TranslationKeys> = {
         // HABITS templates
         habits_consistency_master: {
           title: 'Beständigkeits-Meister',
-          description: 'Schließe deine geplanten Gewohnheiten den ganzen Monat über beständig ab',
-          requirement: 'Schließe geplante Gewohnheitsaufgaben ab',
+          description: 'Schließe deine geplanten Routinen den ganzen Monat über beständig ab',
+          requirement: 'Schließe geplante Routinen ab',
         },
         habits_variety_champion: {
           title: 'Vielfalt-Champion',
-          description: 'Erkunde jede Woche verschiedene Gewohnheiten, um eine vielfältige Routine aufzubauen',
-          requirement: 'Schließe jede Woche verschiedene Gewohnheiten ab',
+          description: 'Erkunde jede Woche verschiedene Routinen, um deinen Alltag vielfältig zu gestalten',
+          requirement: 'Schließe jede Woche verschiedene Routinen ab',
         },
         habits_streak_builder: {
           title: 'Serien-Baumeister',
-          description: 'Halte beständige Gewohnheitsserien den ganzen Monat über aufrecht',
-          requirement: 'Halte Gewohnheitsserien für aufeinanderfolgende Tage aufrecht',
+          description: 'Halte beständige Routinen-Serien den ganzen Monat über aufrecht',
+          requirement: 'Halte Routinen-Serien für aufeinanderfolgende Tage aufrecht',
         },
         habits_bonus_hunter: {
           title: 'Bonus-Jäger',
-          description: 'Gehe über deine geplanten Gewohnheiten hinaus mit Bonusvollendungen',
+          description: 'Gehe über deine geplanten Routinen hinaus mit Bonusvollendungen',
           requirement: 'Schließe Bonusgewohnheiten über deinen Zeitplan hinaus ab',
         },
         // JOURNAL templates
@@ -1737,12 +1740,12 @@ const de: Partial<TranslationKeys> = {
         // CONSISTENCY templates
         consistency_triple_master: {
           title: 'Dreifach-Meister',
-          description: 'Nutze alle drei Funktionen (Gewohnheiten, Tagebuch, Ziele) jeden Tag',
-          requirement: 'Nutze Gewohnheiten, Tagebuch und Ziele täglich',
+          description: 'Nutze alle drei Funktionen (Routinen, Tagebuch, Ziele) jeden Tag',
+          requirement: 'Nutze Routinen, Tagebuch und Ziele täglich',
         },
         consistency_perfect_month: {
           title: 'Perfekter Monat',
-          description: 'Erreiche tägliche Minima (1+ Gewohnheiten, 3+ Tagebuch-Einträge) beständig',
+          description: 'Erreiche tägliche Minima (1+ Routinen, 3+ Tagebuch-Einträge) beständig',
           requirement: 'Erfülle tägliche Mindestanforderungen beständig',
         },
         consistency_xp_champion: {
@@ -1845,7 +1848,7 @@ const de: Partial<TranslationKeys> = {
   notifications: {
     priming: {
       title: 'Bleib am Ball 🔔',
-      message: 'Wir schicken dir zwei sanfte Erinnerungen am Tag – einen Anstoß am Nachmittag und einen Check-in am Abend –, damit du deine Gewohnheiten und dein Journal nie vergisst. Die Zeiten kannst du jederzeit in den Einstellungen ändern oder die Erinnerungen ausschalten.',
+      message: 'Wir schicken dir zwei sanfte Erinnerungen am Tag – einen Anstoß am Nachmittag und einen Check-in am Abend –, damit du deine Routinen und dein Tagebuch nie vergisst. Die Zeiten kannst du jederzeit in den Einstellungen ändern oder die Erinnerungen ausschalten.',
       allow: 'Ja, erinnere mich',
       later: 'Jetzt nicht',
     },
@@ -1867,11 +1870,11 @@ const de: Partial<TranslationKeys> = {
       afternoon: {
         variant1: {
           title: 'SelfRise Check-in ☀️',
-          body: 'Wie läuft dein Tag? Vergiss nicht deine Ziele und Gewohnheiten! 🚀',
+          body: 'Wie läuft dein Tag? Vergiss nicht deine Ziele und Routinen! 🚀',
         },
         variant2: {
           title: 'Nachmittags-Motivation 💪',
-          body: 'Du hast noch Zeit! Prüfe deine Gewohnheiten und Ziele 💪',
+          body: 'Du hast noch Zeit! Prüfe deine Routinen und Ziele 💪',
         },
         variant3: {
           title: 'Fortschrittszeit 🎯',
@@ -1879,14 +1882,14 @@ const de: Partial<TranslationKeys> = {
         },
         variant4: {
           title: 'Mikro-Erfolgs-Moment ✨',
-          body: 'Zeit für einen Mikro-Erfolg! Kannst du noch eine Gewohnheit abschließen? 🏃‍♂️',
+          body: 'Zeit für einen Mikro-Erfolg! Kannst du noch eine Routine abschließen? 🏃‍♂️',
         },
       },
       evening: {
         incomplete_habits: {
-          title: 'Du hast noch Gewohnheiten zu erledigen! 🏃‍♂️',
-          body_one: 'Du hast noch 1 Gewohnheit zu erledigen. Los geht\'s!',
-          body_other: 'Du hast noch {{count}} Gewohnheiten zu erledigen. Los geht\'s!',
+          title: 'Du hast noch Routinen zu erledigen! 🏃‍♂️',
+          body_one: 'Du hast noch 1 Routine zu erledigen. Los geht\'s!',
+          body_other: 'Du hast noch {{count}} Routinen zu erledigen. Los geht\'s!',
         },
         missing_journal: {
           title: 'Abendreflexionszeit 📝',
@@ -1909,19 +1912,19 @@ const de: Partial<TranslationKeys> = {
         generic: {
           variant1: {
             title: 'Abend-Check-in 🌙',
-            body: 'Wie war dein Tag? Überprüfe deine Gewohnheiten und dein Tagebuch! 📝',
+            body: 'Wie war dein Tag? Überprüfe deine Routinen und dein Tagebuch! 📝',
           },
           variant2: {
             title: 'Zeit für Reflexion ✨',
-            body: 'Vergiss nicht, deine Gewohnheiten zu überprüfen und einen Tagebucheintrag hinzuzufügen!',
+            body: 'Vergiss nicht, deine Routinen zu überprüfen und einen Tagebucheintrag hinzuzufügen!',
           },
           variant3: {
             title: 'Täglicher Fortschritt 🎯',
-            body: 'Hast du heute deine Gewohnheiten erfüllt? Nimm dir einen Moment zum Nachdenken.',
+            body: 'Hast du heute deine Routinen erledigt? Nimm dir einen Moment zum Nachdenken.',
           },
           variant4: {
             title: 'Abendeinnnerung 💫',
-            body: 'Deine Gewohnheiten und dein Tagebuch warten! Beende den Tag stark.',
+            body: 'Deine Routinen und dein Tagebuch warten! Beende den Tag stark.',
           },
         },
       },
@@ -1931,7 +1934,7 @@ const de: Partial<TranslationKeys> = {
   social: {
     achievements_trophies: {
       habitMastery: 'Alle gewohnheitsbezogenen Erfolge freigeschaltet',
-      journalMastery: 'Meistern aller Aspekte der reflektierenden Journalführung',
+      journalMastery: 'Meistern aller Aspekte des reflektierenden Tagebuchschreibens',
       goalMastery: 'Meisterschaft in Zielsetzung und -erreichung',
       legendaryCollector: 'Alle legendären Errungenschaften sammeln',
       epicCollector: 'Alle epischen Errungenschaften freigeschaltet',
@@ -1940,8 +1943,8 @@ const de: Partial<TranslationKeys> = {
     },
     trophy_combinations: {
       collections: {
-        'habits-master': 'Gewohnheitsmeister',
-        'journal-sage': 'Journal-Weiser',
+        'habits-master': 'Routinen-Meister',
+        'journal-sage': 'Tagebuch-Weiser',
         'goal-champion': 'Ziel-Champion',
         'legendary-collector': 'Legendärer Sammler',
         'epic-hunter': 'Epischer Jäger',
@@ -1979,8 +1982,8 @@ const de: Partial<TranslationKeys> = {
   // Challenges
   challenges: {
     guidance: {
-      habitsTarget: '🎯 Ziel: {{target}} Gewohnheitsabschlüsse diesen Monat (ca. {{daily}} pro Tag)',
-      habitsTip: '💡 Tipp: Beginne mit 1-2 Gewohnheiten und baue Konsistenz auf, bevor du mehr hinzufügst',
+      habitsTarget: '🎯 Ziel: {{target}} erledigte Routinen diesen Monat (ca. {{daily}} pro Tag)',
+      habitsTip: '💡 Tipp: Beginne mit 1–2 Routinen und baue Konsistenz auf, bevor du mehr hinzufügst',
       journalTarget: '📝 Ziel: {{target}} Tagebucheinträge diesen Monat (ca. {{daily}} pro Tag)',
       journalTip: '💡 Tipp: Auch kurze Einträge zählen - konzentriere dich auf die Gewohnheit des täglichen Schreibens',
       goalsTarget: '🎯 Ziel: {{target}} Tage mit Zielfortschritt diesen Monat',

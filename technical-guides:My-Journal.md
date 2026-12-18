@@ -599,7 +599,8 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
 - **Stuha** spojuje v řádku týdne dny, které nesou sérii (splněné a zaplacené) – je vidět série i den, který ji zlomil.
 - Panel dne s ‹ › (jako dřív), záznamy s „⋯“ (stejný sheet úprav a potvrzení jako Deník). Měsíce sahají
   k prvnímu záznamu.
-- **Hledání** nahradí kalendář při psaní; shody jsou v textu zvýrazněné. Filtruje záznamy, které drží kontext
+- **Hledání** nahradí kalendář při psaní; shody jsou v textu zvýrazněné (`highlightParts.ts` – malá písmena se
+  porovnávají bez změny délky textu, jinak se zvýraznění za tureckým „İ“ posunulo o znak; test). Filtruje záznamy, které drží kontext
   (úložiště hledalo stejně v JavaScriptu) – okamžité a nemůže selhat. Výsledky dál ve `FlatList` (N9).
 - Chyba úpravy / smazání = pruh `ProblemNote`, nikdy `Alert.alert`. `EditGratitudeModal` a `GratitudeList` smazány.
 

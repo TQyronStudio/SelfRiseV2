@@ -17,6 +17,7 @@ import { ACHIEVEMENT_XP_REWARDS } from './achievements';
 import { RuleId } from './helpTopics';
 import { JOURNAL_STREAK_REWARDS } from '../utils/journalStreakMilestones';
 import { MAX_GOAL_TRANSACTIONS_PER_DAY } from '../services/gamification/xpLimits';
+import { MAX_PAID_GOAL_COMPLETIONS_PER_DAY } from '../services/gamification/goalCompletionGuard';
 import { AchievementRarity } from '../types/gamification';
 
 /** "7, 21, 30, 100 and 365" — the last two joined by the language's "and". */
@@ -61,6 +62,7 @@ export function ruleParams(id: RuleId, and: string): Record<string, string | num
         m50: G.MILESTONE_50_PERCENT,
         m75: G.MILESTONE_75_PERCENT,
         done: G.GOAL_COMPLETION,
+        perDay: MAX_PAID_GOAL_COMPLETIONS_PER_DAY,
       };
     case 'harmony':
       return {

@@ -194,8 +194,13 @@ jsou odstraněné; hlídá to `src/services/__tests__/levelMilestonePromises.tes
 **Okna oslav v novém vzhledu (E10, 2026-11-25)** – `src/components/moments/MomentWindows.tsx`, `View` ve vrstvě oken:
 - **Nová kapitola** (`level_up`) jen při vstupu do nového stupně (`tierEntered`: 11/21/41/61/81) – ostatní úrovně okno
   nemají (odznak + štítek LEVEL UP). **Spojení s trofejemi (L-8):** když XP dávky trofejí otevře kapitolu
-  (`chapterOfAction`), `AchievementContext` zařadí JEDNO okno kapitoly s trofejemi uvnitř a označí její **vstupní
-  úroveň** (`chapterShown` – události `levelUp` chodí po jedné úrovni, skok 10 → 12 otevírá kapitolu na 11); posluchač `levelUp` v `XpAnimationContext` čeká 700 ms a tutéž kapitolu **jednou** přeskočí.
+  (`chapterOfAction`), `AchievementContext` zařadí JEDNO okno kapitoly s trofejemi uvnitř. Kapitolu si **zabírá**
+  podle její **vstupní úrovně** (`claimChapter` v `chapterShown.ts` – události `levelUp` chodí po jedné úrovni, skok
+  10 → 12 otevírá kapitolu na 11); posluchač `levelUp` v `XpAnimationContext` čeká 700 ms a pak si ji zkusí zabrat
+  taky. **Kdo dřív, ten ukáže, druhý ustoupí:** pozdní trofeje se ukážou běžnou cestou (oznámení / okno trofeje),
+  pozdní `levelUp` neukáže nic. Zábor platí 15 s (`CHAPTER_CLAIM_MS`), pak tatáž kapitola po ztrátě XP znovu ukáže okno.
+  *(Audit 7.1.0: dřív jednosměrná značka – trofeje pozdější než 700 ms = kapitola dvakrát a značka zůstala viset, takže
+  spolkla příští skutečnou kapitolu.)*
   Potlačení během úvodu zůstává.
 - **Série deníku:** okno jen pro 7/30/100/365/1000 dní (`streakMomentSize`), ostatní délky tiché oznámení s titulkem
   (journal → `showPlainNote`). Texty `getJournalStreakMilestoneTexts`, emoji z nadpisů pryč.
@@ -261,7 +266,7 @@ Uživatel napíše 10. zápis dne (👑) → XP otevře novou kapitolu úrovní 
 
 1. 👑 okno milníku deníku (ACTIVITY_CELEBRATION) → zavře
 2. JEDNO okno kapitoly s trofejí uvnitř (L-8) → zavře
-   – posluchač levelUp tutéž kapitolu podruhé neotevře (`chapterShown`)
+   – posluchač levelUp tutéž kapitolu podruhé neotevře (`claimChapter`, kdo dřív, ten ukáže)
 
 Bez nové kapitoly: trofej common/rare = tiché oznámení, epic/legendary = okno trofeje; úroveň = odznak + LEVEL UP.
 Nikdy dvě okna současně, jedna akce = jeden moment trofejí (`technical-guides:Achievements.md`, Oslava).
@@ -446,7 +451,7 @@ technical-guides:Gamification-Events.md):
 
 | Událost | Posluchač | Co udělá |
 |---|---|---|
-| `levelUp` | `XpAnimationProvider` (`src/contexts/XpAnimationContext.tsx`) | okno nové kapitoly – jen při vstupu do nové kapitoly (11/21/41/61/81), ne během průvodce prvního dne, jednou, pokud ho už ukázaly trofeje téže akce (`takeChapterShown`) |
+| `levelUp` | `XpAnimationProvider` (`src/contexts/XpAnimationContext.tsx`) | okno nové kapitoly – jen při vstupu do nové kapitoly (11/21/41/61/81), ne během průvodce prvního dne, ne, pokud ho už ukázaly trofeje téže akce (`claimChapter`) |
 | `levelUp` | `XpDisplay` | srovná odznak s uloženým stavem (`reconcile`) |
 | `xpGained` | `XpDisplay` | jiskry a číslo odznaku |
 | `xpGained` | `AchievementContext` | sečte XP vyplacené za trofeje (`ACHIEVEMENT_UNLOCK`), aby okno trofejí ukázalo jedno číslo za celou dávku |

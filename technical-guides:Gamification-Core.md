@@ -130,7 +130,7 @@ XPSourceType.GOAL_MILESTONE:
 - 75% completion: 100 XP
 - 100% completion: 200 XP
 
-XPSourceType.GOAL_COMPLETION: 250 XP     // Goal completed (NO daily limits - milestone achievement)
+XPSourceType.GOAL_COMPLETION: 250 XP     // Goal completed (no XP limits; own guards: goal ≥ 7 days old, max 3 bonuses/day – technical-guides:Goals.md)
 XPSourceType.GOAL_COMPLETION: 350 XP     // BIG goal completed (targetValue ≥ 10000)
 ```
 
@@ -222,7 +222,7 @@ Milníkové levely (⭐ `isLevelMilestone`): **10, 25, 50, 75, 100**.
 TOTAL_DAILY_MAX: 1500 XP                // Absolute daily maximum
 HABITS_MAX_DAILY: 500 XP                // From all habit activities
 JOURNAL_MAX_DAILY: 415 XP               // From all journal activities  
-GOALS_MAX_DAILY: 400 XP                 // From goal progress & milestones (GOAL_COMPLETION has NO limits)
+GOALS_MAX_DAILY: 400 XP                 // From goal progress & milestones (GOAL_COMPLETION outside, guarded by goalCompletionGuard)
 ENGAGEMENT_MAX_DAILY: 200 XP            // From launches, recommendations
 ```
 
@@ -233,6 +233,8 @@ MAX_GOAL_TRANSACTIONS_PER_DAY = 3
 // 🚨 CRITICAL: GOAL_COMPLETION excluded from transaction limit
 //    - Goal completion is milestone achievement, not spammable progress
 //    - Users get 250 XP for completion regardless of daily progress count
+//    - Its own guards (audit 7.1.0): goal ≥ 7 days old on completion, max 3 paid
+//      completions a day — goalCompletionGuard.ts, see technical-guides:Goals.md
 
 // Journal: Entry position 14+ = 0 XP (spam prevention)
 // Habits: No transaction limit (natural daily scheduling)
@@ -408,6 +410,31 @@ dostat `sourceId` — bez něj se dohledání nespustí a asymetrie se vrátí.
 přidělením a vrácením, aktivace multiplieru až po přidělení, cíle bez data,
 fallback). Ověřeno negativní kontrolou: bez opravy 4 z nich padají.
 
+### 🚨 Odečet je ve frontě a zapisuje relativně (audit vydání 7.1.0)
+
+- **`subtractXP()` běží ve stejné `operationQueue` jako `addXP()`.** Obě otevírají transakci na
+  jediném spojení k databázi; bez fronty odškrtnutí A souběžně se zaškrtnutím B jednu z nich
+  shodilo („cannot start a transaction within a transaction“).
+- **Celkový stav se v SQLite mění jen relativně** – `total_xp = total_xp + ?` při přičtení,
+  `total_xp = MAX(0, total_xp - ?)` při odečtu. Nikdy ne absolutní číslo spočítané z dřívějšího čtení.
+- **Co zapisuje z přečtené hodnoty, čte přes `readTotalXPOrThrow()`**, ne `getTotalXP()`.
+  `getTotalXP()` při chybě čtení vrací 0 – pro zobrazení v pořádku, ale odečet spočítaný z té
+  nuly by uživateli smazal všechno XP. Selhané čtení teď odečet zastaví (`success: false`),
+  uložené XP zůstane.
+
+```typescript
+// ✅ CORRECT – zápis z přečtené hodnoty
+const current = await this.readTotalXPOrThrow();   // chyba čtení = operace selže
+await db.runAsync('UPDATE xp_state SET total_xp = MAX(0, total_xp - ?) ...', [amount]);
+
+// ❌ WRONG – chyba čtení = 0, zápis 0 smaže celé XP
+const current = await this.getTotalXP();
+await db.runAsync('UPDATE xp_state SET total_xp = ? ...', [Math.max(0, current - amount)]);
+```
+
+Testy: `src/services/__tests__/xpAddSubtractRace.test.ts` (souběh v obou pořadích + chyba čtení
+při odečtu). Negativní kontrola: se starým kódem padají.
+
 ### Multiplier Types & Rewards
 ```typescript
 // Harmony Streak Multiplier (Primary System)
@@ -473,7 +500,7 @@ Base Limits (1x):                      With 2x Multiplier:
 TOTAL_DAILY_MAX: 1500 XP         →      3000 XP
 HABITS_MAX_DAILY: 500 XP         →      1000 XP  
 JOURNAL_MAX_DAILY: 415 XP        →      830 XP
-GOALS_MAX_DAILY: 400 XP          →      800 XP (GOAL_COMPLETION still unlimited)
+GOALS_MAX_DAILY: 400 XP          →      800 XP (GOAL_COMPLETION outside limits; own guards: age + 3/day)
 ENGAGEMENT_MAX_DAILY: 200 XP     →      400 XP
 
 // Transaction limits DO NOT scale (fairness)

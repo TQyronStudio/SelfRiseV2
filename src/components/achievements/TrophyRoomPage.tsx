@@ -355,6 +355,7 @@ export function TrophyRoomPage({
         />
         {filter.query !== '' && (
           <PressableScale
+            hitSlop={6}
             onPress={() => set('query', '')}
             feel={null}
             pressScale={0.9}
@@ -518,6 +519,7 @@ function FilterChip({ label, on, onPress }: { label: string; on: boolean; onPres
   const { c } = useDesign();
   return (
     <PressableScale
+      hitSlop={{ top: 5, bottom: 5, left: 4, right: 4 }}
       onPress={onPress}
       pressScale={0.94}
       accessibilityLabel={label}

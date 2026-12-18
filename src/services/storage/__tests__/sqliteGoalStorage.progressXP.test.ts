@@ -44,6 +44,12 @@ async function createGoal(targetValue: number): Promise<string> {
     category: GoalCategory.HEALTH,
     targetDate: undefined,
   } as any);
+  // A week-old goal: younger ones complete without the bonus (goalCompletionGuard,
+  // own test) — here the bonus itself is under test.
+  await getDatabase().runAsync('UPDATE goals SET created_at = ? WHERE id = ?', [
+    Date.now() - 8 * 24 * 60 * 60 * 1000,
+    goal.id,
+  ]);
   return goal.id;
 }
 

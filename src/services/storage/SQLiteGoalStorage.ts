@@ -26,6 +26,7 @@ import {
   readingEarnsXp,
   replayGoalValues,
 } from '../../utils/goalCalculations';
+import { goalCompletionBlock } from '../gamification/goalCompletionGuard';
 
 export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
@@ -868,6 +869,21 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
    */
   private async payCompletion(goal: Goal, completedOn: DateString): Promise<number> {
     const db = getDatabase();
+    // Anti-farm guards (goalCompletionGuard): a week-old goal, at most 3 bonuses a
+    // day. Paid today = grants minus their reversals, like the goal progress cap.
+    const paidRow = await db.getFirstAsync<{ count: number | null }>(
+      `SELECT SUM(CASE WHEN amount > 0 THEN 1 WHEN amount < 0 THEN -1 ELSE 0 END) as count
+       FROM xp_transactions
+       WHERE DATE(timestamp / 1000, 'unixepoch', 'localtime') = ?
+       AND source = ?`,
+      [today(), XPSourceType.GOAL_COMPLETION]
+    );
+    const block = goalCompletionBlock(goal.createdAt, completedOn, Math.max(0, paidRow?.count ?? 0));
+    if (block) {
+      await db.runAsync('UPDATE goals SET completion_xp = 0 WHERE id = ?', [goal.id]);
+      console.log(`🏁 Goal completed without bonus (${block}): ${goal.title}`);
+      return 0;
+    }
     const countRow = await db.getFirstAsync<{ count: number }>(
       'SELECT COUNT(*) as count FROM goal_progress WHERE goal_id = ?',
       [goal.id]

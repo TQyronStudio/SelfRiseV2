@@ -17,7 +17,7 @@ const es: Partial<TranslationKeys> = {
   tabs: {
     home: 'Inicio',
     habits: 'Hábitos',
-    journal: 'Mi Diario',
+    journal: 'Mi diario',
     goals: 'Metas',
     settings: 'Ajustes',
   },
@@ -96,7 +96,7 @@ const es: Partial<TranslationKeys> = {
       afternoon: 'Buenas tardes',
       evening: 'Buenas noches',
     },
-    journalStreak: 'Mi Racha de Diario',
+    journalStreak: 'Mi racha de diario',
     streakActive: 'Racha activa',
     startToday: 'Comenzar hoy',
     today: 'Hoy',
@@ -127,7 +127,7 @@ const es: Partial<TranslationKeys> = {
           action: 'Ajustar horario',
         },
         levelUp: {
-          title: 'Subir de Nivel',
+          title: 'Subir de nivel',
           description: '¡Estás arrasando con {{habitName}} al {{completionRate}}%! ¿Listo para un nuevo desafío?',
           action: 'Añadir desafío',
         },
@@ -181,7 +181,7 @@ const es: Partial<TranslationKeys> = {
     // Home Customization
     customization: {
       hint: 'Arrastra para cambiar el orden. Tu día siempre queda arriba.',
-      title: 'Personalizar Inicio',
+      title: 'Personalizar inicio',
       resetToDefaults: 'Restaurar valores predeterminados',
       errors: {
         visibilityFailed: 'Tu cambio en Inicio no se guardó.',
@@ -203,7 +203,7 @@ const es: Partial<TranslationKeys> = {
   // Levels & Navigation screens
   screens: {
     trophyRoom: {
-      title: 'Sala de Trofeos',
+      title: 'Sala de trofeos',
     },
   },
 
@@ -331,8 +331,8 @@ const es: Partial<TranslationKeys> = {
       pink: 'Rosa',
       teal: 'Turquesa',
     },
-    addHabit: 'Añadir Hábito',
-    addNewHabit: 'Añadir Nuevo Hábito',
+    addHabit: 'Añadir hábito',
+    addNewHabit: 'Añadir nuevo hábito',
     done: 'Hecho',
     reorder: 'Reordenar',
     bonus: 'Bonificación',
@@ -340,14 +340,14 @@ const es: Partial<TranslationKeys> = {
       markComplete: 'Marcar hábito como completado',
       markIncomplete: 'Marcar hábito como no completado',
     },
-    confirmDelete: 'Confirmar Eliminación',
+    confirmDelete: 'Confirmar eliminación',
     deleteMessage: '¿Estás seguro de que quieres eliminar este hábito? Esta acción no se puede deshacer.',
     delete: 'Eliminar',
     form: {
-      name: 'Nombre del Hábito',
-      color: 'Seleccionar Color',
-      icon: 'Seleccionar Icono',
-      scheduledDays: 'Días Programados',
+      name: 'Nombre del hábito',
+      color: 'Seleccionar color',
+      icon: 'Seleccionar icono',
+      scheduledDays: 'Días programados',
       description: 'Descripción (Opcional)',
       descriptionPlaceholder: 'Añade una descripción para tu hábito...',
       errors: {
@@ -426,7 +426,7 @@ const es: Partial<TranslationKeys> = {
       days_one: '{{count}} día seguido',
       days_other: '{{count}} días seguidos',
     },
-    title: 'Mi Diario',
+    title: 'Mi diario',
     empty: {
       title: '¿Qué salió bien hoy?',
       body: 'Escribe tres cosas pequeñas por las que estés agradecido, o algo que hayas hecho bien. Lleva un minuto, y tres al día mantienen viva tu racha.',
@@ -639,6 +639,7 @@ const es: Partial<TranslationKeys> = {
       chartHint: 'Toca o desliza a lo largo de la línea',
       milestones: 'Hitos',
       reached: 'alcanzado el {{date}}',
+      bonusFrom: 'XP desde el {{date}}',
     },
     errors: {
       entryDeleteFailed: 'La entrada no se eliminó. Sigue en el historial de la meta.',
@@ -696,7 +697,7 @@ const es: Partial<TranslationKeys> = {
     },
 
     form: {
-      title: 'Título de la Meta',
+      title: 'Título de la meta',
       description: 'Descripción (opcional)',
       unit: 'Unidad',
       targetValue: 'Valor objetivo',
@@ -761,32 +762,32 @@ const es: Partial<TranslationKeys> = {
 
     templates: {
 
-      loseWeight: 'Perder Peso',
+      loseWeight: 'Perder peso',
       loseWeightDescription: 'Establece una meta de pérdida de peso saludable con seguimiento de progreso.',
 
-      saveMoney: 'Ahorrar Dinero',
+      saveMoney: 'Ahorrar dinero',
       saveMoneyDescription: 'Construye tus ahorros con una cantidad objetivo específica.',
-      payDebt: 'Pagar Deuda',
+      payDebt: 'Pagar deuda',
       payDebtDescription: 'Rastrea el progreso hacia la eliminación completa de la deuda.',
 
-      readBooks: 'Leer Libros',
+      readBooks: 'Leer libros',
       readBooksDescription: 'Establece una meta para leer un número específico de libros este año.',
-      learnLanguage: 'Aprender Idioma',
+      learnLanguage: 'Aprender idioma',
       learnLanguageDescription: 'Rastrea las horas dedicadas a aprender un nuevo idioma.',
-      onlineCourse: 'Completar Curso Online',
+      onlineCourse: 'Completar curso online',
       onlineCourseDescription: 'Termina lecciones o módulos en un curso online.',
 
-      jobApplications: 'Solicitudes de Empleo',
+      jobApplications: 'Solicitudes de empleo',
       jobApplicationsDescription: 'Rastrea el número de solicitudes de empleo enviadas.',
-      networking: 'Networking Profesional',
+      networking: 'Networking profesional',
       networkingDescription: 'Construye tu red profesional con nuevas conexiones.',
 
-      meditation: 'Meditación Diaria',
+      meditation: 'Meditación diaria',
       meditationDescription: 'Rastrea los minutos dedicados a la práctica diaria de meditación.',
 
-      artProjects: 'Proyectos de Arte',
+      artProjects: 'Proyectos de arte',
       artProjectsDescription: 'Completa proyectos de arte creativos durante el año.',
-      cookingRecipes: 'Probar Nuevas Recetas',
+      cookingRecipes: 'Probar nuevas recetas',
       cookingRecipesDescription: 'Amplía tus habilidades culinarias probando nuevas recetas.',
     },
 
@@ -831,6 +832,8 @@ const es: Partial<TranslationKeys> = {
     completion: {
       doneIn_one: 'alcanzada en {{count}} día',
       doneIn_other: 'alcanzada en {{count}} días',
+      noBonusYoung: 'El bonus de finalización llega cuando la meta cumple una semana. Tus XP de progreso siguen siendo tuyos.',
+      noBonusLimit: 'Como máximo hay tres bonus de finalización al día. Esta meta cuenta igual.',
       continue: 'Continuar',
       title: '¡Meta Completada!',
       statusComplete: 'Completada',
@@ -846,7 +849,7 @@ const es: Partial<TranslationKeys> = {
   // Monthly Challenge
   monthlyChallenge: {
     // Section title
-    title: 'Desafío Mensual',
+    title: 'Desafío mensual',
 
     // The Home card (E17, new look) — the card's states before its challenge (L-7)
     card: {
@@ -975,9 +978,9 @@ const es: Partial<TranslationKeys> = {
 
     // Appearance
     appearance: 'Apariencia',
-    lightMode: 'Modo Claro',
-    darkMode: 'Modo Oscuro',
-    systemAuto: 'Sistema Auto',
+    lightMode: 'Modo claro',
+    darkMode: 'Modo oscuro',
+    systemAuto: 'Sistema auto',
 
     // Language
     language: 'Idioma',
@@ -987,7 +990,7 @@ const es: Partial<TranslationKeys> = {
 
     // Feedback (haptics, sound, etc.)
     feedback: 'Feedback',
-    hapticFeedback: 'Vibración Háptica',
+    hapticFeedback: 'Vibración háptica',
     hapticFeedbackDescription: 'Vibración al marcar hábitos, completar desafíos y otras interacciones',
     sounds: 'Sonidos',
     soundsDescription: 'Un sonido suave en los grandes momentos: trofeos, nuevos capítulos, un desafío completado. El modo silencio siempre manda.',
@@ -1010,7 +1013,7 @@ const es: Partial<TranslationKeys> = {
 
     // About
     version: 'Versión',
-    privacyPolicy: 'Política de Privacidad',
+    privacyPolicy: 'Política de privacidad',
 
     // Privacy
     privacy: 'Privacidad',
@@ -1020,7 +1023,7 @@ const es: Partial<TranslationKeys> = {
 
     // Tutorial & Onboarding
     tutorial: 'Tutorial',
-    tutorialReset: 'Reiniciar Tutorial',
+    tutorialReset: 'Reiniciar tutorial',
     tutorialResetDescription: 'Reiniciar el tutorial desde el principio',
     howItWorks: 'Cómo funciona SelfRise',
     howItWorksDescription: 'Lo que no se ve a simple vista',
@@ -1094,7 +1097,7 @@ const es: Partial<TranslationKeys> = {
       loadError: 'Tus trofeos no se cargaron.',
       retry: 'Reintentar',
     },
-    title: 'Sala de Trofeos',
+    title: 'Sala de trofeos',
 
     // Categories
     categories: {
@@ -1161,136 +1164,136 @@ const es: Partial<TranslationKeys> = {
       alsoUnlocked: 'También desbloqueaste',
       trophiesUnlocked_one: '{{count}} trofeo desbloqueado',
       trophiesUnlocked_other: '{{count}} trofeos desbloqueados',
-      opensTrophyRoom: 'Abre la Sala de Trofeos',
-      xp_earned: 'XP Ganado',
+      opensTrophyRoom: 'Abre la sala de trofeos',
+      xp_earned: 'XP ganado',
     },
 
 
     // HABITS ACHIEVEMENTS (8 achievements)
     first_habit: {
-      name: 'Primeros Pasos',
+      name: 'Primeros pasos',
       description: 'Crea tu primer hábito y comienza tu viaje hacia la superación personal'
     },
     habit_builder: {
-      name: 'Constructor de Hábitos',
+      name: 'Constructor de hábitos',
       description: 'Crea 5 hábitos diferentes para diversificar tu desarrollo personal'
     },
     century_club: {
-      name: 'Club del Siglo',
+      name: 'Club del siglo',
       description: 'Completa 100 tareas de hábitos - únete a las filas élite de los ejecutores consistentes'
     },
     consistency_king: {
-      name: 'Rey de la Consistencia',
+      name: 'Rey de la consistencia',
       description: 'Completa 1000 tareas de hábitos - eres el maestro de la consistencia'
     },
     streak_champion: {
-      name: 'Campeón de Rachas',
+      name: 'Campeón de rachas',
       description: 'Alcanza una racha de 21 días con cualquier hábito - construye un cambio duradero'
     },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
     first_journal: {
-      name: 'Primera Reflexión',
+      name: 'Primera reflexión',
       description: 'Escribe tu primera entrada en el diario de gratitud y comienza la práctica de mindfulness'
     },
     deep_thinker: {
-      name: 'Pensador Profundo',
+      name: 'Pensador profundo',
       description: 'Escribe una entrada de al menos 200 caracteres - muestra tu reflexión'
     },
     journal_enthusiast: {
-      name: 'Entusiasta del Diario',
+      name: 'Entusiasta del diario',
       description: 'Escribe 200 entradas - estás construyendo un hábito maravilloso de reflexión'
     },
     gratitude_guru: {
-      name: 'Gurú de la Gratitud',
+      name: 'Gurú de la gratitud',
       description: 'Alcanza una racha de 45 días escribiendo en el diario - eres un maestro de la reflexión diaria'
     },
     eternal_gratitude: {
-      name: 'Gratitud Eterna',
+      name: 'Gratitud eterna',
       description: 'Mantén una racha de 150 días en el diario - tu práctica de gratitud es legendaria'
     },
     journal_streaker: {
-      name: 'Guardián de la Gratitud',
+      name: 'Guardián de la gratitud',
       description: 'Escribe en tu diario durante 25 días consecutivos'
     },
     triple_crown: {
-      name: 'Triple Corona',
+      name: 'Triple corona',
       description: 'Alcanza una racha de 14 días en un hábito, en el diario y en el progreso de metas'
     },
     first_star: {
-      name: 'Primera Estrella',
+      name: 'Primera estrella',
       description: 'Consigue tu primera estrella - un día con 4 o más entradas en el diario'
     },
     flame_achiever: {
-      name: 'Cazador de Llamas',
+      name: 'Cazador de llamas',
       description: 'Gana 3 llamas (días con 8+ entradas) - días de intensa gratitud y reflexión'
     },
     golden_bonus_streak: {
-      name: 'Racha Dorada de Bonos',
+      name: 'Racha dorada de bonos',
       description: 'Al menos 3 entradas de bonificación al día durante 18 días seguidos - semanas de reflexión profunda'
     },
     star_collector: {
-      name: 'Coleccionista de Estrellas',
+      name: 'Coleccionista de estrellas',
       description: 'Reúne 25 estrellas (días con 4+ entradas) - ir más allá se vuelve un hábito'
     },
     star_champion: {
-      name: 'Campeón de Estrellas',
+      name: 'Campeón de estrellas',
       description: 'Reúne 100 estrellas (días con 4+ entradas) - la gratitud extra es parte de ti'
     },
     star_legend: {
-      name: 'Leyenda de Estrellas',
+      name: 'Leyenda de estrellas',
       description: 'Reúne 200 estrellas (días con 4+ entradas) - leyenda de la gratitud extra'
     },
     flame_accumulator: {
-      name: 'Acumulador de Llamas',
+      name: 'Acumulador de llamas',
       description: 'Reúne 10 llamas (días con 8+ entradas) - días excepcionales de gratitud'
     },
     flame_champion: {
-      name: 'Campeón de Llamas',
+      name: 'Campeón de llamas',
       description: 'Reúne 50 llamas (días con 8+ entradas) - campeón de la reflexión profunda'
     },
     crown_achiever: {
-      name: 'Cazador de Coronas',
+      name: 'Cazador de coronas',
       description: 'Gana 3 coronas (días con 13+ entradas) - días de reflexión dignos de una corona'
     },
     crown_master: {
-      name: 'Maestro de Coronas',
+      name: 'Maestro de coronas',
       description: 'Reúne 10 coronas (días con 13+ entradas) - maestro de los días de corona'
     },
     crown_champion: {
-      name: 'Campeón de Coronas',
+      name: 'Campeón de coronas',
       description: 'Reúne 25 coronas (días con 13+ entradas) - campeón de los días de corona'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
     first_goal: {
-      name: 'Primera Visión',
+      name: 'Primera visión',
       description: 'Establece tu primera meta y define hacia dónde va tu viaje'
     },
     goal_getter: {
-      name: 'Conquistador de Metas',
+      name: 'Conquistador de metas',
       description: 'Completa una meta de al menos una semana - tu primera gran victoria'
     },
     goal_champion: {
-      name: 'Campeón de Metas',
+      name: 'Campeón de metas',
       description: 'Completa 5 metas, cada una de al menos una semana - te estás convirtiendo en maestro del logro'
     },
     progress_tracker: {
-      name: 'Rastreador de Progreso',
+      name: 'Rastreador de progreso',
       description: 'Haz progreso en metas durante 12 días consecutivos - la consistencia lleva al éxito'
     },
     goal_achiever: {
-      name: 'Realizador de Sueños',
+      name: 'Realizador de sueños',
       description: 'Completa 3 metas, cada una de al menos una semana - conviertes sueños en realidad'
     },
 
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
     weekly_warrior: {
-      name: 'Guerrero Semanal',
+      name: 'Guerrero semanal',
       description: 'Mantén una racha de 7 días con cualquier hábito - demuestra tu dedicación'
     },
     monthly_master: {
-      name: 'Maestro Mensual',
+      name: 'Maestro mensual',
       description: 'Alcanza una racha de 30 días con cualquier hábito - realmente estás construyendo hábitos duraderos'
     },
     hundred_days: {
@@ -1298,13 +1301,13 @@ const es: Partial<TranslationKeys> = {
       description: 'Alcanza una racha de 100 días con cualquier hábito - únete a la élite de los maestros de hábitos'
     },
     perfect_month: {
-      name: 'Mes Perfecto',
+      name: 'Mes perfecto',
       description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día - 28 días en un mes'
     },
 
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
-      name: 'Subir de Nivel',
+      name: 'Subir de nivel',
       description: 'Alcanza el nivel 10 "Principiante V" - te estás volviendo más fuerte'
     },
     selfrise_expert: {
@@ -1316,33 +1319,33 @@ const es: Partial<TranslationKeys> = {
       description: 'Alcanza el nivel 50 "Especialista V" - eres un verdadero maestro de la superación personal'
     },
     balance_master: {
-      name: 'Maestro del Equilibrio',
+      name: 'Maestro del equilibrio',
       description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día - en 9 días distintos'
     },
     trophy_collector_basic: {
-      name: 'Coleccionista de Trofeos',
+      name: 'Coleccionista de trofeos',
       description: 'Desbloquea 15 trofeos - estás construyendo una colección impresionante'
     },
     trophy_collector_master: {
-      name: 'Maestro de Trofeos',
+      name: 'Maestro de trofeos',
       description: 'Desbloquea 30 trofeos - tu sala de trofeos es legendaria'
     },
     ultimate_selfrise_legend: {
-      name: 'Leyenda Definitiva de SelfRise',
+      name: 'Leyenda definitiva de SelfRise',
       description: 'Alcanza el nivel 100 "Mítico V" - has logrado la maestría definitiva de la superación personal'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
     grateful_heart: {
-      name: 'Corazón Agradecido',
+      name: 'Corazón agradecido',
       description: 'Mantén una racha de 10 días escribiendo en el diario - la consistencia construye gratitud'
     },
     achievement_unlocked: {
-      name: 'Logro Desbloqueado',
+      name: 'Logro desbloqueado',
       description: 'Completa 10 metas, cada una de al menos una semana - eres un conquistador legendario de metas'
     },
     persistence_pays: {
-      name: 'La Persistencia Paga',
+      name: 'La persistencia paga',
       description: 'Vuelve tras 3 o más días de pausa y completa 7 actividades - campeón del regreso'
     },
     legendary_master: {
@@ -1350,35 +1353,35 @@ const es: Partial<TranslationKeys> = {
       description: 'Alcanza la maestría en todas las áreas: 10 metas completadas, 500 hábitos realizados, 365 entradas en el diario'
     },
     loyalty_first_week: {
-      name: 'Primera Semana',
+      name: 'Primera semana',
       description: '7 días activos en total - comienzo de tu viaje de lealtad'
     },
     loyalty_two_weeks_strong: {
-      name: 'Dos Semanas Fuerte',
+      name: 'Dos semanas fuerte',
       description: '14 días activos en total - tu dedicación está creciendo'
     },
     loyalty_month_explorer: {
-      name: 'Explorador Mensual',
+      name: 'Explorador mensual',
       description: '30 días activos en total - explora tu potencial'
     },
     loyalty_two_month_veteran: {
-      name: 'Veterano de Dos Meses',
+      name: 'Veterano de dos meses',
       description: '60 días activos en total - experimentado en crecimiento personal'
     },
     loyalty_century_user: {
-      name: 'Usuario del Siglo',
+      name: 'Usuario del siglo',
       description: '100 días activos en total - entre los usuarios élite'
     },
     loyalty_half_year_hero: {
-      name: 'Héroe de Medio Año',
+      name: 'Héroe de medio año',
       description: '183 días activos en total - tu compromiso es legendario'
     },
     loyalty_year_legend: {
-      name: 'Leyenda del Año',
+      name: 'Leyenda del año',
       description: '365 días activos en total - has alcanzado estatus legendario'
     },
     loyalty_master: {
-      name: 'Maestro de Lealtad',
+      name: 'Maestro de lealtad',
       description: '1000 días activos en total - has alcanzado la lealtad definitiva'
     },
   } as any,
@@ -1497,9 +1500,9 @@ const es: Partial<TranslationKeys> = {
       continue: 'Continuar',
       harmonyActivated: '¡Racha de Armonía Activada!',
       achievementUnlocked: '🎯 ¡Logro Desbloqueado!',
-      harmonyStreakLabel: 'Días de Racha de Armonía',
-      bonusXP: 'XP Bonificación',
-      duration: 'Duración del Multiplicador',
+      harmonyStreakLabel: 'Días de racha de armonía',
+      bonusXP: 'XP bonificación',
+      duration: 'Duración del multiplicador',
       activated: '🚀 ¡MULTIPLICADOR ACTIVADO!',
 
       // XP Multiplier Indicator
@@ -1508,7 +1511,7 @@ const es: Partial<TranslationKeys> = {
       multiplierActivatedMessage: '¡Multiplicador activado! {{multiplier}}x XP por {{hours}} horas',
 
       // Modal Content
-      achievementDescription: '¡Has usado las tres funciones (Hábitos, Diario, Metas) diariamente durante {{days}} días consecutivos! Disfruta de recompensas de XP dobles durante las próximas 24 horas.',
+      achievementDescription: '¡Has usado las tres funciones (hábitos, diario, metas) diariamente durante {{days}} días consecutivos! Disfruta de recompensas de XP dobles durante las próximas 24 horas.',
       shareButton: '🎉 Compartir',
       shareAccessibility: 'Compartir tu logro',
 
@@ -1634,7 +1637,7 @@ const es: Partial<TranslationKeys> = {
       },
       goalMilestones: {
         title: 'Los hitos dan más',
-        text: 'Llegar al 25, 50 y 75 % suma {{m25}}, {{m50}} y {{m75}} XP. Terminar una meta suma al menos {{done}} XP.',
+        text: 'Llegar al 25, 50 y 75 % suma {{m25}}, {{m50}} y {{m75}} XP. Terminar una meta suma al menos {{done}} XP cuando ya tiene una semana, hasta {{perDay}} metas al día.',
       },
       badge: {
         title: 'Una insignia, en cada pantalla',
@@ -1680,67 +1683,67 @@ const es: Partial<TranslationKeys> = {
       templates: {
         // HABITS templates
         habits_consistency_master: {
-          title: 'Maestro de Consistencia',
+          title: 'Maestro de consistencia',
           description: 'Completa tus hábitos programados consistentemente durante todo el mes',
           requirement: 'Completa tareas de hábitos programados',
         },
         habits_variety_champion: {
-          title: 'Campeón de Variedad',
+          title: 'Campeón de variedad',
           description: 'Explora diferentes hábitos cada semana para construir una rutina diversa',
           requirement: 'Completa diferentes hábitos cada semana',
         },
         habits_streak_builder: {
-          title: 'Constructor de Rachas',
+          title: 'Constructor de rachas',
           description: 'Mantén rachas de hábitos consistentes durante todo el mes',
           requirement: 'Mantén rachas de hábitos por días consecutivos',
         },
         habits_bonus_hunter: {
-          title: 'Cazador de Bonus',
+          title: 'Cazador de bonus',
           description: 'Ve más allá de tus hábitos programados con completaciones bonus',
           requirement: 'Completa hábitos bonus por encima de tu horario',
         },
         // JOURNAL templates
         journal_reflection_expert: {
-          title: 'Experto en Reflexión',
+          title: 'Experto en reflexión',
           description: 'Escribe entradas de diario diarias durante todo el mes',
           requirement: 'Escribe entradas de diario en el número objetivo de días',
         },
         journal_gratitude_guru: {
-          title: 'Gurú de Gratitud',
+          title: 'Gurú de gratitud',
           description: 'Enfócate en entradas de diario con tema de gratitud',
           requirement: 'Escribe entradas de diario enfocadas en gratitud',
         },
         journal_consistency_writer: {
-          title: 'Escritor Consistente',
+          title: 'Escritor consistente',
           description: 'Mantén racha de escritura diaria en el diario',
           descriptionDynamic_one: 'Escribe en el diario cada día con 1 entrada al día para construir un hábito inquebrantable',
           descriptionDynamic_other: 'Escribe en el diario cada día con {{count}} entradas al día para construir un hábito inquebrantable',
           requirement: 'Escribe entradas de diario consecutivamente',
         },
         journal_depth_explorer: {
-          title: 'Explorador de Profundidad',
+          title: 'Explorador de profundidad',
           description: 'Escribe entradas de diario detalladas y reflexivas',
           requirement: 'Escribe entradas detalladas (200+ caracteres)',
         },
         // GOALS templates
         goals_progress_champion: {
-          title: 'Campeón de Progreso',
+          title: 'Campeón de progreso',
           description: 'Haz progreso diario consistente hacia tus metas',
           requirement: 'Haz progreso en metas en el número objetivo de días',
         },
         goals_completion_master: {
-          title: 'Logro Desbloqueado',
+          title: 'Logro desbloqueado',
           description: 'Completa múltiples metas durante todo el mes',
           requirement: 'Completa el número objetivo de metas',
         },
         // CONSISTENCY templates
         consistency_triple_master: {
-          title: 'Maestro Triple',
+          title: 'Maestro triple',
           description: 'Usa las tres funciones (hábitos, diario, metas) cada día',
           requirement: 'Usa hábitos, diario y metas diariamente',
         },
         consistency_perfect_month: {
-          title: 'Mes Perfecto',
+          title: 'Mes perfecto',
           description: 'Alcanza mínimos diarios (1+ hábitos, 3+ entradas de diario) consistentemente',
           requirement: 'Cumple con los requisitos mínimos diarios consistentemente',
         },
@@ -1750,7 +1753,7 @@ const es: Partial<TranslationKeys> = {
           requirement: 'Acumula XP a través de todas las actividades de la app mensualmente',
         },
         consistency_balance_expert: {
-          title: 'Experto en Equilibrio',
+          title: 'Experto en equilibrio',
           description: 'Mantén fuentes de XP equilibradas (ninguna fuente >60% del total)',
           requirement: 'Mantén uso equilibrado de funciones',
         }
@@ -1784,12 +1787,12 @@ const es: Partial<TranslationKeys> = {
       title: '¿Qué quieres hacer con regularidad?',
       subtitle: 'Elige algo lo bastante pequeño para hacerlo hoy. Puedes cambiarlo cuando quieras.',
       customTile: 'Otra cosa',
-      nameLabel: 'Nombre del Hábito',
-      namePlaceholder: 'ej., Salir a caminar',
+      nameLabel: 'Nombre del hábito',
+      namePlaceholder: 'ej., salir a caminar',
       daysLabel: '¿Qué días?',
-      colorLabel: 'Seleccionar Color',
-      iconLabel: 'Seleccionar Icono',
-      cta: 'Crear Hábito',
+      colorLabel: 'Seleccionar color',
+      iconLabel: 'Seleccionar icono',
+      cta: 'Crear hábito',
     },
 
     habitPresets: {
@@ -1805,11 +1808,11 @@ const es: Partial<TranslationKeys> = {
       title: '¿Qué quieres lograr?',
       subtitle: 'Elige una meta. El número es solo una sugerencia — cámbialo libremente.',
       customTile: 'Otra cosa',
-      nameLabel: 'Nombre de la Meta',
-      namePlaceholder: 'ej., Correr una media maratón',
+      nameLabel: 'Nombre de la meta',
+      namePlaceholder: 'ej., correr una media maratón',
       targetLabel: 'Objetivo',
       unitLabel: 'Unidad',
-      cta: 'Crear Meta',
+      cta: 'Crear meta',
     },
 
     gratitude: {
@@ -1851,14 +1854,14 @@ const es: Partial<TranslationKeys> = {
     disabled: 'Notificaciones deshabilitadas',
     enablePrompt: 'Activa las notificaciones para recibir recordatorios.',
     settingsPrompt: 'Abre la configuración del sistema para activar las notificaciones.',
-    afternoonReminder: 'Recordatorio Vespertino',
+    afternoonReminder: 'Recordatorio vespertino',
     afternoonDescription: 'Chequeo motivacional',
-    eveningReminder: 'Recordatorio Nocturno',
+    eveningReminder: 'Recordatorio nocturno',
     eveningDescription: 'Recordatorio de tareas inteligente',
     // Canales de notificación Android
     channels: {
       reminders: {
-        name: 'Recordatorios Diarios',
+        name: 'Recordatorios diarios',
         description: 'Notificaciones para ayudarte a mantener el rumbo con tus hábitos y metas',
       },
     },
@@ -1869,15 +1872,15 @@ const es: Partial<TranslationKeys> = {
           body: '¿Cómo va tu día? Revisa tus hábitos y añade una entrada de diario rápida sobre tu progreso.'
         },
         variant2: {
-          title: 'Motivación de la Tarde 💪',
+          title: 'Motivación de la tarde 💪',
           body: '¡Ya pasaste la mitad del día! Marca algunos hábitos y reflexiona sobre tus pequeñas victorias.'
         },
         variant3: {
-          title: 'Hora de Progreso 🎯',
+          title: 'Hora de progreso 🎯',
           body: 'Un recordatorio amistoso para mantenerte en camino. Registra tus hábitos y añade cualquier progreso de metas.'
         },
         variant4: {
-          title: 'Momento de Micro-victoria ✨',
+          title: 'Momento de micro-victoria ✨',
           body: 'Cada pequeño paso cuenta. Abre SelfRise y registra tu progreso, sin importar cuán pequeño sea.'
         }
       },
@@ -1893,7 +1896,7 @@ const es: Partial<TranslationKeys> = {
           body_other: 'Escribe {{count}} entradas más para completar tu registro diario de diario.'
         },
         bonus_opportunity: {
-          title: '¡Oportunidad de Bonus! ⭐',
+          title: '¡Oportunidad de bonus! ⭐',
           body: '¡Todavía tienes tiempo para entradas bonus! (llevas {{count}}/10)'
         },
         goal_progress: {
@@ -1907,19 +1910,19 @@ const es: Partial<TranslationKeys> = {
         // Mensajes genéricos para días futuros (sin números específicos - siempre veraces)
         generic: {
           variant1: {
-            title: 'Check-in Nocturno 🌙',
+            title: 'Check-in nocturno 🌙',
             body: '¿Cómo fue tu día? ¡Revisa tus hábitos y diario! 📝'
           },
           variant2: {
-            title: 'Tiempo de Reflexión ✨',
+            title: 'Tiempo de reflexión ✨',
             body: '¡No olvides revisar tus hábitos y añadir una entrada al diario!'
           },
           variant3: {
-            title: 'Progreso Diario 🎯',
+            title: 'Progreso diario 🎯',
             body: '¿Completaste tus hábitos hoy? Tómate un momento para reflexionar.'
           },
           variant4: {
-            title: 'Recordatorio Nocturno 💫',
+            title: 'Recordatorio nocturno 💫',
             body: '¡Tus hábitos y diario te esperan! Termina el día con fuerza.'
           }
         }
@@ -1939,20 +1942,20 @@ const es: Partial<TranslationKeys> = {
     },
     trophy_combinations: {
       collections: {
-        'habits-master': 'Maestro de Hábitos',
-        'journal-sage': 'Sabio del Diario',
-        'goal-champion': 'Campeón de Objetivos',
-        'legendary-collector': 'Coleccionista Legendario',
-        'epic-hunter': 'Cazador Épico',
-        'first-steps': 'Constructor de Fundamentos',
-        'consistency-king': 'Rey de la Consistencia',
+        'habits-master': 'Maestro de hábitos',
+        'journal-sage': 'Sabio del diario',
+        'goal-champion': 'Campeón de objetivos',
+        'legendary-collector': 'Coleccionista legendario',
+        'epic-hunter': 'Cazador épico',
+        'first-steps': 'Constructor de fundamentos',
+        'consistency-king': 'Rey de la consistencia',
       },
     },
     loyalty_progress: {
       level: 'Nivel',
       levels: {
         newcomer: {
-          name: 'Recién Llegado',
+          name: 'Recién llegado',
           description: 'Comenzando tu viaje'
         },
         explorer: {
@@ -1968,7 +1971,7 @@ const es: Partial<TranslationKeys> = {
           description: 'Compromiso legendario'
         },
         master: {
-          name: 'Maestro de Lealtad',
+          name: 'Maestro de lealtad',
           description: 'Dedicación suprema'
         }
       }

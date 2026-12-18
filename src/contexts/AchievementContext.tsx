@@ -18,7 +18,7 @@ import { XPSourceType } from '../types/gamification';
 import { routeTrophyBatch } from '../services/moments/trophyBatch';
 import { chapterOfAction } from '../services/moments/momentRules';
 import { LEVEL_TIERS } from '../services/levels/levelsJourney';
-import { markChapterShown } from '../services/moments/chapterShown';
+import { claimChapter } from '../services/moments/chapterShown';
 import { GamificationService } from '../services/gamificationService';
 import i18n from '../config/i18n';
 
@@ -378,16 +378,16 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
     // not the catalogue — the same XP that flies into the badge.
     const xp = credited > 0 ? credited : shown.reduce((sum, item) => sum + item.xp, 0);
     // L-8: the trophies' XP opened a new chapter — ONE window, the chapter, with
-    // the trophies inside (their XP flies from its button). The level-up event
-    // of the same XP skips this chapter once (chapterShown).
+    // the trophies inside (their XP flies from its button). Whoever comes first
+    // claims the chapter (chapterShown): if the level-up event already showed it,
+    // these trophies show the ordinary way below.
     if (!onboarding && credited > 0) {
       const total = await GamificationService.getTotalXP();
       const chapter = chapterOfAction(total - credited, credited);
-      if (chapter) {
-        // The level-up events come one level at a time: the one that opens the
-        // tier is its FIRST level (a jump 10 → 12 opens at 11, not 12).
-        const entry = LEVEL_TIERS.find(t => t.id === chapter.tier)?.from ?? chapter.level;
-        markChapterShown(entry);
+      // The level-up events come one level at a time: the one that opens the
+      // tier is its FIRST level (a jump 10 → 12 opens at 11, not 12).
+      const entry = chapter ? (LEVEL_TIERS.find(t => t.id === chapter.tier)?.from ?? chapter.level) : 0;
+      if (chapter && claimChapter(entry)) {
         enqueueModalRef.current({
           type: 'level_up',
           priority: ModalPriority.LEVEL_UP,

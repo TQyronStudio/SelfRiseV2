@@ -175,6 +175,10 @@
         ]
       }
     },
+    "locales": {
+      "de": "./assets/locales/de.json",
+      "es": "./assets/locales/es.json"
+    },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
