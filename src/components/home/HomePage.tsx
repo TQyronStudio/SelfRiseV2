@@ -479,6 +479,7 @@ function HomeContent({
               contentColumn,
               {
                 paddingHorizontal: SCREEN_PADDING,
+                paddingTop: space.sm, // air under the level badge
                 paddingBottom: bottomInset + space.xxl,
               },
             ]}
@@ -633,26 +634,27 @@ function HomeContent({
             ))}
           </RNAnimated.ScrollView>
         </ScrollFrameProvider>
-
-        {customizing && (
-          <HomeCustomizeSheet
-            bottomInset={bottomInset}
-            onClosed={onCustomizeClosed}
-          />
-        )}
-        {freshConfirm && (
-          <ConfirmSheet
-            title={t('journal.warmUp.startFresh.title')}
-            message={t('journal.warmUp.startFresh.message')}
-            confirm={t('common.startFresh')}
-            cancel={t('common.cancel')}
-            icon="refresh"
-            bottomInset={bottomInset}
-            onClosed={() => setFreshConfirm(null)}
-            onConfirm={freshConfirm}
-          />
-        )}
       </View>
+
+      {/* Over the whole page, so the dim covers the top row too. */}
+      {customizing && (
+        <HomeCustomizeSheet
+          bottomInset={bottomInset}
+          onClosed={onCustomizeClosed}
+        />
+      )}
+      {freshConfirm && (
+        <ConfirmSheet
+          title={t('journal.warmUp.startFresh.title')}
+          message={t('journal.warmUp.startFresh.message')}
+          confirm={t('common.startFresh')}
+          cancel={t('common.cancel')}
+          icon="refresh"
+          bottomInset={bottomInset}
+          onClosed={() => setFreshConfirm(null)}
+          onConfirm={freshConfirm}
+        />
+      )}
     </View>
   );
 }

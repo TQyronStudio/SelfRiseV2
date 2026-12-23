@@ -47,6 +47,7 @@ import {
 import { AppText, Divider, Surface, TextProbe, typeStyle } from '@/src/components/ui';
 import { fitsColumns, fitsSideBySide } from '@/src/components/ui/wordFitLogic';
 import { yearWindow } from './yearlyOverviewLogic';
+import { formatPercent } from '@/src/utils/percent';
 
 type Period = 'week' | 'month' | 'year';
 const PERIODS: Period[] = ['week', 'month', 'year'];
@@ -155,10 +156,14 @@ export function HabitStatsCard() {
       return week
         ? t('home.stats.sameAsWeek')
         : t('home.stats.sameAsDays', { days: LENGTH.month });
-    const key = change.trend === 'up' ? 'better' : 'lower';
+    // A weaker week is named, not counted: "27 points lower" reads as a reproach.
+    if (change.trend === 'down')
+      return week
+        ? t('home.stats.lowerThanWeek')
+        : t('home.stats.lowerThanDays', { days: LENGTH.month });
     return week
-      ? t(`home.stats.${key}ThanWeek`, { count: change.points })
-      : t(`home.stats.${key}ThanDays`, {
+      ? t('home.stats.betterThanWeek', { count: change.points })
+      : t('home.stats.betterThanDays', {
           count: change.points,
           days: LENGTH.month,
         });
@@ -171,9 +176,10 @@ export function HabitStatsCard() {
     setPicked(null);
   };
 
-  const summary = `${t('home.stats.title')}, ${periodLabel(period)}: ${
-    totals.rate ?? 0
-  } %. ${t('home.stats.completed')} ${t('home.stats.ofPlanned', {
+  const summary = `${t('home.stats.title')}, ${periodLabel(period)}: ${formatPercent(
+    totals.rate ?? 0,
+    locale
+  )}. ${t('home.stats.completed')} ${t('home.stats.ofPlanned', {
     done: totals.done,
     planned: totals.scheduled,
   })}. ${t('home.stats.bonusCount', { count: totals.bonus })}.`;
@@ -227,7 +233,7 @@ export function HabitStatsCard() {
 
       {/* The headline: the number, and what it means. */}
       <View style={styles.headline}>
-        <AppText variant="number">{`${totals.rate ?? 0} %`}</AppText>
+        <AppText variant="number">{formatPercent(totals.rate ?? 0, locale)}</AppText>
         <AppText
           variant="label"
           tone="muted"

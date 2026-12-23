@@ -19,8 +19,27 @@ import { generateUUID } from '../utils/uuid';
 import { FEATURE_FLAGS, getGratitudeStorageImpl } from '../config/featureFlags';
 import { sqliteChallengeStorage } from './storage/SQLiteChallengeStorage';
 import { monthReward } from './monthlyStreak';
-import { DERIVED_TRACKING_KEYS } from './monthlyChallengeRules';
-import { CHALLENGE_MILESTONES } from '../constants/gamification';
+import { DERIVED_TRACKING_KEYS, completionPercent } from './monthlyChallengeRules';
+import {
+  BALANCE_MIN_ACTIVE_DAYS,
+  CHALLENGE_MILESTONES,
+  DEEP_ENTRIES_PER_DAY,
+  DEEP_ENTRY_LENGTH,
+} from '../constants/gamification';
+import {
+  activeDaysSince,
+  balanceScore as balanceScoreOf,
+  challengeFrom,
+  currentRun,
+  dayFeatures,
+  deepEntries,
+  earnedXP,
+  EntryFact,
+  qualityEntries,
+  weeklyVariety,
+  xpByArea,
+} from './challengeMetrics';
+import { isGoalOldEnoughForTrophies } from './achievements/goalAge';
 
 // Journal entries live in SQLite (USE_SQLITE_JOURNAL) — the legacy AsyncStorage
 // singleton used here before returned zero entries, which kept the Depth Explorer
@@ -140,6 +159,32 @@ export class MonthlyProgressTracker {
   // (Exported as COMPLEX_TRACKING_KEYS below for UI consumers — calendar
   // rendering must not derive day intensity from dailyContributions for these.)
   private static readonly COMPLEX_TRACKING_KEYS: readonly string[] = COMPLEX_TRACKING_KEYS_LIST;
+
+  /**
+   * Keys whose VALUE is read from the stored facts (E32 — challengeMetrics.ts):
+   * completions, entries, goal logs. Their per-event increments still feed the
+   * day's snapshot (calendar shade), but the number the user sees and the
+   * completion are the stored truth — an undo is never guessed.
+   */
+  private static readonly STORAGE_DERIVED_KEYS: readonly string[] = [
+    // Counted from the completions themselves: a completion whose XP the
+    // daily cap or the rate limit swallowed sent no event and never counted,
+    // while its undo always took one away (E32 audit)
+    'scheduled_habit_completions',
+    'bonus_habit_completions',
+    'habit_streak_days',
+    'daily_journal_streak',
+    'unique_weekly_habits',
+    'daily_goal_progress',
+    'quality_journal_entries',
+    'deep_journal_entries',
+    'total_journal_entries_with_bonus',
+    'goal_completions',
+    // The day flags were lost on the way through SQLite (never stored), so
+    // Triple Master and Perfect Month read 0 for good — counted from facts now
+    'triple_feature_days',
+    'perfect_days',
+  ];
 
   // Weekly habits tracking cache for Variety Champion real-time uniqueness.
   // Week key is month-aware ("YYYY-MM-W2") — a bare week number would collide
@@ -421,6 +466,7 @@ export class MonthlyProgressTracker {
       // Explorer — never progressed at all. Audit fix, July 2026.)
       const hasComplexRelevant = relevantRequirements.some(
         r => this.COMPLEX_TRACKING_KEYS.includes(r.trackingKey)
+          || this.STORAGE_DERIVED_KEYS.includes(r.trackingKey)
       );
 
       if (progressUpdated || hasComplexRelevant) {
@@ -436,7 +482,11 @@ export class MonthlyProgressTracker {
 
         // Incrementally update active days (adds today if not already tracked)
         const previousDaysActive = currentProgress.daysActive || 0;
-        await this.recalculateActiveDays(challenge.id, currentProgress);
+        // A recount without XP (refreshChallengeSoon, E32 — an old entry edited,
+        // the day rolled over) is no activity today
+        if (amount !== 0) {
+          await this.recalculateActiveDays(challenge.id, currentProgress);
+        }
         const activeDaysChanged = (currentProgress.daysActive || 0) !== previousDaysActive;
 
         // Recalculate complex tracking keys (triple_feature_days, perfect_days, etc.)
@@ -575,6 +625,11 @@ export class MonthlyProgressTracker {
           matches = source === XPSourceType.JOURNAL_ENTRY || source === XPSourceType.JOURNAL_BONUS
             || source === XPSourceType.JOURNAL_BONUS_MILESTONE;
           break;
+        case 'deep_journal_entries':
+          // Depth Explorer (E32): long entries — any journal entry event
+          matches = source === XPSourceType.JOURNAL_ENTRY || source === XPSourceType.JOURNAL_BONUS
+            || source === XPSourceType.JOURNAL_BONUS_MILESTONE;
+          break;
         case 'daily_goal_progress':
           matches = source === XPSourceType.GOAL_PROGRESS;
           break;
@@ -636,6 +691,14 @@ export class MonthlyProgressTracker {
         
       case 'bonus_journal_entries':
         return source === XPSourceType.JOURNAL_BONUS ? direction : 0;
+
+      case 'deep_journal_entries': {
+        // The day's snapshot share only (calendar); the value is read from the
+        // stored entries (STORAGE_DERIVED_KEYS).
+        const minLength = requirement.minEntryLength ?? DEEP_ENTRY_LENGTH.FALLBACK;
+        const length = Number(metadata?.entryLength ?? 0);
+        return length >= minLength ? direction : 0;
+      }
         
       case 'total_journal_entries_with_bonus':
         // Combined counter: regular + bonus journal entries (all types, incl.
@@ -692,21 +755,12 @@ export class MonthlyProgressTracker {
     progress: MonthlyChallengeProgress
   ): number {
     try {
-      if (challenge.requirements.length === 0) return 0;
-
-      let totalWeight = 0;
-      let completedWeight = 0;
-
-      for (const requirement of challenge.requirements) {
-        const currentProgress = progress.progress[requirement.trackingKey] || 0;
-        const requirementCompletion = Math.min(currentProgress / requirement.target, 1);
-        const weight = 1; // Equal weight for all requirements for now
-
-        totalWeight += weight;
-        completedWeight += requirementCompletion * weight;
-      }
-
-      return Math.round((completedWeight / totalWeight) * 100);
+      return completionPercent(
+        challenge.requirements.map(requirement => ({
+          done: progress.progress[requirement.trackingKey] || 0,
+          target: requirement.target,
+        }))
+      );
     } catch (error) {
       console.error('MonthlyProgressTracker.calculateCompletionPercentage error:', error);
       return 0;
@@ -785,17 +839,14 @@ export class MonthlyProgressTracker {
           return acc;
         }, {} as Record<string, number>);
 
-        // Calculate completion percentage from requirements
-        let totalCompletion = 0;
-        if (challenge.requirements.length > 0) {
-          for (const req of challenge.requirements) {
-            const current = (req as any).currentValue || 0;
-            const target = req.target || 1;
-            const reqCompletion = Math.min((current / target) * 100, 100);
-            totalCompletion += reqCompletion;
-          }
-          totalCompletion = Math.round(totalCompletion / challenge.requirements.length);
-        }
+        // Completion percentage from requirements — the tracker's own rule
+        // (floored: 99.5 % is not done, E32).
+        const totalCompletion = completionPercent(
+          challenge.requirements.map(req => ({
+            done: (req as any).currentValue || 0,
+            target: req.target || 1,
+          }))
+        );
 
         // Get all daily snapshots for this challenge to calculate active days
         const challengeSnapshots = await this.storage.getDailySnapshots(challengeId);
@@ -810,11 +861,16 @@ export class MonthlyProgressTracker {
 
         const daysActive = activeDays.length;
 
-        // Calculate milestones based on completion percentage
+        // Milestones are a LATCH (E32): once paid, a milestone stays reached even
+        // when the share drops below it again (undo, a broken run). Deriving them
+        // from the current share alone paid 25/50/75 % again on every return.
+        // Older rows never stored the latch — their current share counts as paid.
+        const statuses: unknown = (challenge.requirements[0] as any)?.milestoneStatuses;
+        const latched = (index: number) => Array.isArray(statuses) && statuses[index] === true;
         const milestonesReached = {
-          25: { reached: totalCompletion >= 25 },
-          50: { reached: totalCompletion >= 50 },
-          75: { reached: totalCompletion >= 75 },
+          25: { reached: latched(0) || totalCompletion >= 25 },
+          50: { reached: latched(1) || totalCompletion >= 50 },
+          75: { reached: latched(2) || totalCompletion >= 75 },
         };
 
         const progress: MonthlyChallengeProgress = {
@@ -897,9 +953,17 @@ export class MonthlyProgressTracker {
         const challenges = await this.storage.getActiveChallenges();
         const challenge = challenges.find(c => c.id === progress.challengeId);
         if (challenge) {
+          // The milestone latch rides on the requirement rows (milestone_statuses)
+          const reached = progress.milestonesReached;
+          const milestoneStatuses = [
+            !!reached?.[25]?.reached,
+            !!reached?.[50]?.reached,
+            !!reached?.[75]?.reached,
+          ];
           for (const req of challenge.requirements) {
             if (progress.progress[req.trackingKey] !== undefined) {
               (req as any).currentValue = progress.progress[req.trackingKey];
+              (req as any).milestoneStatuses = milestoneStatuses;
               await this.storage.updateRequirement(progress.challengeId, req);
             }
           }
@@ -1050,6 +1114,36 @@ export class MonthlyProgressTracker {
   }
 
   /**
+   * Recount the values read from stored facts (E32): a run of days breaks at
+   * midnight without any event — the card kept showing yesterday's run. Called
+   * by Home when the day changes. Only for this month's open challenge.
+   */
+  public static recountStoredFacts(challenge: MonthlyChallenge): void {
+    if (!FEATURE_FLAGS.USE_SQLITE_CHALLENGES || !challenge.isActive) return;
+    const todayString = today();
+    if (todayString < challenge.startDate || todayString > challenge.endDate) return;
+    const SOURCE_FOR_KEY: Record<string, XPSourceType> = {
+      scheduled_habit_completions: XPSourceType.HABIT_COMPLETION,
+      bonus_habit_completions: XPSourceType.HABIT_BONUS,
+      habit_streak_days: XPSourceType.HABIT_COMPLETION,
+      unique_weekly_habits: XPSourceType.HABIT_COMPLETION,
+      triple_feature_days: XPSourceType.HABIT_COMPLETION,
+      perfect_days: XPSourceType.HABIT_COMPLETION,
+      daily_journal_streak: XPSourceType.JOURNAL_ENTRY,
+      quality_journal_entries: XPSourceType.JOURNAL_ENTRY,
+      deep_journal_entries: XPSourceType.JOURNAL_ENTRY,
+      total_journal_entries_with_bonus: XPSourceType.JOURNAL_ENTRY,
+      daily_goal_progress: XPSourceType.GOAL_PROGRESS,
+      goal_completions: XPSourceType.GOAL_COMPLETION,
+    };
+    const { refreshChallengeSoon } = require('./challengeRefresh') as typeof import('./challengeRefresh');
+    const sources = new Set(
+      challenge.requirements.map(r => SOURCE_FOR_KEY[r.trackingKey]).filter((x): x is XPSourceType => !!x)
+    );
+    sources.forEach(source => refreshChallengeSoon(source));
+  }
+
+  /**
    * Clear all progress cache (for testing/debugging)
    */
   public static clearAllProgressCache(): void {
@@ -1142,8 +1236,8 @@ export class MonthlyProgressTracker {
             break;
             
           case 'balance_score':
-            // Calculate XP source balance - balanced usage means no source >60% of total
-            const balanceScore = await this.calculateBalanceScore(challenge.id);
+            // Balance of the app's areas — 0 while still measuring (R3, E32)
+            const balanceScore = await this.calculateBalanceScore(challenge, challengeSnapshots);
             const previousBalanceScore = progress.progress[trackingKey] || 0;
             progress.progress[trackingKey] = balanceScore;
             console.log(`📊 Balance Score: ${previousBalanceScore.toFixed(2)} → ${balanceScore.toFixed(2)}`);
@@ -1177,10 +1271,157 @@ export class MonthlyProgressTracker {
         }
       }
       
+      // Values read from the stored facts (E32) — after the snapshot ones
+      await this.deriveStoredValues(challenge, progress);
+
       console.log(`✅ [DEBUG] recalculateComplexTrackingKeys completed for ${challenge.title}`);
     } catch (error) {
       console.error('MonthlyProgressTracker.recalculateComplexTrackingKeys error:', error);
       // Don't throw - complex tracking calculation should not break main flow
+    }
+  }
+
+  /**
+   * The values of STORAGE_DERIVED_KEYS, read from what is stored (E32). Only
+   * days from the challenge's own first day (challengeFrom) through today count.
+   * Without SQLite (legacy tests) the incremental value stays.
+   */
+  private static async deriveStoredValues(
+    challenge: MonthlyChallenge,
+    progress: MonthlyChallengeProgress
+  ): Promise<void> {
+    const keys = challenge.requirements
+      .map(r => r.trackingKey)
+      .filter(k => this.STORAGE_DERIVED_KEYS.includes(k));
+    if (keys.length === 0 || !FEATURE_FLAGS.USE_SQLITE_CHALLENGES) return;
+
+    const todayString = today();
+    const from = challengeFrom(challenge.startDate, challenge.createdAt);
+    const to = todayString < challenge.endDate ? todayString : challenge.endDate;
+    if (to < from) return;
+
+    try {
+      const { getDatabase } = require('./database/init') as typeof import('./database/init');
+      const db = getDatabase();
+
+      let habitRows: { habit_id: string; date: string; is_bonus: number }[] | null = null;
+      const habits = async () =>
+        (habitRows ??= await db.getAllAsync<{ habit_id: string; date: string; is_bonus: number }>(
+          'SELECT habit_id, date, is_bonus FROM habit_completions WHERE completed = 1 AND date >= ? AND date <= ?',
+          [from, to]
+        ));
+      let entryRows: EntryFact[] | null = null;
+      const entries = async () =>
+        (entryRows ??= (
+          await db.getAllAsync<{ date: string; text: string; gratitude_number: number }>(
+            'SELECT date, text, gratitude_number FROM journal_entries WHERE date >= ? AND date <= ?',
+            [from, to]
+          )
+        ).map(r => ({ date: r.date, length: (r.text ?? '').length, order: r.gratitude_number })));
+
+      // Days with a goal step forward (a logged amount or a reading) — a
+      // subtraction is no progress, an undo removes the log itself
+      let goalDayRows: Set<string> | null = null;
+      const goalDays = async () =>
+        (goalDayRows ??= new Set(
+          (
+            await db.getAllAsync<{ date: string }>(
+              `SELECT DISTINCT date FROM goal_progress
+               WHERE date >= ? AND date <= ?
+               AND (progress_type = 'set' OR (progress_type = 'add' AND value > 0))`,
+              [from, to]
+            )
+          ).map(r => r.date)
+        ));
+
+      for (const requirement of challenge.requirements) {
+        const key = requirement.trackingKey;
+        if (!this.STORAGE_DERIVED_KEYS.includes(key)) continue;
+        let value: number | null = null;
+
+        switch (key) {
+          case 'habit_streak_days': {
+            // Any habit done (scheduled or bonus) makes the day
+            const days = new Set((await habits()).map(r => r.date));
+            value = currentRun(days, from, todayString);
+            break;
+          }
+          case 'daily_journal_streak': {
+            // Star-based: N★ = N entries a day (Consistency Writer)
+            const perDay = new Map<string, number>();
+            for (const e of await entries()) perDay.set(e.date, (perDay.get(e.date) ?? 0) + 1);
+            const need = challenge.starLevel || 1;
+            const days = new Set([...perDay].filter(([, n]) => n >= need).map(([d]) => d));
+            value = currentRun(days, from, todayString);
+            break;
+          }
+          case 'scheduled_habit_completions':
+            value = (await habits()).filter(r => !r.is_bonus).length;
+            break;
+          case 'bonus_habit_completions':
+            value = (await habits()).filter(r => !!r.is_bonus).length;
+            break;
+          case 'unique_weekly_habits':
+            value = weeklyVariety((await habits()).map(r => ({ habitId: r.habit_id, date: r.date })));
+            break;
+          case 'daily_goal_progress':
+            value = (await goalDays()).size;
+            break;
+          case 'triple_feature_days': {
+            // A habit, an entry and a goal step on the same day
+            const habitDays = new Set((await habits()).map(r => r.date));
+            const entryDays = new Set((await entries()).map(e => e.date));
+            const steps = await goalDays();
+            value = [...habitDays].filter(d => entryDays.has(d) && steps.has(d)).length;
+            break;
+          }
+          case 'perfect_days': {
+            // 1+ habit (scheduled or bonus) and 3+ entries; goals optional
+            const habitDays = new Set((await habits()).map(r => r.date));
+            const perDay = new Map<string, number>();
+            for (const e of await entries()) perDay.set(e.date, (perDay.get(e.date) ?? 0) + 1);
+            value = [...habitDays].filter(d => (perDay.get(d) ?? 0) >= 3).length;
+            break;
+          }
+          case 'quality_journal_entries':
+            value = qualityEntries(await entries());
+            break;
+          case 'deep_journal_entries':
+            value = deepEntries(
+              await entries(),
+              requirement.minEntryLength ?? DEEP_ENTRY_LENGTH.FALLBACK,
+              DEEP_ENTRIES_PER_DAY
+            );
+            break;
+          case 'total_journal_entries_with_bonus':
+            value = (await entries()).length;
+            break;
+          case 'goal_completions': {
+            // Completed goals that were a week old on the day — the same rule
+            // as the completion bonus (goalCompletionGuard): a goal made and
+            // finished today is no achievement. A daily-limit completion counts.
+            const { getGoalStorageImpl } = require('../config/featureFlags') as typeof import('../config/featureFlags');
+            const goals = await getGoalStorageImpl().getAll();
+            value = goals.filter((g: any) => {
+              if (g.status !== 'completed' || !g.completedDate) return false;
+              const done = String(g.completedDate).substring(0, 10);
+              return done >= from && done <= to && isGoalOldEnoughForTrophies(g.createdAt, done as DateString);
+            }).length;
+            break;
+          }
+        }
+
+        if (value !== null) {
+          const previous = progress.progress[key] || 0;
+          progress.progress[key] = value;
+          if (previous !== value) {
+            console.log(`📊 ${key} (stored facts): ${previous} → ${value}`);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('MonthlyProgressTracker.deriveStoredValues error:', error);
+      // Keep the incremental values — never break the update
     }
   }
 
@@ -1876,8 +2117,11 @@ export class MonthlyProgressTracker {
         return 0; // Already counted streak today
       }
 
-      // First completion today (edge case - shouldn't happen with proper date tracking)
+      // The day qualifies again after an undo released it: the run grows back
+      // (the undo took one off — without this an undo + redo on day 1 left
+      // the run at 0 and the next day restarted it, E32)
       this.streakCompletedToday = true;
+      this.currentStreakDays += 1;
       this.persistDayGuardState();
       return 1;
 
@@ -1970,8 +2214,10 @@ export class MonthlyProgressTracker {
         return 0; // Already counted streak today
       }
 
-      // First time reaching requirement today
+      // Reaching the requirement again after an undo released the day: the
+      // run grows back (E32 — see the habit variant)
       this.journalStreakCompletedToday = true;
+      this.currentJournalStreakDays += 1;
       this.persistDayGuardState();
       console.log(`📝✅ [DEBUG] Reached ${requiredEntriesPerDay} entries requirement - streak +1`);
       return 1;
@@ -2041,130 +2287,34 @@ export class MonthlyProgressTracker {
   }
 
   /**
-   * Calculate balance score for XP sources - balanced usage means no source >60% of total
-   * Returns a score between 0.0-1.0 where higher values indicate better balance
+   * Balance Expert's score (R3, E32): how evenly the user's XP comes from
+   * habits, journal and goals since the challenge's first day — net (an undo
+   * takes its XP back), without rewards (CHALLENGE_EXCLUDED_XP_SOURCES).
+   * One balanced day is not a balanced month: until BALANCE_MIN_ACTIVE_DAYS
+   * days with earned XP the challenge is "measuring" and the value stays 0
+   * (no completion, no milestone). challengeMetrics.balanceScore is the scale.
    */
-  private static async calculateBalanceScore(challengeId: string): Promise<number> {
+  private static async calculateBalanceScore(
+    challenge: MonthlyChallenge,
+    challengeSnapshots: DailyProgressSnapshot[]
+  ): Promise<number> {
     try {
-      console.log(`🔍 [DEBUG] calculateBalanceScore for challenge ${challengeId}`);
-      
-      // Get all daily snapshots for this challenge
-      const allSnapshots = await this.getAllSnapshots();
-      const challengeSnapshots = allSnapshots.filter(s => s.challengeId === challengeId);
-      
-      if (challengeSnapshots.length === 0) {
-        console.log(`🔍 [DEBUG] No snapshots found - returning default balance score 1.0`);
-        return 1.0; // Perfect balance when no data yet
+      const from = challengeFrom(challenge.startDate, challenge.createdAt);
+      const todayString = today();
+      const activeDays = activeDaysSince(challengeSnapshots, from, todayString);
+      if (activeDays < BALANCE_MIN_ACTIVE_DAYS) {
+        console.log(`⚖️ Balance still measuring: ${activeDays}/${BALANCE_MIN_ACTIVE_DAYS} active days`);
+        return 0;
       }
-      
-      // Get all XP transactions for the entire month to analyze source balance
-      const startDate = challengeSnapshots[0]?.date;
-      const endDate = challengeSnapshots[challengeSnapshots.length - 1]?.date;
-      
-      if (!startDate || !endDate) {
-        console.log(`🔍 [DEBUG] No valid date range - returning default balance score 1.0`);
-        return 1.0;
-      }
-      
-      // Get XP transactions for the date range
-      const { GamificationService } = require('./gamificationService');
-      const transactions = await GamificationService.getTransactionsByDateRange(startDate, endDate);
-      
-      if (!transactions || transactions.length === 0) {
-        console.log(`🔍 [DEBUG] No XP transactions found - returning default balance score 1.0`);
-        return 1.0; // Perfect balance when no XP earned yet
-      }
-      
-      // Group XP by source category
-      const xpByCategory: Record<string, number> = {
-        habits: 0,
-        journal: 0,
-        goals: 0,
-        achievements: 0,
-        challenges: 0,
-        other: 0
-      };
-      
-      for (const transaction of transactions) {
-        const amount = Math.abs(transaction.amount); // Use absolute value for balance calculation
 
-        // Buckets keyed by REAL XPSourceType values (N-3.13, 2026-07-19):
-        // the old cases ('achievement', 'journal_milestone', 'habit_streak')
-        // never matched, so achievement + milestone XP fell into 'other'
-        // and skewed the score
-        switch (transaction.source) {
-          case XPSourceType.HABIT_COMPLETION:
-          case XPSourceType.HABIT_BONUS:
-          case XPSourceType.HABIT_STREAK_MILESTONE:
-            xpByCategory.habits = (xpByCategory.habits || 0) + amount;
-            break;
-          case XPSourceType.JOURNAL_ENTRY:
-          case XPSourceType.JOURNAL_BONUS:
-          case XPSourceType.JOURNAL_BONUS_MILESTONE:
-          case XPSourceType.JOURNAL_STREAK_MILESTONE:
-            xpByCategory.journal = (xpByCategory.journal || 0) + amount;
-            break;
-          case XPSourceType.GOAL_PROGRESS:
-          case XPSourceType.GOAL_COMPLETION:
-          case XPSourceType.GOAL_MILESTONE:
-            xpByCategory.goals = (xpByCategory.goals || 0) + amount;
-            break;
-          case XPSourceType.ACHIEVEMENT_UNLOCK:
-            xpByCategory.achievements = (xpByCategory.achievements || 0) + amount;
-            break;
-          case XPSourceType.MONTHLY_CHALLENGE:
-            xpByCategory.challenges = (xpByCategory.challenges || 0) + amount;
-            break;
-          default:
-            xpByCategory.other = (xpByCategory.other || 0) + amount;
-            break;
-        }
-      }
-      
-      // Calculate total XP and percentages
-      const totalXP = Object.values(xpByCategory).reduce((sum, amount) => sum + amount, 0);
-      
-      if (totalXP === 0) {
-        console.log(`🔍 [DEBUG] Total XP is 0 - returning default balance score 1.0`);
-        return 1.0; // Perfect balance when no XP earned
-      }
-      
-      // Find the highest percentage from any single source
-      let maxSourcePercentage = 0;
-      for (const [category, amount] of Object.entries(xpByCategory)) {
-        const percentage = amount / totalXP;
-        if (percentage > maxSourcePercentage) {
-          maxSourcePercentage = percentage;
-        }
-        console.log(`🔍 [DEBUG] ${category}: ${amount} XP (${(percentage * 100).toFixed(1)}%)`);
-      }
-      
-      // Calculate balance score based on how far the max source is from ideal 60% threshold
-      // Perfect balance (1.0) when max source ≤ 50%
-      // Good balance (0.75+) when max source ≤ 60%  
-      // Declining balance as max source approaches 100%
-      let balanceScore: number;
-      
-      if (maxSourcePercentage <= 0.50) {
-        balanceScore = 1.0; // Perfect balance
-      } else if (maxSourcePercentage <= 0.60) {
-        // Linear decline from 1.0 to 0.75 between 50%-60%
-        balanceScore = 1.0 - (maxSourcePercentage - 0.50) * 2.5; // 0.10 range = 0.25 score range
-      } else {
-        // Steeper decline from 0.75 to 0.0 between 60%-100%
-        balanceScore = 0.75 - (maxSourcePercentage - 0.60) * 1.875; // 0.40 range = 0.75 score range
-      }
-      
-      // Ensure score stays within bounds
-      balanceScore = Math.max(0.0, Math.min(1.0, balanceScore));
-      
-      console.log(`🔍 [DEBUG] Max source: ${(maxSourcePercentage * 100).toFixed(1)}%, Balance score: ${balanceScore.toFixed(3)}`);
-      
-      return Math.round(balanceScore * 1000) / 1000; // Round to 3 decimal places
-      
+      const { GamificationService } = require('./gamificationService');
+      const transactions = await GamificationService.getTransactionsByDateRange(from, todayString);
+      const score = balanceScoreOf(xpByArea(transactions || []));
+      console.log(`⚖️ Balance score: ${score} (${activeDays} active days)`);
+      return score;
     } catch (error) {
       console.error('MonthlyProgressTracker.calculateBalanceScore error:', error);
-      return 0.6; // Fallback to baseline balance score
+      return 0;
     }
   }
 
@@ -2200,32 +2350,16 @@ export class MonthlyProgressTracker {
     metDailyMinimums: boolean;
   }> {
     try {
-      // Get XP transactions for this date to analyze feature usage
+      // Net per action (E32): an undo cancels what it takes back — check +
+      // uncheck a habit is no habit day (the old count took any transaction).
       const dailyTransactions = await this.getDailyXPTransactions(dateString);
-      
-      // Check for all three features
-      const hasHabits = dailyTransactions.some(t => 
-        t.source === XPSourceType.HABIT_COMPLETION || t.source === XPSourceType.HABIT_BONUS
-      );
-      const hasJournal = dailyTransactions.some(t => 
-        t.source === XPSourceType.JOURNAL_ENTRY || t.source === XPSourceType.JOURNAL_BONUS
-      );
-      const hasGoals = dailyTransactions.some(t => 
-        t.source === XPSourceType.GOAL_PROGRESS || t.source === XPSourceType.GOAL_COMPLETION
-      );
+      const features = dayFeatures(dailyTransactions);
 
-      const usedAllThreeFeatures = hasHabits && hasJournal && hasGoals;
+      const usedAllThreeFeatures = features.habits > 0 && features.journal > 0 && features.goals > 0;
 
-      // Check for daily minimums (1+ habits, 3+ journal entries) - goals optional for perfect day.
-      // Bonus habit completions count too (N-3.15b, 2026-07-19): a day where the
-      // user did habits voluntarily beyond schedule is not less perfect.
-      const habitCount = dailyTransactions.filter(t =>
-        t.source === XPSourceType.HABIT_COMPLETION || t.source === XPSourceType.HABIT_BONUS
-      ).length;
-      const journalCount = dailyTransactions.filter(t => t.source === XPSourceType.JOURNAL_ENTRY).length;
-      const goalProgressCount = dailyTransactions.filter(t => t.source === XPSourceType.GOAL_PROGRESS).length;
-
-      const metDailyMinimums = habitCount >= 1 && journalCount >= 3; // Goals are optional for perfect day
+      // Daily minimums (1+ habits, 3+ journal entries) - goals optional for perfect day.
+      // Bonus habit completions count too (N-3.15b, 2026-07-19).
+      const metDailyMinimums = features.habits >= 1 && features.journal >= 3;
 
       return {
         usedAllThreeFeatures,
@@ -2247,10 +2381,10 @@ export class MonthlyProgressTracker {
     try {
       const transactions = await this.getDailyXPTransactions(dateString);
 
-      // Net sum with a floor of 0 (N-3.14, 2026-07-19): undo transactions are
-      // negative — ignoring them let monthly_xp_total be inflated by
-      // add+delete cycles
-      const totalXP = Math.max(0, transactions.reduce((sum, t) => sum + t.amount, 0));
+      // Net sum with a floor of 0 (N-3.14): undo transactions are negative.
+      // Without rewards for having earned (E32 — CHALLENGE_EXCLUDED_XP_SOURCES):
+      // XP Champion counted its own milestone XP and trophies.
+      const totalXP = earnedXP(transactions);
 
       console.log(`🔍 [DEBUG] Total XP for ${dateString}: ${totalXP} (from ${transactions.length} transactions)`);
 

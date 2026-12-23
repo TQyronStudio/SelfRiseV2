@@ -10,6 +10,7 @@ import { getDatabase } from '../database/init';
 import { GamificationService } from '../gamificationService';
 import { XPSourceType } from '../../types/gamification';
 import { XP_REWARDS } from '../../constants/gamification';
+import { refreshChallengeSoon } from '../challengeRefresh';
 
 export class SQLiteHabitStorage {
   private db: ReturnType<typeof getDatabase> | null = null;
@@ -243,6 +244,11 @@ export class SQLiteHabitStorage {
 
       // Also delete related completions
       await this.deleteCompletionsByHabitId(id);
+
+      // The completions went without any XP event — recount the monthly
+      // challenge, or its counts and runs stay stale (E32 audit)
+      refreshChallengeSoon(XPSourceType.HABIT_COMPLETION);
+      refreshChallengeSoon(XPSourceType.HABIT_BONUS);
     } catch (error) {
       console.error(`❌ SQLite delete habit failed (${id}):`, error);
       throw new Error(`Failed to delete habit: ${error}`);
@@ -400,6 +406,9 @@ export class SQLiteHabitStorage {
       });
 
       console.log(`✅ Habit completion created (+${xpAmount} XP)`);
+      // A completion whose XP the daily limit refused sends no XP event — the
+      // monthly challenge counts it all the same (E32)
+      refreshChallengeSoon(xpSource, habitId);
 
       // Return the completion object directly (no need to query DB again)
       // This avoids READ-AFTER-WRITE consistency issues with SQLite WAL mode

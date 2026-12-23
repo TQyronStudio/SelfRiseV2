@@ -175,7 +175,8 @@ All banners follow the same consistent pattern:
 ### 🚨 No banner under a sheet or composer (release audit 7.1.0)
 
 **Rule:** while any bottom sheet (`BottomSheet` in `src/components/ui/sheets.tsx` — every action sheet,
-confirm sheet, the journal composer, notification settings…) or the habit / goal composer is open, the
+confirm sheet, the journal composer, notification settings…), the habit / goal composer or the level panel
+(`LevelPanel` — its dim covers the banner's room, 2026-12-23) is open, the
 banner is NOT drawn. The sheet takes the banner's room back and sits at the bottom edge.
 
 **Why:** the sheets' buttons (Save, Create, Delete) sat ~15 pt above the ad. AdMob's placement policy

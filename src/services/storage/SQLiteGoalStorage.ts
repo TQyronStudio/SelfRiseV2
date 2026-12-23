@@ -7,7 +7,7 @@ import { Goal, GoalProgress, CreateGoalInput, GoalStatus, AddGoalProgressInput, 
 import { EntityStorage, StorageError, STORAGE_ERROR_CODES, STORAGE_KEYS } from './base';
 import { createGoal, updateEntityTimestamp, updateGoalValue, createBaseEntity } from '../../utils/data';
 import { DateString } from '../../types/common';
-import { today, formatDateToString, daysBetween } from '../../utils/date';
+import { today, formatDateToString, daysBetween, parseDate, isValidDateString } from '../../utils/date';
 import { GamificationService } from '../gamificationService';
 import { XPSourceType } from '../../types/gamification';
 import {
@@ -27,6 +27,7 @@ import {
   replayGoalValues,
 } from '../../utils/goalCalculations';
 import { goalCompletionBlock } from '../gamification/goalCompletionGuard';
+import { refreshChallengeSoon } from '../challengeRefresh';
 
 export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
@@ -213,8 +214,13 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         } else if (completedDate instanceof Date) {
           completedAtTimestamp = completedDate.getTime();
         } else {
-          // It's a string (DateString)
-          completedAtTimestamp = new Date(completedDate).getTime();
+          // It's a string (DateString) — LOCAL midnight, the way it is read
+          // back. `new Date('YYYY-MM-DD')` is UTC midnight: west of UTC the
+          // goal read as finished the day before, and every later update
+          // moved it one more day back (E32 audit)
+          completedAtTimestamp = isValidDateString(completedDate)
+            ? parseDate(completedDate).getTime()
+            : new Date(completedDate).getTime();
         }
       }
 
@@ -286,6 +292,9 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       });
 
       console.log(`✅ SQLite delete: Goal deleted (${id})`);
+      // Its logs and its completion are gone — no XP moves (E32)
+      refreshChallengeSoon(XPSourceType.GOAL_PROGRESS, id);
+      refreshChallengeSoon(XPSourceType.GOAL_COMPLETION, id);
     } catch (error) {
       console.error(`❌ SQLite delete goal error (${id}):`, error);
       if (error instanceof StorageError) throw error;
@@ -632,6 +641,9 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         await this.reverseCompletion(goal);
       }
 
+      // Past the daily XP cap a log earns nothing — no XP event; the challenge
+      // reads the logs themselves (E32)
+      refreshChallengeSoon(XPSourceType.GOAL_PROGRESS, input.goalId);
       return { ...newProgress, xpAwarded, milestonesPaid };
     } catch (error) {
       console.error(`❌ SQLite addProgress error (${input.goalId}):`, error);
@@ -688,6 +700,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       // If value changed, recalculate goal's current value
       if (updates.value !== undefined || updates.progressType !== undefined) {
         await this.recalculateGoalValue(updatedProgress.goalId);
+        refreshChallengeSoon(XPSourceType.GOAL_PROGRESS, updatedProgress.goalId);
       }
 
       return updatedProgress;
@@ -773,6 +786,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       await this.recalculateGoalValue(progressToDelete.goal_id);
 
       console.log(`✅ SQLite deleteProgress: Progress deleted (${id})`);
+      refreshChallengeSoon(XPSourceType.GOAL_PROGRESS, id);
     } catch (error) {
       console.error(`❌ SQLite deleteProgress error (${id}):`, error);
       if (error instanceof StorageError) throw error;
@@ -882,6 +896,11 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
     if (block) {
       await db.runAsync('UPDATE goals SET completion_xp = 0 WHERE id = ?', [goal.id]);
       console.log(`🏁 Goal completed without bonus (${block}): ${goal.title}`);
+      // No XP = no XP event, but the goal IS completed: tell the monthly
+      // challenge, which counts completions from the stored goals (E32 —
+      // a daily-limit completion counts for "Achievement Unlocked"). Deferred:
+      // recalculateGoalValue pays BEFORE it stores the new status.
+      refreshChallengeSoon(XPSourceType.GOAL_COMPLETION, goal.id);
       return 0;
     }
     const countRow = await db.getFirstAsync<{ count: number }>(
@@ -932,6 +951,8 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       });
     }
     await db.runAsync('UPDATE goals SET completion_xp = NULL WHERE id = ?', [goal.id]);
+    // An unpaid completion takes no XP back — no XP event (E32)
+    refreshChallengeSoon(XPSourceType.GOAL_COMPLETION, goal.id);
     console.log(`📉 Goal completion reversed: ${goal.title} (-${stored ?? goalCompletionXP(goal.targetValue)} XP)`);
   }
 

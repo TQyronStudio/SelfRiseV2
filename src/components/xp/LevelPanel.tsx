@@ -47,7 +47,8 @@ import {
 } from '@/src/services/levels/levelPanelLogic';
 import { rankTitle } from '@/src/services/levels/rankTitle';
 import { AppText, Divider, HelpLink, PressableScale, ProgressBar } from '@/src/components/ui';
-import { TOP_ROW_HEIGHT } from '@/src/components/ui/TopRow';
+import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
+import { insetWithoutBanner, useHoldBannerOff } from '@/src/components/ads/bannerGate';
 import type { MultiplierState } from './useMultiplierState';
 
 export const LEVEL_BADGE_OPEN_SCALE = 1.25;
@@ -220,7 +221,7 @@ export function LevelPanel({
   shownXp: number;
   multiplier: MultiplierState;
   topInset: number;
-  /** Tab bar + banner: the dim ends above them. */
+  /** Tab bar + banner room. The banner is off while the panel is open, so the dim ends at the tab bar. */
   bottomChrome: number;
   onOpenLevels: () => void;
   /** The help sheet opens after the panel went away. */
@@ -233,6 +234,9 @@ export function LevelPanel({
   const locale = t('common.locale');
   const reducedMotion = useReducedMotion();
   const { progress } = panel;
+  // Like a sheet: no banner under the dim. Its reserved room stayed bright without an ad
+  // (a hard edge in the middle of the page).
+  useHoldBannerOff();
   const fmt = useCallback((n: number) => new Intl.NumberFormat(locale).format(n), [locale]);
 
   const now = getXPProgress(Math.max(0, shownXp));
@@ -285,7 +289,7 @@ export function LevelPanel({
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="box-none" accessibilityViewIsModal onAccessibilityEscape={panel.close}>
       <RNAnimated.View
-        style={[styles.scrim, { bottom: bottomChrome, backgroundColor: withAlpha(fixed.black, 0.32), opacity: scrim }]}
+        style={[styles.scrim, { bottom: insetWithoutBanner(bottomChrome), backgroundColor: withAlpha(fixed.black, 0.32), opacity: scrim }]}
       >
         <Pressable
           style={StyleSheet.absoluteFill}
@@ -295,7 +299,7 @@ export function LevelPanel({
         />
       </RNAnimated.View>
 
-      <View style={[styles.pin, { top: topInset + CARD_TOP }]} pointerEvents="box-none">
+      <View style={[styles.pin, { top: topInset + TOP_ROW_OFFSET + CARD_TOP }]} pointerEvents="box-none">
         <View style={[contentColumn, styles.column]} pointerEvents="box-none">
           <RNAnimated.View
             {...(reducedMotion ? null : pan.panHandlers)}

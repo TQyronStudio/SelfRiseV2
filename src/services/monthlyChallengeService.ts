@@ -22,7 +22,10 @@ import {
 import { generateUUID } from '../utils/uuid';
 import { FEATURE_FLAGS } from '../config/featureFlags';
 import { completedMonthsInRowBefore } from './monthlyStreak';
-import { WARM_UP_BASE_XP } from '../constants/gamification';
+import { DEEP_ENTRIES_PER_DAY, DEEP_ENTRY_LENGTH, WARM_UP_BASE_XP } from '../constants/gamification';
+import { daysBetweenInclusive, deepEntryMinLength } from './challengeMetrics';
+import { fairCeiling, requirementKind } from './monthlyChallengeRules';
+import { DateString } from '../types/common';
 import { sqliteChallengeStorage } from './storage/SQLiteChallengeStorage';
 
 export class MonthlyChallengeService {
@@ -231,7 +234,10 @@ export class MonthlyChallengeService {
           category: AchievementCategory.JOURNAL,
           title: t('help.challenges.templates.journal_consistency_writer.title'),
           description: t('help.challenges.templates.journal_consistency_writer.description'),
-          baselineMetricKey: 'journalConsistencyDays',
+          // The longest run of days with 3+ entries — the target is a run too.
+          // The count of such days (scattered) asked 21–25 days in a row of
+          // someone whose best run was 9 (E32 audit)
+          baselineMetricKey: 'longestJournalStreak',
           baselineMultiplierRange: [1.15, 1.35],
           requirementTemplates: [
             {
@@ -256,13 +262,18 @@ export class MonthlyChallengeService {
           category: AchievementCategory.JOURNAL,
           title: t('help.challenges.templates.journal_depth_explorer.title'),
           description: t('help.challenges.templates.journal_depth_explorer.description'),
-          baselineMetricKey: 'avgEntryLength',
+          // E32 (Petr 2026-12-20): the user's USUAL number of entries (#1–3 of a
+          // day), each longer than their own average × the star step (the range
+          // below sets the length, not the count). The old average was done by
+          // one long entry on day 1. Running avg_entry_length challenges keep
+          // their old rule until their month ends.
+          baselineMetricKey: 'regularJournalEntries',
           baselineMultiplierRange: [1.20, 1.40],
           requirementTemplates: [
             {
               type: 'journal',
               description: t('help.challenges.templates.journal_depth_explorer.requirement'),
-              trackingKey: 'avg_entry_length',
+              trackingKey: 'deep_journal_entries',
               progressMilestones: [0.25, 0.50, 0.75]
             }
           ],
@@ -579,6 +590,8 @@ export class MonthlyChallengeService {
     scalingMultiplier: number;
     calculationMethod: 'baseline' | 'fallback' | 'minimum';
     warnings: string[];
+    /** Depth Explorer only: the length an entry needs (E32). */
+    minEntryLength?: number;
   } {
     const warnings: string[] = [];
     let baselineValue = 0;
@@ -589,15 +602,21 @@ export class MonthlyChallengeService {
       baselineValue = this.extractBaselineMetric(template.baselineMetricKey, userBaseline);
       
       if (baselineValue <= 0) {
-        warnings.push(`Baseline value for ${template.baselineMetricKey} is ${baselineValue}, using fallback`);
-        baselineValue = fallbackValue;
-        calculationMethod = 'fallback';
+        // Nothing measured yet → the template's own minimum for the star level
+        // (E32 audit). The generic per-type fallback (habits 25, journal 45,
+        // goals 15, consistency 20) × the star step asked a user with no
+        // completed goal for 18–21 goals, with no bonus habit for 30+ bonuses,
+        // with no streak for a 29-day run.
+        warnings.push(`Baseline value for ${template.baselineMetricKey} is ${baselineValue}, using the template minimum`);
+        baselineValue = 0;
+        calculationMethod = 'minimum';
       }
     } catch (error) {
       warnings.push(`Failed to extract baseline metric ${template.baselineMetricKey}: ${error}`);
-      baselineValue = fallbackValue;
-      calculationMethod = 'fallback';
+      baselineValue = 0;
+      calculationMethod = 'minimum';
     }
+    void fallbackValue; // kept in the signature for callers; the minimum table decides now
 
     // Star multiplier: map the star level LINEARLY inside the template's
     // multiplier range (1⭐ = min … 5⭐ = max). The previous clamp of a global
@@ -614,6 +633,15 @@ export class MonthlyChallengeService {
     // Kill float epsilon in the product before ceil (100 × 1.1 =
     // 110.00000000000001 would otherwise become target 111)
     let target = Math.ceil(Math.round(baselineValue * constrainedMultiplier * 1e6) / 1e6);
+
+    // Depth Explorer (E32): the star step lifts the LENGTH (own average ×
+    // multiplier), the count stays the user's usual number of entries.
+    const isDeepEntriesKey = template.requirementTemplates[0]?.trackingKey === 'deep_journal_entries';
+    let minEntryLength: number | undefined;
+    if (isDeepEntriesKey) {
+      target = Math.round(baselineValue);
+      minEntryLength = deepEntryMinLength(userBaseline.avgEntryLength || 0, constrainedMultiplier);
+    }
 
     // Balance Expert (N-3.12c): balanceScore is a 0-1 FRACTION — integer ceil
     // is meaningless (always 1) and the old category minimum (25) then made
@@ -639,7 +667,7 @@ export class MonthlyChallengeService {
       target = 0.95;
     }
 
-    // Apply monthly limit for daily streak challenges (cannot exceed days in month)
+    // Apply monthly limit for daily streak challenges (fairCeiling: every day of the month only at 5★)
     if (this.isDailyStreakTrackingKey(template.requirementTemplates[0]?.trackingKey)) {
       let daysInMonth: number;
       
@@ -659,19 +687,21 @@ export class MonthlyChallengeService {
         daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
       }
       
-      if (target > daysInMonth) {
+      const maxDays = fairCeiling(daysInMonth, starLevel);
+      if (target > maxDays) {
         const monthName = targetMonth ? `${targetMonth}` : 'current month';
-        warnings.push(`Daily streak target ${target} exceeds days in ${monthName} (${daysInMonth}), capping at ${daysInMonth}`);
-        target = daysInMonth;
+        warnings.push(`Daily streak target ${target} exceeds the fair limit for ${monthName} (${daysInMonth} days), capping at ${maxDays}`);
+        target = maxDays;
       }
     }
 
-    // Structural cap for quality entries (N-3.2f): only entries #1-3 of a day
-    // can be quality, so more than 3 × days is unreachable by definition
-    if (template.requirementTemplates[0]?.trackingKey === 'quality_journal_entries') {
-      const maxQuality = 3 * this.getDaysInMonth(targetMonth);
+    // Structural cap for quality / deep entries (N-3.2f, E32): at most 3 a day
+    // count, so more than 3 × days is unreachable by definition – and all of
+    // them is a fair requirement only at 5★ (fairCeiling)
+    if (template.requirementTemplates[0]?.trackingKey === 'quality_journal_entries' || isDeepEntriesKey) {
+      const maxQuality = fairCeiling(DEEP_ENTRIES_PER_DAY * this.getDaysInMonth(targetMonth), starLevel);
       if (target > maxQuality) {
-        warnings.push(`Quality entries target ${target} exceeds structural max ${maxQuality} (3/day), capping`);
+        warnings.push(`Quality entries target ${target} exceeds the fair limit ${maxQuality} (3/day), capping`);
         target = maxQuality;
       }
     }
@@ -698,7 +728,7 @@ export class MonthlyChallengeService {
 
       // Calculate maximum achievable monthly XP based on daily XP limits
       const TOTAL_DAILY_MAX = 1500; // From DAILY_XP_LIMITS.TOTAL_DAILY_MAX
-      const maxAchievableMonthlyXP = TOTAL_DAILY_MAX * daysInMonth;
+      const maxAchievableMonthlyXP = fairCeiling(TOTAL_DAILY_MAX * daysInMonth, starLevel);
 
       if (target > maxAchievableMonthlyXP) {
         const monthName = targetMonth ? `${targetMonth}` : 'current month';
@@ -718,7 +748,8 @@ export class MonthlyChallengeService {
       baselineValue,
       scalingMultiplier: constrainedMultiplier,
       calculationMethod,
-      warnings
+      warnings,
+      ...(minEntryLength !== undefined ? { minEntryLength } : {})
     };
   }
 
@@ -752,6 +783,7 @@ export class MonthlyChallengeService {
       'avgEntryLength': 'avgEntryLength',
       'journalConsistencyDays': 'journalConsistencyDays',
       'qualityJournalEntries': 'qualityJournalEntries',
+      'regularJournalEntries': 'regularJournalEntries',
       'longestJournalStreak': 'longestJournalStreak',
 
       // Goal metrics
@@ -805,7 +837,8 @@ export class MonthlyChallengeService {
       'unique_weekly_habits':             [8, 10, 12, 16, 20], // unique habits summed over weeks
       'bonus_habit_completions':          [5, 8, 12, 16, 20],  // bonus completions/month
       'quality_journal_entries':          [20, 30, 40, 50, 60], // 33+ char entries/month
-      'avg_entry_length':                 [25, 30, 35, 40, 45], // characters (average)
+      'avg_entry_length':                 [25, 30, 35, 40, 45], // characters (average) — legacy
+      'deep_journal_entries':             [10, 12, 15, 18, 20], // long entries/month (E32)
       // Session #8 additions (N-3.12, same approved N-3.2 class):
       'goal_completions':                 [2, 2, 3, 3, 4],     // completed goals/month (category minima were DAYS)
       'monthly_xp_total':                 [500, 750, 1000, 1250, 1500], // XP/month
@@ -909,7 +942,8 @@ export class MonthlyChallengeService {
         baselineValue: calculation.baselineValue,
         scalingMultiplier: calculation.scalingMultiplier,
         dailyTarget: reqTemplate.dailyTarget ? Math.ceil(calculation.target / this.getDaysInMonth(targetMonth)) : undefined,
-        weeklyTarget: reqTemplate.weeklyTarget ? Math.ceil(calculation.target / 4) : undefined
+        weeklyTarget: reqTemplate.weeklyTarget ? Math.ceil(calculation.target / 4) : undefined,
+        ...(calculation.minEntryLength !== undefined ? { minEntryLength: calculation.minEntryLength } : {})
       };
 
       requirements.push(personalizedRequirement);
@@ -1206,10 +1240,11 @@ export class MonthlyChallengeService {
 
     // End date = last day of current month
     // Calculate by going to 1st of NEXT month, then back 1 day
-    const endDate = parseDate(startDateStr);
-    endDate.setUTCMonth(endDate.getUTCMonth() + 1); // Go to next month
-    endDate.setUTCDate(0); // Day 0 = last day of previous month
-    const endDateStr = formatDateToString(endDate);
+    // Local calendar arithmetic (E32 audit): UTC setters on a LOCAL midnight
+    // gave '2027-01-01' as January's end east of UTC
+    const endDateStr = `${startDateStr.substring(0, 7)}-${String(
+      this.getDaysInMonth(startDateStr.substring(0, 7))
+    ).padStart(2, '0')}`;
 
     return {
       id: generateUUID(),
@@ -1427,7 +1462,12 @@ export class MonthlyChallengeService {
       
       // Extra conservative scaling for first month
       const conservativeMultiplier = 0.7; // 30% reduction from already conservative defaults
-      const target = Math.ceil(baseTarget * conservativeMultiplier);
+      // XP is not a count of days or entries: the type default (consistency
+      // 20 × 0.7) made the XP Champion warm-up "earn 14 XP" — one tap.
+      // Its own 1★ minimum instead, about a week of ordinary use (E32 audit)
+      const target = reqTemplate.trackingKey === 'monthly_xp_total'
+        ? this.getMinimumTargetForTemplate(template, 1)
+        : Math.ceil(baseTarget * conservativeMultiplier);
 
       const firstMonthRequirement: MonthlyChallengeRequirement = {
         ...reqTemplate,
@@ -1436,7 +1476,11 @@ export class MonthlyChallengeService {
         scalingMultiplier: conservativeMultiplier,
         dailyTarget: reqTemplate.dailyTarget ? Math.ceil(target / this.getDaysInMonth()) : undefined,
         weeklyTarget: reqTemplate.weeklyTarget ? Math.ceil(target / 4) : undefined,
-        description: reqTemplate.description
+        description: reqTemplate.description,
+        // Depth Explorer without a baseline: the default length bar (E32)
+        ...(reqTemplate.trackingKey === 'deep_journal_entries'
+          ? { minEntryLength: DEEP_ENTRY_LENGTH.FALLBACK }
+          : {})
       };
 
       requirements.push(firstMonthRequirement);
@@ -1740,7 +1784,8 @@ export class MonthlyChallengeService {
     starLevel: 1 | 2 | 3 | 4 | 5,
     previousTemplateIds: string[] = [],
     t: TFunction,
-    targetMonth?: string // 'YYYY-MM' — the month the challenge is FOR (N-3.11)
+    targetMonth?: string, // 'YYYY-MM' — the month the challenge is FOR (N-3.11)
+    impossibleKeys: readonly string[] = [] // tracking keys this user cannot move at all
   ): {
     selectedTemplate: MonthlyChallengeTemplate;
     selectionReason: string;
@@ -1748,7 +1793,9 @@ export class MonthlyChallengeService {
     warnings: string[];
   } {
     const warnings: string[] = [];
-    const categoryTemplates = this.getTemplatesForCategory(category, t);
+    const categoryTemplates = this.getTemplatesForCategory(category, t).filter(
+      template => !template.requirementTemplates.some(r => impossibleKeys.includes(r.trackingKey))
+    );
     
     if (categoryTemplates.length === 0) {
       throw new Error(`No templates available for category: ${category}`);
@@ -1908,6 +1955,8 @@ export class MonthlyChallengeService {
       // Check if user qualifies for warm-up treatment (< 20 days of activity)
       if (context.isFirstMonth || this.shouldUseWarmUpTreatment(context.userBaseline)) {
         const warmUpResult = this.generateWarmUpChallenge(context.forceCategory, context.userId, t);
+        // The days that are left (E32 — a late starter's warm-up, R1)
+        warnings.push(...(await this.fitRequirementsToDaysLeft(warmUpResult.challenge.requirements, context.month, warmUpResult.challenge.starLevel)));
 
         // Save warm-up challenge to storage if not dry run
         if (!context.dryRun) {
@@ -1951,6 +2000,16 @@ export class MonthlyChallengeService {
       const categoryKey = categorySelection.selectedCategory.toLowerCase() as keyof Omit<UserChallengeRatings, 'history' | 'lastUpdated'>;
       const starLevel = (currentRatings[categoryKey] || 1) as 1 | 2 | 3 | 4 | 5;
 
+      // Bonus Hunter needs a day a habit is NOT scheduled — a bonus completion
+      // can happen only there. With every habit scheduled every day it is
+      // impossible: it never enters the draw (E32 audit; a swap AFTER the draw
+      // could pick a template above the user's level, or find none).
+      const impossibleKeys: string[] = [];
+      if (categorySelection.selectedCategory === AchievementCategory.HABITS) {
+        const slots = await this.habitSlotsLeft(context.month);
+        if (slots.habits > 0 && slots.free === 0) impossibleKeys.push('bonus_habit_completions');
+      }
+
       // Select template within category
       const templateSelection = this.selectTemplateForCategory(
         categorySelection.selectedCategory,
@@ -1958,7 +2017,8 @@ export class MonthlyChallengeService {
         starLevel,
         await this.getRecentTemplateIds(context.userId, 6), // Avoid templates used in last 6 months
         t,
-        context.month // seasonality for the month the challenge is FOR (N-3.11)
+        context.month, // seasonality for the month the challenge is FOR (N-3.11)
+        impossibleKeys
       );
       warnings.push(...templateSelection.warnings);
       alternatives.push(...templateSelection.alternativeTemplates.map(t => `template:${t.id}`));
@@ -1985,7 +2045,7 @@ export class MonthlyChallengeService {
           const habits = await getHabitStorageImpl().getAll();
           const activeCount = habits.filter((h: { isActive?: boolean }) => h.isActive !== false).length;
           const weeks = Math.ceil(this.getDaysInMonth(context.month) / 7);
-          const cap = Math.max(1, activeCount) * weeks;
+          const cap = fairCeiling(Math.max(1, activeCount) * weeks, starLevel);
           if (varietyReq.target > cap) {
             warnings.push(`Variety target ${varietyReq.target} exceeds achievable ${cap} (${activeCount} active habits × ${weeks} weeks), capping`);
             varietyReq.target = cap;
@@ -1995,6 +2055,10 @@ export class MonthlyChallengeService {
           console.warn('Variety cap check failed, keeping uncapped target:', error);
         }
       }
+
+      // Targets for the days that are really left, and never above what the
+      // user's habits allow (E32)
+      warnings.push(...(await this.fitRequirementsToDaysLeft(challengeParams.requirements, context.month, starLevel)));
 
       // Create the monthly challenge object
       const challenge = this.createMonthlyChallengeObject(
@@ -2034,7 +2098,52 @@ export class MonthlyChallengeService {
 
     } catch (error) {
       console.error('Challenge generation failed:', error);
-      
+
+      // The month still gets a challenge (E32 audit): the fallback used to be
+      // returned unsaved with success:false, so the lifecycle saw an error and
+      // the user saw "your challenge is on its way" — on every start, if the
+      // failure repeats. Saved here unless the month already has one (the
+      // failure may come after the real challenge was stored).
+      if (!context.dryRun) {
+        try {
+          const existing = await this.getChallengeForMonthIncludingCompleted(context.month);
+          if (existing) {
+            return {
+              challenge: existing,
+              generationMetadata: {
+                selectedTemplate: existing.templateId || 'existing',
+                appliedStarLevel: existing.starLevel,
+                baselineUsed: 0,
+                scalingApplied: 1.0,
+                alternativesConsidered: [],
+                generationTimeMs: Date.now() - startTime,
+                warnings: [`Generation failed after the month's challenge was stored: ${error}`],
+              },
+              success: true,
+              alreadyExisted: true,
+            };
+          }
+          const fallback = await this.generateFallbackChallenge(context.userId, context.month, t);
+          await this.fitRequirementsToDaysLeft(fallback.requirements, context.month, fallback.starLevel);
+          await this.saveGeneratedChallenge(fallback);
+          return {
+            challenge: fallback,
+            generationMetadata: {
+              selectedTemplate: 'fallback_challenge',
+              appliedStarLevel: 1,
+              baselineUsed: 0,
+              scalingApplied: 1.0,
+              alternativesConsidered: [],
+              generationTimeMs: Date.now() - startTime,
+              warnings: [`Generation failed: ${error}`, 'Saved the fallback challenge'],
+            },
+            success: true,
+          };
+        } catch (fallbackError) {
+          console.error('Fallback challenge could not be saved either:', fallbackError);
+        }
+      }
+
       return {
         challenge: await this.generateFallbackChallenge(context.userId, context.month, t),
         generationMetadata: {
@@ -2050,6 +2159,108 @@ export class MonthlyChallengeService {
         error: `Challenge generation failed: ${error}`
       };
     }
+  }
+
+  /**
+   * Habit × day slots in the rest of `month`: scheduled ones (Consistency
+   * Master) and free ones, where a habit is not scheduled (only there can a
+   * bonus completion happen — Bonus Hunter). Zeros when habits can't be read.
+   */
+  static async habitSlotsLeft(
+    month: string,
+    todayDate: DateString = today()
+  ): Promise<{ habits: number; scheduled: number; free: number }> {
+    const start = `${month}-01` as DateString;
+    const end = `${month}-${String(this.getDaysInMonth(month)).padStart(2, '0')}` as DateString;
+    const from = todayDate > start && todayDate <= end ? todayDate : start;
+    const result = { habits: 0, scheduled: 0, free: 0 };
+    try {
+      const { getHabitStorageImpl } = require('../config/featureFlags') as typeof import('../config/featureFlags');
+      const habits = (await getHabitStorageImpl().getAll()).filter((h: any) => h.isActive !== false);
+      const { getDayOfWeekFromDateString } = require('../utils/date') as typeof import('../utils/date');
+      result.habits = habits.length;
+      for (let day = from; day <= end; day = addDays(day, 1) as DateString) {
+        const dow = getDayOfWeekFromDateString(day);
+        for (const habit of habits) {
+          if ((habit.scheduledDays ?? []).includes(dow)) result.scheduled += 1;
+          else result.free += 1;
+        }
+      }
+    } catch (error) {
+      console.warn('Habit slots unavailable, targets not capped by them:', error);
+    }
+    return result;
+  }
+
+  /**
+   * Targets for the days that are really left (E32, audit 2026-12-20).
+   *
+   * A challenge appears on the first app start of days 1–10 (a late starter's
+   * warm-up even later, R1) and counts only from then — but its targets were
+   * made for the whole month: generated on day 10, Streak Builder could ask for
+   * 31 days in a row. Now:
+   * - counts and "days with…" shrink to the share of the month that is left,
+   * - a run of days never asks for more than fits into the days left,
+   * - averages and scores (level) stay — they do not add up,
+   * - and never above what is possible at all: 3 counted entries a day, the
+   *   habits' scheduled slots (Consistency Master), their free slots (Bonus
+   *   Hunter) — a target the user's own habits cannot reach is no challenge.
+   *   Every one of these limits goes through fairCeiling: about 90 % of what is
+   *   possible, so a single missed day does not end the month (5★: all of it).
+   * A challenge for a later month (preview) keeps the whole month.
+   */
+  static async fitRequirementsToDaysLeft(
+    requirements: MonthlyChallengeRequirement[],
+    month: string,
+    starLevel: number,
+    todayDate: DateString = today()
+  ): Promise<string[]> {
+    const warnings: string[] = [];
+    const start = `${month}-01` as DateString;
+    const daysInMonth = this.getDaysInMonth(month);
+    const end = `${month}-${String(daysInMonth).padStart(2, '0')}` as DateString;
+    const from = todayDate > start && todayDate <= end ? todayDate : start;
+    const daysLeft = daysBetweenInclusive(from, end);
+    const share = daysLeft / daysInMonth;
+
+    // The habits' slots in the days left — read only when a habit key needs them
+    let slots: { scheduled: number; free: number } | null = null;
+    const habitSlots = async () => (slots ??= await this.habitSlotsLeft(month, todayDate));
+
+    for (const requirement of requirements) {
+      const key = requirement.trackingKey;
+      const kind = requirementKind(key);
+      if (kind === 'level') continue;
+      const before = requirement.target;
+      let target = before;
+
+      if (kind === 'inARow') {
+        target = Math.min(target, fairCeiling(daysLeft, starLevel));
+      } else {
+        if (share < 1) target = Math.ceil(Math.round(target * share * 1e6) / 1e6);
+        if (kind === 'days') target = Math.min(target, fairCeiling(daysLeft, starLevel));
+        if (key === 'quality_journal_entries' || key === 'deep_journal_entries') {
+          target = Math.min(target, fairCeiling(DEEP_ENTRIES_PER_DAY * daysLeft, starLevel));
+        }
+        if (key === 'scheduled_habit_completions') {
+          const { scheduled } = await habitSlots();
+          if (scheduled > 0) target = Math.min(target, fairCeiling(scheduled, starLevel));
+        }
+        if (key === 'bonus_habit_completions') {
+          const { free } = await habitSlots();
+          if (free > 0) target = Math.min(target, fairCeiling(free, starLevel));
+        }
+      }
+
+      target = Math.max(1, target);
+      if (target !== before) {
+        requirement.target = target;
+        if (requirement.weeklyTarget) requirement.weeklyTarget = Math.ceil(target / 4);
+        if (requirement.dailyTarget) requirement.dailyTarget = Math.ceil(target / daysLeft);
+        warnings.push(`${key}: target ${before} → ${target} (${daysLeft} of ${daysInMonth} days left)`);
+      }
+    }
+    return warnings;
   }
 
   /**
@@ -2069,10 +2280,11 @@ export class MonthlyChallengeService {
 
     // End date = last day of target month
     // Calculate by going to 1st of NEXT month, then back 1 day
-    const endDate = parseDate(startDateStr);
-    endDate.setUTCMonth(endDate.getUTCMonth() + 1); // Go to next month
-    endDate.setUTCDate(0); // Day 0 = last day of previous month
-    const endDateStr = formatDateToString(endDate);
+    // Local calendar arithmetic (E32 audit): UTC setters on a LOCAL midnight
+    // gave '2027-01-01' as January's end east of UTC
+    const endDateStr = `${startDateStr.substring(0, 7)}-${String(
+      this.getDaysInMonth(startDateStr.substring(0, 7))
+    ).padStart(2, '0')}`;
 
     return {
       id: generateUUID(),
@@ -2216,15 +2428,16 @@ export class MonthlyChallengeService {
 
     // End date = last day of target month
     // Calculate by going to 1st of NEXT month, then back 1 day
-    const endDate = parseDate(startDateStr);
-    endDate.setUTCMonth(endDate.getUTCMonth() + 1); // Go to next month
-    endDate.setUTCDate(0); // Day 0 = last day of previous month
-    const endDateStr = formatDateToString(endDate);
+    // Local calendar arithmetic (E32 audit): UTC setters on a LOCAL midnight
+    // gave '2027-01-01' as January's end east of UTC
+    const endDateStr = `${startDateStr.substring(0, 7)}-${String(
+      this.getDaysInMonth(startDateStr.substring(0, 7))
+    ).padStart(2, '0')}`;
 
     return {
       id: generateUUID(),
-      title: `${t('monthlyChallenge.fallback.titlePrefix')}: ${template!.title}`,
-      description: `${template!.description}\n\n${t('monthlyChallenge.fallback.descriptionSuffix')}`,
+      title: template.title,
+      description: template.description,
       startDate: startDateStr,
       endDate: endDateStr,
       baseXPReward: 300,
@@ -2253,7 +2466,11 @@ export class MonthlyChallengeService {
   /**
    * Automatic monthly challenge generation trigger - call this on 1st of each month
    */
-  static async generateChallengeForCurrentMonth(userId: string = 'local_user', t: TFunction): Promise<MonthlyChallengeGenerationResult> {
+  static async generateChallengeForCurrentMonth(
+    userId: string = 'local_user',
+    t: TFunction,
+    options: { lateStart?: boolean } = {}
+  ): Promise<MonthlyChallengeGenerationResult> {
     const currentMonth = formatDateToString(new Date()).substring(0, 7); // YYYY-MM
     
     // One challenge per month (D-9, Petr 2026-12-07): a challenge finished early
@@ -2293,7 +2510,8 @@ export class MonthlyChallengeService {
       userBaseline,
       currentStarRatings: await this.getUserStarRatings(),
       recentCategoryHistory: recentCategories,
-      isFirstMonth: this.shouldUseWarmUpTreatment(userBaseline),
+      // A late starter (R1, E32) always gets a warm-up: easy, no stars
+      isFirstMonth: options.lateStart === true || this.shouldUseWarmUpTreatment(userBaseline),
       dryRun: false
     };
 
@@ -2466,6 +2684,14 @@ export class MonthlyChallengeService {
       console.error('Failed to get stored challenges:', error);
       return [];
     }
+  }
+
+  /** Has this install ever had a monthly challenge? (R1 — a late starter has none.) */
+  static async hasAnyStoredChallenge(): Promise<boolean> {
+    if (FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage) {
+      return this.storage.hasAnyChallenge();
+    }
+    return (await this.getAllStoredChallenges()).length > 0;
   }
 
   /**

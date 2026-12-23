@@ -7,6 +7,8 @@ import { formatDateToString, today, addDays, subtractDays, parseDate } from '../
 import { GamificationService } from './gamificationService';
 import { getGoalStorageImpl } from '../config/featureFlags';
 import { WARM_UP_ACTIVE_DAYS } from '../constants/gamification';
+import { balanceScore, earnedXP, xpByArea } from './challengeMetrics';
+import { isGoalOldEnoughForTrophies } from './achievements/goalAge';
 
 // ========================================
 // TYPE DEFINITIONS
@@ -34,6 +36,7 @@ export interface UserActivityBaseline {
   journalConsistencyDays: number; // Days with 3+ entries
   totalJournalEntries: number;
   qualityJournalEntries: number; // non-bonus entries (#1-3 of day) with 33+ chars (N-3.2)
+  regularJournalEntries?: number; // entries #1-3 of each day, any length — Depth Explorer's count (E32)
   longestJournalStreak: number;
   
   // Goal metrics (30-day analysis)
@@ -76,11 +79,13 @@ interface DailyActivitySummary {
   bonusHabits: number;
   uniqueHabits: number;
   hasMinimumHabits: boolean; // 1+ completions
+  hasAnyHabit?: boolean; // 1+ completion, scheduled OR bonus (Streak Builder counts both)
   
   // Journal activity
   journalEntries: number;
   bonusEntries: number;
   qualityJournalEntries: number; // non-bonus entries (#1-3) with 33+ chars — Reflection Expert baseline (N-3.2)
+  regularJournalEntries: number; // entries #1-3, any length — Depth Explorer's count (E32)
   avgEntryLength: number;
   hasMinimumJournal: boolean; // 3+ entries
   
@@ -276,7 +281,25 @@ export class UserActivityTracker {
       const habitStorage = getHabitStorageImpl();
       const gratitudeStorage = getGratitudeStorageImpl();
       const goalStorage = getGoalStorageImpl();
-      
+
+      // Days with a goal step forward — the challenge's own definition
+      // (a logged amount or a reading; a subtraction is no progress, an undo
+      // removes the log). XP grants differ: an undone log or a subtraction
+      // still left one (E32 audit). null → the old XP-based reading.
+      let goalStepDays: Set<string> | null = null;
+      try {
+        const logs: Array<{ date: string; value: number; progressType?: string }> =
+          await goalStorage.getAllProgress();
+        goalStepDays = new Set(
+          logs
+            .filter(l => l.date >= startDate && l.date <= endDate)
+            .filter(l => l.progressType === 'set' || ((l.progressType ?? 'add') === 'add' && l.value > 0))
+            .map(l => l.date)
+        );
+      } catch (error) {
+        console.warn('Goal logs unavailable for the baseline, using XP grants:', error);
+      }
+
       // Iterate through each day in the analysis period
       let currentDate = startDate;
       while (currentDate <= endDate) {
@@ -305,9 +328,14 @@ export class UserActivityTracker {
         // baseline's perfectDays/tripleFeatureDays consistent with the
         // tracker's day analysis (which always counted bonus for triple).
         const totalXP = xpTransactions.reduce((sum, tx) => sum + tx.amount, 0);
+        // What XP Champion counts (E32): net, without rewards for having earned —
+        // the last challenge's 12 000 XP lifted the next target out of reach
+        const challengeXP = earnedXP(xpTransactions);
         const hasHabits = habitCompletions.length > 0;
         const hasJournal = journalEntries.length >= 3;
-        const hasGoals = goalProgressTxs.length > 0 || goalCompletionTxs.length > 0;
+        const hasGoals = goalStepDays
+          ? goalStepDays.has(currentDate)
+          : goalProgressTxs.length > 0 || goalCompletionTxs.length > 0;
         
         const summary: DailyActivitySummary = {
           date: currentDate,
@@ -317,6 +345,7 @@ export class UserActivityTracker {
           bonusHabits: bonusHabits.length,
           uniqueHabits: uniqueHabits.length,
           hasMinimumHabits: scheduledHabits.length >= 1,
+          hasAnyHabit: hasHabits,
           
           // Journal metrics
           journalEntries: journalEntries.length,
@@ -324,17 +353,23 @@ export class UserActivityTracker {
           // Only entries #1-3 of a day can count as "quality" for the
           // Reflection Expert challenge (quality_journal_entries tracking)
           qualityJournalEntries: regularEntries.filter((e: any) => (e.content?.length || 0) >= 33).length,
+          regularJournalEntries: regularEntries.length,
           avgEntryLength: avgLength,
           hasMinimumJournal: journalEntries.length >= 3,
           
-          // Goal metrics
+          // Goal metrics. Completions NET (a reversal takes its grant back);
+          // goalsCompleted itself is counted from the stored goals below.
           goalProgressCount: goalProgressTxs.length,
-          goalCompletions: goalCompletionTxs.length,
-          hasGoalActivity: goalProgressTxs.length > 0 || goalCompletionTxs.length > 0,
+          goalCompletions: Math.max(0, goalCompletionTxs.reduce(
+            (n, tx) => n + (tx.amount > 0 ? 1 : tx.amount < 0 ? -1 : 0), 0)),
+          // Progress Champion's day: a goal step, as the challenge counts it
+          hasGoalActivity: hasGoals,
           
           // Consistency metrics
-          earnedXP: totalXP,
-          hasTripleFeature: hasHabits && hasJournal && hasGoals,
+          earnedXP: challengeXP,
+          // Triple = any habit + any entry + a goal step — what Triple Master
+          // counts (it asked 3+ entries here, so 1–2 entries a day read 0)
+          hasTripleFeature: hasHabits && journalEntries.length >= 1 && hasGoals,
           hasPerfectDay: hasHabits && hasJournal, // Goals optional for perfect day
           hasAppUsage: totalXP > 0
         };
@@ -381,19 +416,25 @@ export class UserActivityTracker {
       const totalBonusHabits = summaries.reduce((sum, s) => sum + s.bonusHabits, 0);
       const totalUniqueHabits = summaries.reduce((sum, s) => sum + s.uniqueHabits, 0);
       const habitConsistencyDays = summaries.filter(s => s.hasMinimumHabits).length;
-      const longestHabitStreak = this.calculateLongestStreak(summaries, 'hasMinimumHabits');
+      // Streak Builder's run counts a bonus completion too (E32 audit)
+      const longestHabitStreak = this.calculateLongestStreak(summaries, 'hasAnyHabit');
       
       // Calculate journal metrics
       const totalJournalEntries = summaries.reduce((sum, s) => sum + s.journalEntries, 0);
       const totalBonusEntries = summaries.reduce((sum, s) => sum + s.bonusEntries, 0);
       const totalQualityEntries = summaries.reduce((sum, s) => sum + (s.qualityJournalEntries || 0), 0);
+      const totalRegularEntries = summaries.reduce((sum, s) => sum + (s.regularJournalEntries || 0), 0);
       const totalEntryLength = summaries.reduce((sum, s) => sum + (s.avgEntryLength * s.journalEntries), 0);
       const journalConsistencyDays = summaries.filter(s => s.hasMinimumJournal).length;
       const longestJournalStreak = this.calculateLongestStreak(summaries, 'hasMinimumJournal');
       
       // Calculate goal metrics
       const totalGoalProgress = summaries.reduce((sum, s) => sum + s.goalProgressCount, 0);
-      const totalGoalCompletions = summaries.reduce((sum, s) => sum + s.goalCompletions, 0);
+      // Completed goals as the challenge counts them (E32): finished in the
+      // window and a week old on that day — not every GOAL_COMPLETION grant
+      // (a reversal used to count, a completion without bonus did not).
+      const storedCompletions = await this.countCompletedGoals(context.analysisStartDate, context.analysisEndDate);
+      const totalGoalCompletions = storedCompletions ?? summaries.reduce((sum, s) => sum + s.goalCompletions, 0);
       const goalProgressDays = summaries.filter(s => s.hasGoalActivity).length;
       const goalConsistencyDays = goalProgressDays;
       const longestGoalStreak = this.calculateLongestStreak(summaries, 'hasGoalActivity');
@@ -438,6 +479,7 @@ export class UserActivityTracker {
         journalConsistencyDays,
         totalJournalEntries,
         qualityJournalEntries: totalQualityEntries,
+        regularJournalEntries: totalRegularEntries,
         longestJournalStreak,
 
         // Goal metrics (normalized to daily averages)
@@ -503,7 +545,9 @@ export class UserActivityTracker {
   }
   
   /**
-   * Calculate feature usage balance score (0-1)
+   * Feature usage balance score (0-1) — the SAME scale the challenge measures
+   * (challengeMetrics.balanceScore, E32; the baseline used its own deviation
+   * formula, so targets and progress spoke different numbers).
    */
   private static async calculateBalanceScore(
     startDate: DateString,
@@ -511,65 +555,31 @@ export class UserActivityTracker {
   ): Promise<number> {
     try {
       const transactions = await GamificationService.getTransactionsByDateRange(startDate, endDate);
-      
-      if (transactions.length === 0) return 0;
-      
-      // Group XP by feature category
-      let habitXP = 0;
-      let journalXP = 0;
-      let goalXP = 0;
-      let otherXP = 0;
-      
-      for (const tx of transactions) {
-        switch (tx.source) {
-          case XPSourceType.HABIT_COMPLETION:
-          case XPSourceType.HABIT_BONUS:
-          case XPSourceType.HABIT_STREAK_MILESTONE:
-            habitXP += tx.amount;
-            break;
-          case XPSourceType.JOURNAL_ENTRY:
-          case XPSourceType.JOURNAL_BONUS:
-          case XPSourceType.JOURNAL_STREAK_MILESTONE:
-          case XPSourceType.JOURNAL_BONUS_MILESTONE:
-            journalXP += tx.amount;
-            break;
-          case XPSourceType.GOAL_PROGRESS:
-          case XPSourceType.GOAL_COMPLETION:
-          case XPSourceType.GOAL_MILESTONE:
-            goalXP += tx.amount;
-            break;
-          default:
-            otherXP += tx.amount;
-            break;
-        }
-      }
-      
-      const totalXP = habitXP + journalXP + goalXP + otherXP;
-      if (totalXP === 0) return 0;
-      
-      // Calculate balance score (1.0 = perfect balance, 0.0 = completely unbalanced)
-      const habitRatio = habitXP / totalXP;
-      const journalRatio = journalXP / totalXP;
-      const goalRatio = goalXP / totalXP;
-      
-      // Perfect balance would be ~33% each, calculate deviation
-      const idealRatio = 1/3;
-      const deviation = Math.abs(habitRatio - idealRatio) + 
-                       Math.abs(journalRatio - idealRatio) + 
-                       Math.abs(goalRatio - idealRatio);
-      
-      // Convert deviation to score (lower deviation = higher score)
-      const maxDeviation = 2/3; // Maximum possible deviation
-      const balanceScore = Math.max(0, 1 - (deviation / maxDeviation));
-      
-      return Math.round(balanceScore * 100) / 100;
-      
+      return balanceScore(xpByArea(transactions));
     } catch (error) {
       console.error('UserActivityTracker.calculateBalanceScore error:', error);
       return 0.5; // Default to medium balance
     }
   }
-  
+
+  /**
+   * Goals completed in the window that were a week old that day (the rule
+   * the challenge and the completion bonus use). null when goals can't be read.
+   */
+  private static async countCompletedGoals(startDate: DateString, endDate: DateString): Promise<number | null> {
+    try {
+      const goals = await getGoalStorageImpl().getAll();
+      return goals.filter((g: any) => {
+        if (g.status !== 'completed' || !g.completedDate) return false;
+        const done = String(g.completedDate).substring(0, 10);
+        return done >= startDate && done <= endDate && isGoalOldEnoughForTrophies(g.createdAt, done as DateString);
+      }).length;
+    } catch (error) {
+      console.error('UserActivityTracker.countCompletedGoals error:', error);
+      return null;
+    }
+  }
+
   /**
    * Calculate average goal target value from existing goals
    */

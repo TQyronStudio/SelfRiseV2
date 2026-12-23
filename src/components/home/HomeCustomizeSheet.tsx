@@ -128,6 +128,7 @@ export function HomeCustomizeSheet({
                   }}
                   trackColor={{ false: c.track, true: c.primary }}
                   accessibilityLabel={nameOf(section.id)}
+                  style={styles.switch}
                 />
               </View>
             )}
@@ -171,6 +172,10 @@ const styles = StyleSheet.create({
     paddingRight: space.md,
     borderRadius: radius.md,
     borderWidth: 1,
+  },
+  // React Native gives a Switch alignSelf 'flex-start', which beats the row's centring.
+  switch: {
+    alignSelf: 'center',
   },
   handle: {
     paddingHorizontal: space.md,

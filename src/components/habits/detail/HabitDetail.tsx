@@ -77,6 +77,7 @@ import {
   scheduleLabel,
   weekOf,
 } from '@/src/screens/habits/habitListLogic';
+import { formatPercent } from '@/src/utils/percent';
 
 const GRID_PAD = space.lg;
 const CELL_GAP = 6;
@@ -117,7 +118,7 @@ export function HabitDetail({
             contentContainerStyle={[
               styles.content,
               {
-                paddingTop: insets.top + space.sm,
+                paddingTop: insets.top, // PageTopBar brings its own offset
                 paddingBottom: bottomInset + space.xxl,
               },
             ]}
@@ -284,7 +285,7 @@ function HabitDetailBody({
           icon="pie-chart"
           tint={c.primary}
           label={t('habits.detail.rate')}
-          value={rate === null ? '–' : `${rate} %`}
+          value={rate === null ? '–' : formatPercent(rate, t('common.locale'))}
         />
       </View>
 

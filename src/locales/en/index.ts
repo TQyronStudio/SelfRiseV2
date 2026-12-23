@@ -26,9 +26,9 @@ const en: TranslationKeys = {
       trendUp_other: 'Up {{count}} points',
       trendUpText: 'You complete more of what you plan than in the two weeks before.',
       strongest: 'Strongest habit',
-      strongestText: '{{name}} — {{rate}} % of what you planned.',
+      strongestText: '{{name}} — {{rate}}% of what you planned.',
       focus: 'Worth a look',
-      focusText: '{{name}} is at {{rate}} %. A lighter schedule might help.',
+      focusText: '{{name}} is at {{rate}}%. A lighter schedule might help.',
     },
     stats: {
       title: 'Your habits',
@@ -38,13 +38,11 @@ const en: TranslationKeys = {
       sameAsWeek: 'Same as the week before',
       betterThanWeek_one: '{{count}} point better than the week before',
       betterThanWeek_other: '{{count}} points better than the week before',
-      lowerThanWeek_one: '{{count}} point lower than the week before',
-      lowerThanWeek_other: '{{count}} points lower than the week before',
+      lowerThanWeek: 'Lighter than the week before',
       sameAsDays: 'Same as the {{days}} days before',
       betterThanDays_one: '{{count}} point better than the {{days}} days before',
       betterThanDays_other: '{{count}} points better than the {{days}} days before',
-      lowerThanDays_one: '{{count}} point lower than the {{days}} days before',
-      lowerThanDays_other: '{{count}} points lower than the {{days}} days before',
+      lowerThanDays: 'Lighter than the {{days}} days before',
       completed: 'Completed',
       ofPlanned: '{{done}} of {{planned}}',
       bonusCount_one: '{{count}} bonus',
@@ -670,7 +668,7 @@ const en: TranslationKeys = {
       otherDate: 'Other date',
       undo: 'Undo',
       logged: '{{amount}} logged',
-      milestone: '{{percent}} % — milestone reached',
+      milestone: '{{percent}}% — milestone reached',
       noXpLeft: 'Saved. XP for this goal returns tomorrow.',
     },
     deadlines: {
@@ -880,21 +878,22 @@ const en: TranslationKeys = {
       errorText: 'Your progress is safe. Try again in a moment.',
       retry: 'Try again',
       retrying: 'Loading…',
+      measuring: 'Measuring your balance…',
     },
     // The detail — one page grown out of the card (E17, R-36)
     moments: {
-      milestoneNote: '{{percent}} % of the way',
-      milestonesTwo: '{{first}} % and {{second}} % of the way',
-      milestonesThree: '{{first}}, {{second}} and {{third}} % of the way',
+      milestoneNote: '{{percent}}% of the way',
+      milestonesTwo: '{{first}}% and {{second}}% of the way',
+      milestonesThree: '{{first}}, {{second}} and {{third}}% of the way',
       completeOverline: 'Challenge complete',
       total: 'Total',
       warmUpStepDown_one: 'Your third warm-up in a row, so your {{category}} challenges step down to {{count}}-star · {{name}}. The next ones will fit you better.',
       warmUpStepDown_other: 'Your third warm-up in a row, so your {{category}} challenges step down to {{count}}-star · {{name}}. The next ones will fit you better.',
-      recapTitle: 'You made it {{percent}} % of the way.',
+      recapTitle: 'You made it {{percent}}% of the way.',
       starKept_one: 'Your {{category}} level stays: {{count}}-star · {{name}}.',
       starKept_other: 'Your {{category}} level stays: {{count}}-star · {{name}}.',
-      starLost_one: 'Your {{category}} level drops to {{count}}-star · {{name}} for now. Two months in a row fell short.',
-      starLost_other: 'Your {{category}} level drops to {{count}}-star · {{name}} for now. Two months in a row fell short.',
+      starLost_one: 'Your {{category}} level drops to {{count}}-star · {{name}} for now. Two challenges in this area in a row fell short.',
+      starLost_other: 'Your {{category}} level drops to {{count}}-star · {{name}} for now. Two challenges in this area in a row fell short.',
       streakReset: 'Your month streak starts again.',
       newChallenge: 'New · {{month}} challenge',
       recapButton: 'Start {{month}}',
@@ -916,9 +915,12 @@ const en: TranslationKeys = {
         inARow_one: 'Keep it going: {{count}} more day in a row.',
         inARow_other: 'Keep it going: {{count}} more days in a row.',
         level: 'Now {{now}}. The goal is {{target}}.',
+        measuring_one: 'Measuring your balance: {{count}} more active day and the score starts to count.',
+        measuring_other: 'Measuring your balance: {{count}} more active days and the score starts to count.',
       },
       requirements: 'What it takes',
-      milestone: '{{percent}} % · +{{xp}} XP',
+      measuring: 'Measuring',
+      milestone: '{{percent}}% · +{{xp}} XP',
       reached: 'reached',
       calendar: 'Your month',
       less: 'Less',
@@ -927,8 +929,8 @@ const en: TranslationKeys = {
       earned: 'What you earned',
       starChallenge_one: '{{count}}-star challenge',
       starChallenge_other: '{{count}}-star challenge',
-      streak_one: '{{count}} month in a row · +{{percent}} %',
-      streak_other: '{{count}} months in a row · +{{percent}} %',
+      streak_one: '{{count}} month in a row · +{{percent}}%',
+      streak_other: '{{count}} months in a row · +{{percent}}%',
       streakHint: 'Finish two months in a row for a bonus.',
       levelRises_one: 'Finish it and your {{category}} level rises to {{count}} star.',
       levelRises_other: 'Finish it and your {{category}} level rises to {{count}} stars.',
@@ -951,6 +953,7 @@ const en: TranslationKeys = {
 
     // Warm-Up Challenge (for users with < 14 days of activity)
     warmUpPrefix: 'Warm-Up',
+    starsLabel: '{{count}} of 5 stars',
 
     // Categories
     categories: {
@@ -970,11 +973,6 @@ const en: TranslationKeys = {
 
     // Completion
 
-    // Fallback challenge (shown when generation has issues)
-    fallback: {
-      titlePrefix: '🔧 Fallback',
-      descriptionSuffix: '⚠️ This is a simplified challenge due to generation issues.',
-    },
 
 
     // Star level names
@@ -1028,7 +1026,7 @@ const en: TranslationKeys = {
       secret: 'Secret trophy',
       secretHint: 'Some things are better discovered. Keep going.',
       progress: 'Progress',
-      percent: '{{percent}} %',
+      percent: '{{percent}}%',
       whenToday: 'Unlocked today',
       whenYesterday: 'Unlocked yesterday',
       whenDays_one: 'Unlocked {{count}} day ago',
@@ -1654,7 +1652,7 @@ const en: TranslationKeys = {
       },
       stars: {
         title: 'Stars per area',
-        text: 'Each area has 1 to 5 stars, and more stars mean a bigger challenge and a bigger reward. Finishing adds a star to its area. Two months in a row without finishing take one away when the second ends under {{keepPercent}} %.',
+        text: 'Each area has 1 to 5 stars, and more stars mean a bigger challenge and a bigger reward. Finishing adds a star to its area. Two unfinished challenges in a row in the same area take one away when the second ends under {{keepPercent}}%.',
       },
       warmUp: {
         title: 'Warm-ups first',
@@ -1674,7 +1672,7 @@ const en: TranslationKeys = {
       },
       goalMilestones: {
         title: 'Milestones pay more',
-        text: 'Reaching 25, 50 and 75 % adds {{m25}}, {{m50}} and {{m75}} XP. Finishing a goal adds at least {{done}} XP once the goal is a week old, for up to {{perDay}} goals a day.',
+        text: 'Reaching 25, 50 and 75% adds {{m25}}, {{m50}} and {{m75}} XP. Finishing a goal adds at least {{done}} XP once the goal is a week old, for up to {{perDay}} goals a day.',
       },
       badge: {
         title: 'One badge, every screen',
@@ -1690,7 +1688,7 @@ const en: TranslationKeys = {
       },
       challengeXp: {
         title: 'Milestones and months in a row',
-        text: '25, 50 and 75 % pay {{m25}}, {{m50}} and {{m75}} XP. Finished months in a row raise the reward.',
+        text: '25, 50 and 75% pay {{m25}}, {{m50}} and {{m75}} XP. Finished months in a row raise the reward.',
       },
       rarity: {
         title: 'Four rarities',
@@ -1736,7 +1734,7 @@ const en: TranslationKeys = {
         habits_streak_builder: {
           title: 'Streak Builder',
           description: 'Maintain consistent habit streaks throughout the month',
-          requirement: 'Maintain habit streaks for consecutive days',
+          requirement: 'Days in a row with a habit done',
         },
         habits_bonus_hunter: {
           title: 'Bonus Hunter',
@@ -1746,57 +1744,57 @@ const en: TranslationKeys = {
         // JOURNAL templates
         journal_reflection_expert: {
           title: 'Reflection Expert',
-          description: 'Write daily journal entries throughout the month',
-          requirement: 'Write journal entries on target number of days',
+          description: 'Write entries with a real thought behind them',
+          requirement: 'Write entries of 33+ characters (the first 3 entries of a day count)',
         },
         journal_gratitude_guru: {
           title: 'Gratitude Guru',
-          description: 'Focus on gratitude-themed journal entries',
-          requirement: 'Write gratitude-focused journal entries',
+          description: 'Write as many entries as you can, bonus entries included',
+          requirement: 'Write journal entries, bonus ones count too',
         },
         journal_consistency_writer: {
           title: 'Consistency Writer',
-          description: 'Maintain daily journal writing streak',
-          descriptionDynamic_one: 'Journal every single day with 1 entry per day to build an unbreakable habit',
-          descriptionDynamic_other: 'Journal every single day with {{count}} entries per day to build an unbreakable habit',
-          requirement: 'Write journal entries consecutively',
+          description: 'Keep a daily journal streak going',
+          descriptionDynamic_one: 'Write at least 1 entry every day, without a gap',
+          descriptionDynamic_other: 'Write at least {{count}} entries every day, without a gap',
+          requirement: 'Days in a row with your daily entries',
         },
         journal_depth_explorer: {
           title: 'Depth Explorer',
-          description: 'Write detailed, thoughtful journal entries',
-          requirement: 'Write detailed entries (200+ characters)',
+          description: 'Write longer entries than you usually do',
+          requirement: 'Write entries of {{length}}+ characters (up to 3 a day count)',
         },
         // GOALS templates
         goals_progress_champion: {
           title: 'Progress Champion',
           description: 'Make consistent daily progress towards your goals',
-          requirement: 'Make goal progress on target number of days',
+          requirement: 'Days with progress on a goal',
         },
         goals_completion_master: {
           title: 'Achievement Unlocked',
           description: 'Complete multiple goals throughout the month',
-          requirement: 'Complete target number of goals',
+          requirement: 'Finish goals (a goal counts once it is a week old)',
         },
         // CONSISTENCY templates
         consistency_triple_master: {
           title: 'Triple Master',
-          description: 'Use all three features (habits, journal, goals) every day',
-          requirement: 'Use habits, journal, and goals daily',
+          description: 'Use habits, journal and goals on the same day, on as many days as you can',
+          requirement: 'Days with a habit, an entry and goal progress',
         },
         consistency_perfect_month: {
           title: 'Perfect Month',
-          description: 'Achieve daily minimums (1+ habits, 3+ journal entries) consistently',
-          requirement: 'Meet daily minimum requirements consistently',
+          description: 'Collect days with 1+ habit and 3+ journal entries',
+          requirement: 'Days with 1+ habit and 3+ journal entries',
         },
         consistency_xp_champion: {
           title: 'XP Champion',
-          description: 'Accumulate total XP through consistent monthly engagement',
-          requirement: 'Accumulate XP through all app activities monthly',
+          description: 'Earn XP with your habits, journal and goals all month',
+          requirement: 'Earn XP from habits, journal and goals (rewards don’t count)',
         },
         consistency_balance_expert: {
           title: 'Balance Expert',
-          description: 'Maintain balanced XP sources (no single source >60% of total)',
-          requirement: 'Maintain balanced feature usage',
+          description: 'Spread your XP so that no area brings more than half',
+          requirement: 'Balance score of habits, journal and goals (out of 100)',
         }
       },
     },

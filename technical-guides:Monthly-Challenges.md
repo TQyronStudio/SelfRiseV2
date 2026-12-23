@@ -36,7 +36,8 @@
   měsíce přeloží i běžící výzvu (uložený text je v jazyce generování).
   Požadavky se párují přes `trackingKey`, popis `journal_consistency_writer`
   se skládá s počtem podle hvězd, záložní výzva má `templateId =
-  'fallback:<id>'` (předpona názvu + dovětek popisu). Bez šablony (marketing
+  'fallback:<id>'` a čte se jako běžná výzva té šablony (od E32 bez předpony
+  a dovětku – mluvily k vývojářům). Text Hloubky doplní `{{length}}` z požadavku. Bez šablony (marketing
   demo, staré řádky) → uložený text přes `translateIfKey` (léčí surové klíče).
   Události milníku a neúspěchu proto nesou i `challengeTemplateId`.
 
@@ -79,6 +80,231 @@ import { CHALLENGE_MILESTONES, KEEP_LEVEL_SHARE } from '@/src/constants/gamifica
 
 **Proč:** detail výzvy jmenuje částky a hranice předem („50 % · +100 XP“, „ještě 7 a hvězda ti zůstane“).
 Kdyby obrazovka měla vlastní kopii, stačí změnit službu a appka začne lhát.
+
+### 🧾 **Hodnoty ze skutečných dat a audit výzev (E32, 2026-12-20)**
+
+Audit všech 14 výzev našel chyby, které uživatel uviděl jako „appka mi vzala den" nebo
+„cíl je nesplnitelný". Pravidla, která z toho plynou:
+
+#### 1. Hodnota z uložených dat, ne z denních pojistek v paměti
+
+```typescript
+// ✅ CORRECT – hodnota se spočítá z toho, co je uložené
+//    (MonthlyProgressTracker.deriveStoredValues → challengeMetrics.ts)
+value = currentRun(new Set(completedDates), from, today);
+// ❌ WRONG – „+1 při první události dne, −1 při undo" v paměti
+if (direction < 0) { this.currentStreakDays -= 1; this.streakCompletedToday = false; }
+```
+
+`STORAGE_DERIVED_KEYS`: `scheduled_habit_completions`, `bonus_habit_completions` (`is_bonus`),
+`habit_streak_days`, `daily_journal_streak`, `unique_weekly_habits`,
+`daily_goal_progress`, `quality_journal_entries`, `deep_journal_entries`,
+`total_journal_entries_with_bonus`, `goal_completions`, `triple_feature_days`, `perfect_days`. Na konci
+`recalculateComplexTrackingKeys` je `deriveStoredValues` přečte SQL dotazem z
+`habit_completions` / `journal_entries` / `goal_progress` / cílů v okně
+`challengeFrom(startDate, createdAt)` … `min(dnes, konec měsíce)`. Při chybě zůstanou
+inkrementální hodnoty (update se nikdy nerozbije). Jen SQLite cesta.
+
+**Proč:** každé undo muselo hádat. Odškrtnutí JEDNOHO ze dvou návyků vzalo Serii celý den,
+překliknutý návyk ztratil slot Pestrosti, undo + redo první den série rozbilo další den,
+smazání zápisu jiného cíle vzalo den Šampionovi pokroku, úprava textu zápisu se do
+Hloubky nikdy nepromítla. Z uložených dat se undo spletit nemůže.
+
+- **Okno výzvy** = `challengeFrom`: pozdější z prvního dne měsíce a dne vzniku výzvy.
+  Aktivita před vznikem výzvy se nepočítá; tempo v detailu měří VLASTNÍ dny výzvy
+  (výzva z 10. není první den o třetinu pozadu). Kalendář dál ukazuje celý měsíc.
+- **Změny bez XP** pošlou trackeru přepočet přes `refreshChallengeSoon(source)`
+  (`src/services/challengeRefresh.ts`): `updateMonthlyProgress(source, 0)` po 800 ms,
+  sloučené za zdroj (po dávce XP událostí 500 ms). Volá se z: zápis vytvořen / upraven /
+  smazán (`SQLiteGratitudeStorage` – zápis nad placené dává 0 XP), záznam cíle přidán /
+  upraven / smazán, cíl smazán, dokončení bez bonusu a jeho zrušení (`SQLiteGoalStorage`),
+  návyk smazán (`SQLiteHabitStorage.delete` – zdroje `HABIT_COMPLETION` i `HABIT_BONUS`),
+  návyk splněn (`SQLiteHabitStorage.createCompletion` – splnění nad denní strop XP událost nepošle).
+  Přepočet s 0 XP nepřidá dnešek mezi aktivní dny.
+- **Plánované a bonusové splnění** (2. revize): dřív jediné návykové klíče počítané z XP
+  událostí. Splnění, jehož XP spolkl denní strop nebo 100ms limit, žádnou událost neposlalo a
+  nikdy se nezapočítalo, ale jeho undo vždy jedno vzalo. Teď počet řádků `habit_completions`.
+- **Přelom dne:** Home při změně dne volá `MonthlyProgressTracker.recountStoredFacts(challenge)`
+  – série přerušená přes noc se přepočítá bez čekání na další akci.
+- **Trojitý / dokonalý den** (E32 revize): příznaky dne se do SQLite nikdy neukládaly a po
+  načtení se skládaly ze sloupců, které výzvy Triple/Perfect nevyplňují → hodnota i kalendář
+  byly vždy 0. Hodnota se teď počítá z uložených dat (návyk + zápis + krok cíle stejný den;
+  návyk + 3 zápisy) a snímek ukládá příznaky do sloupců `is_triple_day` / `is_perfect_day`
+  (NULL = starý řádek → staré pravidlo).
+- **Dny Triple/Perfect** se počítají z XP dne **netto** (`dayFeatures`): zaškrtnout a
+  odškrtnout návyk není „den s návykem".
+
+#### 2. Milníky jsou západka, dokončení se zaokrouhluje DOLŮ
+
+```typescript
+// ✅ CORRECT
+const percent = completionPercent(requirements);      // Math.floor(+1e-9)
+reached: latched(i) || percent >= 25                  // uložené milestoneStatuses
+// ❌ WRONG
+Math.round(share * 100) >= 100                        // 99,5 % = „hotovo" o zápis dřív
+reached: percent >= 25                                // pokles a návrat = milník zaplacen znovu
+```
+
+`saveProgressState` ukládá `milestoneStatuses` ke každému požadavku, `getChallengeProgress`
+je čte zpět. Karta, detail i tracker berou procento z `completionPercent`
+(`monthlyChallengeRules.ts`).
+
+#### 3. Cíle podle dnů, které opravdu zbývají (`fitRequirementsToDaysLeft`)
+
+Výzva vzniká při prvním spuštění ve dnech 1–10 (pozdní zahřívací i později), ale cíle
+byly na celý měsíc – Serie z 10. mohla chtít 31 dní v řadě. Po `generateChallengeParameters`
+i u zahřívací výzvy:
+- `count` a `days` → × zbývající dny / dny měsíce (zaokrouhleno nahoru); `dailyTarget` a
+  `weeklyTarget` se přepočítají a kalendář detailu dělí cíl VLASTNÍMI dny výzvy,
+- `inARow` a `days` → nejvýš ~90 % zbývajících dní, `level` (průměr, skóre) beze změny,
+- strukturální stropy (každý přes `fairCeiling`, viz 3a): kvalitní a dlouhé zápisy ≤ 3 × dny; **Consistency Master ≤
+  naplánované sloty** aktivních návyků ve zbývajících dnech; **Bonus Hunter ≤ volné sloty**
+  (návyk × den, kdy není naplánovaný). Cíl, na který vlastní návyky nestačí, není výzva.
+- Výzva na pozdější měsíc (preview) má celý měsíc.
+- Sloty počítá `MonthlyChallengeService.habitSlotsLeft(month, today)` → `{ habits, scheduled, free }`.
+  **Bonus Hunter bez jediného volného slotu** (každý návyk naplánovaný na každý den) je
+  nesplnitelný – do losu se vůbec nedostane: `generateMonthlyChallenge` předá jeho klíč
+  `selectTemplateForCategory` v `impossibleKeys`. Nikdy ne výměnou AŽ PO losu: ta neznala
+  úroveň uživatele (mohla dát šablonu nad ní) a nemusela žádnou náhradu najít.
+
+#### 3a. Cíl na 100 % možného jen na 5★ – `fairCeiling` (Petr 2026-12-23)
+
+```typescript
+// ✅ CORRECT – monthlyChallengeRules.ts, MAX_TARGET_SHARE = 0.9
+target = Math.min(target, fairCeiling(daysInMonth, starLevel)); // 1–4★: 31 dní → 28, 30 → 27, 28 → 25
+fairCeiling(3 * 31, 4)                               // 93 zápisů → 84
+fairCeiling(31, 5)                                   // 5★ → 31, smí chtít každý den
+// ❌ WRONG
+target = Math.min(target, daysInMonth);              // 4★ a 31 z 31: jeden vynechaný den = konec
+```
+
+Každý strop (dny měsíce, 3 zápisy × dny, naplánované a volné sloty, pestrost, XP) jde přes
+`fairCeiling`: ~90 % možného a **vždy aspoň o jedno míň**, než je možné. **Výjimka: 5★**
+(`FULL_TARGET_STAR_LEVEL`) smí chtít všechno, úplně každý den. Nový strop přidávej jen přes něj. Rovnováha má vlastní 0.95 i na 5★.
+
+**Proč:** cíl na 100 % vycházel právě nejvěrnějším uživatelům a první vynechaný den jim sebral
+výzvu i odměnu. **Meze pravidla:** u řady dní (`inARow`) dá strop rezervu jen na začátku
+měsíce – po vynechání uprostřed se řada 28 dní už nestihne, to je povaha řady.
+Běžící výzvy mají cíl zmrazený, pravidlo platí pro nově vytvořené.
+
+#### 3b. Nulová výchozí hodnota → minimum šablony (2. revize, 2026-12-20)
+
+```typescript
+// ✅ CORRECT – calculateTargetFromBaseline
+if (baselineValue <= 0) { baselineValue = 0; calculationMethod = 'minimum'; } // → tabulka minim klíče
+// ❌ WRONG – obecný záložní počet podle typu (návyky 25, deník 45, cíle 15, konzistence 20)
+if (baselineValue <= 0) baselineValue = fallbackValue;
+```
+
+**Proč:** kdo za poslední měsíc nedokončil žádný cíl, dostal 18–21 dokončených cílů; kdo
+neměl bonusový návyk, 30+ bonusů; kdo neměl sérii, 29 dní v řadě. Nic se nezměřilo → jen
+minimum pro danou hvězdu (`getMinimumTargetForTemplate`).
+
+**Výchozí hodnoty měří stejně jako výzva** (`UserActivityTracker.gatherDailyActivitySummaries`):
+- trojitý den = návyk + **jakýkoli** zápis + krok cíle (dřív 3+ zápisy → kdo píše 1–2 denně,
+  měl vždy 0),
+- den s krokem cíle (Šampion pokroku, Triple) = řádek `goal_progress` (`add` > 0 nebo `set`),
+  ne XP transakce (zrušený záznam nebo odečet ji tam nechal); bez úložiště staré čtení z XP,
+- nejdelší série návyků (Streak Builder) počítá i bonusové splnění (`hasAnyHabit`),
+- Consistency Writer staví na **nejdelší řadě** dní s 3+ zápisy (`longestJournalStreak`), ne na
+  počtu roztroušených dní – cíl je řada (dřív 21–25 dní v řadě u nejlepší řady 9).
+
+#### 4. R1 – nový uživatel po 10. dni dostane krátkou zahřívací výzvu (Petr 2026-12-20)
+
+`runMonthTransition`: den > `gracePeriodDays` (10) **a** `MonthlyChallengeService.hasAnyStoredChallenge()`
+je false **a zbývá aspoň `LATE_START_MIN_DAYS_LEFT` (7) dní** (výzva z 30. by se splnila
+prvním ťuknutím) → `generateChallengeFromPreview(null, { lateStart: true })` →
+`generateChallengeForCurrentMonth(..., { lateStart: true })` = vždy zahřívací (`isFirstMonth`).
+Cíle podle zbývajících dní, hvězdy nezvedá. Vracející se uživatel, který dny 1–10 vynechal,
+dál čeká na další měsíc (`AWAITING_MONTH_START`).
+
+**Zahřívací XP šampion** (2. revize): cíl = minimum klíče pro 1⭐ (500 XP), ne obecný
+konzistenční počet × 0,7 – to bylo „získej 14 XP", tedy jedno ťuknutí.
+
+**Proč:** kdo si appku nainstaloval 15., viděl až tři týdny „Tvoje výzva je na cestě" –
+nejhorší možný první dojem.
+
+#### 5. R2 – Hloubkový průzkumník: obvyklý počet zápisů, každý delší než vlastní průměr
+
+Viz šablona níže. Délková laťka (`minEntryLength`) se zmrazí při vzniku výzvy a cestuje
+v JSON `generation_context` (vlastní sloupec nemá); `rowToChallengeWithRequirements` ji
+vrátí na požadavek `deep_journal_entries`. Text požadavku ji vkládá přes `{{length}}`
+v `getRequirementDescription`.
+
+#### 6. R3 – Rovnováha počítá až od 7 aktivních dní
+
+`BALANCE_MIN_ACTIVE_DAYS = 7` (aktivní den = snapshot s `xpEarnedToday > 0` v okně výzvy,
+`activeDaysSince`). Do té doby je skóre 0 a obrazovka ukazuje „měřím" (karta: „Měřím
+rovnováhu…", detail: kolik aktivních dní zbývá – `useBalanceMeasuring`). Skóre se zobrazuje
+jako **body ze 100, bez %** (vedle procenta prstence by dvě procenta mátla). Dokud hook
+neví (`undefined`), karta i detail mlčí – žádné problesknutí „0 z 70".
+
+**Proč:** z jednoho dne skóre nic neříká – jeden návyk první den byl „dokonale nevyvážený",
+jedna věc od každého „dokonale vyvážená".
+
+#### 7. XP šampion a výchozí hodnoty počítají jen vydělané XP
+
+`earnedXP` / `CHALLENGE_EXCLUDED_XP_SOURCES`: netto, **bez** `MONTHLY_CHALLENGE` a
+`ACHIEVEMENT_UNLOCK`. Platí pro tracker (`calculateTotalXPForDate`) i baseline
+(`UserActivityTracker`, `earnedXP` dne). Baseline `goalsCompleted` se počítá z uložených cílů
+(dokončené v okně, týden staré – `isGoalOldEnoughForTrophies`), ne z transakcí (reverze se
+dřív počítala jako dokončení). Baseline `balanceScore` používá STEJNOU škálu jako tracker.
+
+**Proč:** odměna 12 000 XP za minulou výzvu zvedla příští cíl mimo dosah.
+
+#### 8. Obrazovka
+
+- Čísla s oddělovačem tisíců jazyka: `formatRequirementValue(key, value, locale)`
+  („9.800 von 15.000").
+- Věta o tempu mluví o hvězdách jen tehdy, když o ně jde: ne u zahřívací, ne u 1⭐ a ne,
+  když oblast minulou výzvu nezmeškala (`StarRatingService.getConsecutiveFailures` – první
+  nesplnění úroveň drží). Jinak „Každý přidaný den se počítá".
+- Dlouhé německé názvy: `wordFit` na titulku karty i detailu (Android jinak láme uprostřed
+  slova „Beständigkeits-Meiste|r").
+- Karta na Home se znovu načte při změně dne (`useToday`) – 1. v měsíci přejde na novou
+  výzvu bez restartu.
+- Záložní výzva (`fallback:<id>`) se čte jako každá jiná – žádné „🔧 Fallback" ani
+  „generation issues".
+- `init.ts`: tabulka `challenge_lifecycle_state` se přestavuje jen, když její CHECK ještě
+  nezná některý z novějších stavů (dřív záloha + drop + obnova při každém startu).
+- Skóre rovnováhy se zobrazuje zaokrouhlené **dolů** (`Math.floor(v·100 + 1e-6)`), jako
+  dokončení – 0,696 při cíli 0,70 nesmí ukázat „70 ze 70" bez splnění.
+- Hvězdy čte čtečka obrazovky jako „3 z 5 hvězd" (`monthlyChallenge.starsLabel`), ne „3 lomeno 5".
+- Texty požadavků říkají jednotku a pravidlo: „Dny v řadě s …", „první 3 zápisy dne",
+  „cíl se počítá, když je týden starý".
+
+#### 9. Životní cyklus: obnova po chybě a uzavření měsíce (2. revize, 2026-12-20)
+
+```typescript
+// ✅ CORRECT – performErrorRecovery
+case 'month_transition': await this.runMonthTransition(metadata.newMonth, retryAttempt);
+// ❌ WRONG – vrátí TENTÝŽ běžící přechod, který se právě obnovuje → čeká sám na sebe
+case 'month_transition': await this.handleMonthTransition(metadata.newMonth);
+```
+
+- **Počet pokusů cestuje dál** (`runMonthTransition(month, retryAttempt)`,
+  `generateChallengeFromPreview(preview, options, retryAttempt)`) a s ním i `options` –
+  opakovaná R1 výzva zůstane zahřívací. Dřív každý pokus začínal od 0 → nekonečná smyčka
+  po 5 s.
+- `handleError` uloží chybu (`systemHealth`) **před** opakováním / `setState(ERROR)` – starší
+  kopie uložená potom vracela předchozí stav.
+- **Záložní výzva se uloží**: když generování spadne, `generateMonthlyChallenge` nejdřív vrátí
+  existující výzvu měsíce (`alreadyExisted`), jinak záložní výzvu upraví na zbývající dny a
+  **uloží** (`saveGeneratedChallenge`). Dřív se vrátila neuložená → po restartu nic.
+- **Splněná, ale otevřená výzva** (`progress.isCompleted` při uzavření – zápis mezi výplatou a
+  archivací selhal) se archivuje jako `completed` se 100 % a svými XP
+  (`archiveFinishedLeftOpen`), nic se nevyplácí ani nehodnotí znovu. Dřív zůstala `active` navždy
+  a přerušila řadu měsíců.
+- **Další měsíc** = `monthAfter(date)` (kalendářní), ne `dnes + 31 dní` – z 31. ledna to byl březen.
+- Konec měsíce = `${month}-${getDaysInMonth(month)}` (místní), ne `toISOString` (UTC).
+
+Testy: **`monthlyChallenge.fullMonth.test.ts`** (celý měsíc všech 14 šablon přes skutečná úložiště, XP,
+tracker a uzavření; každý den se hodnota srovná s nezávislým deníkem – měníš-li počítání kterékoli
+výzvy, pusť ho první), `challengeMetrics.test.ts`, `challengeRefresh.test.ts`, `monthlyChallenge.e32.test.ts` (skutečná SQLite,
+vč. 2. revize), `monthlyChallengeLifecycle.recovery.test.ts` (obnova, uzavření, 31.),
+`monthlyChallengeLifecycle.closure.test.ts`,
+`monthlyChallenge.lateStart.test.ts`, `monthlyChallengeRules.test.ts`,
+`monthlyProgressTracker.trackingKeys.test.ts` (Rovnováha „měřím").
 
 ### 📱 **Karta na Home a detail na jedné stránce (E17, 2026-12-06)**
 
@@ -538,7 +764,8 @@ useEffect(() => {
 *"Dokončuj své plánované návyky konzistentně celý měsíc"*
 
 Baseline: `totalHabitCompletions` (počet scheduled completions za 30 dní). Range [1.05, 1.25]
-→ hvězdy +5/+10/+15/+20/+25 %. Minima 20/25/30/35/40.
+→ hvězdy +5/+10/+15/+20/+25 %. Minima 20/25/30/35/40. **Strop (E32)**: ~90 % naplánovaných slotů
+aktivních návyků ve zbývajících dnech měsíce.
 
 **Příklad (baseline 40):**
 - **1⭐**: 42 návyků *(+5 %)* | **2⭐**: 44 *(+10 %)* | **3⭐**: 46 *(+15 %)* | **4⭐**: 48 *(+20 %)* | **5⭐**: 50 *(+25 %)*
@@ -548,11 +775,11 @@ Baseline: `totalHabitCompletions` (počet scheduled completions za 30 dní). Ran
 *"Dokončuj různé návyky každý týden pro pestrost"* (trackingKey: `unique_weekly_habits`)
 
 Počítá **unikátní návyky za týden** (stejný návyk 2× týdně = 1), sčítá se přes týdny
-měsíce. Týden = **pondělí–neděle** (N-3.10, 2026-07-19 — stejně, jak týdny láme
+měsíce – z uložených splnění (E32: překliknutý a odškrtnutý návyk slot nebere). Týden = **pondělí–neděle** (N-3.10, 2026-07-19 — stejně, jak týdny láme
 kalendář v UI; týden přes přelom měsíce restartuje počítání pro novou měsíční výzvu).
 Kalendář: den s aktivitou, která nepřidala nový unikát, svítí slabě ('some'), ne šedě.
 Baseline: `monthlyHabitVariety` = denní pestrost × 4 (N-3.2). Range [1.10, 1.30].
-Minima 8/10/12/16/20. **Strop**: počet aktivních návyků × počet týdnů měsíce — target
+Minima 8/10/12/16/20. **Strop**: ~90 % z (počet aktivních návyků × počet týdnů měsíce) — target
 nikdy nechce víc pestrosti, než kolik návyků reálně máš.
 
 **Příklad (denní pestrost 3 → baseline 12):** 1⭐ 14 | 2⭐ 14 | 3⭐ 15 | 4⭐ 16 | 5⭐ 20 *(minima)*
@@ -560,11 +787,12 @@ nikdy nechce víc pestrosti, než kolik návyků reálně máš.
 #### **3. Streak Builder**
 *"Udržuj konzistentní streaky návyků po celý měsíc"*
 
-Hodnota v progressu = **aktuální po sobě jdoucí série** (při přerušení reset na 1 — N-3.5);
-výzva se splní v okamžiku dosažení targetu. Baseline: `longestHabitStreak`.
+Hodnota v progressu = **aktuální po sobě jdoucí série** z uložených splnění (den = aspoň
+jeden návyk; dnešek bez splnění sérii ještě nebere – E32); výzva se splní v okamžiku
+dosažení targetu. Baseline: `longestHabitStreak`.
 Range [1.15, 1.35]. Minima 5/7/10/14/18 dní.
 
-**📅 MĚSÍČNÍ LIMIT**: Targets automaticky omezeny počtem dní v měsíci (28-31 dní)
+**📅 MĚSÍČNÍ LIMIT**: nejvýš ~90 % dní měsíce (25–28 dní), na 5★ všechny (`fairCeiling`)
 
 **Příklad (baseline 10):** 1⭐ 12 dní | 2⭐ 12 | 3⭐ 13 | 4⭐ 14 | 5⭐ 18 *(minimum)*
 
@@ -572,7 +800,8 @@ Range [1.15, 1.35]. Minima 5/7/10/14/18 dní.
 *"Překračuj své plánované návyky bonus dokončeními"*
 
 Baseline: `monthlyBonusHabits` = denní průměr bonusů × 30 (N-3.2). Range [1.20, 1.40]
-→ hvězdy +20/+25/+30/+35/+40 %. Minima 5/8/12/16/20.
+→ hvězdy +20/+25/+30/+35/+40 %. Minima 5/8/12/16/20. **Strop (E32)**: ~90 % volných slotů
+(návyk × den, kdy není naplánovaný) ve zbývajících dnech.
 
 **Příklad (0,3 bonusu denně → baseline 9):** 1⭐ 11 | 2⭐ 12 | 3⭐ 12 | 4⭐ 16 | 5⭐ 20 *(minima)*
 
@@ -581,17 +810,18 @@ Baseline: `monthlyBonusHabits` = denní průměr bonusů × 30 (N-3.2). Range [1
 ### 📝 **JOURNAL KATEGORIE (4 typy výzev)**
 
 #### **1. Reflection Expert**
-*"Piš detailní záznamy (33+ znaků) pro prohloubení vděčnosti"*
+*"Piš zápisy se skutečnou myšlenkou – 33+ znaků, počítají se až 3 denně"*
 
 **Měření kvality**: Jako "detailní" se počítají POUZE zápisy #1-3 dne (non-bonus)
 s 33+ znaky. Baseline: `qualityJournalEntries` (stejná definice, za 30 dní — N-3.2).
-Range [1.05, 1.25]. Minima 20/30/40/50/60. **Strop**: 3 × počet dní měsíce
-(víc kvalitních zápisů se strukturálně započítat nedá).
+Range [1.05, 1.25]. Minima 20/30/40/50/60. **Strop**: ~90 % z 3 × počet dní měsíce
+(víc než 3 denně se započítat nedá, všechny se nechtějí – `fairCeiling`).
 
-**Příklad (baseline 80, 31denní měsíc):** 1⭐ 84 | 2⭐ 88 | 3⭐ 92 | 4⭐ 93 | 5⭐ 93 *(strop 93)*
+**Příklad (baseline 80, 31denní měsíc):** 1⭐–4⭐ 84 *(strop 84)* | 5⭐ 93 *(strop 93)*; baseline 60: 63 | 66 | 69 | 72 | 75
 
 #### **2. Gratitude Guru**
-*"Zvládni běžné i bonus záznamy pro perfektní vděčnost"*
+*"Napiš co nejvíc zápisů, bonusové se počítají taky"* (text dřív sliboval „tematické
+zápisy o vděčnosti" – počítají se ale všechny)
 
 Počítá VŠECHNY zápisy (běžné + bonusové, včetně milestone zápisů #4/#8/#13 — N-3.1).
 Baseline: `totalJournalEntries` (měsíční počet všech zápisů — N-3.2). Range [1.10, 1.30]
@@ -609,24 +839,34 @@ Baseline: `totalJournalEntries` (měsíční počet všech zápisů — N-3.2). 
 - **4⭐ Level**: 4 entries per day required for streak
 - **5⭐ Level**: 5 entries per day required for streak
 
-**📅 MĚSÍČNÍ LIMIT**: Targets automaticky omezeny počtem dní v měsíci (28-31 dní)
+**📅 MĚSÍČNÍ LIMIT**: nejvýš ~90 % dní měsíce (25–28 dní), na 5★ všechny (`fairCeiling`)
 
 Hodnota v progressu = **aktuální po sobě jdoucí série dní** splňujících star požadavek
 (reset při přerušení — N-3.5); milestone zápisy #4/#8/#13 se do denního počtu počítají
-(N-3.1). Baseline: `journalConsistencyDays` (dny s 3+ zápisy za 30 dní).
+(N-3.1). Baseline: `longestJournalStreak` (**nejdelší řada** dní s 3+ zápisy za 30 dní – od
+2. revize E32; počet roztroušených dní chtěl řadu, jakou uživatel nikdy neudělal).
 Range [1.15, 1.35]. Minima 5/7/10/14/18 dní.
 
-**Příklad (baseline 20):** 1⭐ 23 dní *(1 zápis/den)* | 2⭐ 24 *(2/den)* | 3⭐ 25 *(3/den)* | 4⭐ 26 *(4/den)* | 5⭐ 27 *(5/den)*
+**Příklad (nejdelší řada 9):** 3⭐ 11 dní *(3/den)* | 4⭐ 12 *(4/den)* | 5⭐ 18 *(5/den, minimum)*
 
 #### **4. Depth Explorer**
-*"Zvyšuj průměrnou délku svých záznamů pro hlubší reflexi"* (trackingKey: `avg_entry_length`)
+*"Piš delší zápisy, než je u tebe obvyklé"* (trackingKey: `deep_journal_entries`, od E32)
 
-Hodnota = **průměrná délka záznamů (znaky)** v rámci měsíce — přepočítává se při každém
-journal eventu z reálných dat v úložišti (derived/complex key, ne inkrementální čítač).
-Baseline: `avgEntryLength`. Range [1.20, 1.40] → hvězdy +20/+25/+30/+35/+40 %.
-Minima 25/30/35/40/45 znaků.
+**R2 (Petr 2026-12-20):** počítají se zápisy **delší než vlastní průměr × hvězdný krok**,
+nejvýš **3 za den** (`DEEP_ENTRIES_PER_DAY`).
+- **Počet** = uživatelův obvyklý měsíční počet běžných zápisů (#1–3 dne,
+  baseline `regularJournalEntries`) – **bez hvězdného navýšení** (počty zvedá už Reflection
+  Expert; tady hvězdy zvedají délku). Minima 10/12/15/18/20, strop ~90 % z 3 × dny.
+- **Délková laťka** `minEntryLength` = `deepEntryMinLength(avgEntryLength, krok)`:
+  krok z range [1.20, 1.40], zaokrouhleno na 5, **40–250 znaků**, bez průměru 60
+  (`DEEP_ENTRY_LENGTH`). Zmrazí se při vzniku výzvy (`generation_context`).
+- Hodnota se čte z uložených zápisů (úprava textu se přepočítá).
 
-**Příklad (baseline 60 znaků):** 1⭐ 72 | 2⭐ 75 | 3⭐ 78 | 4⭐ 81 | 5⭐ 84
+**Příklad (obvykle 45 zápisů, průměr 80 znaků):** 3⭐ → 45 zápisů po 105+ znacích.
+
+**Proč:** starý průměr délky (`avg_entry_length`) splnil jeden dlouhý zápis první den a
+text sliboval „200+ znaků", které nikdo neměřil. Běžící výzvy s `avg_entry_length`
+dojedou do konce měsíce po staru.
 
 ---
 
@@ -635,7 +875,7 @@ Minima 25/30/35/40/45 znaků.
 #### **1. Progress Champion**
 *"Dělej konzistentní denní pokrok směrem k cílům"*
 
-**📅 MĚSÍČNÍ LIMIT**: Targets automaticky omezeny počtem dní v měsíci (28-31 dní)
+**📅 MĚSÍČNÍ LIMIT**: nejvýš ~90 % dní měsíce (25–28 dní), na 5★ všechny (`fairCeiling`)
 
 **Příklady obtížnosti:**
 - **1⭐ Snadná**: 21 dnů s pokrokem na cílech *(baseline 20 → +5%)*
@@ -647,7 +887,9 @@ Minima 25/30/35/40/45 znaků.
 #### **2. Achievement Unlocked**
 *"Dokončí více cílů během měsíce"* (interní ID šablony: `goals_completion_master`)
 
-Baseline: `goalsCompleted` (dokončené cíle za 30 dní). Range [1.15, 1.35]
+Hodnota i baseline se od E32 čtou z uložených cílů: dokončené v okně a **týden staré** v den
+dokončení (`isGoalOldEnoughForTrophies` – stejné pravidlo jako bonus za dokončení).
+Dokončení zablokované denním limitem bonusu se počítá. Baseline: `goalsCompleted`. Range [1.15, 1.35]
 → hvězdy +15/+20/+25/+30/+35 %. Minima 2/2/3/3/4 (N-3.12a — dřívější kategorová
 minima ve dnech chtěla 12+ dokončených cílů).
 
@@ -660,11 +902,12 @@ minima ve dnech chtěla 12+ dokončených cílů).
 ### ⚡ **CONSISTENCY KATEGORIE (4 typy výzev)**
 
 #### **1. Triple Master**
-*"Používej všechny tři funkce (návyky, deník, cíle) každý den"*
+*"Návyk, zápis a pokrok na cíli ve stejný den – co nejvíc dní"* (text dřív sliboval
+„každý den", target je ale počet dní)
 
-**📅 MĚSÍČNÍ LIMIT**: Targets automaticky omezeny počtem dní v měsíci (28-31 dní)
+**📅 MĚSÍČNÍ LIMIT**: nejvýš ~90 % dní měsíce (25–28 dní), na 5★ všechny (`fairCeiling`)
 
-Baseline: `tripleFeatureDays`. Range [1.05, 1.25]. Minima 8/10/12/15/18 dní
+Hodnota z uložených dat (E32 – dřív v SQLite vždy 0, viz výše). Baseline: `tripleFeatureDays`. Range [1.05, 1.25]. Minima 8/10/12/15/18 dní
 (N-3.15a, zjemněno 2026-07-19 — personalizace má slovo i u slabších uživatelů).
 Den se počítá při JAKÉKOLIV návykové aktivitě (scheduled i bonus) + deník + cíl.
 
@@ -673,9 +916,9 @@ Den se počítá při JAKÉKOLIV návykové aktivitě (scheduled i bonus) + den�
 #### **2. Perfect Month**
 *"Dosáhni denních minim (1+ návyk, 3+ záznamy) konzistentně"*
 
-**📅 MĚSÍČNÍ LIMIT**: Targets automaticky omezeny počtem dní v měsíci (28-31 dní)
+**📅 MĚSÍČNÍ LIMIT**: nejvýš ~90 % dní měsíce (25–28 dní), na 5★ všechny (`fairCeiling`)
 
-Baseline: `perfectDays`. Range [1.15, 1.35] → hvězdy +15/+20/+25/+30/+35 %.
+Hodnota z uložených dat (E32 – dřív v SQLite vždy 0). Baseline: `perfectDays`. Range [1.15, 1.35] → hvězdy +15/+20/+25/+30/+35 %.
 Minima 8/10/12/15/18 dní (N-3.15a). Perfektní den = **1+ návyk (scheduled NEBO
 bonus — N-3.15b, 2026-07-19)** a 3+ zápisy; cíle volitelné.
 
@@ -686,7 +929,7 @@ bonus — N-3.15b, 2026-07-19)** a 3+ zápisy; cíle volitelné.
 > do počtu výzev, dokud šablona nevznikne.
 
 #### **3. XP Champion**
-*"Nashromáždi více celkového XP během měsíce ze všech zdrojů"*
+*"Získej XP návyky, deníkem a cíli (odměny se nepočítají)"*
 
 Baseline: `totalMonthlyXP` (celkové XP za 30denní okno — N-3.12b: dřívější `avgDailyXP`
 generoval ~58 XP měsíční target = okamžitá výhra). Range [1.15, 1.35]. Minima
@@ -699,11 +942,15 @@ generoval ~58 XP měsíční target = okamžitá výhra). Range [1.15, 1.35]. Mi
 - **4⭐ Expert**: 1820 celkového XP za měsíc *(+30 %)*
 - **5⭐ Mistr**: 1890 celkového XP za měsíc *(+35 %)*
 
-**🎯 VŠECHNY XP ZDROJE**: Počítá habits, journal, goals, achievementy, bonusy, milestones
+**🎯 VYDĚLANÉ XP (E32)**: netto habits, journal, goals včetně jejich bonusů a milníků –
+**bez** odměn za výzvu a trofeje (`CHALLENGE_EXCLUDED_XP_SOURCES`), v trackeru i v baseline
 **⚡ DAILY XP LIMITS**: Respektuje denní XP limity - 5⭐ targets automaticky omezeny na dosažitelné
 
 #### **5. Balance Expert** 🚨 **EXPERT ONLY (4⭐+ Required)**
-*"Udržuj vyvážené XP zdroje (žádný zdroj >60% celkem)"*
+*"Rozlož XP mezi návyky, deník a cíle – nejvýš, když žádná oblast nepřinese víc než polovinu"*
+
+**R3 (E32):** skóre se počítá až od 7 aktivních dní, do té doby „měřím". Zobrazuje se
+jako body ze 100 (0,81 → „81"), bez %.
 
 **⚠️ POKROČILÁ VÝZVA**: Vyžaduje minimálně **4⭐ consistency rating** pro unlock!
 
@@ -1346,7 +1593,7 @@ if (isWarmUp) {
 | Jazyk | Prefix |
 |-------|--------|
 | EN | "Warm-Up" |
-| DE | "Aufwärm-Challenge" |
+| DE | "Aufwärmen" (E32 – dřív „Aufwärm-Challenge" vedle „Herausforderung") |
 | ES | "Calentamiento" |
 
 ---
@@ -1677,9 +1924,9 @@ description: template.id === 'journal_consistency_writer'
 if (this.isDailyStreakTrackingKey(template.requirementTemplates[0]?.trackingKey)) {
   const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
   
-  if (target > daysInMonth) {
-    warnings.push(`Daily streak target ${target} exceeds days in month (${daysInMonth}), capping at ${daysInMonth}`);
-    target = daysInMonth;
+  const maxDays = fairCeiling(daysInMonth, starLevel); // od 2026-12-23, viz 3a
+  if (target > maxDays) {
+    target = maxDays;
   }
 }
 ```
@@ -1867,13 +2114,14 @@ if (target > daysInMonth) {
 
 Balance Score měří, jak rovnoměrně uživatel využívá všechny funkce aplikace. Používá se jako požadavek ve výzvě "Balance Expert" (kategorie Consistency, min. 4⭐).
 
-**Jak se počítá:**
-1. Načtou se všechny XP transakce za měsíc
-2. XP se seskupí podle zdroje: habits, journal, goals, achievements, challenges, other
-3. Zjistí se, který zdroj má nejvyšší % podíl na celkovém XP
-4. Score se vypočítá podle tabulky:
+**Jak se počítá (E32):**
+1. Do 7 aktivních dní výzvy (`BALANCE_MIN_ACTIVE_DAYS`) je skóre 0 a obrazovka ukazuje „měřím" (R3)
+2. Načtou se XP transakce od začátku výzvy (`challengeFrom`) do dneška
+3. XP se seskupí **netto** do tří oblastí: habits, journal, goals (bonusy a milníky ke své
+   oblasti, undo odečítá, oblast nikdy pod 0). Odměny za výzvy a trofeje se ignorují.
+4. Zjistí se, která oblast má nejvyšší % podíl, a skóre podle tabulky (nic nevydělaného = 0):
 
-| Max. zdroj (% celku) | Balance Score |
+| Max. oblast (% celku) | Balance Score |
 |---|---|
 | ≤ 50% | 1.0 (perfektní) |
 | 50-60% | 1.0 → 0.75 (lineární pokles) |
@@ -1884,9 +2132,11 @@ Balance Score měří, jak rovnoměrně uživatel využívá všechny funkce apl
 - Habits 55%, Journal 25%, Goals 20% → max 55% → Score: ~0.875
 - Habits 80%, Journal 10%, Goals 10% → max 80% → Score: ~0.375
 
-**UI tooltip:** Pod progress barem pro balance_score se zobrazuje vysvětlující text ve všech lokalizacích (EN/DE/ES).
+Baseline (`UserActivityTracker.calculateBalanceScore`) používá od E32 TUTÉŽ funkci
+(`challengeMetrics.balanceScore(xpByArea(...))`) – dřív měla vlastní vzorec (odchylka od 1/3),
+takže cíl a pokrok mluvily jinými čísly. Na obrazovce body ze 100, bez %.
 
-**Soubor:** `monthlyProgressTracker.ts` → `calculateBalanceScore()`
+**Soubory:** `challengeMetrics.ts` → `xpByArea()`, `balanceScore()`, `activeDaysSince()`; `monthlyProgressTracker.ts` → `calculateBalanceScore()`
 
 ---
 

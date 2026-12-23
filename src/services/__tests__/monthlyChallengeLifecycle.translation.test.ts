@@ -115,13 +115,11 @@ describe('challengeDisplayText — challenge texts follow the CURRENT language',
     expect(text).toBe(deTemplates.journal_consistency_writer.descriptionDynamic_other.replace('{{count}}', '3'));
   });
 
-  test('fallback challenge keeps its prefix and suffix in the new language', async () => {
+  test('fallback challenge reads like any challenge in the new language (no developer prefix, E32)', async () => {
     await i18next.changeLanguage('de');
     const source = { templateId: `${FALLBACK_TEMPLATE_PREFIX}habits_consistency_master`, title: 'Fallback: x', description: 'x' };
-    expect(getChallengeTitle(source)).toBe(
-      `${(de as any).monthlyChallenge.fallback.titlePrefix}: ${deTemplates.habits_consistency_master.title}`
-    );
-    expect(getChallengeDescription(source)).toContain((de as any).monthlyChallenge.fallback.descriptionSuffix);
+    expect(getChallengeTitle(source)).toBe(deTemplates.habits_consistency_master.title);
+    expect(getChallengeDescription(source)).toBe(deTemplates.habits_consistency_master.description);
   });
 
   test('no template (marketing demo) → stored text; stored raw key → healed', () => {

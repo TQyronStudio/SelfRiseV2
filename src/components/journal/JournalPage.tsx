@@ -246,9 +246,9 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
           onPress={() => router.push('/journal-stats')}
         />
       </TopRow>
-      <View ref={pageRef} collapsable={false} style={styles.page}>
-        {/* Help sheets open at the page's level, not inside their card. */}
-        <HelpHost bottomInset={bottomInset}>
+      {/* Sheets (help too) open over the whole page, so the dim covers the top row. */}
+      <HelpHost bottomInset={bottomInset}>
+        <View ref={pageRef} collapsable={false} style={styles.page}>
           <ScrollFrameProvider value={frame}>
             <RNAnimated.ScrollView
               ref={scrollRef}
@@ -263,6 +263,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
                 contentColumn,
                 {
                   paddingHorizontal: SCREEN_PADDING,
+                  paddingTop: space.sm, // air under the level badge
                   paddingBottom: bottomInset + space.xxl,
                 },
               ]}
@@ -423,66 +424,66 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
               </ScrollCard>
             </RNAnimated.ScrollView>
           </ScrollFrameProvider>
+        </View>
 
-          {composer && (
-            <EntryComposer
-              mode={composer}
-              nextPosition={count + 1}
-              bottomInset={bottomInset}
-              onClosed={() => setComposer(null)}
-              onSave={(type, text) => void save(composer, type, text)}
-            />
-          )}
-          {actionsFor && (
-            <EntryActionsSheet
-              text={actionsFor.content}
-              bottomInset={bottomInset}
-              onClosed={() => setActionsFor(null)}
-              onEdit={() =>
-                setComposer({
-                  kind: 'edit',
-                  id: actionsFor.id,
-                  type:
-                    actionsFor.type === 'self-praise'
-                      ? 'self-praise'
-                      : 'gratitude',
-                  text: actionsFor.content,
-                })
-              }
-              onDelete={() => setDeleting(actionsFor)}
-            />
-          )}
-          {deleting && (
-            <ConfirmSheet
-              title={t('journal.deleteConfirm.title')}
-              message={t('journal.deleteConfirm.message', {
+        {composer && (
+          <EntryComposer
+            mode={composer}
+            nextPosition={count + 1}
+            bottomInset={bottomInset}
+            onClosed={() => setComposer(null)}
+            onSave={(type, text) => void save(composer, type, text)}
+          />
+        )}
+        {actionsFor && (
+          <EntryActionsSheet
+            text={actionsFor.content}
+            bottomInset={bottomInset}
+            onClosed={() => setActionsFor(null)}
+            onEdit={() =>
+              setComposer({
+                kind: 'edit',
+                id: actionsFor.id,
                 type:
-                  deleting.type === 'self-praise'
-                    ? t('journal.deleteConfirm.selfPraise')
-                    : t('journal.deleteConfirm.gratitude'),
-              })}
-              confirm={t('common.delete')}
-              cancel={t('common.cancel')}
-              icon="trash-outline"
-              bottomInset={bottomInset}
-              onClosed={() => setDeleting(null)}
-              onConfirm={() => void confirmDelete(deleting)}
-            />
-          )}
-          {freshConfirm && (
-            <ConfirmSheet
-              title={t('journal.warmUp.startFresh.title')}
-              message={t('journal.warmUp.startFresh.message')}
-              confirm={t('common.startFresh')}
-              cancel={t('common.cancel')}
-              icon="refresh"
-              bottomInset={bottomInset}
-              onClosed={() => setFreshConfirm(false)}
-              onConfirm={() => void warmUp.startFresh()}
-            />
-          )}
-        </HelpHost>
-      </View>
+                  actionsFor.type === 'self-praise'
+                    ? 'self-praise'
+                    : 'gratitude',
+                text: actionsFor.content,
+              })
+            }
+            onDelete={() => setDeleting(actionsFor)}
+          />
+        )}
+        {deleting && (
+          <ConfirmSheet
+            title={t('journal.deleteConfirm.title')}
+            message={t('journal.deleteConfirm.message', {
+              type:
+                deleting.type === 'self-praise'
+                  ? t('journal.deleteConfirm.selfPraise')
+                  : t('journal.deleteConfirm.gratitude'),
+            })}
+            confirm={t('common.delete')}
+            cancel={t('common.cancel')}
+            icon="trash-outline"
+            bottomInset={bottomInset}
+            onClosed={() => setDeleting(null)}
+            onConfirm={() => void confirmDelete(deleting)}
+          />
+        )}
+        {freshConfirm && (
+          <ConfirmSheet
+            title={t('journal.warmUp.startFresh.title')}
+            message={t('journal.warmUp.startFresh.message')}
+            confirm={t('common.startFresh')}
+            cancel={t('common.cancel')}
+            icon="refresh"
+            bottomInset={bottomInset}
+            onClosed={() => setFreshConfirm(false)}
+            onConfirm={() => void warmUp.startFresh()}
+          />
+        )}
+      </HelpHost>
     </View>
   );
 }

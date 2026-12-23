@@ -16,7 +16,7 @@
  *
  * technical-guides:Monthly-Challenges.md → "Detail výzvy a tempo".
  */
-import { KEEP_LEVEL_SHARE } from '../constants/gamification';
+import { FULL_TARGET_STAR_LEVEL, KEEP_LEVEL_SHARE, MAX_TARGET_SHARE } from '../constants/gamification';
 
 // ---------------------------------------------------------------------------
 // Tracking keys
@@ -67,6 +67,7 @@ const KIND_BY_KEY: Record<string, RequirementKind> = {
 /** Counters that are capped per day: only entries #1–3 of a day count as detailed. */
 const PER_DAY_CAP: Record<string, number> = {
   quality_journal_entries: 3,
+  deep_journal_entries: 3,
 };
 
 export function requirementKind(trackingKey: string): RequirementKind {
@@ -81,13 +82,34 @@ export function requirementPerDayMax(trackingKey: string): number | undefined {
 }
 
 /**
- * A requirement's value as the user reads it: a score as a percentage, an
- * average and a count as whole numbers. Never a fraction like 0.62 or 46.5.
+ * The highest target a challenge may ask for when `possible` is everything there
+ * is (days, entries that count, habit slots): MAX_TARGET_SHARE of it, and always
+ * at least one less than possible (Petr 2026-12-23). A target of 31 days out of
+ * 31 is lost with the first missed day, and it hit exactly the most loyal users.
+ * Only the top level (5★) may ask for everything – there it is meant to be hard.
  */
-export function formatRequirementValue(trackingKey: string, value: number): string {
-  if (trackingKey === 'balance_score') return `${Math.round(value * 100)} %`;
-  if (requirementKind(trackingKey) === 'level') return String(Math.round(value));
-  return String(Math.floor(Math.max(0, value)));
+export function fairCeiling(possible: number, starLevel: number): number {
+  if (starLevel >= FULL_TARGET_STAR_LEVEL) return Math.max(1, possible);
+  return Math.max(1, Math.min(possible - 1, Math.round(possible * MAX_TARGET_SHARE)));
+}
+
+/**
+ * A requirement's value as the user reads it: whole numbers with the locale's
+ * thousands separator ("9,800 of 15,000", "9.800 von 15.000"). Never a fraction
+ * like 0.62 or 46.5.
+ *
+ * The balance score reads as POINTS out of 100, not a percentage (E32): next to
+ * the ring's "74 %" a "52 % of 70 %" spoke two different percentages at once.
+ */
+export function formatRequirementValue(trackingKey: string, value: number, locale?: string): string {
+  const whole =
+    trackingKey === 'balance_score'
+      ? // Down, like the finish line: 0.696 is not "70 of 70" (E32 audit)
+        Math.floor(value * 100 + 1e-6)
+      : requirementKind(trackingKey) === 'level'
+        ? Math.round(value)
+        : Math.floor(Math.max(0, value));
+  return locale ? whole.toLocaleString(locale) : String(whole);
 }
 
 // ---------------------------------------------------------------------------
@@ -126,6 +148,19 @@ export function challengeShare(requirements: RequirementProgress[]): number {
   if (requirements.length === 0) return 0;
   const sum = requirements.reduce((s, r) => s + requirementShare(r), 0);
   return sum / requirements.length;
+}
+
+/**
+ * The challenge's share as a whole percent, ROUNDED DOWN (E32): a challenge at
+ * 99.5 % is not done, and a milestone counts only once it is really reached.
+ * Rounding to nearest completed challenges one entry short. The tracker, the
+ * stored progress and the screens all use this one rule.
+ */
+export function completionPercent(requirements: { done: number; target: number }[]): number {
+  if (requirements.length === 0) return 0;
+  const share = challengeShare(requirements);
+  // The epsilon absorbs float noise (0.7 / 0.7 * 100 = 99.99999…)
+  return Math.min(100, Math.floor(share * 100 + 1e-9));
 }
 
 // ---------------------------------------------------------------------------

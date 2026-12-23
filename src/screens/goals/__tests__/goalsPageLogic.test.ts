@@ -1,3 +1,6 @@
+import en from '@/src/locales/en';
+import de from '@/src/locales/de';
+import es from '@/src/locales/es';
 import { Goal, GoalCategory, GoalStatus } from '@/src/types/goal';
 import {
   deadlineLayout,
@@ -12,6 +15,7 @@ import {
   STACK_STEP,
   overviewOf,
   typeKey,
+  unitFor,
   valueAfter,
 } from '../goalsPageLogic';
 
@@ -76,7 +80,8 @@ describe('logging', () => {
     });
   });
   it('names the logged amount with its sign and unit', () => {
-    expect(loggedAmount('add', 1, 'books', 'en-US')).toBe('+1');
+    expect(loggedAmount('add', 1, 'books', 'en-US')).toBe('+1 book');
+    expect(loggedAmount('add', 1, 'pages', 'en-US')).toBe('+1'); // the user's own word
     expect(loggedAmount('add', 2, 'books', 'en-US')).toBe('+2 books');
     expect(loggedAmount('subtract', 50, '$', 'en-US')).toBe('−$50');
     expect(loggedAmount('add', 1, '$', 'en-US')).toBe('+$1');
@@ -98,6 +103,30 @@ describe('formatGoalAmount', () => {
     expect(formatGoalAmount(12, 'books', 'en-US')).toBe('12 books');
     expect(formatGoalAmount(12, ' ', 'en-US')).toBe('12');
     expect(formatGoalAmount(-50, '$', 'en-US')).toBe('-$50');
+  });
+});
+
+// Design review 2026-12-23: "1 books a week".
+describe('one of a unit', () => {
+  it('is singular for the units the app suggests, by the number shown', () => {
+    expect(formatGoalAmount(1, 'books', 'en-US')).toBe('1 book');
+    expect(formatGoalAmount(0.96, 'books', 'en-US')).toBe('1 book');
+    expect(formatGoalAmount(1.5, 'books', 'en-US')).toBe('1.5 books');
+    expect(formatGoalAmount(1, 'Bücher', 'de-DE')).toBe('1 Buch');
+    expect(formatGoalAmount(1, 'pages', 'en-US')).toBe('1 pages'); // the user's own word
+    expect(loggedAmount('add', 0.96, 'books', 'en-US')).toBe('+1 book');
+  });
+  it('gives the word alone where the number is drawn apart', () => {
+    expect(unitFor('1', 'books')).toBe('book');
+    expect(unitFor('12', 'books')).toBe('books');
+    expect(unitFor('1', 'kg')).toBe('kg');
+    expect(unitFor('1', ' ')).toBe('');
+  });
+  it.each([['en', en], ['de', de], ['es', es]])('knows every suggested unit (%s)', (_, locale) => {
+    for (const unit of Object.values(locale.goals!.units)) {
+      if (['kg', '$', '€'].includes(unit)) continue;
+      expect(formatGoalAmount(1, unit, 'en-US')).not.toBe(`1 ${unit}`);
+    }
   });
 });
 

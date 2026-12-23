@@ -36,9 +36,33 @@ export function unitGoesFirst(unit: string, locale: string): boolean {
   return locale.toLowerCase().startsWith('en') && PREFIX_SIGNS.has(unit.trim());
 }
 
-/** A goal's amount with its unit: "$5,000", "5.000 $", "12 books", "12". */
+/**
+ * One of each unit the app itself suggests (goals.units, all three languages —
+ * a goal keeps the word it was made with). A unit the user typed is their own
+ * word: it stays as written.
+ */
+const ONE_OF: Record<string, string> = {
+  books: 'book', hours: 'hour', lessons: 'lesson', applications: 'application',
+  connections: 'connection', minutes: 'minute', projects: 'project', recipes: 'recipe',
+  Bücher: 'Buch', Stunden: 'Stunde', Lektionen: 'Lektion', Bewerbungen: 'Bewerbung',
+  Kontakte: 'Kontakt', Minuten: 'Minute', Projekte: 'Projekt', Rezepte: 'Rezept',
+  libros: 'libro', horas: 'hora', lecciones: 'lección', solicitudes: 'solicitud',
+  contactos: 'contacto', minutos: 'minuto', proyectos: 'proyecto', recetas: 'receta',
+};
+
+/**
+ * The unit to stand by a number the user reads: "book" by "1", "books" otherwise.
+ * Takes the shown text, not the value: 0.96 is shown as 1.
+ */
+export function unitFor(number: string, unit: string): string {
+  const u = unit.trim();
+  return (number === '1' && ONE_OF[u]) || u;
+}
+
+/** A goal's amount with its unit: "$5,000", "5.000 $", "12 books", "1 book", "12". */
 export function formatGoalAmount(value: number, unit: string, locale: string): string {
-  return withGoalUnit(formatGoalNumber(value, locale), unit, locale);
+  const number = formatGoalNumber(value, locale);
+  return withGoalUnit(number, unitFor(number, unit), locale);
 }
 
 /** An already formatted number with the unit on the right side of it. */
@@ -125,11 +149,13 @@ export function loggedAmount(
 ): string {
   const sign = mode === 'add' ? '+' : mode === 'subtract' ? '−' : '';
   const number = formatGoalNumber(amount, locale);
-  // The unit is the user's own word ("books"): it cannot be made singular, so
-  // a 1 goes without it rather than as "+1 books".
+  // A unit the user typed cannot be made singular: a 1 goes without it rather
+  // than as "+1 pages". The app's own units can ("+1 book").
   // A currency sign is not a word: "+$1" keeps it.
   if (unitGoesFirst(unit, locale)) return withGoalUnit(`${sign}${number}`, unit, locale);
-  return unit.trim() && amount !== 1 ? `${sign}${number} ${unit.trim()}` : `${sign}${number}`;
+  const word = unitFor(number, unit);
+  const usersOwnByOne = number === '1' && word === unit.trim();
+  return word && !usersOwnByOne ? `${sign}${number} ${word}` : `${sign}${number}`;
 }
 
 /**

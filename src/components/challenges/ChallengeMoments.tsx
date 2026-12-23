@@ -64,6 +64,7 @@ type T = ReturnType<typeof useI18n>['t'];
 /** Five stars where one changes in front of the user: it pops in, or lets go of its colour. */
 function ChangingStars({ from, to }: { from: number; to: number }) {
   const { c } = useDesign();
+  const { t } = useI18n();
   const beat = useSharedValue(0);
   useEffect(() => {
     if (from === to) return;
@@ -88,7 +89,7 @@ function ChangingStars({ from, to }: { from: number; to: number }) {
   }));
   const changing = to > from ? to : from;
   return (
-    <View style={styles.stars} accessible accessibilityLabel={`${to} / 5`}>
+    <View style={styles.stars} accessible accessibilityLabel={t('monthlyChallenge.starsLabel', { count: to })}>
       {[1, 2, 3, 4, 5].map(i => {
         const lit = i <= Math.min(from, to);
         const changes = from !== to && i === changing;
@@ -328,8 +329,8 @@ export function MonthRecapWindow({
       <AppText variant="body" tone="muted" style={[styles.centered, styles.gapXs]}>
         {first && firstProgress
           ? `${words.title} · ${t('monthlyChallenge.card.count', {
-              done: formatRequirementValue(first.trackingKey, firstProgress.done),
-              target: formatRequirementValue(first.trackingKey, first.target),
+              done: formatRequirementValue(first.trackingKey, Math.min(firstProgress.done, first.target), locale),
+              target: formatRequirementValue(first.trackingKey, first.target, locale),
             })}`
           : words.title}
       </AppText>

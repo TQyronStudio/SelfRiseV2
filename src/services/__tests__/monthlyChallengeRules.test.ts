@@ -13,6 +13,7 @@ import {
   challengePace,
   challengeShare,
   dayLevel,
+  fairCeiling,
   DERIVED_TRACKING_KEYS,
   doneWindowStars,
   foldMilestones,
@@ -25,6 +26,24 @@ import {
   SKELETON_DELAY_MS,
 } from '../monthlyChallengeRules';
 import { KEEP_LEVEL_SHARE } from '../../constants/gamification';
+
+describe('monthly challenge: the highest fair target', () => {
+  it('is about 90 % of what is possible', () => {
+    expect([28, 30, 31].map(days => fairCeiling(days, 4))).toEqual([25, 27, 28]); // days of a month
+    expect(fairCeiling(93, 1)).toBe(84); // detailed entries
+  });
+
+  it('always leaves room for one miss, and never asks for less than 1', () => {
+    for (let possible = 2; possible <= 200; possible++) {
+      expect(fairCeiling(possible, 4)).toBeLessThan(possible);
+    }
+    expect([1, 2, 4].map(possible => fairCeiling(possible, 4))).toEqual([1, 1, 3]);
+  });
+
+  it('at the top level it is everything there is', () => {
+    expect([31, 93, 1, 0].map(possible => fairCeiling(possible, 5))).toEqual([31, 93, 1, 1]);
+  });
+});
 
 describe('monthly challenge: how far it is', () => {
   it('never counts a requirement above its target', () => {
@@ -90,10 +109,17 @@ describe('monthly challenge: what a requirement can grow by', () => {
   });
 
   it('never shows a fraction', () => {
-    expect(formatRequirementValue('balance_score', 0.623)).toBe('62 %');
+    // The balance score reads as points out of 100, not a second percentage (E32)
+    expect(formatRequirementValue('balance_score', 0.623)).toBe('62');
+    // Down, like the finish line: 0.696 of a 0.70 target must not read "70 of 70"
+    expect(formatRequirementValue('balance_score', 0.696)).toBe('69');
+    expect(formatRequirementValue('balance_score', 0.7)).toBe('70');
     expect(formatRequirementValue('avg_entry_length', 71.6)).toBe('72');
     expect(formatRequirementValue('scheduled_habit_completions', 46)).toBe('46');
     expect(formatRequirementValue('monthly_xp_total', -5)).toBe('0');
+    // With the user's locale: thousands separators (E32 — "9800 von 15000")
+    expect(formatRequirementValue('monthly_xp_total', 15000, 'en-US')).toBe('15,000');
+    expect(formatRequirementValue('monthly_xp_total', 15000, 'de-DE')).toBe('15.000');
   });
 });
 

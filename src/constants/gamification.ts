@@ -27,6 +27,15 @@ export const MAX_DEBT_DAYS = 3;
  */
 export const KEEP_LEVEL_SHARE = 0.7;
 
+/**
+ * No challenge asks for more than this share of what is possible at all – days
+ * of the month, entries that count, habit slots, XP (Petr 2026-12-23). Applied
+ * through fairCeiling (monthlyChallengeRules). The top level is the exception:
+ * at FULL_TARGET_STAR_LEVEL a challenge may ask for every single day.
+ */
+export const MAX_TARGET_SHARE = 0.9;
+export const FULL_TARGET_STAR_LEVEL = 5;
+
 /** The milestones on the way and the fixed XP each pays (MonthlyProgressTracker). */
 export const CHALLENGE_MILESTONES = [
   { at: 25, xp: 50 },
@@ -46,6 +55,41 @@ export const WARM_UP_ACTIVE_DAYS = 20;
  * SQLite kept the generation reason (SQLiteChallengeStorage).
  */
 export const WARM_UP_BASE_XP = 400;
+
+/**
+ * Balance Expert (E32, Petr 2026-12-20): one balanced day is not a balanced
+ * month. The score counts only from this many active days of the challenge;
+ * before that the challenge is "measuring" (MonthlyProgressTracker).
+ */
+export const BALANCE_MIN_ACTIVE_DAYS = 7;
+
+/**
+ * R1 (E32): a new user after day 10 gets a short warm-up — but only while at
+ * least this many days are left. A challenge made on the 30th would be done
+ * by the first tap; such a user waits for the next month's challenge.
+ */
+export const LATE_START_MIN_DAYS_LEFT = 7;
+
+/**
+ * Depth Explorer (E32, Petr 2026-12-20): the challenge counts entries longer
+ * than the user's OWN average (× the star step). At most this many entries
+ * count a day — the month cannot be done in one afternoon.
+ */
+export const DEEP_ENTRIES_PER_DAY = 3;
+/** The length bar of a deep entry: never under MIN, never over MAX, FALLBACK without a baseline. */
+export const DEEP_ENTRY_LENGTH = { MIN: 40, MAX: 250, FALLBACK: 60 } as const;
+
+/**
+ * XP that challenges do NOT count as earned (E32): rewards for having earned
+ * (a finished challenge, its own 25/50/75 % marks, trophies). Counting them made
+ * XP Champion count its own milestones and lifted next month's target by the
+ * last challenge's reward (12 000 XP) — out of reach. They also stay out of the
+ * balance score: they are no area of the app.
+ */
+export const CHALLENGE_EXCLUDED_XP_SOURCES: readonly XPSourceType[] = [
+  XPSourceType.MONTHLY_CHALLENGE,
+  XPSourceType.ACHIEVEMENT_UNLOCK,
+];
 
 export const XP_REWARDS = {
   // Habit System XP

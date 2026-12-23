@@ -42,7 +42,7 @@ import {
   calendarDayLevel,
   challengeDay,
   challengePace,
-  challengeShare,
+  completionPercent,
   DayLevel,
   formatRequirementValue,
   Pace,
@@ -68,8 +68,10 @@ import {
   CHALLENGE_AREAS,
   ChallengeArea,
   isWarmUp,
+  useBalanceMeasuring,
   useChallengeWords,
 } from './challengeWords';
+import { challengeFrom } from '@/src/services/challengeMetrics';
 
 const MAX_WIDTH = 640;
 
@@ -105,7 +107,7 @@ export function ChallengeDetail({
             contentContainerStyle={[
               styles.content,
               {
-                paddingTop: insets.top + space.sm,
+                paddingTop: insets.top, // PageTopBar brings its own offset
                 paddingBottom: bottomInset + space.xxl,
               },
             ]}
@@ -146,6 +148,9 @@ function useLiveChallenge(
     null
   );
   const [monthsBefore, setMonthsBefore] = useState<number | null>(null);
+  // Missed challenges of this area in a row so far: only from the second one
+  // on can a month under 70 % cost a star (StarRatingService, E32).
+  const [missesBefore, setMissesBefore] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -186,6 +191,13 @@ function useLiveChallenge(
 
     loadSnapshots();
     loadLevels();
+    StarRatingService.getConsecutiveFailures(challenge.category)
+      .then(n => {
+        if (alive) setMissesBefore(n);
+      })
+      .catch(error =>
+        console.error('ChallengeDetail: missed challenges failed:', error)
+      );
     MonthlyChallengeService.getCompletedMonthsInRowBefore(
       challenge.startDate.substring(0, 7)
     )
@@ -215,7 +227,7 @@ function useLiveChallenge(
     };
   }, [challenge]);
 
-  return { progress, snapshots, levels, monthsBefore };
+  return { progress, snapshots, levels, monthsBefore, missesBefore };
 }
 
 function ChallengeDetailBody({
@@ -231,7 +243,7 @@ function ChallengeDetailBody({
   const { t } = useI18n();
   const locale = t('common.locale');
   const words = useChallengeWords(challenge);
-  const { progress, snapshots, levels, monthsBefore } = useLiveChallenge(
+  const { progress, snapshots, levels, monthsBefore, missesBefore } = useLiveChallenge(
     challenge,
     initialProgress
   );
@@ -239,13 +251,22 @@ function ChallengeDetailBody({
   const requirements = challenge.requirements.map(r =>
     requirementProgress(r, progress.progress)
   );
-  const share = challengeShare(requirements);
+  // Whole percent rounded DOWN, like the tracker: the ring never says 100
+  // before the challenge is done (E32).
+  const share = completionPercent(requirements) / 100;
   const { day, days } = challengeDay(
     challenge.startDate,
     challenge.endDate,
     todayString()
   );
-  const pace = challengePace(requirements, day, days);
+  // The pace measures the challenge's OWN days (E32): one made on day 10 is
+  // not a third behind on its first day. The calendar keeps the whole month.
+  const ownDays = challengeDay(
+    challengeFrom(challenge.startDate, challenge.createdAt),
+    challenge.endDate,
+    todayString()
+  );
+  const pace = challengePace(requirements, ownDays.day, ownDays.days);
   const finished = progress.isCompleted || pace.state === 'done';
   const warmUp = isWarmUp(challenge);
   const area = challenge.category as ChallengeArea;
@@ -254,9 +275,19 @@ function ChallengeDetailBody({
   const level = levels?.[area] ?? challenge.starLevel;
   const reward = monthReward(challenge.baseXPReward, (monthsBefore ?? 0) + 1);
   const xp = (value: number) => `${value.toLocaleString(locale)} XP`;
+  const measuring = useBalanceMeasuring(challenge, progress);
+  // Can this month cost a star? Never for a warm-up or at 1 star, and only
+  // when this area already missed its last challenge (the first miss keeps
+  // the level). Until that is known, no promise either way.
+  const levelAtRisk =
+    !warmUp && level > 1 && missesBefore !== null && missesBefore >= 1;
   const paceLine = finished
     ? t('monthlyChallenge.detail.pace.done')
-    : paceSentence(t, pace, challenge, progress);
+    : measuring === undefined
+      ? ''
+      : measuring !== null
+      ? t('monthlyChallenge.detail.pace.measuring', { count: measuring })
+      : paceSentence(t, pace, challenge, progress, locale, levelAtRisk);
 
   return (
     <>
@@ -267,7 +298,9 @@ function ChallengeDetailBody({
       >
         {`${t('monthlyChallenge.title')} · ${words.area}`}
       </AppText>
-      <AppText variant="display" style={{ marginTop: space.xs }}>
+      {/* wordFit: a long German word shrinks to fit instead of breaking
+          mid-word on Android ("Beständigkeits-Meiste|r", E32). */}
+      <AppText variant="display" wordFit style={{ marginTop: space.xs }}>
         {words.title}
       </AppText>
       <AppText variant="body" tone="muted" style={{ marginTop: space.xs }}>
@@ -327,16 +360,23 @@ function ChallengeDetailBody({
                   {words.requirement(i)}
                 </AppText>
                 <AppText variant="numberSm">
-                  {t('monthlyChallenge.card.count', {
-                    done: formatRequirementValue(
-                      requirement.trackingKey,
-                      Math.min(value.done, requirement.target)
-                    ),
-                    target: formatRequirementValue(
-                      requirement.trackingKey,
-                      requirement.target
-                    ),
-                  })}
+                  {measuring !== null &&
+                  requirement.trackingKey === 'balance_score'
+                    ? measuring === undefined
+                      ? ''
+                      : t('monthlyChallenge.detail.measuring')
+                    : t('monthlyChallenge.card.count', {
+                        done: formatRequirementValue(
+                          requirement.trackingKey,
+                          Math.min(value.done, requirement.target),
+                          locale
+                        ),
+                        target: formatRequirementValue(
+                          requirement.trackingKey,
+                          requirement.target,
+                          locale
+                        ),
+                      })}
                 </AppText>
               </View>
               <ProgressBar
@@ -357,6 +397,7 @@ function ChallengeDetailBody({
         challenge={challenge}
         day={day}
         days={days}
+        ownDays={ownDays.days}
         snapshots={snapshots}
       />
 
@@ -481,19 +522,22 @@ function paceSentence(
   t: T,
   pace: Pace,
   challenge: MonthlyChallenge,
-  progress: MonthlyChallengeProgress
+  progress: MonthlyChallengeProgress,
+  locale: string,
+  levelAtRisk: boolean
 ): string {
   const key = 'monthlyChallenge.detail.pace';
+  const n = (value: number) => value.toLocaleString(locale);
   switch (pace.state) {
     case 'done':
       return t(`${key}.done`);
     case 'onTrack':
-      return t(`${key}.onTrack`, { left: pace.left, count: pace.daysLeft });
+      return t(`${key}.onTrack`, { left: n(pace.left), count: pace.daysLeft });
     case 'behind':
       return t(`${key}.behind`, {
-        left: pace.left,
+        left: n(pace.left),
         count: pace.daysLeft,
-        perDay: pace.perDay,
+        perDay: n(pace.perDay),
       });
     case 'inARow':
       return t(`${key}.inARow`, { count: pace.left });
@@ -507,16 +551,20 @@ function paceSentence(
       return t(`${key}.level`, {
         now: formatRequirementValue(
           r.trackingKey,
-          progress.progress[r.trackingKey] ?? 0
+          progress.progress[r.trackingKey] ?? 0,
+          locale
         ),
-        target: formatRequirementValue(r.trackingKey, r.target),
+        target: formatRequirementValue(r.trackingKey, r.target, locale),
       });
     }
     case 'outOfReach':
-      if (pace.toKeepLevel === null) return t(`${key}.outFar`);
+      // The star level is spoken of only when this month can really cost one
+      // (E32): a warm-up, 1 star or a first miss keep it anyway — "X more
+      // keeps your level" promised something that was never at stake.
+      if (!levelAtRisk || pace.toKeepLevel === null) return t(`${key}.outFar`);
       if (pace.toKeepLevel === 0) return t(`${key}.outSafe`);
       return t(`${key}.out`, {
-        toKeep: pace.toKeepLevel,
+        toKeep: n(pace.toKeepLevel),
         count: pace.daysLeft,
       });
   }
@@ -547,10 +595,11 @@ function Milestones({
   return (
     <View style={styles.milestones}>
       {CHALLENGE_MILESTONES.map(milestone => {
-        // Paid milestones are kept by the tracker; it checks the rounded percentage.
+        // Paid milestones are kept by the tracker (a latch); it checks the
+        // percentage rounded DOWN — the chip never shows a mark not yet paid.
         const reached =
           progress.milestonesReached?.[milestone.at]?.reached === true ||
-          Math.round(share * 100) >= milestone.at;
+          Math.floor(share * 100 + 1e-9) >= milestone.at;
         const label = t('monthlyChallenge.detail.milestone', {
           percent: milestone.at,
           xp: milestone.xp,
@@ -610,11 +659,14 @@ function MonthCalendar({
   challenge,
   day,
   days,
+  ownDays,
   snapshots,
 }: {
   challenge: MonthlyChallenge;
   day: number;
   days: number;
+  /** The challenge's own days (made mid-month: fewer) — its daily share. */
+  ownDays: number;
   snapshots: Record<string, DailyProgressSnapshot> | null;
 }) {
   const { c } = useDesign();
@@ -622,7 +674,9 @@ function MonthCalendar({
   const locale = t('common.locale');
   const start = new Date(`${challenge.startDate}T00:00:00`);
   const primaryKey = challenge.requirements[0]?.trackingKey ?? '';
-  const dailyTarget = calendarDailyTarget(challenge.requirements, days);
+  // The even daily share of the challenge's OWN days (E32): a target fitted to
+  // 21 days spread over 31 painted every day lighter than it was
+  const dailyTarget = calendarDailyTarget(challenge.requirements, ownDays);
   const fill = c.primaryGradient[1];
 
   const { weeks, weekLetters } = useMemo(() => {

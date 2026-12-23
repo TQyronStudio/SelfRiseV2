@@ -50,13 +50,11 @@ const de: Partial<TranslationKeys> = {
       sameAsWeek: 'Wie die Woche davor',
       betterThanWeek_one: '{{count}} Punkt besser als die Woche davor',
       betterThanWeek_other: '{{count}} Punkte besser als die Woche davor',
-      lowerThanWeek_one: '{{count}} Punkt schlechter als die Woche davor',
-      lowerThanWeek_other: '{{count}} Punkte schlechter als die Woche davor',
+      lowerThanWeek: 'Ruhiger als die Woche davor',
       sameAsDays: 'Wie die {{days}} Tage davor',
       betterThanDays_one: '{{count}} Punkt besser als die {{days}} Tage davor',
       betterThanDays_other: '{{count}} Punkte besser als die {{days}} Tage davor',
-      lowerThanDays_one: '{{count}} Punkt schlechter als die {{days}} Tage davor',
-      lowerThanDays_other: '{{count}} Punkte schlechter als die {{days}} Tage davor',
+      lowerThanDays: 'Ruhiger als die {{days}} Tage davor',
       completed: 'Erledigt',
       ofPlanned: '{{done}} von {{planned}}',
       bonusCount_one: '{{count}} Bonus',
@@ -864,6 +862,7 @@ const de: Partial<TranslationKeys> = {
       errorText: 'Dein Fortschritt ist sicher. Versuch es gleich noch einmal.',
       retry: 'Erneut versuchen',
       retrying: 'Wird geladen…',
+      measuring: 'Balance wird gemessen…',
     },
     // The detail — one page grown out of the card (E17, R-36)
     moments: {
@@ -877,8 +876,8 @@ const de: Partial<TranslationKeys> = {
       recapTitle: 'Du hast {{percent}} % des Weges geschafft.',
       starKept_one: 'Deine Stufe für {{category}} bleibt: {{count}} Stern · {{name}}.',
       starKept_other: 'Deine Stufe für {{category}} bleibt: {{count}} Sterne · {{name}}.',
-      starLost_one: 'Deine Stufe für {{category}} sinkt vorerst auf {{count}} Stern · {{name}}. Zwei Monate in Folge haben nicht gereicht.',
-      starLost_other: 'Deine Stufe für {{category}} sinkt vorerst auf {{count}} Sterne · {{name}}. Zwei Monate in Folge haben nicht gereicht.',
+      starLost_one: 'Deine Stufe für {{category}} sinkt vorerst auf {{count}} Stern · {{name}}. Zwei Herausforderungen dieses Bereichs in Folge haben nicht gereicht.',
+      starLost_other: 'Deine Stufe für {{category}} sinkt vorerst auf {{count}} Sterne · {{name}}. Zwei Herausforderungen dieses Bereichs in Folge haben nicht gereicht.',
       streakReset: 'Deine Monatsserie beginnt neu.',
       newChallenge: 'Neu · {{month}}-Herausforderung',
       recapButton: '{{month}} starten',
@@ -900,8 +899,11 @@ const de: Partial<TranslationKeys> = {
         inARow_one: 'Bleib dran: noch {{count}} Tag in Folge.',
         inARow_other: 'Bleib dran: noch {{count}} Tage in Folge.',
         level: 'Jetzt {{now}}. Das Ziel ist {{target}}.',
+        measuring_one: 'Deine Balance wird gemessen: noch {{count}} aktiver Tag, dann zählt der Wert.',
+        measuring_other: 'Deine Balance wird gemessen: noch {{count}} aktive Tage, dann zählt der Wert.',
       },
       requirements: 'Was es braucht',
+      measuring: 'Wird gemessen',
       milestone: '{{percent}} % · +{{xp}} XP',
       reached: 'erreicht',
       calendar: 'Dein Monat',
@@ -934,11 +936,12 @@ const de: Partial<TranslationKeys> = {
 
 
     // Warm-Up Challenge (for users with < 14 days of activity)
-    warmUpPrefix: 'Aufwärm-Challenge',
+    warmUpPrefix: 'Aufwärmen',
+    starsLabel: '{{count}} von 5 Sternen',
 
     // Categories
     categories: {
-      habits: 'GEWOHNHEITEN',
+      habits: 'ROUTINEN',
       journal: 'TAGEBUCH',
       goals: 'ZIELE',
       consistency: 'BESTÄNDIGKEIT',
@@ -954,11 +957,6 @@ const de: Partial<TranslationKeys> = {
 
     // Completion
 
-    // Fallback challenge (shown when generation has issues)
-    fallback: {
-      titlePrefix: '🔧 Ersatz',
-      descriptionSuffix: '⚠️ Dies ist eine vereinfachte Herausforderung aufgrund von Generierungsproblemen.',
-    },
 
 
     // Star level names
@@ -1618,7 +1616,7 @@ const de: Partial<TranslationKeys> = {
       },
       stars: {
         title: 'Sterne pro Bereich',
-        text: 'Jeder Bereich hat 1 bis 5 Sterne; mehr Sterne heißen eine größere Herausforderung und eine größere Belohnung. Geschafft gibt es einen Stern dazu. Zwei Monate in Folge ohne Abschluss kosten einen, wenn der zweite unter {{keepPercent}} % endet.',
+        text: 'Jeder Bereich hat 1 bis 5 Sterne; mehr Sterne heißen eine größere Herausforderung und eine größere Belohnung. Geschafft gibt es einen Stern dazu. Zwei nicht geschaffte Herausforderungen eines Bereichs in Folge kosten einen, wenn die zweite unter {{keepPercent}} % endet.',
       },
       warmUp: {
         title: 'Erst Aufwärmen',
@@ -1689,74 +1687,74 @@ const de: Partial<TranslationKeys> = {
           requirement: 'Schließe geplante Routinen ab',
         },
         habits_variety_champion: {
-          title: 'Vielfalt-Champion',
-          description: 'Erkunde jede Woche verschiedene Routinen, um deinen Alltag vielfältig zu gestalten',
+          title: 'Vielfalts-Champion',
+          description: 'Erledige jede Woche möglichst viele verschiedene Routinen',
           requirement: 'Schließe jede Woche verschiedene Routinen ab',
         },
         habits_streak_builder: {
           title: 'Serien-Baumeister',
           description: 'Halte beständige Routinen-Serien den ganzen Monat über aufrecht',
-          requirement: 'Halte Routinen-Serien für aufeinanderfolgende Tage aufrecht',
+          requirement: 'Tage in Folge mit einer erledigten Routine',
         },
         habits_bonus_hunter: {
           title: 'Bonus-Jäger',
-          description: 'Gehe über deine geplanten Routinen hinaus mit Bonusvollendungen',
-          requirement: 'Schließe Bonusgewohnheiten über deinen Zeitplan hinaus ab',
+          description: 'Geh mit Bonus-Routinen über deinen Plan hinaus',
+          requirement: 'Schließe Bonus-Routinen über deinen Plan hinaus ab',
         },
         // JOURNAL templates
         journal_reflection_expert: {
           title: 'Reflexions-Experte',
-          description: 'Schreibe den ganzen Monat über täglich Tagebuch-Einträge',
-          requirement: 'Schreibe Tagebuch-Einträge an der Zielanzahl von Tagen',
+          description: 'Schreibe Einträge mit einem echten Gedanken dahinter',
+          requirement: 'Schreibe Einträge mit 33+ Zeichen (es zählen die ersten 3 Einträge eines Tages)',
         },
         journal_gratitude_guru: {
           title: 'Dankbarkeits-Guru',
-          description: 'Konzentriere dich auf dankbarkeitsthematische Tagebuch-Einträge',
-          requirement: 'Schreibe dankbarkeitsfokussierte Tagebuch-Einträge',
+          description: 'Schreibe so viele Einträge wie möglich, Bonus-Einträge zählen mit',
+          requirement: 'Schreibe Tagebuch-Einträge, Bonus-Einträge zählen mit',
         },
         journal_consistency_writer: {
           title: 'Beständigkeits-Schreiber',
-          description: 'Halte tägliche Tagebuch-Schreib-Serie aufrecht',
-          descriptionDynamic_one: 'Schreibe jeden einzelnen Tag Tagebuch mit 1 Eintrag pro Tag, um eine unzerbrechliche Gewohnheit aufzubauen',
-          descriptionDynamic_other: 'Schreibe jeden einzelnen Tag Tagebuch mit {{count}} Einträgen pro Tag, um eine unzerbrechliche Gewohnheit aufzubauen',
-          requirement: 'Schreibe Tagebuch-Einträge aufeinanderfolgend',
+          description: 'Halte eine tägliche Tagebuch-Serie aufrecht',
+          descriptionDynamic_one: 'Schreibe jeden Tag mindestens 1 Eintrag, ohne Lücke',
+          descriptionDynamic_other: 'Schreibe jeden Tag mindestens {{count}} Einträge, ohne Lücke',
+          requirement: 'Tage in Folge mit deinen Tageseinträgen',
         },
         journal_depth_explorer: {
           title: 'Tiefen-Entdecker',
-          description: 'Schreibe detaillierte, durchdachte Tagebuch-Einträge',
-          requirement: 'Schreibe detaillierte Einträge (200+ Zeichen)',
+          description: 'Schreibe längere Einträge, als du es gewohnt bist',
+          requirement: 'Schreibe Einträge mit {{length}}+ Zeichen (bis zu 3 pro Tag zählen)',
         },
         // GOALS templates
         goals_progress_champion: {
           title: 'Fortschritts-Champion',
           description: 'Mache beständigen täglichen Fortschritt auf deine Ziele zu',
-          requirement: 'Mache Zielfortschritt an der Zielanzahl von Tagen',
+          requirement: 'Tage mit Fortschritt bei einem Ziel',
         },
         goals_completion_master: {
-          title: 'Erfolg Freigeschaltet',
+          title: 'Erfolg freigeschaltet',
           description: 'Schließe mehrere Ziele im Laufe des Monats ab',
-          requirement: 'Schließe die Zielanzahl von Zielen ab',
+          requirement: 'Schließe Ziele ab (ein Ziel zählt, sobald es eine Woche alt ist)',
         },
         // CONSISTENCY templates
         consistency_triple_master: {
           title: 'Dreifach-Meister',
-          description: 'Nutze alle drei Funktionen (Routinen, Tagebuch, Ziele) jeden Tag',
-          requirement: 'Nutze Routinen, Tagebuch und Ziele täglich',
+          description: 'Nutze Routinen, Tagebuch und Ziele am selben Tag, an möglichst vielen Tagen',
+          requirement: 'Tage mit einer Routine, einem Eintrag und Zielfortschritt',
         },
         consistency_perfect_month: {
           title: 'Perfekter Monat',
-          description: 'Erreiche tägliche Minima (1+ Routinen, 3+ Tagebuch-Einträge) beständig',
-          requirement: 'Erfülle tägliche Mindestanforderungen beständig',
+          description: 'Sammle Tage mit 1+ Routine und 3+ Tagebuch-Einträgen',
+          requirement: 'Tage mit 1+ Routine und 3+ Tagebuch-Einträgen',
         },
         consistency_xp_champion: {
           title: 'XP-Champion',
-          description: 'Sammle Gesamt-XP durch beständiges monatliches Engagement',
-          requirement: 'Sammle XP durch alle App-Aktivitäten monatlich',
+          description: 'Sammle den ganzen Monat XP mit Routinen, Tagebuch und Zielen',
+          requirement: 'Sammle XP mit Routinen, Tagebuch und Zielen (Belohnungen zählen nicht)',
         },
         consistency_balance_expert: {
           title: 'Balance-Experte',
-          description: 'Halte ausgewogene XP-Quellen aufrecht (keine einzelne Quelle >60% des Gesamtwerts)',
-          requirement: 'Halte ausgewogene Funktionsnutzung aufrecht',
+          description: 'Verteile deine XP so, dass kein Bereich mehr als die Hälfte bringt',
+          requirement: 'Balance-Wert aus Routinen, Tagebuch und Zielen (von 100)',
         }
       },
     },

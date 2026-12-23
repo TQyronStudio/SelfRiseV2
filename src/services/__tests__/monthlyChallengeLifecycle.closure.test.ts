@@ -256,13 +256,15 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
     expect(starSpy.mock.calls[0]![0]).toMatchObject({ isWarmUp: true });
   });
 
-  test('already-completed challenge is a no-op (100 % handled during the month)', async () => {
+  test('a challenge finished at 100 % but left open is archived as completed — nothing paid or rated again', async () => {
+    // E32 audit: the completion pays first and archives after; a failure in
+    // between left it 'active' at 100 % for good (never a finished month)
     const challenge = buildChallenge('habits_consistency_master', AchievementCategory.HABITS, 'scheduled_habit_completions', 1);
     await closeWith(challenge, buildProgress(challenge, 100, true));
 
     expect(starSpy).not.toHaveBeenCalled();
     expect(streakSpy).not.toHaveBeenCalled();
-    expect(archiveSpy).not.toHaveBeenCalled();
+    expect(archiveSpy).toHaveBeenCalledWith(challenge.id, expect.objectContaining({ status: 'completed', completionPercentage: 100 }));
     expect(mockEmit.mock.calls.find(c => c[0] === 'monthly_challenge_failed')).toBeUndefined();
   });
 
@@ -330,14 +332,14 @@ describe('Month-end closure (closePreviousChallenge) — all 14 templates (3g)',
       expect(addXPSpy).not.toHaveBeenCalled();
     });
 
-    test('an old month finished at 100 % is left alone', async () => {
+    test('an old month finished at 100 % but left open is archived as completed, stars untouched', async () => {
       const april = inMonth('2026-04');
       storedSpy.mockResolvedValue([april]);
       getProgressSpy.mockResolvedValue(buildProgress(april, 100, true));
 
       await (MonthlyChallengeLifecycleManager as any).closePreviousChallenge('2026-07');
 
-      expect(archiveSpy).not.toHaveBeenCalled();
+      expect(archiveSpy).toHaveBeenCalledWith('open_2026-04', expect.objectContaining({ status: 'completed' }));
       expect(starSpy).not.toHaveBeenCalled();
     });
 

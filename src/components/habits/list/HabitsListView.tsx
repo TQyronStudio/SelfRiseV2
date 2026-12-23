@@ -418,6 +418,7 @@ function HabitsListContent({
           contentColumn,
           {
             paddingHorizontal: SCREEN_PADDING,
+            paddingTop: space.sm, // air under the level badge
             paddingBottom: bottomInset + space.xxl + askRoom,
           },
         ]}

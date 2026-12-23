@@ -126,118 +126,125 @@ function GoalsContent({
     timeline.sections[Math.min(i, timeline.sections.length - 1)] ?? timeline.hero;
 
   return (
-    <View style={styles.page}>
-      <ScrollFrameProvider value={frame}>
-        <RNAnimated.ScrollView
-          style={styles.flex}
-          onLayout={onLayout}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={[
-            contentColumn,
-            { paddingHorizontal: SCREEN_PADDING, paddingBottom: bottomInset + space.xxl },
-          ]}
-        >
-          <Rise window={timeline.header}>
-            <AppText variant="overline" tone="muted">
-              {dateLine}
-            </AppText>
-            <AppText variant="display" style={styles.title}>
-              {t('goals.title')}
-            </AppText>
-            <AppText variant="body" tone="muted" italic style={styles.subline}>
-              {t('goals.subline')}
-            </AppText>
-          </Rise>
-
-          {goals.length === 0 ? (
-            <Rise window={timeline.hero}>
-              <Surface style={styles.empty}>
-                <Ionicons name="flag-outline" size={28} color={c.primary} />
-                <AppText variant="bodyStrong" style={styles.emptyTitle}>
-                  {t('goals.noGoals')}
-                </AppText>
-                <AppText variant="body" tone="muted" style={styles.centered}>
-                  {t('goals.noGoalsHint')}
-                </AppText>
-              </Surface>
+    <>
+      <View style={styles.page}>
+        <ScrollFrameProvider value={frame}>
+          <RNAnimated.ScrollView
+            style={styles.flex}
+            onLayout={onLayout}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              contentColumn,
+              {
+                paddingHorizontal: SCREEN_PADDING,
+                paddingTop: space.sm, // air under the level badge
+                paddingBottom: bottomInset + space.xxl,
+              },
+            ]}
+          >
+            <Rise window={timeline.header}>
+              <AppText variant="overline" tone="muted">
+                {dateLine}
+              </AppText>
+              <AppText variant="display" style={styles.title}>
+                {t('goals.title')}
+              </AppText>
+              <AppText variant="body" tone="muted" italic style={styles.subline}>
+                {t('goals.subline')}
+              </AppText>
             </Rise>
-          ) : (
-            <>
-              {/* Overview + deadlines */}
-              <ScrollCard variant="hero">
-                <Rise window={timeline.hero} scaleFrom={0.97}>
-                  <Surface style={styles.overviewCard}>
-                    <View style={styles.overview}>
-                      <Stat value={overview.active} label={t('goals.dashboard.activeGoals')} />
-                      <View style={[styles.statDivider, { backgroundColor: c.border }]} />
-                      <Stat
-                        value={overview.onPace}
-                        suffix={`/${overview.withDeadline}`}
-                        label={t('goals.dashboard.onTrack')}
-                        tone="primary"
-                      />
-                      <View style={[styles.statDivider, { backgroundColor: c.border }]} />
-                      <Stat value={overview.completed} label={t('goals.dashboard.completedGoals')} />
-                    </View>
-                    <DeadlineLine goals={active} today={today} />
-                  </Surface>
-                </Rise>
-              </ScrollCard>
 
-              {/* Active goals */}
-              {active.length > 0 && (
-                <ScrollCard>
-                  <Rise window={sectionWindow(0)}>
-                    <View style={styles.sectionTitle}>
-                      <AppText variant="title" style={styles.flex}>
-                        {t('goals.sections.activeGoals')}
-                      </AppText>
-                      <RollingNumber text={`${active.length}`} variant="label" tone="muted" rollIn={false} />
-                    </View>
-                    {active.map(goal => (
-                      <Animated.View
-                        key={goal.id}
-                        {...(freshId === goal.id ? { entering: FadeInDown.duration(300) } : null)}
-                        // A card that grows a note line pushes the ones below smoothly.
-                        layout={LinearTransition.duration(220)}
-                        style={styles.cardGap}
-                      >
-                        <GoalCard
-                          goal={goal}
-                          today={today}
-                          fresh={freshId === goal.id}
-                          actions={cardActions}
-                          note={note?.goalId === goal.id ? note : null}
+            {goals.length === 0 ? (
+              <Rise window={timeline.hero}>
+                <Surface style={styles.empty}>
+                  <Ionicons name="flag-outline" size={28} color={c.primary} />
+                  <AppText variant="bodyStrong" style={styles.emptyTitle}>
+                    {t('goals.noGoals')}
+                  </AppText>
+                  <AppText variant="body" tone="muted" style={styles.centered}>
+                    {t('goals.noGoalsHint')}
+                  </AppText>
+                </Surface>
+              </Rise>
+            ) : (
+              <>
+                {/* Overview + deadlines */}
+                <ScrollCard variant="hero">
+                  <Rise window={timeline.hero} scaleFrom={0.97}>
+                    <Surface style={styles.overviewCard}>
+                      <View style={styles.overview}>
+                        <Stat value={overview.active} label={t('goals.dashboard.activeGoals')} />
+                        <View style={[styles.statDivider, { backgroundColor: c.border }]} />
+                        <Stat
+                          value={overview.onPace}
+                          suffix={`/${overview.withDeadline}`}
+                          label={t('goals.dashboard.onTrack')}
+                          tone="primary"
                         />
-                      </Animated.View>
-                    ))}
+                        <View style={[styles.statDivider, { backgroundColor: c.border }]} />
+                        <Stat value={overview.completed} label={t('goals.dashboard.completedGoals')} />
+                      </View>
+                      <DeadlineLine goals={active} today={today} />
+                    </Surface>
                   </Rise>
                 </ScrollCard>
-              )}
 
-              {/* Completed */}
-              {completed.length > 0 && (
-                <ScrollCard>
-                  <Rise window={sectionWindow(1)}>
-                    <View style={styles.sectionTitle}>
-                      <Ionicons name="trophy" size={16} color={c.reward} style={styles.trophy} />
-                      <AppText variant="title" style={styles.flex}>
-                        {t('goals.sections.completedGoals')}
-                      </AppText>
-                    </View>
-                    {completed.map(goal => (
-                      <CompletedRow key={goal.id} goal={goal} today={today} onOpen={onOpenDetail} onMore={setActionsFor} />
-                    ))}
-                  </Rise>
-                </ScrollCard>
-              )}
-            </>
-          )}
-        </RNAnimated.ScrollView>
-      </ScrollFrameProvider>
+                {/* Active goals */}
+                {active.length > 0 && (
+                  <ScrollCard>
+                    <Rise window={sectionWindow(0)}>
+                      <View style={styles.sectionTitle}>
+                        <AppText variant="title" style={styles.flex}>
+                          {t('goals.sections.activeGoals')}
+                        </AppText>
+                        <RollingNumber text={`${active.length}`} variant="label" tone="muted" rollIn={false} />
+                      </View>
+                      {active.map(goal => (
+                        <Animated.View
+                          key={goal.id}
+                          {...(freshId === goal.id ? { entering: FadeInDown.duration(300) } : null)}
+                          // A card that grows a note line pushes the ones below smoothly.
+                          layout={LinearTransition.duration(220)}
+                          style={styles.cardGap}
+                        >
+                          <GoalCard
+                            goal={goal}
+                            today={today}
+                            fresh={freshId === goal.id}
+                            actions={cardActions}
+                            note={note?.goalId === goal.id ? note : null}
+                          />
+                        </Animated.View>
+                      ))}
+                    </Rise>
+                  </ScrollCard>
+                )}
 
+                {/* Completed */}
+                {completed.length > 0 && (
+                  <ScrollCard>
+                    <Rise window={sectionWindow(1)}>
+                      <View style={styles.sectionTitle}>
+                        <Ionicons name="trophy" size={16} color={c.reward} style={styles.trophy} />
+                        <AppText variant="title" style={styles.flex}>
+                          {t('goals.sections.completedGoals')}
+                        </AppText>
+                      </View>
+                      {completed.map(goal => (
+                        <CompletedRow key={goal.id} goal={goal} today={today} onOpen={onOpenDetail} onMore={setActionsFor} />
+                      ))}
+                    </Rise>
+                  </ScrollCard>
+                )}
+              </>
+            )}
+          </RNAnimated.ScrollView>
+        </ScrollFrameProvider>
+      </View>
+
+      {/* Beside the page, not in it: the dim covers the top row too. */}
       {logFor && (
         <GoalLogSheet
           goal={logFor}
@@ -257,8 +264,7 @@ function GoalsContent({
           onDelete={() => onDelete(actionsFor)}
         />
       )}
-
-    </View>
+    </>
   );
 }
 

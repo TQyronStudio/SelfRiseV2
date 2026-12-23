@@ -437,13 +437,11 @@ Hrdina dne (oblouk se sluncem, pozdrav, „+XP dnes“, povzbuzení), rychlé ak
 | `home.stats.sameAsWeek` | Same as the week before | Wie die Woche davor | Igual que la semana anterior | věta vedle velkého „%“ (7 dní) | lab: `vsPrevious('same', …, 'week')` |
 | `home.stats.betterThanWeek_one` | {{count}} point better than the week before | {{count}} Punkt besser als die Woche davor | {{count}} punto más que la semana anterior | věta vedle „%“ (7 dní, lepší) | `count` = procentní body |
 | `home.stats.betterThanWeek_other` | {{count}} points better than the week before | {{count}} Punkte besser als die Woche davor | {{count}} puntos más que la semana anterior | jako výše | |
-| `home.stats.lowerThanWeek_one` | {{count}} point lower than the week before | {{count}} Punkt schlechter als die Woche davor | {{count}} punto menos que la semana anterior | věta vedle „%“ (7 dní, horší) | |
-| `home.stats.lowerThanWeek_other` | {{count}} points lower than the week before | {{count}} Punkte schlechter als die Woche davor | {{count}} puntos menos que la semana anterior | jako výše | |
+| `home.stats.lowerThanWeek` | Lighter than the week before | Ruhiger als die Woche davor | Más tranquilo que la semana anterior | věta vedle „%“ (7 dní, slabší) | bez čísla – nemá znít jako výtka (2026-12-23) |
 | `home.stats.sameAsDays` | Same as the {{days}} days before | Wie die {{days}} Tage davor | Igual que los {{days}} días anteriores | věta vedle „%“ (30 dní) | lab má „30“ natvrdo → `{{days}}` z konstanty |
 | `home.stats.betterThanDays_one` | {{count}} point better than the {{days}} days before | {{count}} Punkt besser als die {{days}} Tage davor | {{count}} punto más que los {{days}} días anteriores | věta vedle „%“ (30 dní, lepší) | |
 | `home.stats.betterThanDays_other` | {{count}} points better than the {{days}} days before | {{count}} Punkte besser als die {{days}} Tage davor | {{count}} puntos más que los {{days}} días anteriores | jako výše | |
-| `home.stats.lowerThanDays_one` | {{count}} point lower than the {{days}} days before | {{count}} Punkt schlechter als die {{days}} Tage davor | {{count}} punto menos que los {{days}} días anteriores | věta vedle „%“ (30 dní, horší) | |
-| `home.stats.lowerThanDays_other` | {{count}} points lower than the {{days}} days before | {{count}} Punkte schlechter als die {{days}} Tage davor | {{count}} puntos menos que los {{days}} días anteriores | jako výše | |
+| `home.stats.lowerThanDays` | Lighter than the {{days}} days before | Ruhiger als die {{days}} Tage davor | Más tranquilo que los {{days}} días anteriores | věta vedle „%“ (30 dní, slabší) | bez čísla – nemá znít jako výtka (2026-12-23) |
 | `home.stats.completed` | Completed | Erledigt | Completados | legenda grafu a fakt pod ním | `home.completed` má DE „Abgeschlossen“ a jiný význam (stará karta série) |
 | `home.stats.ofPlanned` | {{done}} of {{planned}} | {{done}} von {{planned}} | {{done}} de {{planned}} | fakt „Completed 18 of 24“, panel dne, čtečka sloupce | |
 | `home.stats.bonusCount_one` | {{count}} bonus | {{count}} Bonus | {{count}} extra | panel ťuknutého dne („3 of 5 · 1 bonus“), souhrn pro čtečku | *odvozeno* |

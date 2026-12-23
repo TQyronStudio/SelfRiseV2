@@ -297,7 +297,7 @@ export function TrophyRoomPage({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={styles.bleed}
+        style={[styles.bleed, styles.collectionsScroll]}
         contentContainerStyle={styles.collections}
       >
         {sets.map(s => (
@@ -789,6 +789,10 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
+/** How far a card's shadow (12 down, 32 soft) reaches out of the card. */
+const SHADOW_ABOVE = space.xl;
+const SHADOW_BELOW = space.xxl + space.md;
+
 const styles = StyleSheet.create({
   bleed: {
     marginHorizontal: -space.xl,
@@ -849,7 +853,14 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.md + 4,
   },
+  // A scroll view clips at its edge: room for the cards' shadow, taken back outside.
+  collectionsScroll: {
+    marginTop: -SHADOW_ABOVE,
+    marginBottom: -SHADOW_BELOW,
+  },
   collections: {
+    paddingTop: SHADOW_ABOVE,
+    paddingBottom: SHADOW_BELOW,
     paddingHorizontal: space.xl,
     gap: space.md,
   },

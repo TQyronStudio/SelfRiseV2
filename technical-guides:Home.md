@@ -183,7 +183,8 @@ snímky rolování.
 ### Statistiky návyků (E11d)
 `src/components/home/HabitStatsCard.tsx`, čísla z `src/screens/home/homeChartsLogic.ts` (test).
 - **Jedna karta, tři období** s přepínačem. Nahoře míra období a **jedna věta, co znamená** – o kolik
-  bodů lépe / hůř než období předtím; u roku „N z M dní aktivních“.
+  bodů lépe než období předtím; slabší období se jen laskavě pojmenuje („klidnější než minulý týden“),
+  **bez čísla** – „o 27 bodů méně“ zní jako výtka (2026-12-23); u roku „N z M dní aktivních“.
 - **Srovnání jen poctivé:** předchozí období musí celé ležet v datech uživatele (`comparable`), jinak
   věta řekne jen „X z Y“. Bez toho by nový uživatel četl „o 8 bodů lépe“ ze srovnání měsíce s jedním dnem.
 - **7 a 30 dní = sloupce:** plán stojí vzadu jako tichý sloupec, splněné ho plní, bonus sedí nahoře

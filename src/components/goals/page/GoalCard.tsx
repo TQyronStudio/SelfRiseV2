@@ -51,12 +51,14 @@ import {
 } from '@/src/components/ui';
 import {
   formatGoalAmount,
+  unitFor,
   formatGoalNumber,
   GOAL_MILESTONES,
   unitGoesFirst,
 } from '@/src/screens/goals/goalsPageLogic';
 import type { GoalLogNote } from '@/src/hooks/useGoalActions';
 import { GoalLogCaption, UndoRing } from './GoalLogNote';
+import { formatPercent } from '@/src/utils/percent';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -273,7 +275,7 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
       feel={null}
       pressDelay={110}
       onPress={() => actions.open(goal)}
-      accessibilityLabel={`${goal.title}, ${percent} %`}
+      accessibilityLabel={`${goal.title}, ${formatPercent(percent, locale)}`}
       // On iOS an accessible card hides its buttons: they are its actions.
       accessibilityActions={[
         ...(done
@@ -336,12 +338,12 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
           />
           <AppText variant="label" tone="muted" numberOfLines={1} style={styles.target}>
             {measure
-              ? `${unit && !unitFirst ? `${unit} ` : ''}→ ${formatGoalAmount(goal.targetValue, unit, locale)}`
+              ? `${unit && !unitFirst ? `${unitFor(formatGoalNumber(goal.currentValue, locale), unit)} ` : ''}→ ${formatGoalAmount(goal.targetValue, unit, locale)}`
               : `/ ${formatGoalAmount(goal.targetValue, unit, locale)}`}
           </AppText>
           <View style={styles.flex} />
           <RollingNumber
-            text={`${percent} %`}
+            text={formatPercent(percent, locale)}
             variant="label"
             tone="muted"
             rollIn={false}

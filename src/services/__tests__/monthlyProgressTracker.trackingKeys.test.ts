@@ -175,6 +175,40 @@ async function getCompletionPercentage(challengeId: string): Promise<number> {
   return progress?.completionPercentage ?? 0;
 }
 
+/**
+ * The balance score counts only from 7 active days (R3, E32). Pins the clock to
+ * the 15th of this month (a run on the 3rd could not have 7 days yet) and
+ * stores `days` past active-day snapshots from the 1st on.
+ */
+async function withActiveDays(challengeId: string, days: number): Promise<void> {
+  const real = new Date();
+  jest.useFakeTimers({
+    now: new Date(real.getFullYear(), real.getMonth(), 15, 12, 0),
+    doNotFake: ['setTimeout', 'setImmediate', 'nextTick', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'],
+  });
+  const now = new Date();
+  const snapshots = Array.from({ length: days }, (_, i) => ({
+    date: formatDateToString(new Date(now.getFullYear(), now.getMonth(), i + 1)),
+    challengeId,
+    dailyContributions: {},
+    cumulativeProgress: {},
+    progressPercentage: 0,
+    weekNumber: 1,
+    dayOfMonth: i + 1,
+    isTripleFeatureDay: false,
+    isPerfectDay: false,
+    xpEarnedToday: 40,
+    timestamp: new Date(),
+  }));
+  await AsyncStorage.setItem('monthly_daily_snapshots', JSON.stringify(snapshots));
+}
+
+/** The challenge counts from the day it was made: here, the month's 1st. */
+function madeOnFirst(challenge: MonthlyChallenge): MonthlyChallenge {
+  const now = new Date();
+  return { ...challenge, createdAt: new Date(now.getFullYear(), now.getMonth(), 1, 8, 0) };
+}
+
 /** A minimal XP transaction shape as consumed by getDailyXPTransactions. */
 function tx(source: XPSourceType, amount: number) {
   return {
@@ -472,8 +506,9 @@ describe('MonthlyProgressTracker — tracking key regression suite (all 14 templ
   });
 
   test('balance_score (Balance Expert): balanced sources produce a non-zero score [Fix B]', async () => {
+    await withActiveDays('test_challenge_balance_score', 7);
     const ch = activateChallenge(
-      makeChallenge('balance_score', 0.8, AchievementCategory.CONSISTENCY, 'consistency', 4)
+      madeOnFirst(makeChallenge('balance_score', 0.8, AchievementCategory.CONSISTENCY, 'consistency', 4))
     );
     mockGetTransactions.mockResolvedValue([
       tx(XPSourceType.HABIT_COMPLETION, 30),
@@ -484,11 +519,31 @@ describe('MonthlyProgressTracker — tracking key regression suite (all 14 templ
     await MonthlyProgressTracker.updateMonthlyProgress(XPSourceType.HABIT_COMPLETION, 30, 'habit-1');
 
     expect(await getProgressValue(ch.id, 'balance_score')).toBeGreaterThan(0);
+    jest.useRealTimers();
+  });
+
+  test('balance_score is still measuring (0) with fewer than 7 active days [R3, E32]', async () => {
+    // 5 earlier days + today = 6 active days: perfectly balanced XP still reads 0
+    await withActiveDays('test_challenge_balance_score', 5);
+    const ch = activateChallenge(
+      madeOnFirst(makeChallenge('balance_score', 0.8, AchievementCategory.CONSISTENCY, 'consistency', 4))
+    );
+    mockGetTransactions.mockResolvedValue([
+      tx(XPSourceType.HABIT_COMPLETION, 30),
+      tx(XPSourceType.JOURNAL_ENTRY, 30),
+      tx(XPSourceType.GOAL_PROGRESS, 30),
+    ]);
+
+    await MonthlyProgressTracker.updateMonthlyProgress(XPSourceType.HABIT_COMPLETION, 30, 'habit-1');
+
+    expect(await getProgressValue(ch.id, 'balance_score')).toBe(0);
+    jest.useRealTimers();
   });
 
   test('balance_score buckets milestone XP with its parent feature [N-3.13]', async () => {
+    await withActiveDays('test_challenge_balance_score', 7);
     const ch = activateChallenge(
-      makeChallenge('balance_score', 0.8, AchievementCategory.CONSISTENCY, 'consistency', 4)
+      madeOnFirst(makeChallenge('balance_score', 0.8, AchievementCategory.CONSISTENCY, 'consistency', 4))
     );
     // Journal entries 500 + journal milestone 100 = 60 % journal, habits 40 %.
     // Before the fix the milestone fell into 'other' (journal read 50 % →
@@ -502,6 +557,7 @@ describe('MonthlyProgressTracker — tracking key regression suite (all 14 templ
     await MonthlyProgressTracker.updateMonthlyProgress(XPSourceType.JOURNAL_ENTRY, 20, 'entry-1');
 
     expect(await getProgressValue(ch.id, 'balance_score')).toBeCloseTo(0.75, 5);
+    jest.useRealTimers();
   });
 
   test('monthly_xp_total reflects undo transactions (net sum, floored at 0) [N-3.14]', async () => {

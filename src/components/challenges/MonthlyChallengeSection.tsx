@@ -17,6 +17,7 @@ import { MonthlyChallenge, MonthlyChallengeProgress } from '../../types/gamifica
 import { DetailRect } from '@/src/components/ui';
 import { ChallengeCard, ChallengeCardPlaceholder } from './ChallengeCard';
 import { today as todayString } from '@/src/utils/date';
+import { useToday } from '@/src/hooks/useToday';
 
 interface MonthlyChallengeSectionProps {
   /** The card was tapped: its rectangle in the window, for the detail to grow from. */
@@ -31,9 +32,14 @@ const MonthlyChallengeSection: React.FC<MonthlyChallengeSectionProps> = ({ onOpe
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
+  // Reloads when the day changes too (midnight, or back from the background on
+  // a later day): on the 1st the card moves to the new month's challenge
+  // instead of keeping last month's until the app restarts (E32). The
+  // lifecycle's "challenge generated" event below fills it when it is made.
+  const day = useToday();
   useEffect(() => {
     loadMonthlyChallenge();
-  }, []);
+  }, [day]);
 
   // Real-time progress updates listener
   useEffect(() => {
@@ -137,6 +143,8 @@ const MonthlyChallengeSection: React.FC<MonthlyChallengeSectionProps> = ({ onOpe
       setChallenge(currentChallenge);
       setProgress(challengeProgress);
       setFailed(false);
+      // A run of days may have broken overnight without any event (E32)
+      MonthlyProgressTracker.recountStoredFacts(currentChallenge);
     } catch (error) {
       console.error('MonthlyChallengeSection.loadMonthlyChallenge error:', error);
       if (latest()) setFailed(true);

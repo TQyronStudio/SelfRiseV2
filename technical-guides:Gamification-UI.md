@@ -401,7 +401,8 @@ odskok. Nová úroveň = kroužek se uzavře, záblesk, číslo se přeroluje, �
 test): odznak se zvětší do kroužku panelu (tentýž odznak, ne kopie – XP dál dopadá), karta roste z jeho středu, jedna
 hodnota `progress` (RN Animated, nativní driver) řídí ztmavení, kartu i odznak; zavírá ťuk vedle, ťuk na kroužek, zpět,
 přepnutí záložky a tažení (lze pustit v půli). Jen na záložkách, ne pod sheetem, ne během momentu (moment ho schová).
-**Ztmavení končí nad lištou a reklamním pruhem.** Obsah: hodnost (`rankTitle`, přeložená), XP odznaku, zbytek do další
+**Ztmavení končí nad lištou; reklama se po dobu otevření nekreslí** (`useHoldBannerOff`, 2026-12-23 – místo pro ni
+bez reklamy svítilo a dělalo hranu). Obsah: hodnost (`rankTitle`, přeložená), XP odznaku, zbytek do další
 úrovně, „Dnes“ = `getTodayXP()` (stejný zdroj jako čip Home), násobič (`useMultiplierState` – běží / připraven se zlatým
 tlačítkem / sbírá se se sedmi dílky a dnešními třemi), tiché „i“ (téma `multiplier`, okno nápovědy hostí vrstva odznaku
 až po zavření panelu), „All levels“ → `/levels-overview`. Ťuk na odznak během tichého oznámení = ťuk na oznámení.

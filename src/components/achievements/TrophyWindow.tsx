@@ -65,6 +65,7 @@ import { registerMomentOrigin } from '@/src/services/xpDisplay/xpOriginRegistry'
 import { Achievement } from '@/src/types/gamification';
 import { getModalWidth } from '@/src/utils/layout';
 import { AppText, PressableScale, RollingNumber, typeStyle } from '@/src/components/ui';
+import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 
 const TOTAL = 2000;
 const EXIT_MS = 520;
@@ -248,7 +249,7 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
   const canvasStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -4 * float.value }] }));
   // Exit: the medal flies up to the Trophy Room button (Home's top row, right).
   const flyX = width - 108 - width / 2;
-  const flyY = insets.top + 24 - medalCy;
+  const flyY = insets.top + TOP_ROW_OFFSET + TOP_ROW_HEIGHT / 2 - medalCy;
   const medalStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, rise.value * 1.4) * (1 - interpolate(out.value, [0.75, 1], [0, 1], 'clamp')),
     transform: [

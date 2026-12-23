@@ -45,6 +45,7 @@ describe('banner gate', () => {
       'src/components/ui/sheets.tsx', // BottomSheet: every sheet in the app
       'src/components/habits/composer/HabitComposer.tsx',
       'src/components/goals/composer/GoalComposer.tsx',
+      'src/components/xp/LevelPanel.tsx', // its dim covers the banner's room
     ];
     const missing = holders.filter(
       file => !fs.readFileSync(path.join(root, file), 'utf8').includes('useHoldBannerOff()')

@@ -37,13 +37,11 @@ export interface TranslationKeys {
       sameAsWeek: string;
       betterThanWeek_one: string;
       betterThanWeek_other: string;
-      lowerThanWeek_one: string;
-      lowerThanWeek_other: string;
+      lowerThanWeek: string;
       sameAsDays: string;
       betterThanDays_one: string;
       betterThanDays_other: string;
-      lowerThanDays_one: string;
-      lowerThanDays_other: string;
+      lowerThanDays: string;
       completed: string;
       ofPlanned: string;
       bonusCount_one: string;
@@ -694,6 +692,7 @@ export interface TranslationKeys {
       errorText: string;
       retry: string;
       retrying: string;
+      measuring: string;
     };
     moments: {
       milestoneNote: string;
@@ -729,8 +728,11 @@ export interface TranslationKeys {
         inARow_one: string;
         inARow_other: string;
         level: string;
+        measuring_one: string;
+        measuring_other: string;
       };
       requirements: string;
+      measuring: string;
       milestone: string;
       reached: string;
       calendar: string;
@@ -763,6 +765,7 @@ export interface TranslationKeys {
 
     // Warm-Up Challenge
     warmUpPrefix: string;
+    starsLabel: string;
 
     // Categories
     categories: {
@@ -781,12 +784,6 @@ export interface TranslationKeys {
     // Progress
 
     // Completion
-
-    // Fallback challenge
-    fallback: {
-      titlePrefix: string;
-      descriptionSuffix: string;
-    };
 
     // Star level names
     starLevels: {

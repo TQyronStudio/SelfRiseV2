@@ -22,6 +22,8 @@ import { SignatureIcon, SignatureName } from './SignatureIcon';
 
 /** The row's height and the badge's square. */
 export const TOP_ROW_HEIGHT = 48;
+/** Its distance from the safe area. The badge layer and the level panel use the same one. */
+export const TOP_ROW_OFFSET = space.sm;
 
 export function TopRow({ children, center }: { children?: ReactNode; center?: ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -91,7 +93,7 @@ export function RoundButton({
 const styles = StyleSheet.create({
   row: {
     height: TOP_ROW_HEIGHT,
-    marginTop: space.sm,
+    marginTop: TOP_ROW_OFFSET,
     paddingHorizontal: space.lg,
     flexDirection: 'row',
     alignItems: 'center',

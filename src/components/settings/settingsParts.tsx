@@ -68,6 +68,7 @@ export function SettingsSwitch({
       trackColor={{ false: c.track, true: c.primary }}
       thumbColor="#FFFFFF"
       ios_backgroundColor={c.track}
+      style={styles.switch}
     />
   );
 }
@@ -154,6 +155,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: space.md,
     minHeight: 60,
+  },
+  // React Native gives a Switch alignSelf 'flex-start', which beats the row's centring.
+  switch: {
+    alignSelf: 'center',
   },
   rowText: {
     flex: 1,

@@ -169,7 +169,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `SignatureIcon`, `InlineIcon` | podpisové ikony ⭐ 🔥 👑 🏆 a záložky z písma `SelfRiseIcons` |
 | `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu. Karta odjíždějící nahoru se zmenšuje ke **svému spodnímu okraji, který stojí** (`recedeEnd` v `scrollChoreographyLogic.ts`, test) – nikdy nezajede pod další sekci; dřív se posouvala o 22–35 % výšky a text hrdiny prosvítal mezi dlaždicemi rychlých akcí a pod nadpisy sekcí (E31d) |
 | `TabBar` (+ `tabBarLogic.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test) |
-| `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + 48 pt, vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |
+| `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + `TOP_ROW_OFFSET` (8) + `TOP_ROW_HEIGHT` (48); vrstva odznaku, panel úrovně i přílet trofeje berou **tytéž konstanty** (jinak odznak nesedí s tlačítky); vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |
 | `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `PageTopBar` (`sheets.tsx`) | spodní okno (dokud je otevřené, reklamní banner se nekreslí a okno sjede k dolnímu okraji – `bannerGate`, `technical-guides:AdMob.md`; nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), horní řádek karty s křížkem (E4). Lišta s vrácením (`UndoToast`) smazána 2026-12-11 – potvrzení zápisu je v kartě cíle (`technical-guides:Goals.md`) |
 | `DetailFrame` | detail rostoucí z karty a zpět do ní – jeden díl pro deník, návyk i výzvu; obsah přes `children(close, p)` (E4) |
 | `useDragToClose`, `DetailScroll` (+ `dragToCloseLogic.ts`) | zavírání tažením: po puštění zavřít, nebo vrátit celé (E4) |
@@ -243,6 +243,13 @@ vlastního textu se s ním zužuje a není co měřit).
     se netrefují palcem (audit vydání 7.1.0).
 17. **Vlastní spodní panel bez `useHoldBannerOff()`** → jeho tlačítka sedí těsně nad reklamou, AdMob to
     zakazuje (náhodná kliknutí). Nový panel = `BottomSheet`, nebo hák + `insetWithoutBanner` (`technical-guides:AdMob.md`).
+18. **Okno (`BottomSheet`) uvnitř obsahu pod `TopRow`** → ztmavení začne až pod horním řádkem a tlačítka nahoře
+    svítí. Okna patří vedle stránky, na úroveň `TopRow` (`HomePage`, `JournalPage`, `GoalsPage`, `SheetHost` v Nastavení).
+19. **`<Switch>` bez `alignSelf: 'center'`** → React Native mu dává `flex-start`, takže v řádku sedí nahoře.
+20. **Vodorovný seznam karet bez svislého odsazení** → `ScrollView` uřízne stín. Dej obsahu odsazení a vrať ho
+    záporným okrajem (`collectionsScroll` v Síni trofejí).
+21. **Procenta ručně (`` `${n} %` ``)** → angličtina píše „75%“, DE/ES „75 %“. Číslo dělá `formatPercent`
+    (`src/utils/percent.ts`), věty mají správný tvar v překladech (test `percent.test.ts`).
 
 ## Testování
 

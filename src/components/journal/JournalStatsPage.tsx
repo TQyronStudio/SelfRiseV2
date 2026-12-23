@@ -51,6 +51,7 @@ import {
   StreakFlame,
   Surface,
 } from '@/src/components/ui';
+import { formatPercent } from '@/src/utils/percent';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -708,7 +709,7 @@ function TypeSplit() {
             {`${row.n}`}
           </AppText>
           <AppText variant="label" tone="muted" style={styles.splitShare}>
-            {`${Math.round((row.n / total) * 100)} %`}
+            {formatPercent(Math.round((row.n / total) * 100), t('common.locale'))}
           </AppText>
         </View>
       ))}

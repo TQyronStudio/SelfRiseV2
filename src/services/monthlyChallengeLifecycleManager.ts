@@ -12,8 +12,18 @@ import { StarRatingService } from './starRatingService';
 import { GamificationService } from './gamificationService';
 import { saveMonthRecap } from './monthRecapStore';
 import { previousMonth } from './monthlyStreak';
+
+/**
+ * The calendar month after `date` as 'YYYY-MM'. Adding 31 days skipped a month
+ * from the 31st (31 Jan → March) — E32 audit.
+ */
+function monthAfter(date: Date): string {
+  const next = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+}
 import {
   MonthlyChallenge,
+  MonthlyChallengeProgress,
   MonthlyChallengeGenerationResult,
   MonthlyChallengeFailureResult,
   AchievementCategory,
@@ -27,6 +37,7 @@ import { formatDateToString, today, addDays, parseDate, subtractDays } from '../
 import { generateUUID } from '../utils/uuid';
 import { FEATURE_FLAGS } from '../config/featureFlags';
 import { sqliteChallengeStorage } from './storage/SQLiteChallengeStorage';
+import { LATE_START_MIN_DAYS_LEFT } from '../constants/gamification';
 
 // ========================================
 // INTERFACES & TYPES
@@ -248,7 +259,7 @@ export class MonthlyChallengeLifecycleManager {
     return this.transitioning;
   }
 
-  private static async runMonthTransition(newMonth: string): Promise<void> {
+  private static async runMonthTransition(newMonth: string, retryAttempt = 0): Promise<void> {
     this.log(`Handling month transition to ${newMonth}`);
 
     const today = new Date();
@@ -262,16 +273,29 @@ export class MonthlyChallengeLifecycleManager {
       // Check if we have a preview for this month
       const preview = await this.getPreviewForMonth(newMonth);
 
-      // 🎯 Grace Period Support: Allow challenge generation in first 10 days of month
-      // If user starts later, they have less time to complete - their problem!
+      // 🎯 Grace Period Support: a challenge is made on days 1–10; its targets
+      // follow the days that are left (fitRequirementsToDaysLeft, E32).
       const gracePeriodDays = this.config.gracePeriodDays || 10;
+      const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
 
       if (dayOfMonth <= gracePeriodDays) {
         // Within grace period (days 1-10) - generate challenge
         this.log(`✅ Within grace period (day ${dayOfMonth}/${gracePeriodDays}) - generating challenge`);
-        this.log(`⚠️  User started on day ${dayOfMonth}, has ${31 - dayOfMonth} days remaining to complete`);
         await this.setState(ChallengeLifecycleState.GENERATION_NEEDED);
         await this.generateChallengeFromPreview(preview);
+
+      } else if (
+        daysInMonth - dayOfMonth + 1 >= LATE_START_MIN_DAYS_LEFT &&
+        !(await MonthlyChallengeService.hasAnyStoredChallenge())
+      ) {
+        // R1 (Petr 2026-12-20): a NEW user after day 10 — someone who never had
+        // a challenge — would see "your challenge is on its way" for up to three
+        // weeks, the worst first impression. They get a short warm-up for the
+        // rest of the month: targets for the days left, no stars at stake.
+        // A returning user who skipped days 1–10 still waits for the next month.
+        this.log(`🌱 Day ${dayOfMonth} and no challenge ever — a short warm-up for the rest of the month`);
+        await this.setState(ChallengeLifecycleState.GENERATION_NEEDED);
+        await this.generateChallengeFromPreview(null, { lateStart: true });
 
       } else {
         // Outside grace period - skip this month, prepare for next
@@ -282,7 +306,7 @@ export class MonthlyChallengeLifecycleManager {
 
     } catch (error) {
       console.error('Month transition failed:', error);
-      await this.handleError('month_transition', error as Error, { newMonth, dayOfMonth });
+      await this.handleError('month_transition', error as Error, { newMonth, dayOfMonth }, retryAttempt);
     }
   }
 
@@ -332,12 +356,31 @@ export class MonthlyChallengeLifecycleManager {
     }
   }
 
+  /**
+   * A finished challenge that is still open (E32 audit): the completion pays
+   * its XP before it archives, so a failure in between (the star update, a
+   * write) left it 'active' at 100 % for good — never counted as a finished
+   * month, so the month streak broke. Archived as completed now; nothing is
+   * paid again.
+   */
+  private static async archiveFinishedLeftOpen(
+    challenge: MonthlyChallenge,
+    progress: MonthlyChallengeProgress
+  ): Promise<void> {
+    this.log(`Challenge finished but still open (${challenge.title}) — archiving it as completed`);
+    await MonthlyChallengeService.archiveCompletedChallenge(challenge.id, {
+      status: 'completed',
+      completionPercentage: 100,
+      xpEarned: progress.xpEarned ?? 0,
+    });
+  }
+
   /** An old month's challenge: archived with its real result, nothing shown, stars kept. */
   private static async closeQuietly(challenge: MonthlyChallenge): Promise<void> {
     try {
       const progress = await MonthlyProgressTracker.getChallengeProgress(challenge.id);
       if (progress?.isCompleted) {
-        this.log(`Old challenge already completed (${challenge.title}), leaving it`);
+        await this.archiveFinishedLeftOpen(challenge, progress);
         return;
       }
       await MonthlyChallengeService.archiveCompletedChallenge(challenge.id, {
@@ -370,7 +413,7 @@ export class MonthlyChallengeLifecycleManager {
 
       // If already completed (100% was reached during the month), nothing to do
       if (progress.isCompleted) {
-        this.log(`Previous challenge already completed (${previousChallenge.title}), skipping closure`);
+        await this.archiveFinishedLeftOpen(previousChallenge, progress);
         return;
       }
 
@@ -481,7 +524,11 @@ export class MonthlyChallengeLifecycleManager {
   /**
    * Generate challenge from preview (if available) or fresh generation
    */
-  private static async generateChallengeFromPreview(preview: ChallengePreviewData | null): Promise<void> {
+  private static async generateChallengeFromPreview(
+    preview: ChallengePreviewData | null,
+    options: { lateStart?: boolean } = {},
+    retryAttempt = 0
+  ): Promise<void> {
     this.log('Generating challenge', { hasPreview: !!preview });
     
     try {
@@ -497,7 +544,7 @@ export class MonthlyChallengeLifecycleManager {
         result = await MonthlyChallengeService.generateChallengeForCurrentMonth('local_user', t);
       } else {
         this.log('Performing fresh challenge generation');
-        result = await MonthlyChallengeService.generateChallengeForCurrentMonth('local_user', t);
+        result = await MonthlyChallengeService.generateChallengeForCurrentMonth('local_user', t, options);
       }
       
       if (result.success && result.alreadyExisted) {
@@ -529,7 +576,8 @@ export class MonthlyChallengeLifecycleManager {
       
     } catch (error) {
       console.error('Challenge generation failed:', error);
-      await this.handleError('challenge_generation', error as Error, { preview });
+      // The options ride along: an R1 retry stays a late-start warm-up
+      await this.handleError('challenge_generation', error as Error, { preview, options }, retryAttempt);
     }
   }
   
@@ -547,7 +595,7 @@ export class MonthlyChallengeLifecycleManager {
     const today = new Date();
     if (today.getDate() < 25) return;
     
-    const nextMonth = formatDateToString(addDays(today, 31) as Date).substring(0, 7);
+    const nextMonth = monthAfter(today);
     
     try {
       const existingPreview = await this.getPreviewForMonth(nextMonth);
@@ -866,6 +914,15 @@ export class MonthlyChallengeLifecycleManager {
       // Determine if retry is appropriate
       const shouldRetry = retryAttempt < this.config.errorRetryAttempts && 
                          this.isRetriableError(error);
+
+      // Store the error FIRST (E32 audit): saved after setState(ERROR), this
+      // older copy put the previous state back and dropped the ERROR entry
+      updatedStatus.metrics.systemHealth = shouldRetry ? 'warning' : 'error';
+      if (FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage) {
+        await this.storage.saveLifecycleState(today().substring(0, 7), updatedStatus);
+      } else {
+        await AsyncStorage.setItem(this.STATUS_STORAGE_KEY, JSON.stringify(updatedStatus));
+      }
       
       if (shouldRetry) {
         this.log(`Retrying ${context} (attempt ${retryAttempt + 1}/${this.config.errorRetryAttempts})`);
@@ -889,18 +946,6 @@ export class MonthlyChallengeLifecycleManager {
         });
       }
       
-      // Update system health
-      updatedStatus.metrics.systemHealth = retryAttempt >= this.config.errorRetryAttempts ? 'error' : 'warning';
-      
-      // Use SQLite when enabled
-      if (FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage) {
-        const currentMonth = today().substring(0, 7);
-        await this.storage.saveLifecycleState(currentMonth, updatedStatus);
-      } else {
-        // Fallback to AsyncStorage
-        await AsyncStorage.setItem(this.STATUS_STORAGE_KEY, JSON.stringify(updatedStatus));
-      }
-
     } catch (storageError) {
       console.error('Failed to handle error:', storageError);
     }
@@ -932,8 +977,10 @@ export class MonthlyChallengeLifecycleManager {
     await this.setState(ChallengeLifecycleState.RECOVERY);
     
     switch (context) {
+      // The attempt count travels on — it restarted at 0 on every retry, so a
+      // retriable failure looped for good, 5 s apart (E32 audit)
       case 'challenge_generation':
-        await this.generateChallengeFromPreview(metadata.preview || null);
+        await this.generateChallengeFromPreview(metadata.preview || null, metadata.options || {}, retryAttempt);
         break;
         
         
@@ -941,8 +988,12 @@ export class MonthlyChallengeLifecycleManager {
         await this.generatePreview(metadata.month);
         break;
         
+      // runMonthTransition, NOT handleMonthTransition: the retry runs inside
+      // the transition it recovers, and handleMonthTransition returned that
+      // same pending promise — the app waited on itself until restarted and
+      // no challenge came (E32 audit)
       case 'month_transition':
-        await this.handleMonthTransition(metadata.newMonth);
+        await this.runMonthTransition(metadata.newMonth, retryAttempt);
         break;
         
       default:
@@ -1112,7 +1163,7 @@ export class MonthlyChallengeLifecycleManager {
    */
   static async forcePreviewGeneration(): Promise<ChallengePreviewData> {
     const today = new Date();
-    const nextMonth = formatDateToString(addDays(today, 31) as Date).substring(0, 7);
+    const nextMonth = monthAfter(today);
     return await this.generatePreview(nextMonth);
   }
   
@@ -1130,8 +1181,7 @@ export class MonthlyChallengeLifecycleManager {
     const status = await this.getLifecycleStatus();
     const currentChallenge = await MonthlyChallengeService.getCurrentChallenge();
     const today = new Date();
-    const nextMonthDate = addDays(today, 31) as Date;
-    const nextMonth = formatDateToString(nextMonthDate).substring(0, 7); // YYYY-MM format
+    const nextMonth = monthAfter(today);
     const preview = await this.getPreviewForMonth(nextMonth);
     
     return {

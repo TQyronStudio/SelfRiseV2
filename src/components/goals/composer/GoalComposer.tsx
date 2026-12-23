@@ -53,7 +53,7 @@ import {
   useOverlayCover,
 } from '@/src/components/ui';
 import { monthRows } from '@/src/screens/journal/journalHistoryLogic';
-import { formatGoalAmount, formatGoalNumber, GOAL_MILESTONES } from '@/src/screens/goals/goalsPageLogic';
+import { formatGoalAmount, formatGoalNumber, GOAL_MILESTONES, unitFor } from '@/src/screens/goals/goalsPageLogic';
 import {
   DEADLINE_PRESETS,
   DeadlinePreset,
@@ -314,8 +314,8 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
               </View>
               <AppText variant="label" tone="muted" style={styles.previewValue}>
                 {measure
-                  ? `${startLabel} → ${targetLabel}${unitLabel ? ` ${unitLabel}` : ''}`
-                  : `${formatGoalNumber(current, locale)} / ${targetLabel}${unitLabel ? ` ${unitLabel}` : ''}`}
+                  ? `${startLabel} → ${targetLabel}${unitLabel ? ` ${unitFor(targetLabel, unitLabel)}` : ''}`
+                  : `${formatGoalNumber(current, locale)} / ${targetLabel}${unitLabel ? ` ${unitFor(targetLabel, unitLabel)}` : ''}`}
               </AppText>
               <View style={[styles.previewTrack, { backgroundColor: c.track }]}>
                 {fraction > 0 && (

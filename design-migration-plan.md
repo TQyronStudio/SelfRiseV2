@@ -1847,6 +1847,79 @@ Revize ostré appky na emulátoru s marketingovými daty (design-critique). Petr
   malý oblouk + x/y vyjedou do středu horního řádku (`TopRow` `center`) přesně, když velký oblouk zajede
   pod něj (Petr chtěl oblouk zachovat – „hezky navazoval“). Pozdrav jen u dne bez plánu. Ověřeno na emulátoru.
 
+### E32 – Audit měsíčních výzev (Petr 2026-12-20: „projdi do detailu funkčnost a design všech měsíčních výzev“)
+
+Tři nezávislé revize kódu (všech 14 šablon, životní cyklus, obrazovky) + živá zkouška na emulátoru (DE, tmavý:
+karta, detail, zahřívací, splněná, XP, rovnováha, hloubka). Technická pravidla: @technical-guides:Monthly-Challenges.md
+(každá změna chování → průvodce ve stejném commitu). Dle `feedback_no_anti_cheat_overkill`: opravit jen
+neomezené díry, farmy s limitem nechat.
+
+**Rozhodnutí Petra 2026-12-20: R1 ✅, R2 ✅, R3 ✅ – „pusť se do všech oprav“. 2026-12-20 vše hotové v kódu (tsc + 3357 testů zelených, nové testy s negativní zkouškou), čeká na zkoušku na zařízení a commit.**
+- R1 ✅ Nový uživatel po 10. dni čeká až 3 týdny na „výzva je na cestě“ → schváleno: zkrácená zahřívací výzva na zbytek měsíce (cíle podle zbývajících dnů, hvězdy nezvedá).
+- R2 ✅ Hloubkový průzkumník se splní jedním dlouhým zápisem 1. dne (průměr) → návrh Petra 2026-12-20: počítat zápisy delší než JEHO průměr × hvězdy (ne pevný práh – „někdo na dlouhé zápisy není“). Claude: ano; počet držet u jeho běžného počtu (zvyšuje už Reflexe), délka zamrazit při vzniku výzvy, spodní a horní mez, max 3 započtené za den. **Petr: souhlas („budou to delší zápisy“).**
+- R3 ✅ Balance-Experte se splní 1. den (jeden vyvážený den = skóre 1,0) → schváleno: skóre platí až od 7 aktivních dnů, do té doby „měřím“.
+
+Sezení 1 – blokery a spravedlnost cílů:
+- [x] Odměny za 25/50/75 % se po poklesu a návratu vyplácí znovu (neomezené) → zapamatovat vyplacené.
+- [x] R2 Hloubkový průzkumník · R3 Balance-Experte podle rozhodnutí.
+- [x] XP-Champion: základ i průběh počítá odměny výzev / trofejí (i vlastní milníky) → vyloučit; cíle dnes nedosažitelné.
+- [x] Cíle nad možnosti: Beständigkeits-Meister (víc než naplánovaných splnění), Dankbarkeits-Guru, Bonusjäger → strop; denní stropy počítat ze zbývajících dnů (výzva vzniká až 10. den).
+- [x] Splněno už při 99,5 % (zaokrouhlení) → splněno až při skutečných 100 %.
+
+Sezení 2 – počítání průběhu:
+- [x] Série návyků: odškrtnutí jednoho návyku uvolní den, i když jiné splněné zůstaly; zpět + znovu 1. den série rozbije další den.
+- [x] Rozmanitost: překliknutí a vrácení ztratí místo.
+- [x] Trojitý / dokonalý den počítá i vrácení (záporné záznamy) jako aktivitu; rovnováha bere vrácení jako zisk.
+- [x] Postup cílů: smazání zápisu jiného cíle ubere den; zápis zpětně se počítá do dneška.
+- [x] Dokončení cíle bez bonusu (nová pojistka) se nepočítá do „Cíle dokončit“.
+- [x] Smazání kvalitního zápisu ve dni se 4+ zápisy se neodečte.
+- [x] Home drží výzvu minulého měsíce, když appka běží přes půlnoc 1. dne.
+- [x] Věta o tempu slibuje udržení hvězd i u zahřívací výzvy a ignoruje počítadlo nezdarů.
+
+Sezení 3 – nový uživatel, texty, vzhled:
+- [x] R1 podle rozhodnutí.
+- [x] Texty EN/DE/ES podle skutečných pravidel: „200+ znaků“, „každý den“ (cíl je N dnů), „>60 %“ vs cíl, „Reflexe denně“, „vděčnost“, „dva měsíce v řadě“ (počítadlo je za oblast); DE „GEWOHNHEITEN“, „Aufwärm-Challenge“ vs „-Herausforderung“, „Bonusgewohnheiten/-vollendungen“, „Erfolg Freigeschaltet“; ES „completaciones“, „Consistencia/Constancia“, „Desafío/Reto“.
+- [x] Náhradní výzva ukazuje vývojářské texty s emoji („🔧 Fallback“, „⚠️ generation issues“).
+- [x] Tisíce bez oddělovače („9800 von 15000“, „Noch 5200“); průměrná délka bez jednotky („31 von 40“).
+- [x] Nadpis detailu se láme uprostřed slova („Beständigkeits-Meiste|r“, „-Schrei|ber“) – `wordFit` (na zařízení ještě ověřit).
+- [x] Rovnováha: kruh „74 %“ vedle „52 % von 70 %“ – dvě různá procenta na jedné obrazovce.
+- [x] Zbytečná přestavba tabulky stavu výzvy při každém startu (záloha, smazání, obnova) → jen když chybí nové stavy.
+
+Revize vlastní práce (2026-12-20, nezávislý agent) – nálezy opraveny:
+- [x] Trojitý mistr a Dokonalý měsíc v SQLite nikdy nepostoupily (příznaky dne se neukládaly) → počítání z uložených dat + sloupce příznaků (stará chyba).
+- [x] Změny bez XP (zápis nad placené, úprava, cíl smazán, dokončení bez bonusu a jeho zrušení) výzvu neaktualizovaly → přepočet `refreshChallengeSoon`.
+- [x] Přerušená série zůstala přes noc vidět → přepočet při změně dne.
+- [x] Denní cíl a kalendář počítaly s celým měsícem; R1 jen při 7+ zbývajících dnech.
+- [x] Rovnováha probleskla „0 z 70“ před „měřím“; kontrola tabulky stavů hlídá všechny nové stavy.
+
+Druhá komplexní kontrola všech výzev (2026-12-20, 3 nezávislí agenti: životní cyklus, obrazovka a texty, všech 14 šablon) – nálezy opraveny:
+- [x] Nulová výchozí hodnota dávala obecný cíl (0 cílů → 18–21 cílů, 0 bonusů → 30+, bez série → 29 dní v řadě) → minimum šablony pro hvězdu.
+- [x] Bonus Hunter bez volného dne (vše naplánované denně) nesplnitelný → jiná šablona oblasti.
+- [x] Výchozí hodnoty měřily jinak než výzva (trojitý den chtěl 3+ zápisy, kroky cílů z XP, série bez bonusů, Consistency Writer z počtu dní místo řady) → sjednoceno.
+- [x] Plánovaná/bonusová splnění z XP událostí (strop XP = nezapočteno, undo vždy −1) → z uložených splnění; smazání návyku výzvu přepočítá.
+- [x] Datum dokončení cíle západně od UTC o den zpět a s každou úpravou dál → místní půlnoc.
+- [x] Zahřívací XP šampion „14 XP“ → 500 XP.
+- [x] Životní cyklus: obnova přechodu měsíce čekala sama na sebe; pokusy se nepočítaly (nekonečná smyčka) a ztrácely R1; záložní výzva se neukládala; splněná otevřená výzva se nearchivovala; z 31. preview na špatný měsíc; konec měsíce v UTC; chyba přepsala stav ERROR.
+- [x] Texty EN/DE/ES: jednotky a pravidla v požadavcích (týden starý cíl, první 3 zápisy dne, „dny v řadě s…“), ES kategorie malým písmenem, DE popisy; skóre rovnováhy zaokrouhlené dolů; hvězdy pro čtečku „3 z 5 hvězd“.
+- [x] Testy s negativní zkouškou (`monthlyChallengeLifecycle.recovery.test.ts`, rozšířený `monthlyChallenge.e32.test.ts`, `monthlyChallengeRules.test.ts`); dvě starší uzavírací očekávání upravena na nové chování.
+
+Finální kontrola (2026-12-23, simulace celého měsíce všech 14 výzev proti nezávislému deníku + iPhone SE německy):
+- [x] Průběh, odměna (jednou), milníky (každý jednou) a uzavření sedí u všech 14; i po časových pásmech, pozdním startu, dvou měsících bez appky a selhání generátoru.
+- [x] Splnění návyku nad denní strop XP výzvu nepřepočítalo → přepočet po každém splnění.
+- [x] Bonus Hunter bez volného dne: výměna po losu mohla dát šablonu nad úroveň uživatele → do losu se nedostane.
+- [x] Useknuté popisy na malém displeji (Rovnováha, Beständigkeits-Schreiber, Pestrost, Dokonalý měsíc) → zkráceno EN/DE/ES.
+- [x] Nový test `monthlyChallenge.fullMonth.test.ts` (22) s negativními zkouškami; celkem 3408 testů.
+- [x] **Rozhodnuto (Petr 2026-12-23: souhlas):** žádný cíl na 100 % možného – strop ~90 % a vždy aspoň jedna volná chyba (`fairCeiling`): 28 z 31 dní, 84 z 93 zápisů; platí i pro sloty návyků, pestrost a XP. Výjimka 5★: smí chtít úplně každý den (31 z 31). Běžící výzvy cíl nemění.
+
+---
+
+### E33 – Cesta do TOP 5 % (revize hotové appky 2026-12-23)
+
+- [x] **E33a – chybičky z revize** (před 7.1.0): řada odznaku a tlačítek, přepínače na střed, ztmavení
+  bez hran, stín kolekcí, „75%“ / „1 book“, laskavější věta o slabším týdnu.
+- [ ] Další body (oslava hotového dne, zvuky, krystal, trofeje, Deník, lišta), hodnocení a pořadí:
+  @premium-design-plan.md, kapitola 11.
+
 ---
 
 ## 7. PRŮŘEZOVÉ POSTUPY
@@ -2074,5 +2147,6 @@ vede v téhle tabulce; rozhodnutí a poučení dál v `premium-design-plan.md`.
 | E29 – katalog trofejí | ✅ kód 2026-12-13: E29a–e hotové (katalog 51, úklid uložených, stáří cíle, Síň odemyká splněné, simulace + oprava sérií, revize) – detail v kartě E29 | 058c80b…0af1074 + revize | postup ✅ 2026-12-12 |
 | E30 – Expo | ☐ | | |
 | E31 – prémiová revize | ✅ 2026-12-16: E31a trofeje (vlastní obrázky) + E31b oheň/led (6755ab7), E31c (b366438), E31d+e (ab05944) | Detail v kartě E31 | |
+| E32 – audit měsíčních výzev | ☐ 2026-12-20: všechny opravy v kódu hotové (karta E32), čeká na zkoušku na zařízení a commit | | |
 
 Laboratorní dluhy (Petr prošel kola 41–49 na zařízení 2026-11-21: „všechno vypadá skvěle“): L-1 ✖ (zrušeno, O-13) · L-11 ☑ postaveno (kolo 53), čeká na schválení · L-2 ☑ (kolo 41–42) · L-3 ☑ (kolo 47, schváleno 2026-11-21) · L-4 ☑ (kola 48–49 + mapa 7.9, schváleno) · L-5 ☑ postaveno (kolo 51), čeká na schválení · L-6 ☑ postaveno (kolo 50), čeká na schválení; zvuky slyšet až po E0 · kolo 52 (plynulost posunu) postaveno, čeká na schválení · L-7 ☑ (kolo 45, schváleno 2026-11-21) · L-8 ☑ (kolo 46, schváleno 2026-11-21) · L-9 ☑ (ověřeno 2026-11-21) · L-10 ☑ (kolo 44, schváleno 2026-11-21)

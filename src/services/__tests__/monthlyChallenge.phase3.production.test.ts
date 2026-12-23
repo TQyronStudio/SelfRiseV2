@@ -569,7 +569,7 @@ describe('Phase 3 PRODUCTION: Star Progression & Mathematical Validation', () =>
       const capped = MonthlyChallengeService.calculateTargetFromBaseline(
         streakTemplate as any, { longestHabitStreak: 100 } as any, 5, 10, '2026-02'
       );
-      expect(capped.target).toBe(28); // February 2026 (non-leap)
+      expect(capped.target).toBe(28); // February 2026 (non-leap); 5★ may ask for every day
 
       const qualityTemplate = makeScalingTemplate({
         category: AchievementCategory.JOURNAL,
@@ -583,7 +583,7 @@ describe('Phase 3 PRODUCTION: Star Progression & Mathematical Validation', () =>
       const qualityCapped = MonthlyChallengeService.calculateTargetFromBaseline(
         qualityTemplate as any, { qualityJournalEntries: 200 } as any, 5, 10, '2026-04'
       );
-      expect(qualityCapped.target).toBe(90); // 3/day × 30 days in April
+      expect(qualityCapped.target).toBe(90); // 3/day × 30 days in April, all of them only at 5★
 
       // Zero baseline protection: falls back, then the minimum floor applies
       const zero = MonthlyChallengeService.calculateTargetFromBaseline(

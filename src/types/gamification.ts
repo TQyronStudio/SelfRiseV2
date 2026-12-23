@@ -530,6 +530,13 @@ export interface MonthlyChallengeRequirement {
   // Progress tracking configuration
   dailyTarget?: number | undefined;     // Optional daily breakdown
   weeklyTarget?: number | undefined;    // Optional weekly milestone
+
+  /**
+   * Depth Explorer (deep_journal_entries, E32): an entry counts from this many
+   * characters — the user's own average × the star step, fixed when the
+   * challenge is made (stored in the challenge's generation context).
+   */
+  minEntryLength?: number | undefined;
 }
 
 /**

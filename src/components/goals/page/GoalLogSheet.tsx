@@ -53,8 +53,10 @@ import {
   typeKey,
   unitGoesFirst,
   valueAfter,
+  unitFor,
   withGoalUnit,
 } from '@/src/screens/goals/goalsPageLogic';
+import { formatPercent } from '@/src/utils/percent';
 
 type DayChoice = 'today' | 'yesterday' | 'other';
 
@@ -236,11 +238,11 @@ export function GoalLogSheet({
                   {unit && !unitFirst ? (
                     <Text
                       style={typeStyle('title', c.textMuted)}
-                    >{` ${unit}`}</Text>
+                    >{` ${unitFor(text, unit)}`}</Text>
                   ) : null}
                 </Text>
                 <AppText variant="caption" tone="muted">
-                  {`${formatGoalNumber(goal.currentValue, locale)} → ${formatGoalAmount(after, unit, locale)} · ${percentAfter} %`}
+                  {`${formatGoalNumber(goal.currentValue, locale)} → ${formatGoalAmount(after, unit, locale)} · ${formatPercent(percentAfter, locale)}`}
                 </AppText>
               </View>
               {measure && (

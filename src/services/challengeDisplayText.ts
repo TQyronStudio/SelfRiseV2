@@ -17,10 +17,11 @@ import i18next, { TFunction } from 'i18next';
 import { AchievementCategory, MonthlyChallengeTemplate } from '../types/gamification';
 import { MonthlyChallengeService } from './monthlyChallengeService';
 import { translateIfKey } from '../utils/i18n';
+import { DEEP_ENTRY_LENGTH } from '../constants/gamification';
 
 /**
  * templateId prefix of a fallback challenge (generated when normal generation
- * failed) — same template, plus the fallback title prefix / description suffix.
+ * failed) — the same template's texts, read like any challenge.
  */
 export const FALLBACK_TEMPLATE_PREFIX = 'fallback:';
 
@@ -71,9 +72,11 @@ function resolve(source: { templateId?: string | undefined }): { template?: Mont
 }
 
 export function getChallengeTitle(source: ChallengeTextSource): string {
-  const { template, isFallback } = resolve(source);
+  const { template } = resolve(source);
   if (!template) return translateIfKey(source.title);
-  return isFallback ? `${t('monthlyChallenge.fallback.titlePrefix')}: ${template.title}` : template.title;
+  // A fallback reads like any challenge (E32): its old "🔧 Fallback" prefix
+  // and "generation issues" note spoke to developers, not to the user.
+  return template.title;
 }
 
 export function getChallengeDescription(source: ChallengeTextSource): string {
@@ -83,16 +86,22 @@ export function getChallengeDescription(source: ChallengeTextSource): string {
   const description = template.id === STAR_DYNAMIC_DESCRIPTION_TEMPLATE && source.starLevel && !isFallback
     ? t('help.challenges.templates.journal_consistency_writer.descriptionDynamic', { count: source.starLevel })
     : template.description;
-  return isFallback ? `${description}\n\n${t('monthlyChallenge.fallback.descriptionSuffix')}` : description;
+  return description;
 }
 
 export function getRequirementDescription(
   source: { templateId?: string | undefined },
-  requirement: { trackingKey: string; description: string }
+  requirement: { trackingKey: string; description: string; minEntryLength?: number | undefined }
 ): string {
   const { template } = resolve(source);
   const fromTemplate = template?.requirementTemplates.find(r => r.trackingKey === requirement.trackingKey)?.description;
-  return fromTemplate ?? translateIfKey(requirement.description);
+  const text = fromTemplate ?? translateIfKey(requirement.description);
+  // Depth Explorer names its own length bar (R2, E32) — frozen per challenge,
+  // so it is filled in here, not when the template is built.
+  return text.replace(
+    /\{\{\s*length\s*\}\}/g,
+    String(requirement.minEntryLength ?? DEEP_ENTRY_LENGTH.FALLBACK)
+  );
 }
 
 /** Test seam — drop the per-language template cache. */

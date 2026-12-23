@@ -47,7 +47,7 @@ import { contentColumn } from '@/src/utils/layout';
 import { useDragToClose } from './dragToClose';
 import { useOverlayBack, useOverlayCover } from './overlayRegistry';
 import { AppText, PressableScale } from './primitives';
-import { TOP_ROW_HEIGHT } from './TopRow';
+import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from './TopRow';
 import { insetWithoutBanner, useHoldBannerOff } from '../ads/bannerGate';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -343,7 +343,7 @@ export function ConfirmSheet({
 const styles = StyleSheet.create({
   topBar: {
     height: TOP_ROW_HEIGHT,
-    marginTop: space.sm,
+    marginTop: TOP_ROW_OFFSET,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',

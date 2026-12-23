@@ -579,12 +579,26 @@ async function createTables(database: SQLite.SQLiteDatabase): Promise<void> {
       await database.execAsync(`ALTER TABLE challenge_daily_snapshots ADD COLUMN daily_contributions TEXT;`);
       console.log('✅ daily_contributions column added to challenge_daily_snapshots');
     }
+    // E32: the day's Triple / Perfect flags were never stored — read back they
+    // were rebuilt from count columns a Triple / Perfect challenge never fills,
+    // so its calendar never showed a full day. NULL = row from before (old rule).
+    if (!snapshotColumns.has('is_triple_day')) {
+      await database.execAsync(`ALTER TABLE challenge_daily_snapshots ADD COLUMN is_triple_day INTEGER;`);
+    }
+    if (!snapshotColumns.has('is_perfect_day')) {
+      await database.execAsync(`ALTER TABLE challenge_daily_snapshots ADD COLUMN is_perfect_day INTEGER;`);
+    }
   }
 
-  // Migrate challenge_lifecycle_state to add new states
-  const lifecycleTableInfo = await database.getAllAsync(`PRAGMA table_info(challenge_lifecycle_state)`);
+  // Migrate challenge_lifecycle_state to add new states — ONLY while its CHECK
+  // still lacks them. It used to back up, drop and rebuild the table on every
+  // start (E32): needless work, and an app killed in between lost the state.
+  const lifecycleTable = await database.getFirstAsync<{ sql: string }>(
+    `SELECT sql FROM sqlite_master WHERE type='table' AND name='challenge_lifecycle_state'`
+  );
 
-  if (lifecycleTableInfo.length > 0) {
+  const LIFECYCLE_STATES = ['awaiting_month_start', 'preview_generation', 'generation_needed', 'generating', 'completing', 'failed', 'archived'];
+  if (lifecycleTable && LIFECYCLE_STATES.some(state => !lifecycleTable.sql.includes(`'${state}'`))) {
     console.log('🔄 Rebuilding challenge_lifecycle_state table with extended states...');
 
     // Backup existing data
@@ -658,6 +672,8 @@ async function createTables(database: SQLite.SQLiteDatabase): Promise<void> {
       balance_score REAL NOT NULL DEFAULT 0,
       calculated_at INTEGER NOT NULL,
       daily_contributions TEXT,
+      is_triple_day INTEGER,
+      is_perfect_day INTEGER,
       FOREIGN KEY (challenge_id) REFERENCES monthly_challenges(id) ON DELETE CASCADE,
       UNIQUE(challenge_id, date)
     );

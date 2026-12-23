@@ -9,6 +9,8 @@ v Nastavení, návrh Home + úvod při spuštění, kolo 2). Otevřená rozhodnu
 > směr, 5–6 technický základ, **7 rozhodnutí**, **8 plán s odškrtávacími body**.
 > Hotové body se hned odškrtávají `[x]`. `projectplan.md` na tento soubor jen odkazuje.
 >
+> **Nejnovější plán (2026-12-23): kapitola 11 – Cesta do TOP 5 %** (hodnocení hotové appky a co dál).
+>
 > **Reference** (mimo repo, cizí snímky do repa nepatří): `~/Desktop/SelfRise/Desing - reference/`
 > (13× „Bloom", 5× „Forest"). Berou se jako inspirace pro **pocit**, ne jako předloha.
 
@@ -1365,6 +1367,88 @@ s touto kapitolou kontroluje každá obrazovka. Pravidla se po schválení přes
     dohledat kód, který ho plní, a odkazy na katalog hlídat testem (kolo 28).
 50. **Zeď mnoha položek = `FlatList` bez animace na položku.** Filtry jako prvek v `ListHeaderComponent`
     (ne funkce, jinak hledání ztratí fokus); tajné trofeje skrýt i ve vyhledávání, včetně popisu (kolo 28).
+
+## 11. CESTA DO TOP 5 % – revize hotové appky (2026-12-23)
+
+*Zdroj: revize ostré appky 7.1.0 na simulátoru iPhonu 17 Pro Max (iOS 26.5) s ukázkovými daty: záložky
+světle i tmavě, detaily, okna, animace z videa po snímcích, zvuky změřené.*
+*Neviděno: velké okno trofeje, úvod za uvítací obrazovkou, Android, tablet; zvuky a vibrace jen
+z měření a kódu.*
+
+### 11.1 Hodnocení: celkem 7,5 / 10
+
+| Téma | Body | Proč |
+|---|---|---|
+| Přitažlivost | 7 | čisté, ale bílé karty na šedé má každý |
+| Prémiový vzhled | 8 | vzdušné, klidné, jednotné |
+| Barvy a tmavý režim | 8,5 | tmavý je hezčí než světlý; zlatá hotového dne v něm vychází hnědě |
+| Písmo | 8,5 | Fraunces dává osobnost |
+| Ikony a trofeje | 6,5 | ikony výborné, emoji trofejí dojem sráží |
+| Funkčnost a přehlednost | 8,5 | nejsilnější je detail cíle |
+| Animace | 8 | jiskry XP do odznaku jsou špičkové |
+| Vibrace | 7,5 | promyšlené, jen systémové vzory |
+| Zvuky | 4,5 | 4 generované tóny, mono, −26 až −29 LUFS a k tomu hlasitost 0,6 |
+| Preciznost | 7 | viditelné chybičky (11.2) |
+
+**Co chybí do špičky:** jeden výrazný vlastní motiv, zvuk a pár silných okamžiků. Odhad: body 1–3 → ~8,3,
+krystal (bod 4) → ~9.
+
+### 11.2 Bod 1 – chybičky (před vydáním 7.1.0) – HOTOVO 2026-12-23
+
+- [x] Odznak úrovně sedí v jedné řadě s tlačítky vpravo (jedna společná konstanta) a pod ním je víc vzduchu.
+- [x] Přepínače v Nastavení a v úpravě Home jsou na středu řádku (React Native je zarovnával nahoru).
+- [x] Ztmavení pod panelem úrovně sahá až k liště, reklama se po tu dobu nekreslí.
+- [x] Horní řádek se pod okny ztmaví taky (Home, Deník, Cíle; Návyky a Nastavení to už uměly).
+- [x] Stín kolekcí v Síni trofejí už není uříznutý.
+- [x] Angličtina „75%“ a „1 book“. Vlastní slovo uživatele („pages“) appka skloňovat neumí.
+- [x] Slabší týden: „Klidnější než minulý týden“ bez čísla (EN, DE, ES).
+- [x] Křížek v detailu návyku a výzvy je ve stejné výšce jako jinde (nález nezávislé kontroly).
+
+*Ověřeno na simulátoru iPhonu 17 Pro Max světle i tmavě, na malém iPhonu SE jen Home; křížek jen v kódu. Pravidla: `technical-guides:Design-System.md`,
+nebezpečné zóny 18–21.*
+
+### 11.3 Bod 2 – hotový den potřebuje oslavu (před 7.1.0, **nejdřív návrh ke schválení**)
+
+- [ ] Návrh: krátký „východ slunce“ přes horní část obrazovky, vždy tam, kde uživatel právě je.
+- [ ] Petr schválí na simulátoru → stavba.
+- Dnes: poslední návyk odškrtnutý v Návycích po posunutí dolů neukáže nic navíc a okamžik `dayDone`
+  (vibrace) hraje jen na Home a v Deníku, v Návycích ne.
+- Hnědá v tmavém režimu (hrdina hotového dne) se vyřeší v tomtéž návrhu.
+
+### 11.4 Bod 3 – zvuky znovu (další velký update)
+
+- [ ] 6–8 zvuků z jedné nástrojové rodiny, stereo s prostorem, vyrovnaná hlasitost.
+- [ ] Vibrace sladěné se zvukem (iOS: vzory AHAP; Android potřebuje vlastní náhradu; knihovnu ověřit).
+- [ ] Volitelný jemný zvuk při odškrtnutí, výchozí stav vypnuto. Mění pravidlo „denní věci mlčí“ (O-12)
+  → potvrdí Petr.
+
+### 11.5 Bod 4 – krystal dovnitř appky (další velký update, největší skok)
+
+- [ ] Návrh, jak krystal z uvítací obrazovky žije v appce: roste s úrovní, rozzáří se u velkých oslav.
+- [ ] Jeden motiv krystal + východ slunce ve všech velkých okamžicích.
+
+### 11.6 Bod 5 – trofeje (další velký update)
+
+- [ ] Emoji zůstávají u běžných a vzácných (rozhodnutí Petra 2026-12-13). Návrh ke schválení: epické a
+  legendární dostanou vlastní krystalovou podobu.
+
+### 11.7 Bod 6 – Deník víc jako deník
+
+- [ ] Text zápisu patkovým písmem, méně štítků a čísel na kartě.
+
+### 11.8 Bod 7 – průsvitná spodní lišta
+
+- [ ] Vyzkoušet Liquid Glass na iOS 26 s náhradou pro starší iOS a Android; ohlídat čitelnost a reklamu.
+
+### 11.9 Drobnosti k posouzení
+
+- [ ] Klepnutí na aktivní záložku nezavře otevřený detail (na iOS se to čeká).
+- [ ] Potvrzení „Spustit tutoriál znovu“ je červené a varuje, že nejde vrátit, i když se nic nemaže.
+- [ ] Síň trofejí píše „51 z 51“ u všech trofejí (počet zobrazených), nahoře je „23/51“ odemčených.
+- [ ] Hláška cíle ohlásila milník 50 % při dosažení 75 % (ukázková data bez vyplacených milníků) – ověřit
+  i pro odložené XP.
+
+---
 
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)
 

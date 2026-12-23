@@ -3,14 +3,18 @@
  * texts always come through challengeDisplayText.ts — rebuilt from the template
  * in the CURRENT language (Monthly-Challenges.md → i18n Coverage).
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/src/hooks/useI18n';
 import {
   getChallengeDescription,
   getChallengeTitle,
   getRequirementDescription,
 } from '@/src/services/challengeDisplayText';
-import { MonthlyChallenge } from '@/src/types/gamification';
+import { MonthlyChallenge, MonthlyChallengeProgress } from '@/src/types/gamification';
+import { MonthlyProgressTracker } from '@/src/services/monthlyProgressTracker';
+import { activeDaysSince, challengeFrom } from '@/src/services/challengeMetrics';
+import { BALANCE_MIN_ACTIVE_DAYS } from '@/src/constants/gamification';
+import { today as todayString } from '@/src/utils/date';
 
 export const STAR_NAMES = ['novice', 'explorer', 'challenger', 'expert', 'master'] as const;
 
@@ -56,4 +60,40 @@ export function useChallengeWords(challenge: MonthlyChallenge) {
         t(`monthlyChallenge.starLevels.${STAR_NAMES[Math.min(5, Math.max(1, stars)) - 1]}`),
     };
   }, [challenge, t]);
+}
+
+/**
+ * A balance challenge that is still measuring (R3, E32): the score counts only
+ * from BALANCE_MIN_ACTIVE_DAYS active days. Returns the active days still
+ * needed, null when the challenge has no balance score or it already counts,
+ * and undefined while that is not known yet (say nothing rather than flash
+ * "0 of 70" first). Re-read whenever the progress changes (a new active day).
+ */
+export function useBalanceMeasuring(
+  challenge: MonthlyChallenge,
+  progress: MonthlyChallengeProgress
+): number | null | undefined {
+  const hasBalance = challenge.requirements.some(r => r.trackingKey === 'balance_score');
+  const [missing, setMissing] = useState<number | null | undefined>(hasBalance ? undefined : null);
+  useEffect(() => {
+    if (!hasBalance) {
+      setMissing(null);
+      return undefined;
+    }
+    let alive = true;
+    MonthlyProgressTracker.getChallengeSnapshots(challenge)
+      .then(snapshots => {
+        if (!alive) return;
+        const from = challengeFrom(challenge.startDate, challenge.createdAt);
+        const active = activeDaysSince(snapshots, from, todayString());
+        setMissing(active < BALANCE_MIN_ACTIVE_DAYS ? BALANCE_MIN_ACTIVE_DAYS - active : null);
+      })
+      .catch(() => {
+        if (alive) setMissing(null);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [challenge, progress, hasBalance]);
+  return missing;
 }

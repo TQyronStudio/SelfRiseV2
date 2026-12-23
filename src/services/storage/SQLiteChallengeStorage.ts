@@ -167,6 +167,12 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
           JSON.stringify({
             ...((challenge as any).metadata?.generationContext || challenge.userBaselineSnapshot || {}),
             generationReason: challenge.generationReason,
+            // Depth Explorer's length bar, frozen when the challenge is made
+            // (R2, E32) — rides in the context too (no column of its own)
+            ...(() => {
+              const deep = challenge.requirements.find(r => r.minEntryLength !== undefined);
+              return deep ? { minEntryLength: deep.minEntryLength } : {};
+            })(),
           }),
           JSON.stringify((challenge as any).bonusXPConditions || []),
           JSON.stringify((challenge as any).tags || [])
@@ -295,8 +301,9 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
       `INSERT OR REPLACE INTO challenge_daily_snapshots (
         id, challenge_id, date,
         habits_completed, journal_entries, goal_progress_updates,
-        xp_earned_today, balance_score, calculated_at, daily_contributions
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        xp_earned_today, balance_score, calculated_at, daily_contributions,
+        is_triple_day, is_perfect_day
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         `${snapshot.challengeId}_${snapshot.date}`,
         snapshot.challengeId,
@@ -307,7 +314,9 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
         snapshot.xpEarnedToday || 0,
         0, // balance_score - calculated separately if needed
         snapshot.timestamp ? new Date(snapshot.timestamp).getTime() : Date.now(),
-        dailyContributionsJson
+        dailyContributionsJson,
+        snapshot.isTripleFeatureDay ? 1 : 0,
+        snapshot.isPerfectDay ? 1 : 0,
       ]
     );
   }
@@ -549,6 +558,12 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
     return rows.map(row => this.rowToChallengeWithRequirements(row));
   }
 
+  /** Is there any challenge at all (any month, any status)? */
+  async hasAnyChallenge(): Promise<boolean> {
+    const row = await this.db.getFirstAsync<{ n: number }>('SELECT COUNT(*) as n FROM monthly_challenges');
+    return (row?.n ?? 0) > 0;
+  }
+
   /**
    * Month and final status of the stored challenges, newest first — the record
    * the month streak is counted from (src/services/monthlyStreak.ts).
@@ -599,7 +614,10 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
         progressMilestones: r.progressMilestones || [0.25, 0.50, 0.75],
         weeklyTarget: r.weeklyTarget,
         dailyTarget: r.dailyTarget,
-        milestoneStatuses: r.milestoneStatuses || [false, false, false]
+        milestoneStatuses: r.milestoneStatuses || [false, false, false],
+        ...(r.trackingKey === 'deep_journal_entries' && typeof generationContext.minEntryLength === 'number'
+          ? { minEntryLength: generationContext.minEntryLength }
+          : {})
       })),
       starLevel: row.star_level,
       baseXPReward: row.base_xp_reward,
@@ -679,8 +697,15 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
       progressPercentage: 0, // Will be calculated
       weekNumber: 1, // Will be calculated from date
       dayOfMonth: new Date(row.date + 'T00:00:00').getDate(), // Fix UTC timezone issue
-      isTripleFeatureDay: row.habits_completed > 0 && row.journal_entries > 0 && row.goal_progress_updates > 0,
-      isPerfectDay: row.habits_completed >= 1 && row.journal_entries >= 3,
+      // Stored flags (E32); rows from before them fall back to the count columns
+      isTripleFeatureDay:
+        row.is_triple_day !== null && row.is_triple_day !== undefined
+          ? row.is_triple_day === 1
+          : row.habits_completed > 0 && row.journal_entries > 0 && row.goal_progress_updates > 0,
+      isPerfectDay:
+        row.is_perfect_day !== null && row.is_perfect_day !== undefined
+          ? row.is_perfect_day === 1
+          : row.habits_completed >= 1 && row.journal_entries >= 3,
       xpEarnedToday: row.xp_earned_today || 0,
       timestamp: new Date(row.calculated_at)
     };

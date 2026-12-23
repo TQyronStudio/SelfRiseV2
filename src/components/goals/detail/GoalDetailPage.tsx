@@ -51,7 +51,7 @@ import {
   RollingNumber,
   Surface,
 } from '@/src/components/ui';
-import { formatGoalAmount, formatGoalNumber, unitGoesFirst } from '@/src/screens/goals/goalsPageLogic';
+import { formatGoalAmount, formatGoalNumber, unitFor, unitGoesFirst } from '@/src/screens/goals/goalsPageLogic';
 import {
   axisLabels,
   chartDomain,
@@ -66,6 +66,7 @@ import { GoalLogSheet } from '../page/GoalLogSheet';
 import { GoalLogCaption, UndoRing } from '../page/GoalLogNote';
 import { GoalComposer } from '../composer/GoalComposer';
 import { goalCompletionPaysFrom } from '@/src/services/gamification/goalCompletionGuard';
+import { formatPercent } from '@/src/utils/percent';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -190,7 +191,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
                 />
                 {unit && !unitFirst ? (
                   <AppText variant="label" tone="muted" style={styles.valueUnit}>
-                    {unit}
+                    {unitFor(formatGoalNumber(goal.currentValue, locale), unit)}
                   </AppText>
                 ) : null}
               </View>
@@ -682,7 +683,7 @@ function Milestones({ goal, entries, color }: { goal: Goal; entries: GoalProgres
               )}
             </View>
             <AppText variant="bodyStrong" style={styles.milestonePercent}>
-              {`${row.percent} %`}
+              {formatPercent(row.percent, locale)}
             </AppText>
             <AppText variant="caption" tone={reached ? 'muted' : 'faint'} style={styles.flex}>
               {reached

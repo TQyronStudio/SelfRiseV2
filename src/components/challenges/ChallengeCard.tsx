@@ -33,7 +33,7 @@ import {
   SKELETON_DELAY_MS,
 } from '@/src/services/monthlyChallengeRules';
 import { AppText, PressableScale, ProgressBar, Stars, Surface } from '@/src/components/ui';
-import { monthName, useChallengeWords } from './challengeWords';
+import { monthName, useBalanceMeasuring, useChallengeWords } from './challengeWords';
 
 /** Big surfaces press in less than small buttons (as the journal card). */
 const CARD_PRESS = 0.985;
@@ -58,14 +58,20 @@ export function ChallengeCard({ challenge, progress, waited, onOpen }: Challenge
   const firstDone = first ? Math.min(progress.progress[first.trackingKey] ?? 0, first.target) : 0;
   const { day, days } = challengeDay(challenge.startDate, challenge.endDate, todayString());
   const month = t('monthlyChallenge.card.overline', { month: monthName(challenge.startDate, locale) });
+  // A balance score that is still measuring says so — never "0 of 70" (R3)
+  const measuring = useBalanceMeasuring(challenge, progress);
   const countText = done
     ? t('monthlyChallenge.card.done')
-    : first
-      ? t('monthlyChallenge.card.count', {
-          done: formatRequirementValue(first.trackingKey, firstDone),
-          target: formatRequirementValue(first.trackingKey, first.target),
-        })
-      : '';
+    : measuring === undefined
+      ? ''
+      : measuring !== null
+        ? t('monthlyChallenge.card.measuring')
+        : first
+          ? t('monthlyChallenge.card.count', {
+              done: formatRequirementValue(first.trackingKey, firstDone, locale),
+              target: formatRequirementValue(first.trackingKey, first.target, locale),
+            })
+          : '';
   const dayText = t('monthlyChallenge.card.day', { day, days });
 
   return (
@@ -85,7 +91,7 @@ export function ChallengeCard({ challenge, progress, waited, onOpen }: Challenge
             </AppText>
             <Stars count={challenge.starLevel} />
           </View>
-          <AppText variant="title" style={{ marginTop: space.sm }}>
+          <AppText variant="title" wordFit style={{ marginTop: space.sm }}>
             {words.title}
           </AppText>
           <AppText variant="body" tone="muted" numberOfLines={2} style={{ marginTop: space.xs }}>

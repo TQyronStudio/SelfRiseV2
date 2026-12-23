@@ -179,7 +179,8 @@ se při dosažení procenta – vyplacení milníku je věc úložiště) a rysk
 (`paceOf`); rychlé částky (`quickAmounts`) a „Jiné“; po zápisu potvrzení v kartě (níže). Karta je `memo`
 a nečte datový kontext (P42).
 Na iOS přístupná karta skryje svá tlačítka → částky, „Jiné“ a „⋯“ jsou **akce karty** pro VoiceOver
-(stejně jako u návyku). Jednotka je slovo uživatele, nejde vyskloňovat → u jedničky se nepíše („+1“).
+(stejně jako u návyku). Jednotky, které nabízí appka (`goals.units`), mají jednotné číslo (`ONE_OF`: „1 book“, „+1 book“);
+nová jednotka v překladech ho tam musí dostat (hlídá test). Vlastní slovo uživatele skloňovat nejde → v zápisu se u jedničky nepíše („+1“).
 
 ### 🚨 Zápis jedním ťuknutím dělá všechno, co dřív formulář
 ✅ CORRECT: `useGoalActions.log` – stav cíle **před** zápisem z úložiště → `addProgress` (XP, denní strop,
@@ -527,6 +528,9 @@ jen když (`src/services/gamification/goalCompletionGuard.ts`):
    mazáním se místo neuvolní).
 
 Zablokované dokončení cíl **dokončí**, vyplatí 0 a uloží `completion_xp = 0` – zrušení pak nic nebere.
+Měsíční výzva „Achievement Unlocked" ho přesto započítá (pokud je cíl týden starý – limit 3 denně
+se týká jen bonusu): `payCompletion` pošle trackeru odložený ping (500 ms – stav cíle se uloží až po
+výplatě) a výzva čte dokončené cíle z úložiště (E32, `technical-guides:Monthly-Challenges.md`).
 Okno „Cíl splněn“ místo „+0 XP“ klidně řekne proč (`goals.completion.noBonusYoung` / `noBonusLimit`);
 detail u 100 % ukazuje u mladého cíle „XP od {datum}“ (`goals.detail.bonusFrom`). Nápověda „Mezníky“
 pravidlo uvádí.
@@ -633,6 +637,14 @@ a jen u ACTIVE/COMPLETED:
 - zůstává COMPLETED → vyplacený bonus se nemění (od E16 je podle úsilí, ne podle cíle).
 - u „Měřit“ totéž rozhodne i změna **startovní hodnoty**.
 - Jinak se stav nemění → žádné XP. Hlídá `src/services/storage/__tests__/sqliteGoalStorage.targetEdit.test.ts`.
+
+#### Datum dokončení se ukládá jako místní půlnoc (E32, 2026-12-20)
+`SQLiteGoalStorage.update` převádí `completedDate` (`YYYY-MM-DD`) na `completed_at` přes
+`parseDate` (místní půlnoc) – čte se zpět `formatDateToString` (místně). Dřív
+`new Date('YYYY-MM-DD')` = UTC půlnoc: západně od UTC se cíl dokončený dnes četl jako
+včerejší a **každá další úprava ho posunula o další den zpět** (měsíční výzva „Dokonči cíle"
+ho pak nezapočítala). Staré řádky východně od UTC se čtou správně dál. Hlídá
+`monthlyChallenge.e32.test.ts` („a goal finished today stays finished today").
 
 #### Datum zápisu pokroku (2026-11-24)
 Pole data v `ProgressEntryForm` je volný text. `progressDateError` (`src/components/goals/progressEntryRules.ts`)

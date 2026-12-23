@@ -50,13 +50,11 @@ const es: Partial<TranslationKeys> = {
       sameAsWeek: 'Igual que la semana anterior',
       betterThanWeek_one: '{{count}} punto más que la semana anterior',
       betterThanWeek_other: '{{count}} puntos más que la semana anterior',
-      lowerThanWeek_one: '{{count}} punto menos que la semana anterior',
-      lowerThanWeek_other: '{{count}} puntos menos que la semana anterior',
+      lowerThanWeek: 'Más tranquilo que la semana anterior',
       sameAsDays: 'Igual que los {{days}} días anteriores',
       betterThanDays_one: '{{count}} punto más que los {{days}} días anteriores',
       betterThanDays_other: '{{count}} puntos más que los {{days}} días anteriores',
-      lowerThanDays_one: '{{count}} punto menos que los {{days}} días anteriores',
-      lowerThanDays_other: '{{count}} puntos menos que los {{days}} días anteriores',
+      lowerThanDays: 'Más tranquilo que los {{days}} días anteriores',
       completed: 'Completados',
       ofPlanned: '{{done}} de {{planned}}',
       bonusCount_one: '{{count}} extra',
@@ -189,7 +187,7 @@ const es: Partial<TranslationKeys> = {
       componentNames: {
         journalStreak: 'Racha del diario',
         quickActions: 'Acciones rápidas',
-        monthlyChallenges: 'Desafío mensual',
+        monthlyChallenges: 'Reto mensual',
       },
     },
     quickActions: {
@@ -849,7 +847,7 @@ const es: Partial<TranslationKeys> = {
   // Monthly Challenge
   monthlyChallenge: {
     // Section title
-    title: 'Desafío mensual',
+    title: 'Reto mensual',
 
     // The Home card (E17, new look) — the card's states before its challenge (L-7)
     card: {
@@ -864,6 +862,7 @@ const es: Partial<TranslationKeys> = {
       errorText: 'Tu progreso está a salvo. Inténtalo de nuevo en un momento.',
       retry: 'Intentar de nuevo',
       retrying: 'Cargando…',
+      measuring: 'Midiendo tu equilibrio…',
     },
     // The detail — one page grown out of the card (E17, R-36)
     moments: {
@@ -877,8 +876,8 @@ const es: Partial<TranslationKeys> = {
       recapTitle: 'Has recorrido el {{percent}} % del camino.',
       starKept_one: 'Tu nivel de {{category}} se mantiene: {{count}} estrella · {{name}}.',
       starKept_other: 'Tu nivel de {{category}} se mantiene: {{count}} estrellas · {{name}}.',
-      starLost_one: 'Tu nivel de {{category}} baja por ahora a {{count}} estrella · {{name}}. Dos meses seguidos se quedaron cortos.',
-      starLost_other: 'Tu nivel de {{category}} baja por ahora a {{count}} estrellas · {{name}}. Dos meses seguidos se quedaron cortos.',
+      starLost_one: 'Tu nivel de {{category}} baja por ahora a {{count}} estrella · {{name}}. Dos retos seguidos de esta área se quedaron cortos.',
+      starLost_other: 'Tu nivel de {{category}} baja por ahora a {{count}} estrellas · {{name}}. Dos retos seguidos de esta área se quedaron cortos.',
       streakReset: 'Tu racha de meses empieza de nuevo.',
       newChallenge: 'Nuevo · Reto de {{month}}',
       recapButton: 'Empezar {{month}}',
@@ -900,8 +899,11 @@ const es: Partial<TranslationKeys> = {
         inARow_one: 'Sigue así: {{count}} día más seguido.',
         inARow_other: 'Sigue así: {{count}} días más seguidos.',
         level: 'Ahora {{now}}. La meta es {{target}}.',
+        measuring_one: 'Midiendo tu equilibrio: {{count}} día activo más y la puntuación empieza a contar.',
+        measuring_other: 'Midiendo tu equilibrio: {{count}} días activos más y la puntuación empieza a contar.',
       },
       requirements: 'Lo que hace falta',
+      measuring: 'Midiendo',
       milestone: '{{percent}} % · +{{xp}} XP',
       reached: 'logrado',
       calendar: 'Tu mes',
@@ -921,10 +923,10 @@ const es: Partial<TranslationKeys> = {
       starUp: 'Tu nivel de {{category}}: {{stars}} estrellas · {{name}}',
       levels: 'Tus niveles de reto',
       categoryName: {
-        habits: 'Hábitos',
-        journal: 'Diario',
-        goals: 'Metas',
-        consistency: 'Constancia',
+        habits: 'hábitos',
+        journal: 'diario',
+        goals: 'metas',
+        consistency: 'constancia',
       },
     },
 
@@ -935,13 +937,14 @@ const es: Partial<TranslationKeys> = {
 
     // Warm-Up Challenge (for users with < 14 days of activity)
     warmUpPrefix: 'Calentamiento',
+    starsLabel: '{{count}} de 5 estrellas',
 
     // Categories
     categories: {
       habits: 'HÁBITOS',
       journal: 'DIARIO',
       goals: 'METAS',
-      consistency: 'CONSISTENCIA',
+      consistency: 'CONSTANCIA',
       mastery: 'MAESTRÍA',
       special: 'ESPECIAL',
     },
@@ -954,11 +957,6 @@ const es: Partial<TranslationKeys> = {
 
     // Completion
 
-    // Fallback challenge (shown when generation has issues)
-    fallback: {
-      titlePrefix: '🔧 Respaldo',
-      descriptionSuffix: '⚠️ Este es un desafío simplificado debido a problemas de generación.',
-    },
 
 
     // Star level names
@@ -1568,7 +1566,7 @@ const es: Partial<TranslationKeys> = {
       goalCompletion: 'Meta completada',
       goalMilestone: 'Hito de meta alcanzado',
       achievementUnlock: 'Logro desbloqueado',
-      monthlyChallenge: 'Desafío mensual completado',
+      monthlyChallenge: 'Reto mensual completado',
       xpMultiplierBonus: 'Bonus de multiplicador de XP aplicado',
     },
 
@@ -1617,7 +1615,7 @@ const es: Partial<TranslationKeys> = {
       },
       stars: {
         title: 'Estrellas por área',
-        text: 'Cada área tiene de 1 a 5 estrellas: más estrellas, reto más grande y mayor recompensa. Completar un reto suma una estrella a su área. Dos meses seguidos sin completarlo restan una si el segundo termina por debajo del {{keepPercent}} %.',
+        text: 'Cada área tiene de 1 a 5 estrellas: más estrellas, reto más grande y mayor recompensa. Completar un reto suma una estrella a su área. Dos retos seguidos sin completar en la misma área restan una si el segundo termina por debajo del {{keepPercent}} %.',
       },
       warmUp: {
         title: 'Primero, calentamiento',
@@ -1684,78 +1682,78 @@ const es: Partial<TranslationKeys> = {
         // HABITS templates
         habits_consistency_master: {
           title: 'Maestro de consistencia',
-          description: 'Completa tus hábitos programados consistentemente durante todo el mes',
+          description: 'Completa tus hábitos programados durante todo el mes',
           requirement: 'Completa tareas de hábitos programados',
         },
         habits_variety_champion: {
           title: 'Campeón de variedad',
-          description: 'Explora diferentes hábitos cada semana para construir una rutina diversa',
+          description: 'Haz cada semana tantos hábitos distintos como puedas',
           requirement: 'Completa diferentes hábitos cada semana',
         },
         habits_streak_builder: {
           title: 'Constructor de rachas',
           description: 'Mantén rachas de hábitos consistentes durante todo el mes',
-          requirement: 'Mantén rachas de hábitos por días consecutivos',
+          requirement: 'Días seguidos con un hábito hecho',
         },
         habits_bonus_hunter: {
           title: 'Cazador de bonus',
-          description: 'Ve más allá de tus hábitos programados con completaciones bonus',
+          description: 'Ve más allá de tus hábitos programados con hábitos bonus',
           requirement: 'Completa hábitos bonus por encima de tu horario',
         },
         // JOURNAL templates
         journal_reflection_expert: {
           title: 'Experto en reflexión',
-          description: 'Escribe entradas de diario diarias durante todo el mes',
-          requirement: 'Escribe entradas de diario en el número objetivo de días',
+          description: 'Escribe entradas con una idea de verdad detrás',
+          requirement: 'Escribe entradas de 33+ caracteres (cuentan las 3 primeras de cada día)',
         },
         journal_gratitude_guru: {
           title: 'Gurú de gratitud',
-          description: 'Enfócate en entradas de diario con tema de gratitud',
-          requirement: 'Escribe entradas de diario enfocadas en gratitud',
+          description: 'Escribe tantas entradas como puedas, las bonus también cuentan',
+          requirement: 'Escribe entradas de diario, las bonus también cuentan',
         },
         journal_consistency_writer: {
           title: 'Escritor consistente',
-          description: 'Mantén racha de escritura diaria en el diario',
-          descriptionDynamic_one: 'Escribe en el diario cada día con 1 entrada al día para construir un hábito inquebrantable',
-          descriptionDynamic_other: 'Escribe en el diario cada día con {{count}} entradas al día para construir un hábito inquebrantable',
-          requirement: 'Escribe entradas de diario consecutivamente',
+          description: 'Mantén una racha diaria de escritura en tu diario',
+          descriptionDynamic_one: 'Escribe al menos 1 entrada cada día, sin saltarte ninguno',
+          descriptionDynamic_other: 'Escribe al menos {{count}} entradas cada día, sin saltarte ninguno',
+          requirement: 'Días seguidos con tus entradas del día',
         },
         journal_depth_explorer: {
           title: 'Explorador de profundidad',
-          description: 'Escribe entradas de diario detalladas y reflexivas',
-          requirement: 'Escribe entradas detalladas (200+ caracteres)',
+          description: 'Escribe entradas más largas de lo habitual',
+          requirement: 'Escribe entradas de {{length}}+ caracteres (cuentan hasta 3 al día)',
         },
         // GOALS templates
         goals_progress_champion: {
           title: 'Campeón de progreso',
           description: 'Haz progreso diario consistente hacia tus metas',
-          requirement: 'Haz progreso en metas en el número objetivo de días',
+          requirement: 'Días con progreso en una meta',
         },
         goals_completion_master: {
           title: 'Logro desbloqueado',
           description: 'Completa múltiples metas durante todo el mes',
-          requirement: 'Completa el número objetivo de metas',
+          requirement: 'Completa metas (una meta cuenta cuando tiene una semana)',
         },
         // CONSISTENCY templates
         consistency_triple_master: {
           title: 'Maestro triple',
-          description: 'Usa las tres funciones (hábitos, diario, metas) cada día',
-          requirement: 'Usa hábitos, diario y metas diariamente',
+          description: 'Usa hábitos, diario y metas el mismo día, tantos días como puedas',
+          requirement: 'Días con un hábito, una entrada y progreso en una meta',
         },
         consistency_perfect_month: {
           title: 'Mes perfecto',
-          description: 'Alcanza mínimos diarios (1+ hábitos, 3+ entradas de diario) consistentemente',
-          requirement: 'Cumple con los requisitos mínimos diarios consistentemente',
+          description: 'Suma días con 1+ hábito y 3+ entradas de diario',
+          requirement: 'Días con 1+ hábito y 3+ entradas de diario',
         },
         consistency_xp_champion: {
           title: 'Campeón de XP',
-          description: 'Acumula XP total a través de compromiso mensual consistente',
-          requirement: 'Acumula XP a través de todas las actividades de la app mensualmente',
+          description: 'Gana XP con tus hábitos, diario y metas todo el mes',
+          requirement: 'Gana XP con hábitos, diario y metas (las recompensas no cuentan)',
         },
         consistency_balance_expert: {
           title: 'Experto en equilibrio',
-          description: 'Mantén fuentes de XP equilibradas (ninguna fuente >60% del total)',
-          requirement: 'Mantén uso equilibrado de funciones',
+          description: 'Reparte tu XP para que ninguna área aporte más de la mitad',
+          requirement: 'Equilibrio entre hábitos, diario y metas (sobre 100)',
         }
       },
     },

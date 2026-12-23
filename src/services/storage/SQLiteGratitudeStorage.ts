@@ -20,6 +20,7 @@ import { Gratitude, GratitudeStreak, CreateGratitudeInput, WarmUpPayment } from 
 import { DateString } from '../../types/common';
 import { getDatabase } from '../database/init';
 import { GamificationService } from '../gamificationService';
+import { refreshChallengeSoon } from '../challengeRefresh';
 import { XPSourceType } from '../../types/gamification';
 import { MAX_DEBT_DAYS, XP_REWARDS } from '../../constants/gamification';
 import { StorageError, STORAGE_ERROR_CODES } from './base';
@@ -319,6 +320,8 @@ export class SQLiteGratitudeStorage {
       });
 
       console.log(`✅ Journal entry created (position: ${order}, +${totalXpAmount} XP)${milestoneDescription}`);
+      // An entry past the paid ones earns 0 XP — no XP event (E32)
+      refreshChallengeSoon(XPSourceType.JOURNAL_ENTRY, entryId);
 
       // NOTE: Streak recalculation + milestone counters are the caller's
       // responsibility (GratitudeContext.createGratitude → refreshStats).
@@ -410,6 +413,11 @@ export class SQLiteGratitudeStorage {
         );
 
         console.log(`✅ SQLite: Entry updated (id=${id})`);
+
+        // An edit earns no XP, so no XP event reaches the monthly challenge —
+        // but a longer entry may now count (Depth Explorer, Reflection Expert
+        // read the stored entries, E32). Tell it; never block the edit.
+        refreshChallengeSoon(XPSourceType.JOURNAL_ENTRY, id);
 
         // Return updated entry
         return {
@@ -545,6 +553,7 @@ export class SQLiteGratitudeStorage {
       } else {
         console.log(`🗑️ Journal entry deleted (0 XP change)`);
       }
+      refreshChallengeSoon(XPSourceType.JOURNAL_ENTRY, id);
 
       // Recalculate streak + milestone counters after deletion.
       // N-6.3: the milestone counters (star/flame/crown) are recomputed here

@@ -105,7 +105,7 @@ import { LEVEL_BADGE_OPEN_DROP, LEVEL_BADGE_OPEN_SCALE, LevelPanel, useLevelPane
 
 /** The ad banner above the tab bar (every tab keeps this room). */
 const AD_BANNER_ROOM = 60;
-import { TOP_ROW_HEIGHT } from '@/src/components/ui/TopRow';
+import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 import { useBadgeMark } from './useBadgeMark';
 import { useMultiplierState } from './useMultiplierState';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -930,7 +930,8 @@ export function LevelBadgeLayer() {
   const openNote = useCallback(() => noteTap.current?.(), [noteTap]);
   const panel = useLevelPanel({ closeKey: segments.join('/'), covered: covered || !visible, moment, openNote });
   const [help, setHelp] = useState(false);
-  // The dim ends above the tab bar and the ad banner (plan E9 point 2).
+  // The room of the tab bar and the ad banner (the panel and the help sheet give the
+  // banner's part back while they are open – bannerGate).
   const bottomChrome = TAB_BAR_HEIGHT + insets.bottom + AD_BANNER_ROOM;
   const { t } = useI18n();
   const { showPlainNote } = useMomentNotes();
@@ -1032,7 +1033,7 @@ export function LevelBadgeLayer() {
       )}
       <Animated.View
         pointerEvents={visible ? 'box-none' : 'none'}
-        style={[styles.layer, { paddingTop: insets.top }, style]}
+        style={[styles.layer, { paddingTop: insets.top + TOP_ROW_OFFSET }, style]}
       >
         <View style={[contentColumn, styles.layerRow]} pointerEvents="box-none">
           <LevelBadge mark={mark} onPress={panel.onBadgePress} openness={panel.progress} open={panel.shown} />
