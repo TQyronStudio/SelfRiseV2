@@ -1,0 +1,97 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vznášející se krystal</title><meta name="claude:search" content="Interactive mock-up of a hovering, slowly turning crystal under a sun arc on the home card of a habit app. Tick a habit and light runs through the crystal while two magnetic glows push each other apart. Finish the day and the ice turns to gold from the ground up. Buttons switch the glow style, the chapter, dark or light look and reduced motion.">
+<style>/*FONTS*/
+*{box-sizing:border-box;margin:0}html{background:#14161c;-webkit-text-size-adjust:100%}body{background:#14161c;color:#eef1f7;font:16px/1.5 -apple-system,system-ui,sans-serif;min-height:100vh}
+main{display:flex;gap:44px;justify-content:center;align-items:flex-start;padding:30px 20px}
+.ph{position:relative;width:440px;height:956px;border-radius:44px;overflow:hidden;flex:none;background-size:440px 956px}
+.isl{position:absolute;left:157px;top:14px;width:126px;height:37px;border-radius:19px;background:#000}
+.card{position:absolute;left:20px;top:239px;width:400px;height:419px;border-radius:28px;overflow:hidden;text-align:center;-webkit-user-select:none;user-select:none}
+.card>*{position:absolute}.sb{font-family:F6}.md{font-family:F5}.fr{font-family:S6}.fi{font-family:S6i}
+.row{left:0;width:100%}canvas{left:0;top:0;width:400px;height:300px}#gl{touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
+aside{width:340px;padding-top:4px}h1{font-size:26px;line-height:1.2;margin-bottom:8px;letter-spacing:-.01em}aside p{color:#aeb6c6;margin-bottom:20px;font-size:15px}
+fieldset{border:0;padding:0;margin:0 0 20px}legend{font-weight:600;margin-bottom:8px;padding:0;font-size:15px}
+.b{display:flex;flex-wrap:wrap;gap:8px}button{font:600 15px/1.25 -apple-system,system-ui,sans-serif;color:#eef1f7;background:#232733;border:1px solid #363c4a;border-radius:12px;min-height:44px;padding:8px 15px;cursor:pointer;text-align:left}button:hover{background:#2d3240}button.on{background:#2459ad;border-color:#6aa8ff}button.big{background:#2f6fd8;border-color:#6aa8ff}button small{display:block;font-weight:400;font-size:13px;color:#b9c2d4;margin-top:1px}button.on small{color:#d7e5ff}
+#fg .b{flex-direction:column}#fs button{min-width:46px;text-align:center}button:focus-visible{outline:3px solid #f6c350;outline-offset:2px}
+@media(max-width:860px){main{flex-direction:column;align-items:center;gap:18px;padding:12px 12px 40px}.ph{width:400px;height:419px;border-radius:28px;background:none!important}.isl{display:none}.card{left:0;top:0}aside{width:100%;max-width:440px}h1{font-size:22px}aside p{margin-bottom:14px}#fg .b{display:grid;grid-template-columns:1fr 1fr}#fg button{text-align:center}#fg button{padding:8px 10px}#fg small{display:none}#fs .b{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}#fs button{min-width:0}.two .b,#fm .b,#fr .b{display:grid;grid-template-columns:1fr 1fr}#fm button,#fr button,.two button{text-align:center}fieldset{margin-bottom:16px}}
+#fps{font-size:14px;color:#8e97aa;margin:4px 0 0;font-variant-numeric:tabular-nums}
+</style></head><body>
+<main><div class="ph" id="ph"><div class="isl"></div><svg id="ring" width="50" height="50" style="position:absolute;left:15px;top:69px"></svg><div class="card" id="card">
+<div id="warm" style="inset:0"></div><div id="veil" style="left:0;top:0;width:400px;height:300px;opacity:0;background:radial-gradient(ellipse 200px 148px at 200px 150px,rgba(24,92,232,.86),rgba(34,108,240,.66) 30%,rgba(52,126,246,.36) 55%,rgba(70,142,250,.11) 78%,rgba(90,160,255,0) 100%)"></div><div class="row sb" id="ov" style="top:19px;font-size:12px;letter-spacing:1.6px">TODAY</div>
+<svg id="arc" width="400" height="419" style="left:0;top:0"></svg>
+<canvas id="gl" role="img" aria-label="Vznášející se krystal"></canvas><canvas id="ov2" style="pointer-events:none"></canvas>
+<svg id="sun" width="400" height="419" style="left:0;top:0;pointer-events:none"></svg>
+<div class="row sb" id="lv" style="top:258px;font-size:14px"></div>
+<div class="row" id="num" style="top:284px;height:42px;display:flex;align-items:center;justify-content:center;gap:14px"></div>
+<div class="row md" id="hint" style="top:327px;font-size:13px;transition:opacity .3s">Tap or slide along the arc</div>
+<div id="dv" style="top:355px;left:24px;right:24px;height:1px"></div><div class="row fi" id="say" style="top:370px;font-size:18px"></div><div id="bd" style="inset:0;border-radius:28px;pointer-events:none"></div></div></div>
+<aside><h1>Vznášející se krystal</h1><p>Krystal chyť a roztoč ho myší nebo prstem. Odškrtni návyk a sleduj, co udělá světlo a pole pod ním. Po posledním návyku se led promění ve zlato.</p>
+<fieldset class="two"><legend>Zkus si den</legend><div class="b"><button class="big" id="plus">Odškrtnout návyk</button><button id="minus">Vrátit</button></div></fieldset>
+<fieldset id="fg"><legend>Styl záření</legend><div class="b"><button data-g="0">Ledová záře<small>Jako v logu. Zlatá přijde až s hotovým dnem.</small></button><button data-g="1">Žhavé srdce<small>Zlaté světlo se uvnitř rozhořívá od prvního návyku.</small></button></div></fieldset>
+<fieldset id="fs"><legend>Kapitola</legend><div class="b"></div></fieldset>
+<fieldset id="fm"><legend>Vzhled aplikace</legend><div class="b"><button data-m="dark">Tmavý</button><button data-m="light">Světlý</button></div></fieldset>
+<fieldset id="fr"><legend>Omezený pohyb</legend><div class="b"><button data-r="0">Vypnutý</button><button data-r="1">Zapnutý</button></div></fieldset>
+<p id="fps" aria-live="off"></p></aside></main>
+<script>const SRC=/*SRC*/;const GEO=/*GEO*/;const BG=/*BG*/;
+/*ENGINE*/
+const hash=Object.fromEntries(new URLSearchParams(location.hash.slice(1))),FIX=hash.t!==undefined,REC=!!hash.rec;
+let mode=hash.mode||'dark',st=+(hash.ch??1),total=+(hash.total??4),done=+(hash.done??2),sty=+(hash.g??0),reduced=hash.r!==undefined?+hash.r:(!FIX&&!REC&&matchMedia('(prefers-reduced-motion: reduce)').matches?1:0);
+const T={dark:{text:'#F3F5F9',of:'#A9B2C6',faint:'#737C8E',pr:'#5A9DFF',track:'rgba(255,255,255,.08)',a:['#2F6FD8','#7DB4FF'],gs:'rgba(246,195,80,.16)',gt:'#F6C350',bd:'rgba(255,255,255,.07)',sky:'linear-gradient(#1A1E27,#13213A)',warm:'linear-gradient(#141A40,#2A2358 50%,#5A2F5C 82%,#8E4456 94%,#E0904A)',sun:'#F6C350'},
+light:{text:'#1A2233',of:'#5D6678',faint:'#7C8598',pr:'#0A62D8',track:'rgba(16,24,40,.07)',a:['#7DB4FF','#1E6CEB'],gs:'#FFF4DA',gt:'#9A6400',bd:'rgba(16,24,40,.07)',sky:'linear-gradient(#FFFFFF,#E9F2FF)',warm:'linear-gradient(rgba(255,214,150,0),rgba(255,196,110,.5))',sun:'#F4B63F'}};
+const LV=[['Novice V',213,6,.42],['Apprentice I',883,17,.68],['Seeker V',2792,31,.55],['Specialist V',6382,51,.36],['Warden V',11066,71,.61],['Mythic I',18601,97,.8]];
+const $=id=>document.getElementById(id),R=146,CY=224,cl=x=>Math.max(0,Math.min(1,x)),pt=q=>[CX+R*Math.cos(Math.PI*(1-q)),CY-R*Math.sin(Math.PI*(1-q))],all=(s,f)=>document.querySelectorAll(s).forEach(f);
+function texts(){const c=T[mode],l=LV[st];$('ph').style.backgroundImage=`url(${BG[mode]})`;const cd=$('card').style;cd.background=c.sky;cd.color=c.text;cd.boxShadow=mode=='dark'?'none':'0 8px 24px rgba(16,24,40,.07)';$('warm').style.background=c.warm;$('ov').style.color=c.pr;
+$('lv').innerHTML=`${l[0]}<span class="md" style="color:${c.of}">&ensp;·&ensp;${(l[1]-done*25).toLocaleString('en')} XP to Level ${l[2]}</span><span style="color:${c.of}">&ensp;›</span>`;
+$('num').innerHTML=`<span style="white-space:nowrap"><span class="sb" style="font-size:32px">${done}</span><span class="fr" style="font-size:21px;color:${c.of}">/${total}</span><span class="md" style="font-size:15px;color:${c.of}">&ensp;habits done</span></span><span class="sb" style="background:${c.gs};color:${c.gt};border-radius:20px;padding:4px 12px;font-size:13px">✦ +${done*25} XP</span>`;
+{const r=21,L=2*Math.PI*r;$('ring').innerHTML=`<defs><linearGradient id="rg" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#FBD061"/><stop offset="1" stop-color="#F6A53C"/></linearGradient></defs><circle cx="25" cy="25" r="23" fill="${mode=='dark'?'#15181F':'#fff'}"/><circle cx="25" cy="25" r="${r}" fill="none" stroke="${mode=='dark'?'#2A2E38':'#E6E9EF'}" stroke-width="4"/><circle cx="25" cy="25" r="${r}" fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${l[3]*L} ${L}" transform="rotate(-90 25 25)"/><text x="25" y="31" text-anchor="middle" font-family="F6" font-size="17" fill="${c.text}">${l[2]-1}</text>`}
+$('hint').style.color=c.of;$('hint').style.opacity=done==total?0:1;$('dv').style.background=c.bd;$('bd').style.boxShadow=`inset 0 0 0 1px ${c.bd}`;
+$('say').textContent=done==total?'All done for today. Be proud of yourself.':done==0?'A fresh start. Pick one small step.':done==total-1?'One more to go. You’ve got this.':`${total-done} more to go. You’ve got this.`;
+for(const[k,v]of[['m',mode],['c',st],['r',reduced],['g',sty]])all(`[data-${k}]`,b=>{const on=b.dataset[k]==String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});}
+const DPR=Math.max(2,Math.min(3,window.devicePixelRatio||2)),E=Crystal($('gl'),GEO,DPR);if(!E||E.errs.length){document.title='CHYBA '+(E?E.errs.join(' '):'WebGL2');}
+const ov=$('ov2');ov.width=W*DPR;ov.height=H*DPR;const o2=ov.getContext('2d');o2.scale(DPR,DPR);
+// ---------- what moves
+const SPIN=12*Math.PI/180,PRESS=.085,RISE=.72,FALL=.38;let q=done/total,vq=0,day=q,ang=+(hash.a??.5),vel=reduced?0:SPIN,lift=0,vl=0,phase=+(hash.p??2.6),time=+(hash.t||0),drag=null,morph=null,press=null,gold=done>=total,front=gold?1:0,last=0;let hits=[],motes=[],wave=null;
+let seed=7;const rnd=REC?()=>{seed=(seed*16807)%2147483647;return seed/2147483647}:Math.random;
+const bob=()=>reduced?.34:Math.pow(.5+.5*Math.cos(phase),1.6),rest=()=>GAP1-(GAP1-GAP0)*bob(),gapNow=()=>rest()+lift;
+function dust(n,big){const y=GROUND-gapNow()*.55;for(let i=0;i<n;i++){const s=i%2?1:-1;motes.push({t:-rnd()*(big?.35:.10),x0:s*(3+rnd()*HALF[st]*.45),y0:y+(rnd()-.5)*4,dx:s*(18+rnd()*(big?74:44)),up:(rnd()<.62?-1:.35)*(6+rnd()*(big?58:20)),r:.7+rnd()*(big?1.3:.8),l:(big?1.5:1.0)+rnd()*.7,k:rnd()})}}
+// A tick first presses the crystal down against the field, always to the same 10 pt, then the field throws it up. So every tick is equally strong.
+function tick(){if(done>=total)return;done++;texts();const f=done==total;if(reduced){if(f)dissolve(1);gold=f;front=f?1:0;return}press={t:0,from:lift,f:f||(press&&press.f)}}
+function release(f){vl=f?66:50;lift=10-rest();hits.push({t:0,f});dust(f?30:10,f);if(f)gold=true;else wave={t:0}}
+$('plus').onclick=tick;$('minus').onclick=()=>{if(done>0){done--;press=press&&{...press,f:false};if(reduced&&gold)dissolve(1);gold=false;if(reduced)front=0;texts()}};
+[0,1,2,3,4,5].forEach(i=>{const b=document.createElement('button');b.textContent=i+1;b.dataset.c=i;b.onclick=()=>chapter(i);$('fs').lastElementChild.append(b)});
+// Reduced motion: nothing moves, the old picture only dissolves into the new one. Between ice and gold the old one goes first: blue and amber laid over each other are grey
+let shown=null;const old=document.createElement('canvas');old.width=W*DPR;old.height=H*DPR;old.style.cssText='pointer-events:none;opacity:0';$('gl').after(old);
+function dissolve(turn){if(!E||!shown)return;const a=$('gl'),x=old.getContext('2d');E.draw(shown);x.clearRect(0,0,old.width,old.height);x.drawImage(a,0,0);for(const[c,v]of[[old,1],[a,0]]){c.style.transition='none';c.style.opacity=v}old.offsetWidth;for(const[c,v]of[[old,0],[a,1]]){c.style.transition=turn?(v?'opacity .15s .10s linear':'opacity .11s linear'):'opacity .25s linear';c.style.opacity=v}}
+// A new chapter: the old crystal heats up and sinks against the field for CHARGE seconds, then the field throws it up and the new one grows out of it, shard by shard
+const CHARGE=.46;
+function chapter(i){if(i==st||morph)return;if(reduced){dissolve();st=i;texts();return}morph={t:0,from:st,to:i,l:lift}}
+all('[data-m]',b=>b.onclick=()=>{mode=b.dataset.m;texts()});all('[data-g]',b=>b.onclick=()=>{sty=+b.dataset.g;texts()});all('[data-r]',b=>b.onclick=()=>{reduced=+b.dataset.r;if(reduced){if(morph)st=morph.to;vel=0;vl=lift=0;hits=[];motes=[];wave=morph=press=null;gold=done>=total;front=gold?1:0}texts()});
+const g=$('gl');g.onpointerdown=e=>{drag={x:e.clientX,t:performance.now()};g.setPointerCapture(e.pointerId)};g.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,n=performance.now();ang+=dx*.012;vel=vel*.6+.4*(dx*.012/Math.max(.008,(n-drag.t)/1000));drag={x:e.clientX,t:n}};g.onpointerup=g.onpointercancel=()=>{drag=null;vel=Math.max(-7,Math.min(7,vel))};
+const smooth=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)};
+function draw(dt){time+=dt;const c=T[mode],goal=done/total;
+ if(reduced){q+=(goal-q)*Math.min(1,dt*6);vq=0}else{vq+=((goal-q)*120-vq*15)*dt;q+=vq*dt}day+=(goal-day)*Math.min(1,dt*3.2);if(FIX){q=day=goal}
+ if(!FIX)phase=(phase+dt*2*Math.PI/T0)%(2*Math.PI);
+ if(morph&&!morph.d){const x=cl(morph.t/CHARGE),e=x*x*(3-2*x);lift=morph.l*(1-e)+(10-rest())*e;vl=0}
+ else if(press){press.t+=dt;const x=cl(press.t/PRESS);lift=press.from+(10-rest()-press.from)*(1-(1-x)*(1-x));if(x>=1){const f=press.f;press=null;release(f)}}else{vl+=(-lift*22-vl*4.4)*dt;lift+=vl*dt;if(lift>11){lift=11;vl*=.5}}
+ // the turn never changes with a tick; only a finger can move it, then it eases back
+ if(!drag&&!FIX){vel+=((reduced?0:SPIN)-vel)*Math.min(1,dt*1.1);ang+=vel*dt}
+ let surge=0,hot=0,boost=0,shot=hits.length?1-Math.exp(-hits[hits.length-1].t/.16):0;for(const h of hits){h.t+=dt;const up=1-Math.exp(-(h.t+.03)/.03);surge+=Math.exp(-h.t/(h.f?.55:.36))*up;hot+=Math.exp(-h.t/(h.f?.42:.22))*up*(h.f?1.3:1);boost+=Math.exp(-h.t/(h.f?.7:.4))*up*(h.f?.35:.16)}hits=hits.filter(h=>h.t<3);surge=Math.min(1.2,surge);hot=Math.min(1.5,hot);
+ let wp=0,wa=0;if(wave){wave.t+=dt;const x=wave.t/.7;wp=-.15+1.4*x;wa=Math.sin(Math.PI*cl(x))*.6;if(x>=1)wave=null}
+ // the edge between ice and gold climbs from the ground; below it everything is gold, above it everything is ice
+ if(!reduced&&!FIX)front=cl(front+(gold?dt/RISE:-dt/FALL));const goldY=front>=1?HIGH:front<=0?LOW:LOW+150*front+(HIGH-LOW-150)*Math.pow(front,6),goldA=front>0&&front<1?Math.min(1,front*8)*(1-smooth(.84,1,front))*(gold?1:.4):0;
+ let list=[{st,grow:1}],veil=0;if(morph){morph.t+=dt;const m=morph.t;list=[{st:morph.from,grow:1-smooth(.14,.66,m)},{st:morph.to,grow:cl((m-.36)/1.15)}];veil=m<CHARGE?Math.pow(m/CHARGE,2):Math.exp(-(m-CHARGE)/.42);if(m>CHARGE&&!morph.d){morph.d=1;st=morph.to;texts();const f=!!(press&&press.f);press=null;release(true);if(!f&&done<total)gold=false}if(m>1.9)morph=null}
+ const gap=gapNow(),near=cl(1-(gap-GAP0)/(GAP1-GAP0)),close=Math.min(1,near+surge*.85*(1-near)),sway=reduced?0:Math.sin(time*2*Math.PI/8.3)*.016;
+ if(E)E.draw(shown={st,list,mode,style:sty,day,ang,time,phase:reduced?2.2:phase,gap,close,surge,hot,shot,wave:wp,waveA:wa,boost:boost+veil*1.15,blaze:veil,goldY,goldA,glint:reduced?0:1,sway});
+ $('veil').style.opacity=mode=='light'?veil*.55:0;
+ // dust pushed aside by the fields
+ o2.clearRect(0,0,W,H);const dk=mode=='dark',Y=STY[sty][mode],css=v=>`${v.map(x=>Math.round(255*Math.pow(x,1/2.2))).join(',')}`,au=goldY>2,ca=css(au?lin(Y.gold.fa):at(Y.fa,cl(day))),cb=css(au?lin(Y.gold.fb):at(Y.fb,cl(day)));o2.globalCompositeOperation=dk?'lighter':'source-over';
+ for(const p of motes){p.t+=dt;const x=p.t/p.l;if(x<0||x>1)continue;const e=1-Math.pow(1-x,2.6),X=CX+p.x0+p.dx*e,Yp=p.y0+p.up*e*e*(1.15-.15*e),A=Math.pow(1-x,1.3)*Math.min(1,x*12),r=p.r*(1-.35*x),col=p.k<.62?ca:cb;const gr=o2.createRadialGradient(X,Yp,0,X,Yp,r*4.2);gr.addColorStop(0,`rgba(${col},${(dk?.55:.42)*A})`);gr.addColorStop(1,`rgba(${col},0)`);o2.fillStyle=gr;o2.fillRect(X-r*4.2,Yp-r*4.2,r*8.4,r*8.4);o2.fillStyle=dk?`rgba(255,255,255,${.9*A})`:`rgba(${col},${.95*A})`;o2.beginPath();o2.arc(X,Yp,r*.62,0,7);o2.fill()}motes=motes.filter(p=>p.t<p.l);
+ // a face that turns into the sun flashes, with a small star at its tip
+ if(!reduced&&!morph){const hc=css(au?lin(Y.gold.halo):at(Y.halo,cl(day)));for(const s of sparks(GEO[st],SCALE[st],ang,sway,day,gap))star(s.x,s.y,s.k,hc)}
+ // arc and sun; the sun breathes in the same rhythm
+ const Q=cl(q),[sx,sy]=pt(Q),br=reduced?0:.5+.5*Math.cos(phase);let d=`<defs><linearGradient id="ag" gradientUnits="userSpaceOnUse" x1="54" x2="346" y1="0" y2="0"><stop stop-color="${c.a[0]}"/><stop offset="1" stop-color="${c.a[1]}"/></linearGradient></defs><path d="M54 224A146 146 0 0 1 346 224" stroke="${c.track}" stroke-width="12" fill="none" stroke-linecap="round"/>`;if(Q>.004)d+=`<path d="M54 224A146 146 0 0 1 ${sx.toFixed(2)} ${sy.toFixed(2)}" stroke="url(#ag)" stroke-width="12" fill="none" stroke-linecap="round"/>`;for(let i=1;i<=total;i++){const[x,y]=pt(i/total);d+=`<circle cx="${x}" cy="${y}" r="2.6" fill="${i/total<=Q+.01?'#fff':c.faint}"/>`}$('arc').innerHTML=d;
+ let ry='';const sp=reduced?.2:time/30*6.283;for(let k=0;k<8;k++){const an=k*Math.PI/4+sp,ou=k%2?25:34;ry+=`M${sx+13*Math.cos(an-.11)} ${sy+13*Math.sin(an-.11)}L${sx+ou*Math.cos(an)} ${sy+ou*Math.sin(an)}L${sx+13*Math.cos(an+.11)} ${sy+13*Math.sin(an+.11)}Z`}
+ $('sun').innerHTML=`<defs><radialGradient id="sr" gradientUnits="userSpaceOnUse" cx="${sx}" cy="${sy}" r="34"><stop stop-color="${c.sun}"/><stop offset="1" stop-color="${c.sun}" stop-opacity="0"/></radialGradient></defs><path d="${ry}" fill="url(#sr)" opacity=".45"/><circle cx="${sx}" cy="${sy}" r="34" fill="url(#sr)" opacity="${.44+.16*br}"/><circle cx="${sx}" cy="${sy}" r="9" fill="${c.sun}"/><circle cx="${sx}" cy="${sy}" r="3.5" fill="#fff"/>`;
+ $('warm').style.opacity=dk?day*day:day;window.__s={gap,vel,front,lift,hot,close,st,done}}
+function star(x,y,k,col){const R=3+5*k,dk=mode=='dark';o2.globalCompositeOperation=dk?'lighter':'source-over';const gr=o2.createRadialGradient(x,y,0,x,y,R*1.1);gr.addColorStop(0,`rgba(${col},${.75*k})`);gr.addColorStop(1,`rgba(${col},0)`);o2.fillStyle=gr;o2.fillRect(x-R*1.1,y-R*1.1,R*2.2,R*2.2);o2.fillStyle=`rgba(255,255,255,${Math.min(1,k*1.15)})`;o2.beginPath();for(const[a,l]of[[0,R],[Math.PI/2,R*1.25]])for(const s of[1,-1]){const cx=Math.cos(a)*s,sy=Math.sin(a)*s;o2.moveTo(x+cx*l,y+sy*l);o2.lineTo(x-sy*.62,y+cx*.62);o2.lineTo(x+sy*.62,y-cx*.62);o2.closePath()}o2.fill();o2.beginPath();o2.arc(x,y,.9+.5*k,0,7);o2.fill()}
+const fit=()=>{const w=document.documentElement.clientWidth;$('ph').style.zoom=w<=860?Math.min(1.25,(w-24)/400):1};fit();addEventListener('resize',fit);
+texts();if(FIX)draw(0);else if(REC)window.__draw=draw;else{let f0=0,ft=0;const loop=t=>{window.__n=(window.__n||0)+1;if(!ft){ft=t;f0=window.__n}else if(t-ft>2000){$('fps').textContent=`Plynulost na tomhle zařízení: ${Math.round((window.__n-f0)*1000/(t-ft))} snímků za sekundu`;ft=t;f0=window.__n}const dt=Math.min(.04,(t-last)/1000||0);last=t;draw(dt);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+</script></body></html>

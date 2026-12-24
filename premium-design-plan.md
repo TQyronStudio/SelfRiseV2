@@ -1407,46 +1407,89 @@ krystal (bod 4) → ~9.
 *Ověřeno na simulátoru iPhonu 17 Pro Max světle i tmavě, na malém iPhonu SE jen Home; křížek jen v kódu. Pravidla: `technical-guides:Design-System.md`,
 nebezpečné zóny 18–21.*
 
-### 11.3 Bod 2 – hotový den potřebuje oslavu (před 7.1.0, **nejdřív návrh ke schválení**)
+*Petr 2026-12-23: „před vydáním to uděláme celé“ → body 2–7 postavené téhož večera (E33b), čekají na jeho oči a uši.*
 
-- [ ] Návrh: krátký „východ slunce“ přes horní část obrazovky, vždy tam, kde uživatel právě je.
-- [ ] Petr schválí na simulátoru → stavba.
-- Dnes: poslední návyk odškrtnutý v Návycích po posunutí dolů neukáže nic navíc a okamžik `dayDone`
-  (vibrace) hraje jen na Home a v Deníku, v Návycích ne.
-- Hnědá v tmavém režimu (hrdina hotového dne) se vyřeší v tomtéž návrhu.
+### 11.3 Bod 2 – oslava hotového dne
 
-### 11.4 Bod 3 – zvuky znovu (další velký update)
+- [x] Východ slunce přes horní část obrazovky (2,6 s, neblokuje dotyk) v Návycích, na Home i po třetím zápisu; jednou denně pro návyky a jednou pro deník.
+- [x] Tmavý „hotový den“ na Home: úsvit od indigové po jantarovou místo hnědé.
 
-- [ ] 6–8 zvuků z jedné nástrojové rodiny, stereo s prostorem, vyrovnaná hlasitost.
-- [ ] Vibrace sladěné se zvukem (iOS: vzory AHAP; Android potřebuje vlastní náhradu; knihovnu ověřit).
-- [ ] Volitelný jemný zvuk při odškrtnutí, výchozí stav vypnuto. Mění pravidlo „denní věci mlčí“ (O-12)
-  → potvrdí Petr.
+### 11.4 Bod 3 – zvuky
 
-### 11.5 Bod 4 – krystal dovnitř appky (další velký update, největší skok)
+- [x] 7 zvuků z jedné rodiny (skleněné zvonky), stereo, vyrovnaná hlasitost; nové pro hotový den, novou úroveň a odškrtnutí.
+- [x] Vibrace sladěné s tóny (časované ťuky; bohatší vzory AHAP by chtěly novou nativní knihovnu).
+- [x] Zvuk odškrtnutí v Nastavení, výchozí stav vypnuto.
+- [ ] **Petr poslechne na telefonu** (zvuky jsou zkontrolované jen měřením).
 
-- [ ] Návrh, jak krystal z uvítací obrazovky žije v appce: roste s úrovní, rozzáří se u velkých oslav.
-- [ ] Jeden motiv krystal + východ slunce ve všech velkých okamžicích.
+### 11.5 Bod 4 – krystal
 
-### 11.6 Bod 5 – trofeje (další velký update)
+- [x] Šest podob krystalu podle kapitol úrovní; panel úrovně, stránka úrovní, okno nové kapitoly.
+- [ ] Krystal i v dalších velkých oslavách (splněná výzva, cíl): posoudit po Petrově schválení.
 
-- [ ] Emoji zůstávají u běžných a vzácných (rozhodnutí Petra 2026-12-13). Návrh ke schválení: epické a
-  legendární dostanou vlastní krystalovou podobu.
+### 11.6 Bod 5 – trofeje
+
+- [x] Epické a legendární mají prsten z broušeného krystalu, emoji uvnitř zůstává.
+- [ ] **Krystal na Home (návrh 2026-12-24, čeká na Petrovo rozhodnutí o stavbě).** Krystal se vznáší pod obloukem
+  slunce. Během dne se od středu rozsvěcí, hotový den ho promění ve zlato, po kapitolách roste. V panelu úrovně je
+  hlavní. V appce zatím nic. Živá ukázka, popis a pravidla: `scripts/crystal-float/README.md`. První, obrázkový návrh:
+  `scripts/render-crystal-next.py`.
+
+  **Petrovo zadání 2026-12-24 (závazné pro stavbu):**
+  - Podoba A, ale vznáší se, houpe se a světelně pulzuje.
+  - Otáčení je plynulé a stálé (12 °/s), **ani odškrtnutí návyku ho nezrychlí**.
+  - Pod krystalem **žádné kroužky**, ale magnetická záře: jedna jde od krystalu dolů, druhá od země nahoru. Čím blíž
+    si jsou, tím víc se rozzáří, jako by si kladly větší odpor.
+
+  **Jak se návrh chová:**
+  - Odškrtnutí: pole krystal stlačí na 10 pt od země a vyhodí ho vzhůru, pokaždé stejně silně.
+  - Poslední návyk dne: zlato vyroste od země po jednotlivých ploškách, vrácený návyk ho stáhne. Zlato = jen hotový den.
+  - Nová kapitola: krystal klesne, rozžhaví se, vystřelí a vyroste z něj nový.
+  - Omezený pohyb: nic se nehýbe, stavy se za 0,25 s prolnou.
+  - Dva styly: **Ledová záře** (doporučuje kritik i Claude) a Žhavé srdce. Polární záře vyřazená.
+  - Počet hotových návyků se přesune z oblouku pod krystal, přibude řádek s úrovní.
+
+  **Nezávislý kritik (laťka TOP 5 %):** 1. kolo NE (10 vad), 2. kolo NE (4 vady), 3. kolo **ANO** (známky 8,5–9 z 10).
+  Platí pro ukázku ve stylu Ledová záře, ne pro telefon. Tři drobnosti z 3. kola jsou doplněné po verdiktu.
+
+  **Ověřené:** nová nativní knihovna není potřeba. Stejný krystal nakreslí Skia, kterou appka už má (rozdíl pod 1 z 255,
+  `skia_proof.py`). **Neověřené:** rychlost, zahřívání a baterie na telefonu, Android.
+
+  **Petr k výsledku 2026-12-24:** „to je brutální“. Výslovný pokyn ke stavbě zatím nedal.
+
+  **Stavba po Petrově ANO (každý bod na jedno posezení):**
+  - [ ] a) Krystal ve Skii na zkušební obrazovce, změřit rychlost na Petrově iPhonu a na Android emulátoru. Nestíhá-li
+    telefon, nejdřív zjednodušit, teprve pak dál.
+  - [ ] b) Home: krystal pod oblouk, počet a řádek s úrovní pod něj, odškrtnutí, hotový den, vrácení. Mimo obrazovku
+    a při posouvání stojí. Omezený pohyb.
+  - [ ] c) Panel úrovně, stránka úrovní a okno nové kapitoly na stejný krystal, staré obrázky a `render-crystal.py` pryč.
+  - [ ] d) Světlý režim, malý iPhone, iPad, EN/DE/ES, testy, průvodci Home a Gamification-UI.
 
 ### 11.7 Bod 6 – Deník víc jako deník
 
-- [ ] Text zápisu patkovým písmem, méně štítků a čísel na kartě.
+- [x] Text zápisu patkovým písmem (nový řez Fraunces Regular), karta jen s ikonou druhu a časem.
 
 ### 11.8 Bod 7 – průsvitná spodní lišta
 
-- [ ] Vyzkoušet Liquid Glass na iOS 26 s náhradou pro starší iOS a Android; ohlídat čitelnost a reklamu.
+- [x] Liquid Glass na iOS 26, jinde plná lišta; obsah pod ní prochází, reklama stojí nad ní.
 
-### 11.9 Drobnosti k posouzení
+### 11.9 Drobnosti
 
-- [ ] Klepnutí na aktivní záložku nezavře otevřený detail (na iOS se to čeká).
-- [ ] Potvrzení „Spustit tutoriál znovu“ je červené a varuje, že nejde vrátit, i když se nic nemaže.
-- [ ] Síň trofejí píše „51 z 51“ u všech trofejí (počet zobrazených), nahoře je „23/51“ odemčených.
-- [ ] Hláška cíle ohlásila milník 50 % při dosažení 75 % (ukázková data bez vyplacených milníků) – ověřit
-  i pro odložené XP.
+- [x] Klepnutí na aktivní záložku zavře detail, jinak vyjede nahoru.
+- [x] „Spustit tutoriál znovu“ je klidné potvrzení (ověřeno: nic nemaže).
+- [x] Síň trofejí ukazuje počet jen při hledání nebo filtru.
+- [x] Hláška milníku: při velkém zápisu jmenovala nižší milník (3 XP zápisy denně) → jmenuje nejvyšší dosažený.
+
+### 11.10 Zbývá před commitem / vydáním
+
+- [ ] Prohlédnout na zařízení: světlý režim, prsteny trofejí, okno nové kapitoly, malý iPhone, Android, klávesnice v oknech, reklama nad lištou.
+- [ ] Nezávislá kontrola kódu E33b.
+- [x] **Sekání při odškrtávání** (Petr, video 2026-12-24): kontrola trofejí po každém XP ve frontě a se sdíleným čtením;
+  jiskry jako jeden obraz; animace mimo strom obrazovky (panely s tlačítky chráněné); číslo „+N XP“ už nepřekresluje
+  celou stránku. Simulátor, ostrý režim JavaScriptu: 12 rychlých odškrtnutí = 0–2 vynechané snímky, bez růstu.
+- [x] **Barevná čárka při odznačení bonusu**: zbytek po závorce náhrady v recyklovaném pohledu; kotva štítku už nemá
+  rozměr 0 × 0. Kolečko vybledne bez odrazu a ve své barvě.
+- [ ] Nový vývojový build pro iPhone (část opravy sekání je nativní) a ověření na telefonu.
+- [ ] Android: ověřit obdobu nativní části opravy.
 
 ---
 
