@@ -7,8 +7,22 @@ import {
   stateOf,
   tierFill,
   tierOf,
+  wholeXp,
 } from '../levelsJourney';
 import type { TierId } from '@/src/design/tokens';
+
+describe('wholeXp', () => {
+  it('never shows halves, and the two parts still make the level', () => {
+    expect(wholeXp(332.5, 192.5)).toEqual({ have: 332, missing: 193 });
+    expect(wholeXp(300, 225)).toEqual({ have: 300, missing: 225 });
+  });
+
+  it('something is missing until the level is really reached', () => {
+    expect(wholeXp(524.5, 0.5)).toEqual({ have: 524, missing: 1 });
+    expect(wholeXp(525, 0)).toEqual({ have: 525, missing: 0 });
+    expect(wholeXp(-3, -1)).toEqual({ have: 0, missing: 0 });
+  });
+});
 
 const levelsOf = (items: JourneyItem[], tier?: TierId) =>
   items.flatMap(item =>

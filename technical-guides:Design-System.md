@@ -85,6 +85,12 @@ nejhorší zásek JavaScriptu 4456 → 529 ms, ztracený čas obrazu 1200–2200
 - **Co běží při odškrtnutí, jede na `Animated` z React Native s nativním ovladačem** (`CheckButton`, záře karty
   návyku, řádek na Domů). Zápis Reactu uprostřed animace Reanimatedu vrátí pohledu na jeden snímek starší hodnotu
   a kolečko probliklo; nativní ovladač je proti tomu chráněný. Omezený pohyb ošetři ručně (`useReducedMotion`).
+- **Změna jedním krokem se umí ztratit.** Omezený pohyb dělá z každého `withTiming`/`withSpring` jediný krok, stejně jako
+  prosté `x.value = 1`. Zapisuje-li ve stejné chvíli React, vrátí pohledu starou hodnotu a další snímek, který by ji
+  opravil, už nepřijde. Drží se do příštího zápisu Reactu, třeba minuty (2026-12-24: s omezeným pohybem chyběl po
+  návratu z Trofejí odznak úrovně). Co se mění spolu se zápisem Reactu a nic po něm nenásleduje, nech prolnout i při
+  omezeném pohybu: `withTiming(x, { duration: 180, reduceMotion: ReduceMotion.Never })`. Prolnutí není pohyb.
+  Podle zdrojového kódu to tak má i nejnovější verze knihovny (4.9.0). Novou animaci proto vždy zkus s omezeným pohybem.
 - Android má obdobu (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`); zapnout až po ověření na Androidu.
 
 ```tsx
@@ -185,7 +191,8 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `LaunchProvider`, `LaunchCurtainLayer`, `useLaunch` (`launchCurtain.tsx`) | opona při spuštění (E23): hodiny spuštění v kořeni appky, Domov je čte přes `IntroProvider clock`; okna fronty čekají, dokud je opona nahoře. Import přímo ze souboru (ne z `index`). Pravidla startu: `technical-guides:Startup-Orchestrator.md`, „Výjimka: opona“ |
 | `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree). `RollingNumber`: na `Text` jde **základní** `lineHeight` (systém ho zvětší sám), na `View` (okno sloupce, krok pásu) výška už zvětšená – dvojí zvětšení posadilo číslice pod řádek (E27) |
 | `ProgressBar` | pruh, výplň se posouvá (`translateX`), konce se nemačkají |
-| `DayArc`, `MiniArc` | oblouk dne se sluncem; smyčky jen když `ambient` = 1 |
+| `DayArc`, `MiniArc` | oblouk dne se sluncem; smyčky jen když `ambient` = 1. `children` = co se uvnitř vznáší (krystal na Home), leží mezi dotykovou vrstvou značek a bublinou se jménem. Kde má oblouk střed a poloměr, říká `dayArcGeometry(width)` – nikdy to nepočítej podruhé |
+| `LevelCrystal`, `CrystalStill`, `CrystalRing` (`Crystal.tsx`) | krystal úrovně jako obrázek a prsten vzácných trofejí. Živý krystal je `src/components/crystal/FloatingCrystal.tsx` (`technical-guides:Home.md`, pravidla 6 a 7); jeho barvy jsou data kresby v `crystalData.ts`, ne tokeny |
 | `CheckButton` | odškrtnutí (`feel('check')` / `feel('uncheck')`) |
 | `Chip`, `IconBadge`, `Divider` | drobnosti |
 | `Ring`, `Stars` | kruh s procenty; pět hvězd |

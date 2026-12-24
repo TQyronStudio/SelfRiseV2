@@ -5,6 +5,7 @@ import {
   finishedHere,
   HOME_ACT_WINDOW_MS,
   greetingKey,
+  sentencesOf,
 } from '../homeHeroLogic';
 
 describe('greetingKey (decision E11/1: 5 / 12 / 18)', () => {
@@ -19,6 +20,15 @@ describe('greetingKey (decision E11/1: 5 / 12 / 18)', () => {
     [23, 'evening'],
   ])('%i h → %s', (hour, key) => {
     expect(greetingKey(hour)).toBe(key);
+  });
+});
+
+describe('sentencesOf (the room the hero keeps, P79)', () => {
+  it.each([0, 1, 2, 4, 9])('knows everything a day of %i can come to say', planned => {
+    const all = sentencesOf(planned);
+    for (let done = 0; done <= planned; done++) {
+      expect(all).toContainEqual(encouragementOf(planned, done));
+    }
   });
 });
 

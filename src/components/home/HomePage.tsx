@@ -4,7 +4,10 @@
  *   1. the top row (fixed, like every tab: level badge left, buttons right);
  *   2. the date, the greeting by time of day, a quiet line;
  *   3. THE HERO — today as the sun's path over the day: one marker per planned
- *      habit, the sun moves with every check, "+N XP today", one sentence;
+ *      habit, the sun moves with every check. Inside the arc hovers the level
+ *      crystal (HeroCrystal.tsx): its shape is the level, its light the day, gold
+ *      the finished day. Under it the level line, the count with "+N XP" and one
+ *      sentence;
  *   4. the user's sections in the user's order (HomeCustomization, R-4b).
  * Scrolling hands the greeting over to a compact bar (greeting, mini arc, x/y)
  * that slides out from under the top row — it slides, never fades (it holds a
@@ -19,8 +22,11 @@
  * - scroll-linked motion only through the native driver (usePageScrollFrame);
  * - the sun's ambient loops run only at rest, while the hero is on screen and
  *   while this tab is focused (tabs stay mounted, R-32);
- * - the encouragement keeps two lines of room, so the hero never changes height
- *   when the sentence does (P79);
+ * - the encouragement keeps the room of the day's longest sentence (one line or
+ *   two), so the hero never changes height when the sentence does (P79);
+ * - the crystal lives by the same signal as the sun's loops and waits while a
+ *   window covers the page; it turns to gold only when the sunrise of the finished
+ *   day has melted away;
  * - finishing the day plays the arc's flare and one success haptic — only on
  *   Home, never while another tab is in front.
  * - the first cold start of a day (E23): Home mounts under the launch curtain
@@ -47,9 +53,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused } from '@react-navigation/native';
 import Animated, {
   Easing,
+  ReduceMotion,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withTiming,
@@ -81,13 +89,15 @@ import {
 import {
   arcOrder,
   encouragementOf,
-  finishedHere,
   greetingKey,
+  sentencesOf,
+  type Encouragement as Sentence,
 } from '@/src/screens/home/homeHeroLogic';
 import {
   AppText,
   ConfirmSheet,
   DayArc,
+  dayArcGeometry,
   Divider,
   IntroProvider,
   MiniArc,
@@ -96,7 +106,9 @@ import {
   ScrollCard,
   ScrollFrameProvider,
   Surface,
+  TextProbe,
   TopRow,
+  typeStyle,
   useIntro,
   useIntroWindow,
   usePageScrollFrame,
@@ -104,11 +116,12 @@ import {
   useScrollRest,
 } from '@/src/components/ui';
 import { XpTodayChip } from '@/src/components/xp/XpTodayChip';
-import { celebrateDay } from '@/src/components/moments/DayDoneSunrise';
+import { useDayFinish } from './useDayFinish';
 import { useLaunch } from '@/src/components/ui/launchCurtain';
 import { TOP_ROW_HEIGHT } from '@/src/components/ui/TopRow';
 import { ForYouCard } from './ForYouCard';
 import { HabitStatsCard } from './HabitStatsCard';
+import { HeroCrystal, LevelLine } from './HeroCrystal';
 import { HomeCustomizeSheet } from './HomeCustomizeSheet';
 import { InsightsCard } from './InsightsCard';
 import { JournalStreakCard } from './JournalStreakCard';
@@ -121,6 +134,10 @@ const COLLAPSE_START = 8;
 const COLLAPSE_END = 56;
 /** Past this offset the hero is behind the compact bar — its loops can rest. */
 const HERO_VISIBLE_UNTIL = 460;
+/** The arc grows with the screen up to here: the crystal inside needs the room (11.6). */
+const ARC_MAX = 360;
+/** The crystal's light on a day with nothing planned: calm, neither low nor finished. */
+const FREE_DAY_LIGHT = 0.5;
 /** The morning light behind the top of the screen. */
 const GLOW_HEIGHT = 380;
 /** Ids the page draws itself; every other section comes from `renderSection`. */
@@ -250,30 +267,20 @@ function HomeContent({
   const goldStyle = useAnimatedStyle(() => ({
     opacity: Math.pow(dayProgress.value, 1.6),
   }));
+  // How to play with the arc: a finished day is quiet, so the last habit takes it away.
+  const hintStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, Math.max(0, total - dayProgress.value * total)),
+  }));
 
   // The one real celebration: finishing the day, on this screen.
-  const [celebrateKey, setCelebrateKey] = useState(0);
-  const prevDay = useRef<{ done: number; planned: number } | null>(null);
-  // When the last check on Home was made: hidden tabs are frozen (Z-1), so a day
-  // finished elsewhere arrives here only on coming back — not Home's to celebrate.
-  const actedAt = useRef<number | null>(null);
+  const { gold, celebrateKey, acted } = useDayFinish(doneCount, total, focused);
   const toggleHere = useCallback(
     (habitId: string) => {
-      actedAt.current = Date.now();
+      acted();
       return onToggleHabit(habitId);
     },
-    [onToggleHabit]
+    [acted, onToggleHabit]
   );
-  useEffect(() => {
-    if (finishedHere(prevDay.current, doneCount, total, actedAt.current, Date.now()) && focused) {
-      // The haptic and the sunrise, once a day; the arc's flare is Home's own.
-      celebrateDay('habits');
-      setCelebrateKey(k => k + 1);
-    }
-    prevDay.current = { done: doneCount, planned: total };
-    // `focused` is read, not followed: coming back to Home is not a new finish.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [doneCount, total]);
 
   const markerLabels = useMemo(
     () =>
@@ -284,11 +291,12 @@ function HomeContent({
       })),
     [todayItems, t]
   );
-  const encouragement = encouragementOf(total, doneCount);
-  const encouragementText =
-    'count' in encouragement
-      ? t(encouragement.key, { count: encouragement.count })
-      : t(encouragement.key);
+  const sentence = (e: Sentence) =>
+    'count' in e ? t(e.key, { count: e.count }) : t(e.key);
+  const encouragementText = sentence(encouragementOf(total, doneCount));
+  const longestSentence = sentencesOf(total)
+    .map(sentence)
+    .reduce((a, b) => (b.length > a.length ? b : a));
 
   // --- Scroll (native-driven) and when the sun may breathe -------------------------
   const { frame, onScroll, onLayout } = usePageScrollFrame(bottomInset, true);
@@ -366,8 +374,9 @@ function HomeContent({
 
   const arcWidth = Math.min(
     getContentWidth(windowWidth) - SCREEN_PADDING * 2 - space.xl * 2,
-    300
+    ARC_MAX
   );
+  const arcPlace = dayArcGeometry(arcWidth);
   const header = timeline.header;
   const wordSpan = (header[1] - header[0]) * 0.5;
   const sectionWindow = (i: number) =>
@@ -540,53 +549,58 @@ function HomeContent({
                       celebrateKey={celebrateKey}
                       markerLabels={markerLabels}
                     >
-                      {total > 0 && (
-                        <View style={styles.countRow}>
-                          {/* Rolls with the sun: digit and sun in one motion. */}
-                          <RollingNumber
-                            text={`${doneCount}`}
-                            source={countSource}
-                            variant="number"
-                          />
-                          <AppText
-                            variant="title"
-                            tone="faint"
-                            style={styles.countOf}
-                          >
-                            /{total}
-                          </AppText>
-                        </View>
-                      )}
+                      {/* The level, hovering: it grows as the sun rises and lights up with the day. */}
+                      <HeroCrystal
+                        radius={arcPlace.radius}
+                        cx={arcPlace.cx}
+                        cy={arcPlace.cy}
+                        day={total > 0 ? share : FREE_DAY_LIGHT}
+                        done={doneCount}
+                        gold={gold}
+                        running={ambient}
+                        entrance={sunIntro}
+                      />
                     </DayArc>
                   </View>
-                  {total > 0 && (
-                    <>
-                      <AppText variant="label" tone="muted" style={styles.center}>
-                        {t('home.hero.habitsDone', {
+                  <LevelLine />
+                  <View style={styles.countRow}>
+                    {total > 0 && (
+                      <View
+                        style={styles.count}
+                        accessible
+                        accessibilityLabel={t('home.hero.habitsDone', {
                           count: total,
                           done: doneCount,
                         })}
-                      </AppText>
-                      <AppText
-                        variant="caption"
-                        tone="faint"
-                        style={styles.arcHint}
                       >
+                        {/* Rolls with the sun: digit and sun in one motion. */}
+                        <RollingNumber
+                          text={`${doneCount}`}
+                          source={countSource}
+                          variant="numberMd"
+                        />
+                        <AppText variant="titleSm" tone="faint" style={styles.countOf}>
+                          /{total}
+                        </AppText>
+                        <AppText variant="label" tone="muted" style={styles.countLabel}>
+                          {t('home.hero.doneLabel', { count: total })}
+                        </AppText>
+                      </View>
+                    )}
+                    <Rise window={timeline.chips} scaleFrom={0.9} distance={6}>
+                      {/* Only today's XP: the journal streak has its own card (P60, D-3). */}
+                      <XpTodayChip of="day" short={total > 0} delay={timeline.chips[0]} />
+                    </Rise>
+                  </View>
+                  {total > 0 && (
+                    <Animated.View style={hintStyle}>
+                      <AppText variant="caption" tone="faint" style={styles.arcHint}>
                         {t('home.hero.arcHint')}
                       </AppText>
-                    </>
+                    </Animated.View>
                   )}
-                  <Rise
-                    window={timeline.chips}
-                    scaleFrom={0.9}
-                    distance={6}
-                    style={styles.chipRow}
-                  >
-                    {/* Only today's XP: the journal streak has its own card (P60, D-3). */}
-                    <XpTodayChip of="day" delay={timeline.chips[0]} />
-                  </Rise>
                   <Divider style={styles.heroDivider} />
-                  <Encouragement text={encouragementText} />
+                  <Encouragement text={encouragementText} longest={longestSentence} />
                 </Surface>
               </Rise>
             </ScrollCard>
@@ -630,37 +644,53 @@ function HomeContent({
   );
 }
 
-/** The guide's voice. Cross-fades when the sentence changes instead of jumping. */
-function Encouragement({ text }: { text: string }) {
-  const [shown, setShown] = useState(text);
-  // Two lines always kept (P79): the last habit changes the sentence, and a hero
-  // that grows by a line moves every card below it.
-  const { fontScale } = useWindowDimensions();
-  const twoLines =
-    2 * type.titleSm.lineHeight * Math.min(fontScale, type.titleSm.maxScale);
-  const opacity = useSharedValue(1);
-  const first = useRef(true);
+/** The longest sentence was picked by its letters, not by its width: some room for the difference. */
+const SENTENCE_SLACK = 1.06;
 
+/** The guide's voice. Cross-fades when the sentence changes instead of jumping. */
+function Encouragement({ text, longest }: { text: string; longest: string }) {
+  const { c } = useDesign();
+  const [shown, setShown] = useState(text);
+  // The room for the longest sentence of the day is always kept (P79): the last habit
+  // changes the sentence, and a hero that grows by a line moves every card below it.
+  // Two lines, unless the longest one is measured to fit on one.
+  const { fontScale } = useWindowDimensions();
+  const [room, setRoom] = useState(0);
+  const [widest, setWidest] = useState(0);
+  const lines = room > 0 && widest > 0 && widest * SENTENCE_SLACK <= room ? 1 : 2;
+  const kept =
+    lines * type.titleSm.lineHeight * Math.min(fontScale, type.titleSm.maxScale);
+  const opacity = useSharedValue(1);
+  const still = useReducedMotion();
+
+  // ReduceMotion.Never: a dissolve moves nothing, and a change in a single step can get lost
+  // under React's write of the same moment (technical-guides:Design-System.md, rule 2).
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
+    if (text === shown) {
+      // The new sentence is in place (or the change was taken back): only now it lights
+      // up. On a fixed delay a busy phone showed the old one once more.
+      opacity.value = withDelay(
+        30,
+        withTiming(1, { duration: motion.base, reduceMotion: ReduceMotion.Never }),
+        ReduceMotion.Never
+      );
+      return undefined;
     }
-    opacity.value = withTiming(0, { duration: motion.fast });
-    const id = setTimeout(() => {
-      setShown(text);
-      opacity.value = withDelay(30, withTiming(1, { duration: motion.base }));
-    }, motion.fast);
+    opacity.value = withTiming(0, { duration: motion.fast, reduceMotion: ReduceMotion.Never });
+    const id = setTimeout(() => setShown(text), motion.fast);
     return () => clearTimeout(id);
-  }, [text, opacity]);
+  }, [text, shown, opacity]);
 
   const style = useAnimatedStyle(() => ({
     opacity: opacity.value,
-    transform: [{ translateY: (1 - opacity.value) * 4 }],
+    transform: [{ translateY: still ? 0 : (1 - opacity.value) * 4 }],
   }));
 
   return (
-    <Animated.View style={[styles.encouragement, { minHeight: twoLines }, style]}>
+    <Animated.View
+      onLayout={e => setRoom(e.nativeEvent.layout.width)}
+      style={[styles.encouragement, { minHeight: kept }, style]}
+    >
       <AppText
         variant="titleSm"
         italic
@@ -669,6 +699,12 @@ function Encouragement({ text }: { text: string }) {
       >
         {shown}
       </AppText>
+      <TextProbe
+        text={longest}
+        style={typeStyle('titleSm', c.text, true)}
+        maxScale={type.titleSm.maxScale}
+        onWidth={setWidest}
+      />
     </Animated.View>
   );
 }
@@ -704,15 +740,30 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg - 1,
   },
   arc: {
-    marginTop: space.md,
+    marginTop: space.xs,
   },
   countRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    columnGap: space.md,
+    rowGap: space.sm,
+    marginTop: space.md,
+  },
+  count: {
     flexDirection: 'row',
     alignItems: 'flex-end',
   },
   countOf: {
-    marginLeft: 2,
-    marginBottom: 4,
+    // The same figures as the number it belongs to (Fraunces has old-style ones).
+    fontFamily: fonts.semibold,
+    marginLeft: 1,
+    marginBottom: 3,
+  },
+  countLabel: {
+    marginLeft: space.sm,
+    marginBottom: 6,
   },
   center: {
     textAlign: 'center',
@@ -721,18 +772,12 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 2,
   },
-  chipRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: space.sm,
-    marginTop: space.lg,
-  },
   heroDivider: {
-    marginTop: space.xl,
+    marginTop: space.lg,
   },
   encouragement: {
     marginTop: space.lg,
+    alignSelf: 'stretch',
     justifyContent: 'center',
   },
   external: {

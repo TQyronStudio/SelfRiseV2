@@ -1429,10 +1429,9 @@ nebezpečné zóny 18–21.*
 ### 11.6 Bod 5 – trofeje
 
 - [x] Epické a legendární mají prsten z broušeného krystalu, emoji uvnitř zůstává.
-- [ ] **Krystal na Home (návrh 2026-12-24, čeká na Petrovo rozhodnutí o stavbě).** Krystal se vznáší pod obloukem
-  slunce. Během dne se od středu rozsvěcí, hotový den ho promění ve zlato, po kapitolách roste. V panelu úrovně je
-  hlavní. V appce zatím nic. Živá ukázka, popis a pravidla: `scripts/crystal-float/README.md`. První, obrázkový návrh:
-  `scripts/render-crystal-next.py`.
+- [x] **Krystal na Home (postaveno 2026-12-24).** Krystal se vznáší pod obloukem slunce. Během dne se od středu
+  rozsvěcí, hotový den ho promění ve zlato, po kapitolách roste. Stejný krystal je v panelu úrovně, na stránce úrovní
+  a v okně nové kapitoly. Pravidla: `technical-guides:Home.md` 6 a 7. Zdroj tvarů a barev: `scripts/crystal-float/README.md`.
 
   **Petrovo zadání 2026-12-24 (závazné pro stavbu):**
   - Podoba A, ale vznáší se, houpe se a světelně pulzuje.
@@ -1452,17 +1451,26 @@ nebezpečné zóny 18–21.*
   Platí pro ukázku ve stylu Ledová záře, ne pro telefon. Tři drobnosti z 3. kola jsou doplněné po verdiktu.
 
   **Ověřené:** nová nativní knihovna není potřeba. Stejný krystal nakreslí Skia, kterou appka už má (rozdíl pod 1 z 255,
-  `skia_proof.py`). **Neověřené:** rychlost, zahřívání a baterie na telefonu, Android.
+  `skia_proof.py`).
 
-  **Petr k výsledku 2026-12-24:** „to je brutální“. Výslovný pokyn ke stavbě zatím nedal.
+  **Petr k výsledku 2026-12-24:** „to je brutální“ a pak „proč to v apce pořád nevidím?“ – vzato jako pokyn ke stavbě.
 
-  **Stavba po Petrově ANO (každý bod na jedno posezení):**
-  - [ ] a) Krystal ve Skii na zkušební obrazovce, změřit rychlost na Petrově iPhonu a na Android emulátoru. Nestíhá-li
-    telefon, nejdřív zjednodušit, teprve pak dál.
-  - [ ] b) Home: krystal pod oblouk, počet a řádek s úrovní pod něj, odškrtnutí, hotový den, vrácení. Mimo obrazovku
-    a při posouvání stojí. Omezený pohyb.
-  - [ ] c) Panel úrovně, stránka úrovní a okno nové kapitoly na stejný krystal, staré obrázky a `render-crystal.py` pryč.
-  - [ ] d) Světlý režim, malý iPhone, iPad, EN/DE/ES, testy, průvodci Home a Gamification-UI.
+  **Stavba:**
+  - [x] a) Krystal ve Skii. Simulátor iPhonu, vývojová verze: v klidu 30 snímků/s, 2–4 ms procesoru na snímek, obrazovka
+    drží tempo i při odškrtnutí. Úplně první kreslení po instalaci se připraví předem (333 → 93 ms).
+  - [x] b) Home: krystal pod obloukem, počet a řádek s úrovní pod ním, odškrtnutí, hotový den (zlato až po východu
+    slunce), vrácení. Mimo obrazovku, při posouvání a pod oknem stojí. Omezený pohyb.
+  - [x] c) Panel úrovně, stránka úrovní a okno nové kapitoly na stejném krystalu. Staré obrázky nahrazené,
+    `render-crystal.py` kreslí už jen prsteny trofejí.
+  - [x] d) Světlý i tmavý režim, iPhone SE a Pro Max, největší písmo, den bez plánu, EN/DE/ES, testy, průvodci.
+  - [x] Nalezeno při zkouškách a opraveno: půlky XP („192,5 XP“), probliknutí staré věty, nápis východu slunce dřív než
+    obloha, odznak úrovně chybějící po návratu z Trofejí s omezeným pohybem (vznikl by až s novým buildem).
+  - [x] Nezávislá kontrola kódu (žádný pád ani uvázlé zlato) a všech jejích 10 připomínek opraveno: zlato se počítá od
+    skutečného východu slunce, po selhání kreslení se smyčka zastaví, s omezeným pohybem nic nebliká, dotyk řádku
+    s úrovní 44 pt, německá nápověda, úroveň 100 pro čtečku, přísnější testy (kopie s 94 chybami: 93 zachyceno,
+    poslední se chová stejně).
+  - [ ] e) **Na Petrově iPhonu:** plynulost, zahřívání, baterie (simulátor to neřekne).
+  - [ ] f) Rychlost na skutečném Android telefonu; na emulátoru kreslí správně.
 
 ### 11.7 Bod 6 – Deník víc jako deník
 

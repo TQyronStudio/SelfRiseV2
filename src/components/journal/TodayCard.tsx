@@ -89,7 +89,7 @@ export function TodayCard({
   const prev = useRef<number | null>(null);
   useEffect(() => {
     if (completedTheDay(prev.current, count) && focused) {
-      celebrateDay('journal');
+      void celebrateDay('journal');
       glow.value = withSequence(
         withTiming(1, { duration: 360, easing: Easing.out(Easing.cubic) }),
         withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.cubic) })

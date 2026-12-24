@@ -38,6 +38,7 @@ import {
   nextMilestone,
   tierFill,
   tierOf,
+  wholeXp,
 } from '@/src/services/levels/levelsJourney';
 import { rankTitle } from '@/src/services/levels/rankTitle';
 
@@ -104,7 +105,7 @@ export function LevelsJourneyScreen() {
     // Once, for the rows the page opened with.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const toNext = t('gamification.progress.xpToLevel', { xp: fmt(now.xpToNextLevel), level: current + 1 });
+  const toNext = t('gamification.progress.xpToLevel', { xp: fmt(wholeXp(0, now.xpToNextLevel).missing), level: current + 1 });
   const tierName = useCallback((id: TierId) => t(`gamification.levels.overview.rarity.${id}`), [t]);
 
   const header = (
@@ -223,7 +224,7 @@ const ChapterRow = React.memo(function ChapterRow({
       style={styles.chapter}
     >
       <View style={styles.chapterMark}>
-        <LevelCrystal level={item.tier.to} size={40} fit glow={false} dimmed={item.state === 'ahead'} />
+        <LevelCrystal level={item.tier.to} size={40} dimmed={item.state === 'ahead'} />
       </View>
       <View style={styles.flex}>
         <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={typeStyle('titleSm', look.text[mode])}>

@@ -1,11 +1,18 @@
-# Hovering crystal (proposal for Home)
+# Hovering crystal
 
-A live 3D crystal under the sun arc. **Proposal only: nothing here is part of the app.** Decisions: `premium-design-plan.md` 11.6.
+The live 3D crystal under Home's sun arc and in the new-chapter window. **This folder is its source:** the shapes, the
+shaders and the colours. The app contains only what is exported from here. How it behaves in the app:
+`technical-guides:Home.md`, rules 6 and 7. Decisions: `premium-design-plan.md` 11.6.
 
 ```bash
+python3 scripts/crystal-float/export_app.py              # → src/components/crystal/crystalData.ts
+node scripts/crystal-float/stills.mjs                    # → assets/crystal/stage-1..6.png, the pictures for lists (~20 s each)
 python3 scripts/crystal-float/build.py out.html          # the demo as one page, opens in any browser
 python3 scripts/crystal-float/skia_proof.py OUT_DIR      # demo and Skia side by side
 ```
+
+After a change here: export, run `npx jest src/components/crystal`, draw the pictures again. `stills.mjs OUT_DIR dark 1 2`
+draws only some chapters elsewhere, so several can run at once.
 
 | File | What it does |
 | --- | --- |
@@ -13,20 +20,29 @@ python3 scripts/crystal-float/skia_proof.py OUT_DIR      # demo and Skia side by
 | `crystal.vert`, `crystal.frag` | Ice and gold: refraction inside each shard, inner light, flashes; the same shader draws the glow (`EMIT`) |
 | `down.frag`, `up.frag`, `quad.vert` | Bloom |
 | `compose.frag` | Two magnetic poles, halo, ground shadow, outline on paper |
-| `engine.js` | WebGL2 passes; everything that moves is a uniform |
-| `styles.js` | Colours of the two styles, dark and light |
-| `page.html` | The Home card around it, motion, controls |
-| `build.py` | One self-contained page |
-| `skia_proof.py` | Translates the shaders for Skia and shows both next to each other |
+| `styles.js` | Colours of the two styles, dark and light (the app uses Ledová záře) |
+| `export_app.py` | Translates all of it for the app: SkSL, shapes, colours in linear light, the tips that may flash |
+| `stills.mjs` | Draws `assets/crystal/stage-*.png` with the app's own code |
+| `engine.js`, `page.html`, `build.py` | The demo page in the browser |
+| `skia_proof.py` | Shows the demo and its Skia translation next to each other |
 
-## Building it in the app
+## Measured
 
-- **No new native library.** One Skia runtime effect draws the same crystal; the app already contains Skia. The pictures
-  differ by less than 1 of 255 on average (chapters 2, 3, 5 and 6, dark and light).
-- On a Mac M1 at 800 × 600 px Skia needs 2.6 ms a frame for chapter 2 and 5.1 ms for chapter 6. **Not measured on a phone, Android unproven.**
-- The phone's offscreen surfaces have 8-bit steps, the widest part of the glow shows a faint step. Compute that part by a
-  formula instead of a blur.
-- At rest 30 frames a second are enough (an edge moves less than a pixel per frame); a tick needs 60.
+- **No new native library.** One Skia runtime effect draws the same crystal (the pictures differ by less than 1 of 255).
+- iOS simulator, development build: 30 frames a second at rest, 2–4 ms of processor time a frame, the display keeps its
+  pace also during a tick.
+- The very first drawing after an install compiles the programs: 333 ms. `crystalWarmUp.ts` does it beforehand on a thread
+  of its own, 93 ms are left; later starts take 20 ms.
+- Android emulator: draws the same picture. **Speed, heat and battery on a real phone: not measured yet.**
+- A phone that is late in most frames gets a smaller surface (`crystalPace.ts`). It is enlarged linearly: a cubic filter
+  gave edges only a touch smoother, for four times the texture reads on exactly the phones that lack the time.
+
+## What the phone needed on top of the demo
+
+- `dispose()` frees nothing on the phone: surfaces and their textures are made once and only filled again.
+- The phone's offscreen surfaces have 8-bit steps, so the widest glow is worked out by a formula, not by a blur.
+- Android hands a texture back unpremultiplied (`uUn = 1` in the shaders).
+- Graphics objects belong to the thread that made them: everything is drawn on the UI thread.
 
 ## Rules the owner fixed on 2026-12-24
 

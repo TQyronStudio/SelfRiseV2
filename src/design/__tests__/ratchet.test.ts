@@ -175,6 +175,16 @@ const CONVERTED: readonly string[] = [
   // The sunrise of a finished day
   'src/components/moments/DayDoneSunrise.tsx',
   'src/components/moments/dayDoneLogic.ts',
+  // The hovering crystal (its own colours are data of the drawing: crystalData.ts)
+  'src/components/crystal/ChapterCrystal.tsx',
+  'src/components/crystal/FloatingCrystal.tsx',
+  'src/components/crystal/crystalMotion.ts',
+  'src/components/crystal/crystalPainter.ts',
+  'src/components/crystal/crystalUniforms.ts',
+  'src/components/crystal/crystalWarmUp.ts',
+  'src/components/home/HeroCrystal.tsx',
+  'src/components/ui/Crystal.tsx',
+  'src/components/xp/XpTodayChip.tsx',
 ];
 
 interface Violation {

@@ -385,8 +385,12 @@ přestane cítit.
 odvozených hodnot (60–130 na vlnu): všechny se stavěly ve chvíli ťuknutí a běžely v každém snímku; rychlá ťuknutí
 vlny vrství. `SparkWave` teď v jednom `useDerivedValue` nakreslí všechny jiskry (`createPicture`, štětce hotové
 předem) a jedna `useAnimatedReaction` ohlásí dopady. Nový efekt jiskry = řádek kreslení, ne nový uzel Skia.
-- `shownXp` má vlastní kontext (`useShownXp`) a `LevelBadge` je `memo` – číslo XP čte jen otevřený panel a stránka
-  úrovní; jinak se plátno odznaku stavělo znovu 2–3× na každé ťuknutí.
+- `shownXp` má vlastní kontext (`useShownXp`) a `LevelBadge` je `memo` – číslo XP čte jen otevřený panel, stránka
+  úrovní a krystal s řádkem úrovně na Home; jinak se plátno odznaku stavělo znovu 2–3× na každé ťuknutí.
+  `useKnownXp()` vrací `null`, dokud XP po startu není načtené (`useShownXp()` v té chvíli 0).
+- XP se píše jen celé (`wholeXp` v `levelsJourney.ts`, test). Součet umí mít půlky: násobič 2,5× × 25 XP = 62,5.
+- Odznak mizí a vrací se **prolnutím i při omezeném pohybu** (`ReduceMotion.Never`). Změna jedním krokem se ztratila
+  a odznak po návratu z Trofejí chyběl – proč: `technical-guides:Design-System.md`, pravidlo 2.
 
 **Štítek „±N XP“ (Petr 2026-11-29):** číslo se ukáže **jednou, tam kde uživatel jednal** – ale **nad prstem**, ne pod
 ním, a vždy celé na obrazovce (`src/services/xpDisplay/popPlacement.ts`, test): střed 34 b nad ovládacím prvkem,
@@ -404,15 +408,18 @@ se rozpadne v 5–12 jisker (podle částky) po obloucích do kroužku; každý 
 odskok. Nová úroveň = kroužek se uzavře, záblesk, číslo se přeroluje, štítek `gamification.badge.levelUpTag`
 (DE „LEVEL UP“, ES „NUEVO NIVEL“). Staré okno nové úrovně (fronta) zatím zůstává – sloučí ho E8/E10.
 
-**Krystal úrovně (E33, 2026-12-23):** motiv loga uvnitř appky – `LevelCrystal` / `GrowingCrystal`
-(`src/components/ui/Crystal.tsx`). Šest kapitol úrovní = šest obrázků drúzy, každá kapitola v ní nechá úlomky své
-barvy; uvnitř kapitoly krystal s každou úrovní povyroste (`crystalStage.ts`, test). Je v hlavičce panelu úrovně,
-na stránce úrovní (hrdina + řádky kapitol) a v okně nové kapitoly, kde se starý krystal rozzáří a vyroste nový.
-Obrázky kreslí `scripts/render-crystal.py` → `assets/crystal` (obrázky, ne plátno: seznam musí plynule jet).
-Je to ozdoba bez popisku pro čtečku – úroveň říká text vedle.
+**Krystal úrovně (E33, 2026-12-23; živý od 2026-12-24):** motiv loga uvnitř appky. Šest kapitol úrovní = šest krystalů,
+každá kapitola v něm nechá úlomky své barvy; uvnitř kapitoly s každou úrovní povyroste (`crystalStage.ts`, test).
+- **Živý** (`src/components/crystal/FloatingCrystal.tsx`): na Home pod obloukem a v okně nové kapitoly
+  (`ChapterCrystal`), kde vyroste úlomek po úlomku. Jak se hýbe a kreslí: `technical-guides:Home.md`, pravidla 6 a 7.
+- **Obrázek** (`LevelCrystal`, `src/components/ui/Crystal.tsx`): v panelu úrovně a na stránce úrovní – seznam musí
+  jet plynule, plátno na každém řádku ne. Obrázky `assets/crystal/stage-*.png` kreslí **týž kód jako živý krystal**
+  (`node scripts/crystal-float/stills.mjs`); po změně krystalu je překresli.
+- Prsteny epických a legendárních trofejí (`CrystalRing`) kreslí `scripts/render-crystal.py`.
+- Je to ozdoba bez popisku pro čtečku – úroveň říká text vedle.
 
-**Panel úrovně (E9, 2026-11-24):** `src/components/xp/LevelPanel.tsx` – ťuk na odznak (pravidla `levelPanelLogic.ts`,
-test): odznak se zvětší do kroužku panelu (tentýž odznak, ne kopie – XP dál dopadá), karta roste z jeho středu, jedna
+**Panel úrovně (E9, 2026-11-24):** `src/components/xp/LevelPanel.tsx` – ťuk na odznak, na krystal nebo řádek s úrovní na
+Home (událost `openLevelPanel`; jen otevírá, `pageTapOpens`; pravidla `levelPanelLogic.ts`, test): odznak se zvětší do kroužku panelu (tentýž odznak, ne kopie – XP dál dopadá), karta roste z jeho středu, jedna
 hodnota `progress` (RN Animated, nativní driver) řídí ztmavení, kartu i odznak; zavírá ťuk vedle, ťuk na kroužek, zpět,
 přepnutí záložky a tažení (lze pustit v půli). Jen na záložkách, ne pod sheetem, ne během momentu (moment ho schová).
 **Ztmavení končí nad lištou; reklama se po dobu otevření nekreslí** (`useHoldBannerOff`, 2026-12-23 – místo pro ni

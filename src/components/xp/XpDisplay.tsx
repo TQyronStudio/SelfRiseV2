@@ -47,6 +47,7 @@ import {
 } from 'react-native';
 import Animated, {
   Easing,
+  ReduceMotion,
   SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -231,8 +232,15 @@ const XpDisplayContext = createContext<XpDisplay | null>(null);
  * every gain, and only the level panel and the levels page print it. In the shared
  * value it re-rendered the badge and rebuilt its canvas two or three times a tick.
  */
-const ShownXpContext = createContext(0);
+const ShownXpContext = createContext<number | null>(null);
 export function useShownXp(): number {
+  return useContext(ShownXpContext) ?? 0;
+}
+/**
+ * The same, but null until the stored total has been read at the start of the app: who
+ * draws the level must not start from level 1 (Home's crystal would grow through chapters).
+ */
+export function useKnownXp(): number | null {
   return useContext(ShownXpContext);
 }
 
@@ -304,7 +312,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   const ringXp = useRef(0);
   const [level, setLevel] = useState(1);
   /** The XP the badge shows (for the level panel): moves when sparks land. */
-  const [shownXp, setShownXp] = useState(0);
+  const [shownXp, setShownXp] = useState<number | null>(null);
   const [levelUpKey, setLevelUpKey] = useState(0);
   const [waves, setWaves] = useState<Wave[]>([]);
   const [pops, setPops] = useState<Pop[]>([]);
@@ -341,7 +349,8 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       const shown = displayedXP(ledger.current);
       const before = levelOf(ringXp.current);
       ringXp.current = shown;
-      setShownXp(shown);
+      // Before the first sync the books start from zero: not a number to show yet.
+      setShownXp(prev => (prev === null ? null : shown));
       ring.value = withTiming(ringOf(shown), { duration, easing: Easing.inOut(Easing.cubic) });
       const after = levelOf(shown);
       setLevel(after);
@@ -950,7 +959,9 @@ export function LevelBadgeLayer() {
   }, [visible, setBadgeVisible]);
   const fade = useSharedValue(visible ? 1 : 0);
   useEffect(() => {
-    fade.value = withTiming(visible ? 1 : 0, { duration: 180 });
+    // ReduceMotion.Never: a dissolve moves nothing, and a value set in a single step can get
+    // lost under React's write of the same moment – the badge stayed away after the trophies.
+    fade.value = withTiming(visible ? 1 : 0, { duration: 180, reduceMotion: ReduceMotion.Never });
   }, [visible, fade]);
   const style = useAnimatedStyle(() => ({ opacity: fade.value }));
 
@@ -958,6 +969,13 @@ export function LevelBadgeLayer() {
   const moment: 'quiet' | 'big' | null = windowUp ? 'big' : note ? 'quiet' : null;
   const openNote = useCallback(() => noteTap.current?.(), [noteTap]);
   const panel = useLevelPanel({ closeKey: segments.join('/'), covered: covered || !visible, moment, openNote });
+  // Home's crystal and level line are the same thing as the badge: they open its panel.
+  const openFromPage = useRef(panel.openFromPage);
+  openFromPage.current = panel.openFromPage;
+  useEffect(() => {
+    const sub = addAppEventListener('openLevelPanel', () => openFromPage.current());
+    return () => sub.remove();
+  }, []);
   const [help, setHelp] = useState(false);
   // The room of the tab bar and the ad banner (the panel and the help sheet give the
   // banner's part back while they are open – bannerGate).

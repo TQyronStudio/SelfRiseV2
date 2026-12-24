@@ -1,6 +1,7 @@
 /**
  * The level crystal: one stage per level chapter (levelsJourney tiers), and inside a
- * chapter it grows a little with every level. Pictures: scripts/render-crystal.py.
+ * chapter it grows a little with every level. Drawn live by src/components/crystal, as a
+ * picture by src/components/ui/Crystal.tsx.
  */
 import { LEVEL_TIERS, tierFill, tierOf } from './levelsJourney';
 

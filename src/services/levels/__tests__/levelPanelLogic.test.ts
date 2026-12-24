@@ -2,6 +2,7 @@ import {
   badgeTapAction,
   dragDismisses,
   dragProgress,
+  pageTapOpens,
   PANEL_DRAG_FLOOR,
   PANEL_DRAG_RANGE,
   timeLeftParts,
@@ -40,6 +41,21 @@ describe('level panel: what a tap on the badge does', () => {
     expect(
       badgeTapAction({ shown: true, covered: true, moment: 'quiet' })
     ).toBe('close');
+  });
+});
+
+describe('level panel: a tap on Home’s crystal or on the level line', () => {
+  const idle = { shown: false, covered: false, moment: null } as const;
+
+  it('opens the panel when nothing else is going on', () => {
+    expect(pageTapOpens(idle)).toBe(true);
+  });
+
+  it('never closes it, never opens over something, never speaks for a note', () => {
+    expect(pageTapOpens({ ...idle, shown: true })).toBe(false);
+    expect(pageTapOpens({ ...idle, covered: true })).toBe(false);
+    expect(pageTapOpens({ ...idle, moment: 'quiet' })).toBe(false);
+    expect(pageTapOpens({ ...idle, moment: 'big' })).toBe(false);
   });
 });
 

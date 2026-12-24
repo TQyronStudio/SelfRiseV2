@@ -63,10 +63,12 @@ import {
 } from './dayDoneLogic';
 
 const STORAGE_KEY = 'day_done_celebrated';
+/** What waits for the sunrise (the gold of Home's crystal) waits this long for its first picture at most. */
+const STARTS_WITHIN_MS = 1500;
 
 let record: DayDoneRecord = {};
 let loading: Promise<void> | null = null;
-let host: ((kind: DayDoneKind) => void) | null = null;
+let host: ((kind: DayDoneKind) => Promise<boolean>) | null = null;
 
 /** Read once per app run; a failed read only means the sunrise may play once more. */
 function loadRecord(): Promise<void> {
@@ -78,16 +80,24 @@ function loadRecord(): Promise<void> {
   return loading;
 }
 
-/** The day was just finished by an action on the caller's screen. Once per day and kind. */
-export function celebrateDay(kind: DayDoneKind): void {
-  void loadRecord().then(() => host?.(kind));
+/**
+ * The day was just finished by an action on the caller's screen. Once per day and kind.
+ * Resolves to true when the sunrise starts on the screen, to false when none plays
+ * (Home's crystal turns to gold as it melts away).
+ */
+export function celebrateDay(kind: DayDoneKind): Promise<boolean> {
+  return loadRecord().then(() => host?.(kind) ?? false);
 }
 
 export function DayDoneSunriseLayer() {
   const { queueLength } = useModalQueue();
   const { state: tutorial } = useTutorial();
   const covered = useOverlayCovered();
-  const [playing, setPlaying] = useState<{ id: number; kind: DayDoneKind } | null>(null);
+  const [playing, setPlaying] = useState<{
+    id: number;
+    kind: DayDoneKind;
+    started: () => void;
+  } | null>(null);
   const [yielding, setYielding] = useState(false);
   const nextId = useRef(1);
 
@@ -97,16 +107,20 @@ export function DayDoneSunriseLayer() {
 
   useEffect(() => {
     void loadRecord();
-    const play = (kind: DayDoneKind) => {
+    const play = async (kind: DayDoneKind): Promise<boolean> => {
       const day = today();
       const verdict = dayDoneVerdict({ record, kind, today: day, ...now.current });
-      if (verdict === 'ignore') return;
+      if (verdict === 'ignore') return false;
       record = { ...record, [kind]: day };
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(record)).catch(() => {});
-      if (verdict !== 'play') return;
+      if (verdict !== 'play') return false;
       feel('dayDone');
       setYielding(false);
-      setPlaying({ id: nextId.current++, kind });
+      return new Promise(resolve => {
+        const started = () => resolve(true);
+        setPlaying({ id: nextId.current++, kind, started });
+        setTimeout(started, STARTS_WITHIN_MS);
+      });
     };
     host = play;
     return () => {
@@ -135,6 +149,7 @@ export function DayDoneSunriseLayer() {
       id={playing.id}
       kind={playing.kind}
       yielding={yielding}
+      onStart={playing.started}
       onGone={gone}
     />
   );
@@ -172,11 +187,13 @@ function Sunrise({
   id,
   kind,
   yielding,
+  onStart,
   onGone,
 }: {
   id: number;
   kind: DayDoneKind;
   yielding: boolean;
+  onStart: () => void;
   onGone: (id: number) => void;
 }) {
   const { mode } = useDesign();
@@ -203,6 +220,11 @@ function Sunrise({
   const leave = useSharedValue(0);
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(text);
+    // One mount = one sunrise.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const begin = useCallback(() => {
+    onStart();
     ms.value = withTiming(
       SUNRISE_MS,
       { duration: SUNRISE_MS, easing: Easing.linear, reduceMotion: ReduceMotion.Never },
@@ -210,9 +232,7 @@ function Sunrise({
         if (finished) scheduleOnRN(onGone, id);
       }
     );
-    // One mount = one sunrise.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ms, onStart, onGone, id]);
   useEffect(() => {
     if (!yielding) return;
     leave.value = withTiming(
@@ -363,6 +383,7 @@ function Sunrise({
             ]}
           />
         </Path>
+        <Ready onReady={begin} />
       </Canvas>
       <Animated.View style={[styles.text, { top: g.textTop }, textStyle]}>
         <AppText variant="title" fit style={styles.center}>
@@ -371,6 +392,16 @@ function Sunrise({
       </Animated.View>
     </Animated.View>
   );
+}
+
+/**
+ * Stands last inside the canvas, so its effect runs when the picture is really there. The
+ * canvas gets its content on the JS thread, and that is busiest right after the last check:
+ * a clock started outside ran away and the line of text stood over the page without a sky.
+ */
+function Ready({ onReady }: { onReady: () => void }) {
+  useEffect(onReady, [onReady]);
+  return null;
 }
 
 function Mote({

@@ -146,6 +146,8 @@ export interface AppEvents {
 
   // --- UI / misc ---
   openHomeCustomization: Record<string, never> | undefined;
+  // Home's level crystal and the line under it: the level badge opens its panel.
+  openLevelPanel: Record<string, never> | undefined;
   marketing_demo_data_loaded: Record<string, never> | undefined;
   marketing_demo_data_cleared: Record<string, never> | undefined;
 }

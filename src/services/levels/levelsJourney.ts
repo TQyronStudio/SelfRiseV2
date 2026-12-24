@@ -22,6 +22,15 @@ import type { TierId } from '@/src/design/tokens';
 
 export const MAX_LEVEL = 100;
 
+/**
+ * XP as the user reads it: whole numbers. A 2.5× multiplier leaves halves in the total;
+ * what the user has is rounded down and what is missing up, so together they still make
+ * the level, and nothing is missing only when the level is really reached.
+ */
+export function wholeXp(have: number, missing: number): { have: number; missing: number } {
+  return { have: Math.floor(Math.max(0, have)), missing: Math.ceil(Math.max(0, missing)) };
+}
+
 export interface LevelTier {
   id: TierId;
   from: number;

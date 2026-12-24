@@ -8,6 +8,7 @@
  * while the spark flew.
  */
 import React, { memo, useEffect, useState } from 'react';
+import { View } from 'react-native';
 
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { fonts } from '@/src/design/tokens';
@@ -21,9 +22,11 @@ interface XpTodayChipProps {
   of: 'day' | 'habits';
   /** RollingNumber's entrance delay (Home's hero timeline). */
   delay?: number;
+  /** "+45 XP" without "today", for a row about today; a screen reader still gets all of it. */
+  short?: boolean;
 }
 
-export const XpTodayChip = memo(function XpTodayChip({ of, delay }: XpTodayChipProps) {
+export const XpTodayChip = memo(function XpTodayChip({ of, delay, short }: XpTodayChipProps) {
   const { c } = useDesign();
   const { t } = useI18n();
   const [xp, setXp] = useState(0);
@@ -52,14 +55,22 @@ export const XpTodayChip = memo(function XpTodayChip({ of, delay }: XpTodayChipP
     };
   }, [of]);
 
-  return (
+  const full = t('home.hero.xpToday', { xp });
+  const chip = (
     <Chip icon="sparkles" tone="reward">
       <RollingNumber
-        text={of === 'day' ? t('home.hero.xpToday', { xp }) : `+${xp} XP`}
+        text={of === 'day' && !short ? full : `+${xp} XP`}
         variant="caption"
         {...(delay === undefined ? {} : { delay })}
         style={{ color: chipColors(c, 'reward').fg, fontFamily: fonts.semibold }}
       />
     </Chip>
+  );
+  return short ? (
+    <View accessible accessibilityLabel={full}>
+      {chip}
+    </View>
+  ) : (
+    chip
   );
 });

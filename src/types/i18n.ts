@@ -69,6 +69,9 @@ export interface TranslationKeys {
       };
       habitsDone_one: string;
       habitsDone_other: string;
+      doneLabel_one: string;
+      doneLabel_other: string;
+      toLevel: string;
       arcHint: string;
       markerDone: string;
       markerOpen: string;

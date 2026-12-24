@@ -699,6 +699,18 @@ function buildRays() {
   return path;
 }
 
+/** Where the arc stands in its box of this width: whatever hovers in it needs the same numbers. */
+export function dayArcGeometry(width: number): {
+  radius: number;
+  cx: number;
+  cy: number;
+  height: number;
+} {
+  const arcRadius = (width - ARC_PAD * 2) / 2;
+  const cy = arcRadius + ARC_PAD;
+  return { radius: arcRadius, cx: width / 2, cy, height: cy + ARC_PAD };
+}
+
 interface DayArcProps {
   /** Where the sun is: 0 = sunrise (nothing done) … 1 = the whole day done. */
   sun: SharedValue<number>;
@@ -723,7 +735,10 @@ interface DayArcProps {
    * done ones). Tap a marker, or slide a finger along the arc, to see its habit.
    */
   markerLabels?: { name: string; done: boolean; status: string }[];
-  /** Rendered centred, sitting on the horizon inside the arc (the day's count). */
+  /**
+   * What hovers inside the arc (the level crystal). It places itself by dayArcGeometry()
+   * and lies above the markers' touch layer, but under their callout.
+   */
   children?: ReactNode;
 }
 
@@ -740,10 +755,7 @@ export function DayArc({
   children,
 }: DayArcProps) {
   const { c } = useDesign();
-  const arcRadius = (width - ARC_PAD * 2) / 2;
-  const cx = width / 2;
-  const cy = arcRadius + ARC_PAD;
-  const height = cy + ARC_PAD;
+  const { radius: arcRadius, cx, cy, height } = dayArcGeometry(width);
 
   const arc = useMemo(() => {
     const path = Skia.Path.Make();
@@ -962,22 +974,17 @@ export function DayArc({
         </Group>
       </Canvas>
 
-      {children && (
-        <View
-          style={[styles.arcCenter, { bottom: ARC_PAD - 2 }]}
-          pointerEvents="none"
-        >
-          {children}
-        </View>
-      )}
-
-      {markerLabels && (
+      {markerLabels ? (
         <ArcTouchLayer
           points={markerPoints}
           labels={markerLabels}
           width={width}
           height={height}
-        />
+        >
+          {children}
+        </ArcTouchLayer>
+      ) : (
+        children
       )}
     </View>
   );
@@ -996,11 +1003,14 @@ function ArcTouchLayer({
   labels,
   width,
   height,
+  children,
 }: {
   points: { frac: number; x: number; y: number }[];
   labels: { name: string; done: boolean; status: string }[];
   width: number;
   height: number;
+  /** Between the markers and the callout. The same element from the arc, so showing a callout never renders it. */
+  children?: ReactNode;
 }) {
   const [focus, setFocus] = useState<number | null>(null);
   const focusRef = useRef<number | null>(null);
@@ -1036,6 +1046,8 @@ function ArcTouchLayer({
 
   const scrub = Gesture.Pan()
     .runOnJS(true)
+    // A day without a plan has no markers: nothing to reach, nothing to tick.
+    .enabled(points.length > 0)
     .activeOffsetX([-8, 8])
     .failOffsetY([-12, 12])
     .onBegin(e => show(nearest(e.x), false))
@@ -1049,31 +1061,34 @@ function ArcTouchLayer({
   const label = focus !== null ? labels[focus] : undefined;
 
   return (
-    <GestureDetector gesture={scrub}>
-      <View style={[StyleSheet.absoluteFill, { width, height }]}>
-        {points.map((p, i) => (
-          <Pressable
-            key={p.frac}
-            onPress={() => show(i, true)}
-            accessibilityRole="button"
-            accessibilityLabel={
-              labels[i] ? `${labels[i]?.name}, ${labels[i]?.status}` : undefined
-            }
-            hitSlop={6}
-            style={[styles.markerHit, { left: p.x - 20, top: p.y - 20 }]}
-          />
-        ))}
-        {focused && label && (
-          <ArcCallout
-            key={focus}
-            x={focused.x}
-            y={focused.y}
-            width={width}
-            label={label}
-          />
-        )}
-      </View>
-    </GestureDetector>
+    <>
+      <GestureDetector gesture={scrub}>
+        <View style={[StyleSheet.absoluteFill, { width, height }]}>
+          {points.map((p, i) => (
+            <Pressable
+              key={p.frac}
+              onPress={() => show(i, true)}
+              accessibilityRole="button"
+              accessibilityLabel={
+                labels[i] ? `${labels[i]?.name}, ${labels[i]?.status}` : undefined
+              }
+              hitSlop={6}
+              style={[styles.markerHit, { left: p.x - 20, top: p.y - 20 }]}
+            />
+          ))}
+        </View>
+      </GestureDetector>
+      {children}
+      {focused && label && (
+        <ArcCallout
+          key={focus}
+          x={focused.x}
+          y={focused.y}
+          width={width}
+          label={label}
+        />
+      )}
+    </>
   );
 }
 
@@ -1448,12 +1463,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.sm,
-  },
-  arcCenter: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
   },
   burst: {
     position: 'absolute',

@@ -1,25 +1,17 @@
 /**
- * The crystal — the app's own motif (the S of the logo): it grows with the user's level
- * and frames the rarest trophies. Pictures from scripts/render-crystal.py, so a wall of
- * medals scrolls without a canvas each. Decorative: the text next to it says the level.
+ * The crystal as a picture: the level crystal in small places and the ring around the
+ * rarest trophies. The live one hovers in Home's arc and in the new-chapter window
+ * (src/components/crystal/FloatingCrystal.tsx); the pictures here are stills of the same
+ * crystal, drawn by the same code (scripts/crystal-float/stills.mjs), so a list scrolls
+ * without a canvas each. Decorative: the text next to it says the level.
  */
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withDelay,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
 import { useDesign } from '@/src/contexts/ThemeContext';
-import { tier as tierTokens, withAlpha } from '@/src/design/tokens';
+import { radius, withAlpha } from '@/src/design/tokens';
 import { crystalGrowth, CrystalStage, crystalStage } from '@/src/services/levels/crystalStage';
-import { LEVEL_TIERS } from '@/src/services/levels/levelsJourney';
 
-const STAGES = [
+const STILLS = [
   require('../../../assets/crystal/stage-1.png'),
   require('../../../assets/crystal/stage-2.png'),
   require('../../../assets/crystal/stage-3.png'),
@@ -27,9 +19,11 @@ const STAGES = [
   require('../../../assets/crystal/stage-5.png'),
   require('../../../assets/crystal/stage-6.png'),
 ] as const;
-/** How much of the picture's height the crystal takes (its foot stands at FOOT). */
-const TALL = [0.48, 0.59, 0.72, 0.8, 0.86, 0.92] as const;
-const FOOT = 0.935;
+/** One picture, and the crystal in the middle of it (stills.mjs prints the numbers). */
+const PICTURE = { width: 512, height: 384 };
+const CRYSTAL_HEIGHT = 377;
+/** Of the last chapter without the small shards that circle around it. */
+const CRYSTAL_WIDTH = [152, 210, 293, 196, 409, 340] as const;
 
 const RINGS: Record<'epic' | 'legendary', number> = {
   epic: require('../../../assets/crystal/ring-epic.png'),
@@ -39,101 +33,40 @@ const RINGS: Record<'epic' | 'legendary', number> = {
 const RING_WIDTH = 0.77;
 const RING_MIDDLE = 0.52;
 
-/** One stage, standing on the bottom edge of a square box. */
-function StagePicture({ stage, size, fit, grown = 1 }: { stage: CrystalStage; size: number; fit: boolean; grown?: number }) {
-  const side = (fit ? size / TALL[stage] : size / TALL[5]) * grown;
-  return (
-    <Image
-      source={STAGES[stage]}
-      fadeDuration={0}
-      accessible={false}
-      accessibilityIgnoresInvertColors
-      style={{ position: 'absolute', width: side, height: side, left: (size - side) / 2, top: size - side * FOOT }}
-    />
-  );
-}
-
-/**
- * `fit`: the crystal fills the box whatever its stage (small places). Without it a young
- * crystal is small and a grown one tall — where the growth itself is the point.
- */
-export function LevelCrystal({
-  level,
-  size,
-  fit = false,
-  glow = true,
-  dimmed = false,
-}: {
-  level: number;
-  size: number;
-  fit?: boolean;
-  glow?: boolean;
-  dimmed?: boolean;
-}) {
+/** One chapter's crystal in the middle of a square box, as large as fits. */
+export function CrystalStill({ stage, size, grown = 1 }: { stage: CrystalStage; size: number; grown?: number }) {
   const { c, mode } = useDesign();
-  const stage = crystalStage(level);
-  const light = tierTokens[LEVEL_TIERS[stage]!.id].fill[0];
+  const scale = Math.min(size / CRYSTAL_HEIGHT, size / CRYSTAL_WIDTH[stage]) * grown;
+  const width = PICTURE.width * scale;
+  const height = PICTURE.height * scale;
   return (
-    <View pointerEvents="none" accessible={false} style={[{ width: size, height: size }, dimmed && styles.dimmed]}>
-      {glow && (
-        <View
-          style={[
-            styles.glow,
-            {
-              left: size / 2 - 1,
-              top: size * 0.62,
-              boxShadow: `0px 0px ${size * 0.42}px ${size * 0.17}px ${withAlpha(mode === 'dark' ? c.primary : light, mode === 'dark' ? 0.3 : 0.24)}`,
-            },
-          ]}
-        />
-      )}
-      <StagePicture stage={stage} size={size} fit={fit} grown={fit ? 1 : crystalGrowth(level)} />
-    </View>
-  );
-}
-
-/** A new chapter: the crystal of the last one flashes and the new shards stand there. */
-export function GrowingCrystal({ level, size }: { level: number; size: number }) {
-  const stage = crystalStage(level);
-  const before = Math.max(0, stage - 1) as CrystalStage;
-  const reducedMotion = useReducedMotion();
-  const grow = useSharedValue(reducedMotion ? 1 : 0);
-  const flash = useSharedValue(0);
-  useEffect(() => {
-    if (reducedMotion) return;
-    grow.value = withDelay(420, withTiming(1, { duration: 760, easing: Easing.out(Easing.back(1.5)) }));
-    flash.value = withDelay(
-      300,
-      withSequence(
-        withTiming(1, { duration: 200, easing: Easing.out(Easing.quad) }),
-        withTiming(0.35, { duration: 1100, easing: Easing.out(Easing.cubic) })
-      )
-    );
-  }, [grow, flash, reducedMotion]);
-  const color = tierTokens[LEVEL_TIERS[stage]!.id].fill[0];
-  const oldStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - grow.value * 3) }));
-  const newStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, grow.value * 4),
-    transform: [{ scale: 0.62 + 0.38 * grow.value }],
-  }));
-  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value, transform: [{ scale: 0.7 + 0.5 * flash.value }] }));
-  return (
-    <View pointerEvents="none" style={{ width: size, height: size }}>
-      <Animated.View
+    <>
+      <View
         style={[
-          styles.flash,
-          { left: size / 2 - 1, top: size * 0.55, boxShadow: `0px 0px ${size * 0.5}px ${size * 0.28}px ${withAlpha(color, 0.6)}` },
-          flashStyle,
+          styles.glow,
+          {
+            left: size / 2 - 1,
+            top: size / 2 - 1,
+            boxShadow: `0px 0px ${size * 0.42}px ${size * 0.17}px ${withAlpha(c.primary, mode === 'dark' ? 0.34 : 0.2)}`,
+          },
         ]}
       />
-      {!reducedMotion && (
-        <Animated.View style={[StyleSheet.absoluteFill, oldStyle]}>
-          <StagePicture stage={before} size={size} fit={false} />
-        </Animated.View>
-      )}
-      <Animated.View style={[StyleSheet.absoluteFill, styles.fromFoot, newStyle]}>
-        <StagePicture stage={stage} size={size} fit={false} />
-      </Animated.View>
+      <Image
+        source={STILLS[stage]}
+        fadeDuration={0}
+        accessible={false}
+        accessibilityIgnoresInvertColors
+        style={{ position: 'absolute', width, height, left: (size - width) / 2, top: (size - height) / 2 }}
+      />
+    </>
+  );
+}
+
+/** The crystal of a level: its chapter, and how far it has grown inside it. */
+export function LevelCrystal({ level, size, dimmed = false }: { level: number; size: number; dimmed?: boolean }) {
+  return (
+    <View pointerEvents="none" accessible={false} style={[{ width: size, height: size }, dimmed && styles.dimmed]}>
+      <CrystalStill stage={crystalStage(level)} size={size} grown={crystalGrowth(level)} />
     </View>
   );
 }
@@ -159,7 +92,5 @@ export function CrystalRing({ rarity, size }: { rarity: 'epic' | 'legendary'; si
 
 const styles = StyleSheet.create({
   dimmed: { opacity: 0.4 },
-  glow: { position: 'absolute', width: 2, height: 2, borderRadius: 1 },
-  flash: { position: 'absolute', width: 2, height: 2, borderRadius: 1 },
-  fromFoot: { transformOrigin: 'bottom' },
+  glow: { position: 'absolute', width: 2, height: 2, borderRadius: radius.pill },
 });

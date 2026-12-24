@@ -39,6 +39,16 @@ export function encouragementOf(planned: number, done: number): Encouragement {
 }
 
 /**
+ * Everything the hero can come to say on this day, from nothing done to all of it: the
+ * card keeps the room for the longest one, so a check never changes its height (P79).
+ */
+export function sentencesOf(planned: number): Encouragement[] {
+  return Array.from({ length: Math.max(0, planned) + 1 }, (_, done) =>
+    encouragementOf(planned, done)
+  );
+}
+
+/**
  * The habits on the arc's markers: finished ones first, so the lit markers
  * (the sun has passed them) are exactly the done ones. Order inside each group
  * stays the user's.

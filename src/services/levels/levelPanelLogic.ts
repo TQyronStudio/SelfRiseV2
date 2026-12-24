@@ -1,12 +1,7 @@
 /**
- * The decisions of the level panel (levelPanel.tsx), kept free of React Native so
- * they can be tested: what a tap on the level badge does, and how a drag on the
- * open panel maps to "how open it is" and to "let go = close?".
- *
- * GOING LIVE (1:1): these rules travel with the panel unchanged.
- *
- * Moved 1:1 from the Design Lab in migration E9 prep (2026-11-24; the lab was
- * deleted in E26). Not wired yet: the screen of E9 uses it.
+ * The decisions of the level panel (LevelPanel.tsx), kept free of React Native so
+ * they can be tested: what a tap on the level badge or on Home's crystal does, and
+ * how a drag on the open panel maps to "how open it is" and to "let go = close?".
  */
 
 export type BadgeTap = 'open' | 'close' | 'note' | 'none';
@@ -32,6 +27,22 @@ export function badgeTapAction({
   if (moment === 'quiet') return 'note';
   if (moment === 'big' || covered) return 'none';
   return 'open';
+}
+
+/**
+ * A tap on the page that means "my level" (Home's crystal and the line under it) only ever
+ * opens the panel: closing is the badge's, and so is a quiet note that is out.
+ */
+export function pageTapOpens({
+  shown,
+  covered,
+  moment,
+}: {
+  shown: boolean;
+  covered: boolean;
+  moment: 'quiet' | 'big' | null;
+}): boolean {
+  return !shown && !covered && moment === null;
 }
 
 /** Finger travel (px) that would take the panel all the way back into the badge. */

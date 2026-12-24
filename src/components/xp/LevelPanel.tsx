@@ -43,8 +43,10 @@ import {
   badgeTapAction,
   dragDismisses,
   dragProgress,
+  pageTapOpens,
   timeLeftParts,
 } from '@/src/services/levels/levelPanelLogic';
+import { wholeXp } from '@/src/services/levels/levelsJourney';
 import { rankTitle } from '@/src/services/levels/rankTitle';
 import { LevelCrystal, AppText, Divider, HelpLink, PressableScale, ProgressBar } from '@/src/components/ui';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
@@ -73,6 +75,8 @@ export interface LevelPanelControl {
   shown: boolean;
   progress: RNAnimated.Value;
   onBadgePress: () => void;
+  /** A tap on the page that means "my level" (Home's crystal and its line). */
+  openFromPage: () => void;
   close: () => void;
   grab: () => void;
   drag: (dy: number) => void;
@@ -184,6 +188,10 @@ export function useLevelPanel({
     else openNote();
   }, [covered, moment, open, close, openNote]);
 
+  const openFromPage = useCallback(() => {
+    if (pageTapOpens({ shown: wanted.current, covered, moment })) open();
+  }, [covered, moment, open]);
+
   useEffect(() => {
     if (moment || covered) close();
   }, [moment, covered, close]);
@@ -199,7 +207,7 @@ export function useLevelPanel({
     return () => sub.remove();
   }, [shown, close]);
 
-  return { shown, progress, onBadgePress, close, grab, drag, drop };
+  return { shown, progress, onBadgePress, openFromPage, close, grab, drag, drop };
 }
 
 // ---------------------------------------------------------------------------
@@ -240,9 +248,10 @@ export function LevelPanel({
   const fmt = useCallback((n: number) => new Intl.NumberFormat(locale).format(n), [locale]);
 
   const now = getXPProgress(Math.max(0, shownXp));
+  const whole = wholeXp(shownXp, now.xpToNextLevel);
   const level = now.currentLevel;
   const title = rankTitle(level, t);
-  const toNext = t('gamification.progress.xpToLevel', { xp: fmt(now.xpToNextLevel), level: level + 1 });
+  const toNext = t('gamification.progress.xpToLevel', { xp: fmt(whole.missing), level: level + 1 });
 
   // "Today": the one source the Home chip uses (O-9).
   const [xpToday, setXpToday] = useState<number | null>(null);
@@ -323,7 +332,7 @@ export function LevelPanel({
                   {title}
                 </AppText>
                 <View style={styles.crystal}>
-                  <LevelCrystal level={level} size={RING} fit />
+                  <LevelCrystal level={level} size={RING} />
                 </View>
               </View>
 
@@ -331,7 +340,7 @@ export function LevelPanel({
                 <ProgressBar progress={now.xpProgress / 100} colors={fixed.gold} delay={140} />
                 <View style={styles.underBar}>
                   <AppText variant="numberSm" numberOfLines={1}>
-                    {t('gamification.xp.amount', { xp: fmt(Math.max(0, shownXp)) })}
+                    {t('gamification.xp.amount', { xp: fmt(whole.have) })}
                   </AppText>
                   <AppText variant="caption" tone="muted" numberOfLines={1} style={styles.toNext}>
                     {toNext}

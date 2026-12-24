@@ -46,7 +46,8 @@ import { Achievement } from '@/src/types/gamification';
 import { Goal } from '@/src/types/goal';
 import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import { daysBetween, formatDateToString } from '@/src/utils/date';
-import { AppText, GrowingCrystal, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
+import { ChapterCrystal } from '@/src/components/crystal/ChapterCrystal';
+import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { goalCompletionBlock } from '@/src/services/gamification/goalCompletionGuard';
 
@@ -234,10 +235,8 @@ export function ChapterWindow({
   );
   return (
     <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
-      {/* The user's crystal takes on the shards of the new chapter. */}
-      <View style={styles.crystalBox}>
-        <GrowingCrystal level={level} size={148} />
-      </View>
+      {/* The new chapter's crystal grows here, alive; Home's own turns into it once this is closed. */}
+      <ChapterCrystal level={level} />
       <Text maxFontSizeMultiplier={1.4} style={[typeStyle('overline', look.text[mode]), styles.centered]}>
         {t('gamification.chapter.overline')}
       </Text>
@@ -497,7 +496,6 @@ const styles = StyleSheet.create({
   gapSm: { marginTop: space.sm },
   gapMd: { marginTop: space.md },
   gapLg: { marginTop: space.lg },
-  crystalBox: { alignItems: 'center', marginBottom: space.lg },
   medalBox: { height: 116, alignItems: 'center', justifyContent: 'center', marginBottom: space.lg },
   medal: { width: 96, height: 96, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   medalRing: { position: 'absolute', width: 96, height: 96, borderRadius: radius.pill, borderWidth: 3 },

@@ -1,11 +1,11 @@
 """
-Draws the crystal motif of the app (chapter 11.5 / 11.6 of premium-design-plan.md) in
-the look of the logo: flat facets with a soft gradient, light edges, a few glints.
+Draws the crystal ring around the rarest trophies (chapter 11.5 of premium-design-plan.md)
+in the look of the logo: flat facets with a soft gradient, light edges, a few glints.
 
   python3 scripts/render-crystal.py        (needs numpy and Pillow)
 
--> assets/crystal/stage-1..6.png   the level crystal, one picture per level chapter
--> assets/crystal/ring-epic.png, ring-legendary.png   the frame of the rarest trophies
+-> assets/crystal/ring-epic.png, ring-legendary.png
+The level crystal is not from here: scripts/crystal-float/.
 Pictures, not live drawing: a wall of medals must scroll without a canvas each.
 """
 import math
@@ -163,44 +163,6 @@ def shard(cv, base, angle, length, width, pal, rng, light=0.0, root=0.62):
     return m1a, tip
 
 
-# angle (degrees), length, width, colour; back to front. Each level chapter keeps what
-# stood before and adds shards of its own colour.
-STAGES = [
-    [(-7, .50, .165, 'ice'), (24, .27, .120, 'ice'), (-36, .20, .100, 'ice')],
-    [(14, .47, .130, 'ice'), (-20, .40, .125, 'ice'), (-3, .62, .175, 'ice'), (40, .29, .115, 'green'), (-47, .24, .105, 'ice'),
-     (12, .20, .100, 'ice')],
-    [(30, .46, .120, 'ice'), (-32, .50, .130, 'blue'), (13, .66, .145, 'ice'), (-15, .55, .140, 'ice'), (-2, .76, .185, 'ice'),
-     (52, .33, .110, 'green'), (-56, .28, .110, 'ice'), (19, .27, .115, 'ice'), (-20, .21, .100, 'blue')],
-    [(41, .47, .115, 'violet'), (-43, .53, .125, 'blue'), (24, .62, .135, 'ice'), (-27, .66, .140, 'ice'), (11, .80, .150, 'ice'),
-     (-13, .70, .150, 'ice'), (-1, .85, .190, 'ice'), (62, .35, .110, 'green'), (-66, .30, .110, 'ice'), (30, .30, .115, 'violet'),
-     (-24, .32, .120, 'ice'), (4, .24, .115, 'ice')],
-    [(50, .50, .115, 'violet'), (-52, .55, .122, 'blue'), (35, .60, .128, 'gold'), (-37, .67, .135, 'ice'), (22, .79, .142, 'ice'),
-     (-24, .74, .145, 'ice'), (10, .86, .155, 'ice'), (-12, .82, .158, 'ice'), (-1, .92, .195, 'ice'), (69, .37, .108, 'green'),
-     (-71, .35, .110, 'violet'), (37, .33, .115, 'ice'), (-36, .33, .118, 'blue'), (15, .36, .125, 'gold'), (-10, .25, .115, 'ice')],
-    [(57, .52, .115, 'violet'), (-59, .56, .120, 'blue'), (43, .65, .128, 'gold'), (-45, .66, .130, 'red'), (30, .76, .138, 'ice'),
-     (-32, .81, .142, 'ice'), (19, .89, .148, 'ice'), (-20, .84, .150, 'ice'), (8, .92, .160, 'ice'), (-9, .95, .162, 'ice'),
-     (-1, .99, .200, 'ice'), (75, .40, .108, 'green'), (-77, .39, .108, 'violet'), (48, .36, .115, 'ice'), (-49, .37, .118, 'ice'),
-     (25, .42, .128, 'gold'), (-24, .40, .128, 'red'), (1, .28, .120, 'ice')],
-]
-
-
-def stages():
-    ims = []
-    for i, parts in enumerate(STAGES):
-        cv, rng = Canvas(480), random.Random(7)
-        base, k = (0.5, 0.93), 0.92
-        glints = []
-        for j, (deg, length, width, pal) in enumerate(parts):
-            depth = j / max(1, len(parts) - 1)
-            m, tip = shard(cv, base, math.radians(deg), length * k, width * k, pal, rng, light=-0.13 + 0.15 * depth + rng.uniform(-0.07, 0.07))
-            glints.append((length, m))
-        glints.sort(reverse=True)
-        for n, (_, m) in enumerate(glints[: 1 + i // 2]):
-            cv.glint(m, 0.075 - 0.014 * n, 0.95)
-        ims.append(cv.save(f'stage-{i + 1}.png'))
-    return ims
-
-
 def ring(name, pal, accents, seed):
     """A cut-gem ring (the emblem sits in its opening) with shards growing out of it."""
     cv, rng = Canvas(384), random.Random(seed)
@@ -236,11 +198,12 @@ def ring(name, pal, accents, seed):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    ims = stages()
-    ims.append(ring('ring-epic.png', 'violet', [(-40, .13, .085), (40, .13, .085), (-15, .155, .1), (15, .155, .1), (0, .185, .115)], 3))
-    ims.append(ring('ring-legendary.png', 'gold', [
-        (-150, .12, .085), (150, .12, .085), (-170, .135, .09), (170, .135, .09), (-66, .12, .085), (66, .12, .085),
-        (-44, .145, .095), (44, .145, .095), (-20, .165, .108), (20, .165, .108), (0, .192, .125)], 5))
+    ims = [
+        ring('ring-epic.png', 'violet', [(-40, .13, .085), (40, .13, .085), (-15, .155, .1), (15, .155, .1), (0, .185, .115)], 3),
+        ring('ring-legendary.png', 'gold', [
+            (-150, .12, .085), (150, .12, .085), (-170, .135, .09), (170, .135, .09), (-66, .12, .085), (66, .12, .085),
+            (-44, .145, .095), (44, .145, .095), (-20, .165, .108), (20, .165, .108), (0, .192, .125)], 5),
+    ]
     if os.environ.get('SHEET'):
         sheet = Image.new('RGB', (4 * 380, 4 * 380), '#F2F4F9')
         sheet.paste('#0F1116', (0, 760, 1520, 1520))

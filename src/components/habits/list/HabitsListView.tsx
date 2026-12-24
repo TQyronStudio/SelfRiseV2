@@ -201,7 +201,7 @@ function HabitsListContent({
   const actedAt = useRef<number | null>(null);
   useEffect(() => {
     if (finishedHere(prevDay.current, plannedDone, plannedTotal, actedAt.current, Date.now())) {
-      celebrateDay('habits');
+      void celebrateDay('habits');
     }
     prevDay.current = { done: plannedDone, planned: plannedTotal };
   }, [plannedDone, plannedTotal]);
