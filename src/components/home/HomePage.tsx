@@ -38,6 +38,7 @@ import React, {
 } from 'react';
 import {
   Animated as RNAnimated,
+  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -69,8 +70,6 @@ import {
   type,
 } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
-import { GamificationService } from '@/src/services/gamificationService';
-import { addAppEventListener } from '@/src/utils/appEvents';
 import { parseDate } from '@/src/utils/date';
 import { useToday } from '@/src/hooks/useToday';
 import { contentColumn, getContentWidth } from '@/src/utils/layout';
@@ -87,8 +86,6 @@ import {
 } from '@/src/screens/home/homeHeroLogic';
 import {
   AppText,
-  Chip,
-  chipColors,
   ConfirmSheet,
   DayArc,
   Divider,
@@ -103,8 +100,11 @@ import {
   useIntro,
   useIntroWindow,
   usePageScrollFrame,
+  useScrollToTopOnReselect,
   useScrollRest,
 } from '@/src/components/ui';
+import { XpTodayChip } from '@/src/components/xp/XpTodayChip';
+import { celebrateDay } from '@/src/components/moments/DayDoneSunrise';
 import { useLaunch } from '@/src/components/ui/launchCurtain';
 import { TOP_ROW_HEIGHT } from '@/src/components/ui/TopRow';
 import { ForYouCard } from './ForYouCard';
@@ -222,30 +222,6 @@ function HomeContent({
     month: 'long',
   });
 
-  // --- XP today (O-9): the app's own record, refreshed whenever XP moves ---------
-  const [xpToday, setXpToday] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    const load = () =>
-      GamificationService.getTodayXP().then(xp => {
-        if (alive) setXpToday(xp);
-      });
-    void load();
-    // The XP is stored a moment after the event: read once more shortly after,
-    // so a cached read never leaves the chip behind (as the Habits tab does).
-    let later: ReturnType<typeof setTimeout> | null = null;
-    const sub = addAppEventListener('xpGained', () => {
-      void load();
-      if (later) clearTimeout(later);
-      later = setTimeout(() => void load(), 400);
-    });
-    return () => {
-      alive = false;
-      sub.remove();
-      if (later) clearTimeout(later);
-    };
-  }, []);
-
   // --- The sun: intro windows × today's progress -----------------------------------
   const sunIntro = useIntroWindow(timeline.sun);
   const drawIntro = useIntroWindow(timeline.arc, 'inOut');
@@ -290,7 +266,8 @@ function HomeContent({
   );
   useEffect(() => {
     if (finishedHere(prevDay.current, doneCount, total, actedAt.current, Date.now()) && focused) {
-      feel('dayDone');
+      // The haptic and the sunrise, once a day; the arc's flare is Home's own.
+      celebrateDay('habits');
       setCelebrateKey(k => k + 1);
     }
     prevDay.current = { done: doneCount, planned: total };
@@ -315,6 +292,8 @@ function HomeContent({
 
   // --- Scroll (native-driven) and when the sun may breathe -------------------------
   const { frame, onScroll, onLayout } = usePageScrollFrame(bottomInset, true);
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTopOnReselect(scrollRef);
   const rest = useScrollRest();
   const ambient = useSharedValue(1);
   const moving = useRef({ dragging: false, gliding: false });
@@ -466,6 +445,7 @@ function HomeContent({
       <View style={styles.page}>
         <ScrollFrameProvider value={frame}>
           <RNAnimated.ScrollView
+            ref={scrollRef}
             style={styles.flex}
             onLayout={onLayout}
             onScroll={onScroll}
@@ -532,7 +512,8 @@ function HomeContent({
                     style={[StyleSheet.absoluteFill, goldStyle]}
                   >
                     <LinearGradient
-                      colors={skyGold[mode]}
+                      colors={skyGold[mode].colors}
+                      locations={skyGold[mode].stops}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 0, y: 1 }}
                       style={[StyleSheet.absoluteFill, styles.heroGold]}
@@ -602,17 +583,7 @@ function HomeContent({
                     style={styles.chipRow}
                   >
                     {/* Only today's XP: the journal streak has its own card (P60, D-3). */}
-                    <Chip icon="sparkles" tone="reward">
-                      <RollingNumber
-                        text={t('home.hero.xpToday', { xp: xpToday })}
-                        variant="caption"
-                        delay={timeline.chips[0]}
-                        style={{
-                          color: chipColors(c, 'reward').fg,
-                          fontFamily: fonts.semibold,
-                        }}
-                      />
-                    </Chip>
+                    <XpTodayChip of="day" delay={timeline.chips[0]} />
                   </Rise>
                   <Divider style={styles.heroDivider} />
                   <Encouragement text={encouragementText} />

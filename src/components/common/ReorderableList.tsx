@@ -22,6 +22,9 @@ import {
 // `scrollableRef`: that is what lets the page scroll normally and auto-scroll
 // while an item is dragged towards an edge.
 
+/** The library's own default distance from an edge where auto-scroll starts. */
+const AUTO_SCROLL_EDGE = 75;
+
 interface ReorderableListProps<T> {
   data: T[];
   keyExtractor: (item: T) => string;
@@ -30,6 +33,8 @@ interface ReorderableListProps<T> {
   onReorder: (orders: Array<{ id: string; order: number }>) => void;
   /** Ref of the Animated.ScrollView that contains the list. */
   scrollableRef: AnimatedRef<Animated.ScrollView>;
+  /** What covers the scroll view's bottom (tab bar, ad): auto-scroll starts above it. */
+  bottomCover?: number;
 }
 
 export function ReorderableList<T>({
@@ -38,6 +43,7 @@ export function ReorderableList<T>({
   renderItem,
   onReorder,
   scrollableRef,
+  bottomCover = 0,
 }: ReorderableListProps<T>) {
   const { isDark } = useTheme();
 
@@ -63,6 +69,7 @@ export function ReorderableList<T>({
       renderItem={renderSortableItem}
       onDragEnd={handleDragEnd}
       scrollableRef={scrollableRef}
+      autoScrollActivationOffset={[AUTO_SCROLL_EDGE, AUTO_SCROLL_EDGE + bottomCover]}
       customHandle={REORDER_GESTURE.customHandle}
       dragActivationDelay={REORDER_GESTURE.dragActivationDelay}
       // Single column: the card may only travel up and down.

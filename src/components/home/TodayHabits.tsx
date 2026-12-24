@@ -12,15 +12,9 @@
  * flies the gain from the check (registerXpOrigin, E7) — the number is the one
  * storage credited, never a constant here.
  */
-import React, { memo, useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import React, { memo, useEffect, useMemo, useRef } from 'react';
+import { Animated as RNAnimated, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { getHabitIonicon } from '@/src/constants/habitIcons';
 import { motion, radius, space } from '@/src/design/tokens';
@@ -88,29 +82,33 @@ const HabitRow = memo(function HabitRow({
 }: HabitRowProps) {
   const { c } = useDesign();
   const checkRef = useRef<View>(null);
-  const glow = useSharedValue(done ? 1 : 0);
-  const bounce = useSharedValue(1);
+  // React Native's own driver, as in CheckButton: a tick brings renders with it, and
+  // on iOS a render landing inside a Reanimated animation shows an older frame.
+  const glow = useRef(new RNAnimated.Value(done ? 1 : 0)).current;
+  const bounce = useRef(new RNAnimated.Value(1)).current;
+  const reducedMotion = useReducedMotion();
   const mounted = useRef(false);
 
   useEffect(() => {
-    glow.value = withTiming(done ? 1 : 0, { duration: motion.base });
-    // The bounce answers a check, not the first render of a done habit.
-    if (mounted.current && done) {
-      bounce.value = withSequence(
-        withSpring(1.14, { damping: 10, stiffness: 420 }),
-        withSpring(1, { damping: 12, stiffness: 260 })
-      );
+    if (reducedMotion) {
+      glow.setValue(done ? 1 : 0);
+    } else {
+      RNAnimated.timing(glow, { toValue: done ? 1 : 0, duration: motion.base, useNativeDriver: true }).start();
+      // The bounce answers a check, not the first render of a done habit.
+      if (mounted.current && done) {
+        RNAnimated.sequence([
+          RNAnimated.spring(bounce, { toValue: 1.14, damping: 10, stiffness: 420, mass: 1, useNativeDriver: true }),
+          RNAnimated.spring(bounce, { toValue: 1, damping: 12, stiffness: 260, mass: 1, useNativeDriver: true }),
+        ]).start();
+      }
     }
     mounted.current = true;
-  }, [done, glow, bounce]);
+  }, [done, glow, bounce, reducedMotion]);
 
-  const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
-  const badgeStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: bounce.value }],
-  }));
-  const nameStyle = useAnimatedStyle(() => ({
-    opacity: 1 - 0.25 * glow.value,
-  }));
+  const nameOpacity = useMemo(
+    () => glow.interpolate({ inputRange: [0, 1], outputRange: [1, 0.75] }),
+    [glow]
+  );
 
   const check = () => {
     // Where the sparks start; the gain itself arrives once storage wrote it.
@@ -125,26 +123,25 @@ const HabitRow = memo(function HabitRow({
 
   return (
     <View style={styles.row}>
-      <Animated.View
+      <RNAnimated.View
         pointerEvents="none"
         style={[
           StyleSheet.absoluteFill,
           styles.glow,
-          { backgroundColor: c.successSoft },
-          glowStyle,
+          { backgroundColor: c.successSoft, opacity: glow },
         ]}
       />
-      <Animated.View style={badgeStyle}>
+      <RNAnimated.View style={{ transform: [{ scale: bounce }] }}>
         <IconBadge icon={getHabitIonicon(icon)} color={c.habit[color]} />
-      </Animated.View>
-      <Animated.View style={[styles.text, nameStyle]}>
+      </RNAnimated.View>
+      <RNAnimated.View style={[styles.text, { opacity: nameOpacity }]}>
         <AppText variant="bodyStrong" numberOfLines={2}>
           {name}
         </AppText>
         <AppText variant="caption" tone="muted" style={styles.schedule}>
           {schedule}
         </AppText>
-      </Animated.View>
+      </RNAnimated.View>
       <View ref={checkRef} collapsable={false}>
         <CheckButton
           done={done}

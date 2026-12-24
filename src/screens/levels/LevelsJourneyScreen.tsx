@@ -28,8 +28,8 @@ import { fixed, fonts, radius, space, tier as tierTokens, TierId } from '@/src/d
 import { getXPProgress, getXPRequiredForLevel } from '@/src/services/levelCalculation';
 import { CORE_ACHIEVEMENTS } from '@/src/constants/achievementCatalog';
 import { contentColumn } from '@/src/utils/layout';
-import { AppText, Divider, PageTopBar, PressableScale, Surface, typeStyle } from '@/src/components/ui';
-import { useXpDisplay } from '@/src/components/xp/XpDisplay';
+import { AppText, Divider, LevelCrystal, PageTopBar, PressableScale, Surface, typeStyle } from '@/src/components/ui';
+import { useShownXp } from '@/src/components/xp/XpDisplay';
 import {
   buildJourney,
   JourneyItem,
@@ -55,6 +55,7 @@ type LevelItem = Extract<JourneyItem, { kind: 'level' }>;
 const NODE = 30;
 const NODE_BIG = 38;
 const RAIL_COLUMN = 48;
+const HERO_CRYSTAL = 132;
 /** The native slide-in of the page — the list glides once that has settled. */
 const SLIDE_IN_MS = 420;
 
@@ -66,7 +67,7 @@ export function LevelsJourneyScreen() {
   const fmt = useCallback((n: number) => new Intl.NumberFormat(locale).format(n), [locale]);
 
   // The XP the badge shows (moves when a wave of sparks has landed).
-  const { shownXp } = useXpDisplay();
+  const shownXp = useShownXp();
   const now = getXPProgress(Math.max(0, shownXp));
   const current = Math.max(1, now.currentLevel);
   const here = tierOf(current);
@@ -114,18 +115,21 @@ export function LevelsJourneyScreen() {
       </AppText>
 
       <Surface style={styles.hero}>
+        <View style={styles.heroCrystal}>
+          <LevelCrystal level={current} size={HERO_CRYSTAL} />
+        </View>
         <View style={[styles.tierChip, { backgroundColor: tierTokens[here.id].soft[mode] }]}>
           <Text maxFontSizeMultiplier={1.3} style={typeStyle('overline', tierTokens[here.id].text[mode])}>
             {tierName(here.id)}
           </Text>
         </View>
-        <View style={styles.heroLevel}>
-          <AppText variant="number">{levelLabel(current)}</AppText>
-          <AppText variant="body" tone="muted" style={styles.heroOf}>
+        <View style={[styles.heroLevel, styles.beside]}>
+          <AppText variant="numberMd">{levelLabel(current)}</AppText>
+          <AppText variant="body" tone="muted">
             {t('gamification.levels.journey.ofTotal', { total: MAX_LEVEL })}
           </AppText>
         </View>
-        <AppText variant="title" numberOfLines={1}>
+        <AppText variant="title" numberOfLines={2} style={styles.beside}>
           {rankTitle(current, t)}
         </AppText>
 
@@ -218,12 +222,9 @@ const ChapterRow = React.memo(function ChapterRow({
       accessibilityState={{ selected: item.open }}
       style={styles.chapter}
     >
-      <LinearGradient
-        colors={look.fill}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 1 }}
-        style={[styles.chapterMark, item.state === 'ahead' && styles.dim]}
-      />
+      <View style={styles.chapterMark}>
+        <LevelCrystal level={item.tier.to} size={40} fit glow={false} dimmed={item.state === 'ahead'} />
+      </View>
       <View style={styles.flex}>
         <Text maxFontSizeMultiplier={1.4} numberOfLines={1} style={typeStyle('titleSm', look.text[mode])}>
           {name}
@@ -359,8 +360,10 @@ const styles = StyleSheet.create({
   title: { marginTop: space.sm },
   hero: { marginTop: space.lg },
   tierChip: { alignSelf: 'flex-start', paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill },
-  heroLevel: { flexDirection: 'row', alignItems: 'baseline', marginTop: space.md },
-  heroOf: { marginLeft: space.sm },
+  heroLevel: { marginTop: space.md },
+  heroCrystal: { position: 'absolute', top: space.lg, right: space.lg },
+  // The words keep clear of the crystal.
+  beside: { paddingRight: HERO_CRYSTAL + space.sm },
   strip: { flexDirection: 'row', gap: 3, marginTop: space.lg },
   stripPart: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },
   toNext: { marginTop: space.sm },
@@ -368,8 +371,7 @@ const styles = StyleSheet.create({
   heroMilestone: { flexDirection: 'row', alignItems: 'center', marginTop: space.md },
   starIcon: { marginRight: space.sm },
   chapter: { flexDirection: 'row', alignItems: 'center', minHeight: 56, marginTop: space.xl, marginBottom: space.xs },
-  chapterMark: { width: 6, height: 36, borderRadius: radius.pill, marginRight: space.md },
-  dim: { opacity: 0.45 },
+  chapterMark: { marginRight: space.md },
   doneIcon: { marginRight: space.sm },
   level: {
     flexDirection: 'row',

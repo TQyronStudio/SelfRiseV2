@@ -2,6 +2,26 @@
  * The pure rules of the tab bar (tested in __tests__/tabBarLogic.test.ts).
  */
 import type { SignatureName } from '@/src/design/tokens';
+import { AD_BANNER_ROOM } from '../ads/bannerGate';
+
+/** The bar's own height, without the bottom safe area. */
+export const TAB_BAR_HEIGHT = 60;
+
+/** What the bar covers at the bottom of the window — the ad banner stands on it. */
+export function tabBarSpace(safeBottom: number): number {
+  return TAB_BAR_HEIGHT + safeBottom;
+}
+
+/** The room every page inside the tabs keeps at its bottom: the bar + the ad banner. */
+export function tabPageInset(safeBottom: number): number {
+  return tabBarSpace(safeBottom) + AD_BANNER_ROOM;
+}
+
+/**
+ * How much of the bar's own colour lies over the glass. With `c.text` ink every
+ * label keeps 4.5:1 even over pure black (light) or white (dark) content (test).
+ */
+export const GLASS_VEIL = 0.64;
 
 /** The icon of each tab route (app/(tabs)/*). Every tab route must be here. */
 export const TAB_ICON: Record<string, SignatureName> = {

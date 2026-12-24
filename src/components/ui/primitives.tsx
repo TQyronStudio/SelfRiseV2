@@ -86,6 +86,7 @@ import {
 } from './wordFitLogic';
 import { IntroWindow, useIntroWindow } from './introTimeline';
 import { seenDelay, useCardSeen } from './scrollChoreography';
+import { TOUCH_TRAVEL } from './touchTravel';
 
 // ---------------------------------------------------------------------------
 // Text
@@ -476,6 +477,7 @@ export function Rise({
 }: RiseProps) {
   const p = useIntroWindow(window);
   const riseStyle = useAnimatedStyle(() => ({
+    ...TOUCH_TRAVEL,
     opacity: p.value,
     transform: [
       { translateY: (1 - p.value) * distance },
@@ -1262,20 +1264,41 @@ export function CheckButton({
   tone?: 'success' | 'reward';
 }) {
   const { c } = useDesign();
-  const p = useSharedValue(done ? 1 : 0);
+  // React Native's own driver, not Reanimated: on iOS a React render landing in the
+  // middle of a Reanimated animation puts the older value back for one frame, and a
+  // tick always brings renders with it — the filling circle blinked (2026-12-24).
+  const p = useRef(new RNAnimated.Value(done ? 1 : 0)).current;
+  const reducedMotion = useReducedMotion();
+  // Fading out it keeps the colour it had: an un-ticked make-up is a plain bonus
+  // again, and its green check flashed gold on the way out (Petr 2026-12-24).
+  const [litTone, setLitTone] = useState(tone);
+  if (done && litTone !== tone) setLitTone(tone);
 
   useEffect(() => {
-    p.value = withSpring(done ? 1 : 0, motion.checkSpring);
-  }, [done, p]);
+    // In with a bounce, out without one: the rebound below zero lit the empty ring
+    // once more, faintly, after every un-tick.
+    if (reducedMotion) {
+      p.setValue(done ? 1 : 0);
+      return;
+    }
+    RNAnimated.spring(p, {
+      toValue: done ? 1 : 0,
+      ...motion.checkSpring,
+      overshootClamping: !done,
+      useNativeDriver: true,
+    }).start();
+  }, [done, p, reducedMotion]);
 
-  const fillStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, Math.max(0, p.value)),
-    transform: [{ scale: 0.4 + 0.6 * p.value }],
-  }));
-  const tickStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, Math.max(0, p.value)),
-    transform: [{ scale: p.value }],
-  }));
+  const { fillStyle, tickStyle } = useMemo(() => {
+    const opacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' });
+    return {
+      fillStyle: {
+        opacity,
+        transform: [{ scale: p.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }],
+      },
+      tickStyle: { opacity, transform: [{ scale: p }] },
+    };
+  }, [p]);
 
   return (
     <PressableScale
@@ -1291,16 +1314,16 @@ export function CheckButton({
       style={styles.checkHit}
     >
       <View style={[styles.checkRing, { borderColor: c.textFaint }]}>
-        <Animated.View
+        <RNAnimated.View
           style={[
             styles.checkFill,
-            { backgroundColor: tone === 'reward' ? c.reward : c.success },
+            { backgroundColor: litTone === 'reward' ? c.reward : c.success },
             fillStyle,
           ]}
         />
-        <Animated.View style={tickStyle}>
+        <RNAnimated.View style={tickStyle}>
           <Ionicons name="checkmark" size={19} color={fixed.white} />
-        </Animated.View>
+        </RNAnimated.View>
       </View>
     </PressableScale>
   );

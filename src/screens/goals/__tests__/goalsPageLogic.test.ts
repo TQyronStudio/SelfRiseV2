@@ -192,17 +192,17 @@ describe('deadlineLayout', () => {
 
 describe('logNoteParts', () => {
   it('says "no XP today" only for an add that really got 0', () => {
-    expect(logNoteParts('add', { xpAwarded: 0, milestonesPaid: [] }).noXp).toBe(true);
-    expect(logNoteParts('add', { xpAwarded: 35, milestonesPaid: [] }).noXp).toBe(false);
+    expect(logNoteParts('add', { xpAwarded: 0 }).noXp).toBe(true);
+    expect(logNoteParts('add', { xpAwarded: 35 }).noXp).toBe(false);
     // unknown is not 0 — no claim
-    expect(logNoteParts('add', { xpAwarded: null, milestonesPaid: [] }).noXp).toBe(false);
+    expect(logNoteParts('add', { xpAwarded: null }).noXp).toBe(false);
     // set and subtract never earn: nothing to explain
-    expect(logNoteParts('set', { xpAwarded: 0, milestonesPaid: [] }).noXp).toBe(false);
-    expect(logNoteParts('subtract', { xpAwarded: -35, milestonesPaid: [] }).noXp).toBe(false);
+    expect(logNoteParts('set', { xpAwarded: 0 }).noXp).toBe(false);
+    expect(logNoteParts('subtract', { xpAwarded: -35 }).noXp).toBe(false);
   });
-  it('names the highest milestone this log paid, none otherwise', () => {
-    expect(logNoteParts('add', { xpAwarded: 35, milestonesPaid: [25, 50] }).milestone).toBe(50);
-    expect(logNoteParts('add', { xpAwarded: 35, milestonesPaid: [] }).milestone).toBeNull();
+  it('names the milestone the storage reports, none otherwise', () => {
+    expect(logNoteParts('add', { xpAwarded: 35, milestoneReached: 75 }).milestone).toBe(75);
+    expect(logNoteParts('add', { xpAwarded: 35, milestoneReached: null }).milestone).toBeNull();
     expect(logNoteParts('add', { xpAwarded: 35 }).milestone).toBeNull();
   });
 });
@@ -223,7 +223,7 @@ describe('a reading (E16)', () => {
 
 describe('the note after a reading (E16)', () => {
   it('"no XP today" only when XP was due: a closer reading over the cap, never a reading further away', () => {
-    expect(logNoteParts('set', { xpAwarded: 0, milestonesPaid: [] }, true).noXp).toBe(true);
-    expect(logNoteParts('set', { xpAwarded: 0, milestonesPaid: [] }, false).noXp).toBe(false);
+    expect(logNoteParts('set', { xpAwarded: 0 }, true).noXp).toBe(true);
+    expect(logNoteParts('set', { xpAwarded: 0 }, false).noXp).toBe(false);
   });
 });

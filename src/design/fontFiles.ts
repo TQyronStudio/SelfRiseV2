@@ -14,6 +14,7 @@ import { fonts } from './tokens';
 export const fontFiles = {
   [fonts.display]: require('../../assets/fonts/Fraunces-SemiBold.ttf'),
   [fonts.displayItalic]: require('../../assets/fonts/Fraunces-SemiBoldItalic.ttf'),
+  [fonts.serif]: require('../../assets/fonts/Fraunces-Regular.ttf'),
   [fonts.regular]: require('../../assets/fonts/Figtree-Regular.ttf'),
   [fonts.medium]: require('../../assets/fonts/Figtree-Medium.ttf'),
   [fonts.semibold]: require('../../assets/fonts/Figtree-SemiBold.ttf'),

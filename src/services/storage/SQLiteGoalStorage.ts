@@ -21,6 +21,7 @@ import {
   calculateTimelineStatus,
   fractionOf,
   goalDate,
+  milestoneToName,
   goalReached,
   goalStartValue,
   readingEarnsXp,
@@ -555,6 +556,8 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       ]);
       // The milestones THIS log paid — the screen says so (E14c, never a guess).
       const milestonesPaid: number[] = [];
+      // Reached, but their XP was refused for now (the daily limit).
+      const milestonesDeferred: number[] = [];
 
       // N-5.1: Milestone XP (25/50/75 % → 50/75/100) — lost in the SQLite
       // rewrite (only legacy goalStorage had it). Awarded once per goal per
@@ -603,6 +606,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
 
             if (!xpResult.success) {
               // Stays outstanding — the next progress entry will try again.
+              milestonesDeferred.push(milestone.threshold);
               console.warn(
                 `⏳ Goal milestone ${milestone.label} deferred (${goal.title}): ${xpResult.error ?? 'XP refused'}`
               );
@@ -644,7 +648,12 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       // Past the daily XP cap a log earns nothing — no XP event; the challenge
       // reads the logs themselves (E32)
       refreshChallengeSoon(XPSourceType.GOAL_PROGRESS, input.goalId);
-      return { ...newProgress, xpAwarded, milestonesPaid };
+      return {
+        ...newProgress,
+        xpAwarded,
+        milestonesPaid,
+        milestoneReached: milestoneToName(milestonesPaid, milestonesDeferred, previousCompletionPercentage),
+      };
     } catch (error) {
       console.error(`❌ SQLite addProgress error (${input.goalId}):`, error);
       if (error instanceof StorageError) throw error;

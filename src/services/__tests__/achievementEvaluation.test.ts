@@ -52,6 +52,8 @@ function mockIntegrationGetters(value: number): void {
   const dispatchers = new Set([
     'getCountValueForAchievement',
     'getStreakValueForAchievement',
+    // The shared reads of one check (E33b): plumbing, not getters
+    'withSharedReads', 'shared', 'allHabits', 'allCompletions', 'allEntries', 'journalStreak', 'allGoals', 'allTransactions',
     'getBonusJournalDayStreak', // thin dispatcher over storage — keep real in group B, mock here
   ]);
   for (const name of Object.getOwnPropertyNames(AchievementIntegration)) {

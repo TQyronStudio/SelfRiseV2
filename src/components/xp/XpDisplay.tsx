@@ -25,6 +25,7 @@
  */
 import React, {
   createContext,
+  memo,
   ReactNode,
   useCallback,
   useContext,
@@ -62,11 +63,14 @@ import Animated, {
 import {
   Canvas,
   Circle,
+  createPicture,
   Group,
   LinearGradient as SkiaLinearGradient,
   Path,
+  Picture,
   RadialGradient,
   Skia,
+  TileMode,
   vec,
 } from '@shopify/react-native-skia';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -215,8 +219,6 @@ interface XpDisplay {
   ghost: SharedValue<number>;
   ghostOpacity: SharedValue<number>;
   levelUpKey: number;
-  /** The XP the badge shows (sparks landed) — the level panel reads it. */
-  shownXp: number;
   /** The badge hands over a way to measure itself (null = it is gone). */
   registerBadge: (measure: ((done: (center: Point) => void) => void) | null) => void;
   /** The badge layer says whether the badge can be seen. */
@@ -224,6 +226,15 @@ interface XpDisplay {
 }
 
 const XpDisplayContext = createContext<XpDisplay | null>(null);
+/**
+ * The XP the badge shows (sparks landed), apart from the rest: it changes with
+ * every gain, and only the level panel and the levels page print it. In the shared
+ * value it re-rendered the badge and rebuilt its canvas two or three times a tick.
+ */
+const ShownXpContext = createContext(0);
+export function useShownXp(): number {
+  return useContext(ShownXpContext);
+}
 
 /** A quiet trophy note (E8): what one action unlocked, common / rare only. */
 export interface TrophyNoteData {
@@ -728,20 +739,20 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       ghost,
       ghostOpacity,
       levelUpKey,
-      shownXp,
       registerBadge,
       setBadgeVisible,
     }),
-    [level, ring, pulse, bodyX, bodyY, bodyScale, impactAngle, impactFlash, ghost, ghostOpacity, levelUpKey, shownXp, registerBadge, setBadgeVisible]
+    [level, ring, pulse, bodyX, bodyY, bodyScale, impactAngle, impactFlash, ghost, ghostOpacity, levelUpKey, registerBadge, setBadgeVisible]
   );
 
   return (
     <XpDisplayContext.Provider value={value}>
+      <ShownXpContext.Provider value={shownXp}>
       <MomentNotesContext.Provider value={notesApi}>
       {children}
       <View ref={frameRef} collapsable={false} style={StyleSheet.absoluteFill} pointerEvents="none" />
       {pops.map(p => (
-        <View key={p.id} pointerEvents="none" style={[styles.popPin, { left: p.at.x, top: p.at.y }]}>
+        <View key={p.id} pointerEvents="none" style={[styles.popPin, { left: p.at.x - POP_ROOM / 2, top: p.at.y }]}>
           <XpPop amount={p.amount} />
         </View>
       ))}
@@ -754,6 +765,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
         </Canvas>
       )}
       </MomentNotesContext.Provider>
+      </ShownXpContext.Provider>
     </XpDisplayContext.Provider>
   );
 }
@@ -769,6 +781,64 @@ function rand(seed: number) {
 
 type HitFn = (angle: number, ringTo: number, levelUp: boolean) => void;
 
+/** The four brushes of a spark, made once; a spark is drawn around 0,0. */
+function sparkPaints() {
+  const fill = (color: string, opacity = 1) => {
+    const paint = Skia.Paint();
+    paint.setAntiAlias(true);
+    paint.setColor(Skia.Color(withAlpha(color, opacity)));
+    return paint;
+  };
+  const glow = Skia.Paint();
+  glow.setAntiAlias(true);
+  glow.setShader(
+    Skia.Shader.MakeRadialGradient(
+      { x: 0, y: 0 },
+      GLOW_R,
+      [Skia.Color(withAlpha(GOLD, 0.8)), Skia.Color(withAlpha(GOLD, 0))],
+      null,
+      TileMode.Clamp
+    )
+  );
+  return { tail: fill(GOLD, 0.35), trail: fill(GOLD, 0.6), glow, core: fill(fixed.sparkCore) };
+}
+const GLOW_R = 13;
+
+interface SparkPath {
+  from: Point;
+  scatter: Point;
+  control: Point;
+  to: Point;
+  incoming: number;
+  delay: number;
+  size: number;
+  ringTo: number;
+  levelUp: boolean;
+}
+
+/** Where a spark is at `q` (0–1) of its way: a burst out of the note, then the arc. */
+function sparkAt(p: SparkPath, q: number): Point {
+  'worklet';
+  if (q <= 0) return p.from;
+  if (q < SCATTER_SHARE) {
+    const s = 1 - Math.pow(1 - q / SCATTER_SHARE, 3);
+    return { x: p.from.x + (p.scatter.x - p.from.x) * s, y: p.from.y + (p.scatter.y - p.from.y) * s };
+  }
+  const u = Math.min(1, (q - SCATTER_SHARE) / (1 - SCATTER_SHARE));
+  const e = Math.pow(u, 1.35);
+  const a = 1 - e;
+  return {
+    x: a * a * p.scatter.x + 2 * a * e * p.control.x + e * e * p.to.x,
+    y: a * a * p.scatter.y + 2 * a * e * p.control.y + e * e * p.to.y,
+  };
+}
+
+/**
+ * One gain in the air. The whole wave is ONE picture drawn from ONE clock (E33b,
+ * 2026-12-24): as separate nodes every spark had 11 derived values — 60 to 130 per
+ * wave, all built in the frame of the tick and all run every frame. Quick ticks
+ * stacked the waves up and the app stuttered.
+ */
 function SparkWave({ wave, onHit }: { wave: Wave; onHit: HitFn }) {
   const total = (wave.hits.length - 1) * SPARK_STAGGER + SPARK_DURATION;
   const clock = useSharedValue(0);
@@ -776,9 +846,10 @@ function SparkWave({ wave, onHit }: { wave: Wave; onHit: HitFn }) {
     clock.value = withDelay(wave.delay, withTiming(1, { duration: total, easing: Easing.linear }));
   }, [clock, total, wave.delay]);
 
+  const paints = useMemo(sparkPaints, []);
   const paths = useMemo(
     () =>
-      wave.hits.map((hit, i) => {
+      wave.hits.map((hit, i): SparkPath => {
         const angle = rand(wave.seed + i) * Math.PI * 2;
         const reach = 22 + rand(wave.seed + i * 3.1) * 30;
         const scatter = { x: wave.from.x + Math.cos(angle) * reach, y: wave.from.y + Math.sin(angle) * reach };
@@ -793,103 +864,61 @@ function SparkWave({ wave, onHit }: { wave: Wave; onHit: HitFn }) {
         };
         const incoming =
           Math.atan2(control.y - wave.to.y, control.x - wave.to.x) + (rand(wave.seed + i * 4.4) - 0.5) * 0.9;
-        const impact = {
-          x: wave.to.x + Math.cos(incoming) * BADGE_RING_R,
-          y: wave.to.y + Math.sin(incoming) * BADGE_RING_R,
+        return {
+          from: wave.from,
+          scatter,
+          control,
+          to: {
+            x: wave.to.x + Math.cos(incoming) * BADGE_RING_R,
+            y: wave.to.y + Math.sin(incoming) * BADGE_RING_R,
+          },
+          incoming,
+          delay: i * SPARK_STAGGER,
+          size: 0.8 + rand(wave.seed + i * 9.1) * 0.5,
+          ringTo: hit.ringTo,
+          levelUp: hit.levelUp,
         };
-        return { scatter, control, impact, incoming, hit, delay: i * SPARK_STAGGER, size: 0.8 + rand(wave.seed + i * 9.1) * 0.5 };
       }),
     [wave]
   );
 
-  return (
-    <Group>
-      {paths.map((p, i) => (
-        <Spark
-          key={i}
-          clock={clock}
-          total={total}
-          delay={p.delay}
-          from={wave.from}
-          scatter={p.scatter}
-          control={p.control}
-          to={p.impact}
-          size={p.size}
-          onArrive={onHit}
-          arrival={[p.incoming, p.hit.ringTo, p.hit.levelUp]}
-        />
-      ))}
-    </Group>
-  );
-}
-
-function Spark({
-  clock,
-  total,
-  delay,
-  from,
-  scatter,
-  control,
-  to,
-  size,
-  onArrive,
-  arrival,
-}: {
-  clock: SharedValue<number>;
-  total: number;
-  delay: number;
-  from: Point;
-  scatter: Point;
-  control: Point;
-  to: Point;
-  size: number;
-  onArrive: HitFn;
-  arrival: [number, number, boolean];
-}) {
-  const at = (q: number) => {
-    'worklet';
-    if (q <= 0) return { x: from.x, y: from.y };
-    if (q < SCATTER_SHARE) {
-      const s = 1 - Math.pow(1 - q / SCATTER_SHARE, 3);
-      return { x: from.x + (scatter.x - from.x) * s, y: from.y + (scatter.y - from.y) * s };
-    }
-    const u = Math.min(1, (q - SCATTER_SHARE) / (1 - SCATTER_SHARE));
-    const e = Math.pow(u, 1.35);
-    const a = 1 - e;
-    return {
-      x: a * a * scatter.x + 2 * a * e * control.x + e * e * to.x,
-      y: a * a * scatter.y + 2 * a * e * control.y + e * e * to.y,
-    };
-  };
-  const local = useDerivedValue(() => Math.min(1, Math.max(0, (clock.value * total - delay) / SPARK_DURATION)));
-  const [angle, ringTo, levelUp] = arrival;
+  // Every spark that landed since the last frame hits the ring, in order.
   useAnimatedReaction(
-    () => local.value >= 1,
-    (arrived, wasArrived) => {
-      if (arrived && !wasArrived) onArrive(angle, ringTo, levelUp);
+    () => {
+      let landed = 0;
+      for (const p of paths) if (clock.value * total - p.delay >= SPARK_DURATION) landed++;
+      return landed;
+    },
+    (landed, before) => {
+      for (let i = before ?? 0; i < landed; i++) {
+        const p = paths[i];
+        if (p) onHit(p.incoming, p.ringTo, p.levelUp);
+      }
     }
   );
-  const head = useDerivedValue(() => at(local.value));
-  const trail1 = useDerivedValue(() => at(local.value - 0.05));
-  const trail2 = useDerivedValue(() => at(local.value - 0.1));
-  const visible = useDerivedValue(() => (local.value <= 0 || local.value >= 1 ? 0 : 1));
-  const headX = useDerivedValue(() => head.value.x);
-  const headY = useDerivedValue(() => head.value.y);
-  const t1x = useDerivedValue(() => trail1.value.x);
-  const t1y = useDerivedValue(() => trail1.value.y);
-  const t2x = useDerivedValue(() => trail2.value.x);
-  const t2y = useDerivedValue(() => trail2.value.y);
-  const glowC = useDerivedValue(() => ({ x: head.value.x, y: head.value.y }));
-  return (
-    <Group opacity={visible}>
-      <Circle cx={t2x} cy={t2y} r={1.6 * size} color={GOLD} opacity={0.35} />
-      <Circle cx={t1x} cy={t1y} r={2.3 * size} color={GOLD} opacity={0.6} />
-      <Circle cx={headX} cy={headY} r={13 * size}>
-        <RadialGradient c={glowC} r={13 * size} colors={[withAlpha(GOLD, 0.8), withAlpha(GOLD, 0)]} />
-      </Circle>
-      <Circle cx={headX} cy={headY} r={4.2 * size} color={fixed.sparkCore} />
-    </Group>
+
+  const picture = useDerivedValue(() =>
+    createPicture(canvas => {
+      'worklet';
+      for (const p of paths) {
+        const q = (clock.value * total - p.delay) / SPARK_DURATION;
+        if (q <= 0 || q >= 1) continue;
+        const tail = sparkAt(p, q - 0.1);
+        const trail = sparkAt(p, q - 0.05);
+        const head = sparkAt(p, q);
+        canvas.drawCircle(tail.x, tail.y, 1.6 * p.size, paints.tail);
+        canvas.drawCircle(trail.x, trail.y, 2.3 * p.size, paints.trail);
+        canvas.save();
+        canvas.translate(head.x, head.y);
+        canvas.scale(p.size, p.size);
+        canvas.drawCircle(0, 0, GLOW_R, paints.glow);
+        canvas.drawCircle(0, 0, 4.2, paints.core);
+        canvas.restore();
+      }
+    })
   );
+
+  return <Picture picture={picture} />;
 }
 
 // ---------------------------------------------------------------------------
@@ -912,7 +941,7 @@ export function LevelBadgeLayer() {
   const router = useRouter();
   const { state: tutorial } = useTutorial();
   const covered = useOverlayCovered();
-  const { setBadgeVisible, shownXp } = useXpDisplay();
+  const { setBadgeVisible } = useXpDisplay();
   const { current: note, windowUp, noteTap } = useMomentNotes();
   const { enqueue } = useModalQueue();
   const visible = segments[0] === '(tabs)' && !tutorial.isActive && !covered;
@@ -1020,9 +1049,8 @@ export function LevelBadgeLayer() {
   return (
     <>
       {panel.shown && (
-        <LevelPanel
+        <LiveLevelPanel
           panel={panel}
-          shownXp={shownXp}
           multiplier={multiplier}
           topInset={insets.top}
           bottomChrome={bottomChrome}
@@ -1045,12 +1073,17 @@ export function LevelBadgeLayer() {
   );
 }
 
+/** Only the open panel follows the XP number (ShownXpContext). */
+function LiveLevelPanel(props: Omit<React.ComponentProps<typeof LevelPanel>, 'shownXp'>) {
+  return <LevelPanel {...props} shownXp={useShownXp()} />;
+}
+
 export type BadgeMark =
   | { kind: 'tag'; factor: string; label: string }
   | { kind: 'dot'; label: string }
   | null;
 
-export function LevelBadge({
+export const LevelBadge = memo(function LevelBadge({
   onPress,
   mark = null,
   openness,
@@ -1241,7 +1274,7 @@ export function LevelBadge({
       <LevelUpTag levelUpKey={levelUpKey} level={level} onPress={onPress} hidden={open} />
     </View>
   );
-}
+});
 
 const TAG_IN_MS = 300;
 const TAG_OUT_MS = 300 + 700 + 1700;
@@ -1312,6 +1345,9 @@ function LevelUpTag({
 // ---------------------------------------------------------------------------
 
 /** Pops above a control, holds a beat, then cracks open (the sparks take over). Negative drifts away. */
+/** Room for the widest note, centred on the place the XP was earned. */
+const POP_ROOM = 240;
+
 function XpPop({ amount }: { amount: number }) {
   const { c } = useDesign();
   const { t } = useI18n();
@@ -1700,7 +1736,11 @@ const styles = StyleSheet.create({
   boostText: { ...typeStyle('micro', fixed.goldInk), fontFamily: fonts.bold },
   tagHit: { paddingHorizontal: space.md, paddingVertical: 5 },
   tagText: { letterSpacing: 1.4 },
-  popPin: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
+  // 1×1, never 0×0: iOS skips redrawing a zero-size view, and a recycled one then
+  // keeps the outline of what it was before (a make-up bracket flashed here for a
+  // quarter of a second on every un-ticked bonus, Petr 2026-12-24). The width is the
+  // room the note's text may take: a 1 pt pin squeezed the words out of it.
+  popPin: { position: 'absolute', width: POP_ROOM, height: 1, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
   pop: {
     position: 'absolute',
     flexDirection: 'row',

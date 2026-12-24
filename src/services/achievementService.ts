@@ -25,6 +25,7 @@ import { TrophyCollectionService } from './trophyCollectionService';
 import { DateString } from '../types/common';
 import { today, formatDateToString } from '../utils/date';
 import { getLevelInfo } from './levelCalculation';
+import { createCheckQueue } from './achievements/checkQueue';
 
 // Achievement unlock result
 export interface AchievementUnlockResult {
@@ -226,7 +227,8 @@ export class AchievementService {
             // Remaining XP sources (journal counts etc.) still use transaction
             // analysis — Phase 2c/2d of the audit reviews those separately.
             const xpSource = condition.source as XPSourceType;
-            const transactions = await GamificationService.getAllTransactions();
+            const { AchievementIntegration } = require('./achievementIntegration') as typeof import('./achievementIntegration');
+            const transactions = await AchievementIntegration.allTransactions();
 
             // Filter by timeframe if specified
             const filteredTransactions = this.filterTransactionsByTimeframe(transactions, condition.timeframe);
@@ -459,11 +461,47 @@ export class AchievementService {
   // REAL-TIME ACHIEVEMENT MONITORING
   // ========================================
 
+  private static checkQueue = createCheckQueue<
+    XPSourceType,
+    { amount: number; sourceId?: string | undefined; metadata?: Record<string, any> | undefined }
+  >(
+    (source, { amount, sourceId, metadata }) =>
+      this.checkAchievementsAfterXPAction(source, amount, sourceId, metadata),
+    { quietMs: 700, maxWaitMs: 3000 }
+  );
+
   /**
-   * Check achievements triggered by XP actions
-   * This method is called automatically after XP is added
+   * Called after every credited XP. A burst of actions is checked once, when it
+   * calms down (achievements/checkQueue.ts).
+   */
+  static queueCheckAfterXPAction(
+    source: XPSourceType,
+    amount: number,
+    sourceId?: string,
+    metadata?: Record<string, any>
+  ): void {
+    // The XP of a trophy never starts another check (recursion prevention)
+    if (source === XPSourceType.ACHIEVEMENT_UNLOCK) return;
+    this.checkQueue.push(source, { amount, sourceId, metadata });
+  }
+
+  /**
+   * Check achievements after an XP action (from the queue above). Each table is
+   * read once for the whole check.
    */
   static async checkAchievementsAfterXPAction(
+    xpSource: XPSourceType,
+    amount: number,
+    sourceId?: string,
+    metadata?: Record<string, any>
+  ): Promise<AchievementUnlockResult> {
+    const { AchievementIntegration } = require('./achievementIntegration') as typeof import('./achievementIntegration');
+    return AchievementIntegration.withSharedReads(() =>
+      this.evaluateAfterXPAction(xpSource, amount, sourceId, metadata)
+    );
+  }
+
+  private static async evaluateAfterXPAction(
     xpSource: XPSourceType,
     amount: number,
     sourceId?: string,
@@ -739,7 +777,10 @@ export class AchievementService {
     this.addToBackgroundQueue(
       taskId,
       async () => {
-        await this.processBackgroundAchievements(achievements, xpSource, amount, sourceId, metadata);
+        const { AchievementIntegration } = require('./achievementIntegration') as typeof import('./achievementIntegration');
+        await AchievementIntegration.withSharedReads(() =>
+          this.processBackgroundAchievements(achievements, xpSource, amount, sourceId, metadata)
+        );
       },
       'medium', // Non-critical achievements get medium priority
       2 // Lower retry count for background tasks

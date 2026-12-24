@@ -34,6 +34,8 @@ const CONVERTED: readonly string[] = [
   // E3 – the chrome: tab bar and top row
   'src/components/ui/TabBar.tsx',
   'src/components/ui/tabBarLogic.ts',
+  'src/components/ui/tabPage.ts',
+  'src/components/ui/glass.ts',
   'src/components/ui/TopRow.tsx',
   'app/(tabs)/_layout.tsx',
   // E4 – shared parts: sheets, details, drag to close, overlays, windows
@@ -170,6 +172,9 @@ const CONVERTED: readonly string[] = [
   'src/components/settings/NotificationSettings.tsx',
   // E27 – words never break in the middle (the largest system text)
   'src/components/ui/wordFitLogic.ts',
+  // The sunrise of a finished day
+  'src/components/moments/DayDoneSunrise.tsx',
+  'src/components/moments/dayDoneLogic.ts',
 ];
 
 interface Violation {
@@ -209,6 +214,9 @@ const RULES: { rule: string; pattern: RegExp }[] = [
     ),
   },
   { rule: 'fontWeight', pattern: /\bfontWeight\s*:/ },
+  // iOS skips redrawing a 0×0 view, so a recycled one keeps showing the outline of
+  // the view it was before (the bracket flash, 2026-12-24). A pin is 1×1.
+  { rule: 'zero-size view', pattern: /(?<!useState\(\{\s*)\bwidth:\s*0,\s*height:\s*0\b/ },
   { rule: 'measureLabPerf', pattern: /\bmeasureLabPerf\b/ },
   // Any other way to reach the react-native Modal.
   {
@@ -316,6 +324,12 @@ describe('designViolations()', () => {
     expect(
       rules(`import {\n  Modal,\n  Text,\n} from "react-native";`)
     ).toEqual(['Modal from react-native']);
+  });
+
+  it('sees a zero-size view, not a measured size waiting for its first layout', () => {
+    expect(rules(`const s = { position: 'absolute', width: 0, height: 0 };`)).toEqual(['zero-size view']);
+    expect(rules(`const [size, setSize] = useState({ width: 0, height: 0 });`)).toEqual([]);
+    expect(rules(`const s = { width: 1, height: 1 };`)).toEqual([]);
   });
 
   it('lets tokens, helpers and comments through', () => {

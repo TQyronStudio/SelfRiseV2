@@ -88,7 +88,8 @@
   "private": true,
   "reanimated": {
     "staticFeatureFlags": {
-      "USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS": true
+      "USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS": true,
+      "IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
     }
   }
 }

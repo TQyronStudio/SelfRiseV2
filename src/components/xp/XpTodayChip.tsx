@@ -1,0 +1,65 @@
+/**
+ * The "+N XP" chip of a Today card (Home and Habits) — the app's own daily record,
+ * refreshed whenever XP moves.
+ *
+ * It keeps the number to itself on purpose. The XP arrives a moment after the tick,
+ * so a page that held it in its own state was rendered whole a second time after
+ * every check (measured 2026-12-24: 210 components on Habits, 150 on Home), right
+ * while the spark flew.
+ */
+import React, { memo, useEffect, useState } from 'react';
+
+import { useDesign } from '@/src/contexts/ThemeContext';
+import { fonts } from '@/src/design/tokens';
+import { useI18n } from '@/src/hooks/useI18n';
+import { GamificationService } from '@/src/services/gamificationService';
+import { addAppEventListener } from '@/src/utils/appEvents';
+import { Chip, RollingNumber, chipColors } from '@/src/components/ui';
+
+interface XpTodayChipProps {
+  /** `day` = everything earned today (Home), `habits` = habits only (the Habits tab). */
+  of: 'day' | 'habits';
+  /** RollingNumber's entrance delay (Home's hero timeline). */
+  delay?: number;
+}
+
+export const XpTodayChip = memo(function XpTodayChip({ of, delay }: XpTodayChipProps) {
+  const { c } = useDesign();
+  const { t } = useI18n();
+  const [xp, setXp] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      (of === 'day' ? GamificationService.getTodayXP() : GamificationService.getTodayHabitXP()).then(
+        value => {
+          if (alive) setXp(value);
+        }
+      );
+    void load();
+    // The XP is stored a moment after the event: read on the event, and once more
+    // shortly after, so a cached read never leaves the chip behind.
+    let later: ReturnType<typeof setTimeout> | null = null;
+    const sub = addAppEventListener('xpGained', () => {
+      void load();
+      if (later) clearTimeout(later);
+      later = setTimeout(() => void load(), 400);
+    });
+    return () => {
+      alive = false;
+      sub.remove();
+      if (later) clearTimeout(later);
+    };
+  }, [of]);
+
+  return (
+    <Chip icon="sparkles" tone="reward">
+      <RollingNumber
+        text={of === 'day' ? t('home.hero.xpToday', { xp }) : `+${xp} XP`}
+        variant="caption"
+        {...(delay === undefined ? {} : { delay })}
+        style={{ color: chipColors(c, 'reward').fg, fontFamily: fonts.semibold }}
+      />
+    </Chip>
+  );
+});

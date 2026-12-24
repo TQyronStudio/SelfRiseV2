@@ -16,6 +16,7 @@ import { fonts, radius, space } from '@/src/design/tokens';
 import { goalLook } from '@/src/constants/goalLook';
 import { ReorderableList, ReorderHandle } from '@/src/components/common/ReorderableList';
 import { Goal } from '@/src/types/goal';
+import { insetWithoutBanner } from '@/src/components/ads/bannerGate';
 import { contentColumn } from '@/src/utils/layout';
 import { AppText, IconBadge, RollingNumber, Surface } from '@/src/components/ui';
 import { deadlineText } from './GoalCard';
@@ -50,6 +51,7 @@ export function GoalsReorderView({ goals, bottomInset, onReorder }: GoalsReorder
         data={ordered}
         keyExtractor={g => g.id}
         scrollableRef={scrollRef}
+        bottomCover={insetWithoutBanner(bottomInset)}
         onReorder={onReorder}
         renderItem={goal => <ReorderRow goal={goal} index={ids.indexOf(goal.id)} />}
       />

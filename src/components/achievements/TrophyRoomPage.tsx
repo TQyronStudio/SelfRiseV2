@@ -340,7 +340,13 @@ export function TrophyRoomPage({
       <LoyaltyRoad trophies={all} activeDays={activeDays} />
 
       {/* The wall */}
-      <Heading text={t(`${R}.wall`)} trailing={t(`${R}.ofTotal`, { count: visible.length, total: all.length })} />
+      {/* A count only for a search or filter: beside "23/51 unlocked" a total would read as progress. */}
+      <Heading
+        text={t(`${R}.wall`)}
+        {...(isFiltered(filter) && visible.length > 0
+          ? { trailing: t(`${R}.shown`, { count: visible.length }) }
+          : null)}
+      />
       <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.border }]}>
         <Ionicons name="search" size={18} color={c.textMuted} />
         <TextInput

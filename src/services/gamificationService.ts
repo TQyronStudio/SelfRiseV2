@@ -899,30 +899,19 @@ export class GamificationService {
         GamificationService.triggerXPAnimation(finalAmount, options.source, options.sourceId, options.metadata, options.metadata?.position);
       }
 
-      // 🚀 FIRE-AND-FORGET: Achievement check runs in background, doesn't block XP return
-      // Deferred to idle time so it never competes with running UI work (animations,
-      // gestures) — eliminates stutter on rapid habit taps. requestIdleCallback replaces
-      // the deprecated InteractionManager (RN deprecation warning, July 2026);
-      // setTimeout is the fallback for engines without it.
+      // The trophy check runs in the background, once for a burst of actions
+      // (achievements/checkQueue.ts): it reads the whole history, and a check per
+      // tick made the app stutter more with every habit ticked.
       if (typeof jest === 'undefined' && process.env.NODE_ENV !== 'test') {
-        const scheduleIdle: (cb: () => void) => void =
-          typeof requestIdleCallback === 'function'
-            ? (cb) => requestIdleCallback(cb)
-            : (cb) => setTimeout(cb, 0);
-
-        scheduleIdle(() => {
-          import('./achievementService').then(({ AchievementService }) => {
-            AchievementService.checkAchievementsAfterXPAction(
-              options.source,
-              finalAmount,
-              options.sourceId,
-              options.metadata
-            ).catch(error => {
-              console.error('Achievement check after XP action failed:', error);
-            });
-          }).catch(error => {
-            console.error('Achievement service import failed:', error);
-          });
+        import('./achievementService').then(({ AchievementService }) => {
+          AchievementService.queueCheckAfterXPAction(
+            options.source,
+            finalAmount,
+            options.sourceId,
+            options.metadata
+          );
+        }).catch(error => {
+          console.error('Achievement service import failed:', error);
         });
       }
 
@@ -1689,7 +1678,7 @@ export class GamificationService {
       const currentLevel = getCurrentLevel(totalXP);
       const progress = getXPProgress(totalXP);
       const xpBySource = await this.getXPBySource();
-      const transactions = await this.getAllTransactions();
+      const totalTransactions = await this.countTransactions();
       const multiplier = await this.getActiveXPMultiplier();
 
       const stats: GamificationStats = {
@@ -1698,7 +1687,7 @@ export class GamificationService {
         xpToNextLevel: progress.xpToNextLevel,
         xpInCurrentLevel: progress.xpInCurrentLevel,
         xpProgress: progress.xpProgress,
-        totalTransactions: transactions.length,
+        totalTransactions,
         xpBySource,
         achievementsUnlocked: 0, // Will be implemented in achievement system
         totalAchievements: 0, // Will be implemented in achievement system
@@ -1877,6 +1866,13 @@ export class GamificationService {
       console.error('GamificationService.getAllTransactions error:', error);
       return [];
     }
+  }
+
+  /** How many XP transactions there are — without reading them all. */
+  private static async countTransactions(): Promise<number> {
+    if (!FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) return (await this.getAllTransactions()).length;
+    const row = await getDatabase().getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM xp_transactions');
+    return row?.n ?? 0;
   }
 
   /**

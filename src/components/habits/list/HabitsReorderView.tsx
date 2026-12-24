@@ -22,6 +22,7 @@ import { getHabitIonicon } from '@/src/constants/habitIcons';
 import { ReorderableList, ReorderHandle } from '@/src/components/common/ReorderableList';
 import { Habit } from '@/src/types/habit';
 import { getDayOfWeekFromDateString, parseDate, today as todayString } from '@/src/utils/date';
+import { insetWithoutBanner } from '@/src/components/ads/bannerGate';
 import { contentColumn } from '@/src/utils/layout';
 import { AppText, IconBadge, RollingNumber, Surface } from '@/src/components/ui';
 import { weekOf } from '@/src/screens/habits/habitListLogic';
@@ -56,6 +57,7 @@ export function HabitsReorderView({ habits, bottomInset, onReorder }: HabitsReor
         data={ordered}
         keyExtractor={h => h.id}
         scrollableRef={scrollRef}
+        bottomCover={insetWithoutBanner(bottomInset)}
         onReorder={onReorder}
         renderItem={habit => <ReorderRow habit={habit} index={ids.indexOf(habit.id)} />}
       />

@@ -70,18 +70,19 @@ setXpToday(x => x + 25);
 ```
 
 **Proč:** bonus dává jiné XP, násobič ho mění a denní strop ho useká. Číslo musí být to, které
-úložiště opravdu připsalo. Let jisker obstarává vrstva XP (`technical-guides:Gamification-UI.md`).
+úložiště opravdu připsalo. Číslo drží čip sám (`XpTodayChip`), ne stránka – jinak se po každém odškrtnutí
+překreslí celý Home podruhé. Let jisker obstarává vrstva XP (`technical-guides:Gamification-UI.md`).
 
-### Pravidlo 3: Oslava dne jen při přechodu na „vše“ a jen na Home
+### Pravidlo 3: Oslava dne jen při přechodu na „vše“ a jen tam, kde den skončil
 
 ```ts
 // ✅ CORRECT
-if (finishedHere(prevDay, done, planned, actedAt, Date.now()) && focused) { feel('dayDone'); flare(); }
+if (finishedHere(prevDay, done, planned, actedAt, Date.now()) && focused) { celebrateDay('habits'); flare(); }
 // prevDay = { done, planned } z minulého vykreslení; plán se mezi nimi nesmí změnit
 // actedAt = kdy padlo poslední zaškrtnutí NA HOME (toggleHere) – oslava jen do 4 s po něm
 
 // ❌ WRONG – při každém vykreslení s done === planned, nebo i když je Home skrytá
-if (done === planned) feel('dayDone');
+if (done === planned) celebrateDay('habits');
 ```
 
 **Proč:** záložky zůstávají připojené (R-32). Kdo dokončí den v Návycích, by jinak dostal
@@ -95,6 +96,15 @@ oslavu nespustí (`src/screens/home/homeHeroLogic.ts`, `finishedTheDay`, test).
 „ne vše → vše“, tedy stejně jako dokončení. Podmínka „Home je vidět“ to nerozezná (po návratu vidět
 je), proto platí přísnější: **den dokončilo zaškrtnutí udělané na Home** (`finishedHere`,
 `HOME_ACT_WINDOW_MS` = 4 s, test). Jinak by oslava i vibrace proběhly podruhé.
+
+**Východ slunce hotového dne (`src/components/moments/DayDoneSunrise.tsx`, 2026-12-23):** jediný vstup je
+`celebrateDay('habits' | 'journal')`. Vrstva v `app/_layout.tsx` (nad obrazovkami, pod odznakem úrovně) na
+2,6 s rozední horní část obrazovky; dotyky nebere. **`feel('dayDone')` hraje jen ona**, obrazovky ho
+u hotového dne nevolají. Kdo volá, sám ručí za to, že den dokončila akce na jeho obrazovce: Home
+a Návyky přes `finishedHere`, Deník přes `completedTheDay`. Oslava je jednou za den a druh (paměť +
+`day_done_celebrated`), takže odškrtnutí zpět a znovu už nic nepřehraje; místní rozzáření oblouku
+zůstává. Okno z fronty nebo nově otevřený sheet má přednost (slunce do 180 ms zmizí), v úvodu appky
+nehraje vůbec. Omezený pohyb = nehybný obraz, který se jen prolne. Pravidla a časy: `dayDoneLogic.ts` (test).
 
 ### Pravidlo 4: Pohyb vázaný na rolování jen přes nativní driver
 
@@ -132,7 +142,9 @@ není – v jednu ráno je člověk pořád vzhůru. **Barva nebe** se dál ří
 ### Hrdina
 - Oblouk (`DayArc`): jedna značka na naplánovaný návyk, hotové první (`arcOrder`), slunce = podíl
   hotových. Číslo uprostřed roluje se sluncem.
-- Nebe zezlátne, jak se den plní (průhlednost se mění jen při odškrtnutí).
+- Nebe zezlátne, jak se den plní (průhlednost se mění jen při odškrtnutí). V tmavém režimu je to celé
+  vlastní svítání (`skyGold.dark`: indigo → fialová → růžová, jantar jen v posledních bodech pod textem);
+  zlato přes tmavě modrou dávalo hnědou. Čitelnost textu na něm hlídá `contrast.test.ts`.
 - Povzbuzení (`encouragementOf`): nic v plánu → věta o volném dni (žádná pochvala za nic,
   rozhodnutí E11/2a), vše → pochvala, nic → nový začátek, jinak „zbývá N“. Věta má vždy **dvě
   řádky místa** (P79), aby změna věty nezměnila výšku hrdiny.

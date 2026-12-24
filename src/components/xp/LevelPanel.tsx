@@ -46,7 +46,7 @@ import {
   timeLeftParts,
 } from '@/src/services/levels/levelPanelLogic';
 import { rankTitle } from '@/src/services/levels/rankTitle';
-import { AppText, Divider, HelpLink, PressableScale, ProgressBar } from '@/src/components/ui';
+import { LevelCrystal, AppText, Divider, HelpLink, PressableScale, ProgressBar } from '@/src/components/ui';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 import { insetWithoutBanner, useHoldBannerOff } from '@/src/components/ads/bannerGate';
 import type { MultiplierState } from './useMultiplierState';
@@ -322,6 +322,9 @@ export function LevelPanel({
                 <AppText variant="title" numberOfLines={1}>
                   {title}
                 </AppText>
+                <View style={styles.crystal}>
+                  <LevelCrystal level={level} size={RING} fit />
+                </View>
               </View>
 
               <View style={styles.body}>
@@ -510,7 +513,8 @@ const styles = StyleSheet.create({
     boxShadow: `0px 18px 44px ${withAlpha(fixed.black, 0.2)}`,
     transformOrigin: [ORIGIN_X, ORIGIN_Y, 0],
   },
-  header: { height: RING, paddingLeft: RING + space.md, justifyContent: 'center' },
+  header: { height: RING, paddingLeft: RING + space.md, paddingRight: RING + space.sm, justifyContent: 'center' },
+  crystal: { position: 'absolute', right: 0, bottom: 0 },
   body: { marginTop: space.lg, paddingHorizontal: space.xs },
   underBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.sm },
   toNext: { flexShrink: 1, marginLeft: space.md, textAlign: 'right' },

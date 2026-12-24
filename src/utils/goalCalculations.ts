@@ -233,6 +233,21 @@ export function goalSpan(goal: { kind?: string; startValue?: number; targetValue
   return Math.abs(goal.targetValue - goalStartValue(goal));
 }
 
+/**
+ * The milestone (25/50/75) to name after a log: the highest one reached, even
+ * when the daily limit made its XP wait — never a lower one that happened to be
+ * paid. Null when the log paid none and crossed no new one, so a waiting reward
+ * is not announced again with every log.
+ */
+export function milestoneToName(
+  paid: number[],
+  deferred: number[],
+  previousPercent: number
+): number | null {
+  if (paid.length === 0 && !deferred.some(m => previousPercent < m)) return null;
+  return Math.max(...paid, ...deferred);
+}
+
 /** A measure goal's reading earns XP when it is closer to the target than the value before. */
 export function readingEarnsXp(targetValue: number, previous: number, reading: number): boolean {
   return Math.abs(targetValue - reading) < Math.abs(targetValue - previous);

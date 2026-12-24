@@ -1917,7 +1917,7 @@ Finální kontrola (2026-12-23, simulace celého měsíce všech 14 výzev proti
 
 - [x] **E33a – chybičky z revize** (před 7.1.0): řada odznaku a tlačítek, přepínače na střed, ztmavení
   bez hran, stín kolekcí, „75%“ / „1 book“, laskavější věta o slabším týdnu.
-- [ ] Další body (oslava hotového dne, zvuky, krystal, trofeje, Deník, lišta), hodnocení a pořadí:
+- [x] **E33b – body 2–7** (oslava hotového dne, zvuky, krystal, trofeje, Deník, lišta) postavené, čekají na schválení:
   @premium-design-plan.md, kapitola 11.
 
 ---

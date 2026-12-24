@@ -568,13 +568,17 @@ Journal celebrations represent immediate user actions and MUST have highest prio
 Statistiky – jen tam, P35) → nadpis → karta **Dnes** (`TodayCard`: počet / 3, tři dílky, plamen a série,
 bonusová cesta ⭐ 4 · 🔥 8 · 👑 13, nejdelší série, ⭐🔥👑 → statistiky) → dvě **dlaždice zápisu** (co další
 záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešní záznamy 1..N s „⋯“ (upravit / smazat).
+- **Karta zápisu je klidná (premium 11.7, 2026-12-23):** vede text patkovým písmem (varianta `entry`, stejná
+  i v poli pro psaní), nad ním jen barevná ikona typu, čas (ve výsledcích hledání i datum) a „⋯“. Číslo pořadí,
+  název typu ani štítek BONUS se nekreslí – počet dne říká karta Dnes; ⭐ 🔥 👑 mají jednu malou ikonu.
+  Typ, bonus a milník dál říká `accessibilityLabel`. Pravidlo 1..N v úložišti platí beze změny.
 - **Psaní i úprava = jeden sheet** nad klávesnicí (`EntryComposer`): typ, otázka, „+N XP“. **Platný text sheet
   zavře HNED a ukládá se až po dojezdu jeho animace** (Petr 2026-11-25: čekání na databázi, XP a přepočet série
   při otevřeném sheetu bylo „trhavé“). Neúspěšné uložení → sheet se znovu otevře s textem + pruh `ProblemNote`
   (`common.errors.gratitude.failedToSave`).
 - **XP podle pořadí = jedno pravidlo** `src/utils/journalXp.ts` (úložiště podle něj připisuje i vrací;
   dlaždice a sheet ho jen ukazují). Smazání: úložiště vrátí XP poslední pozice dne, záznamy se přečíslují.
-- **R-13:** třetí záznam = oslava na místě (zezelenání, jedno rozzáření, `feel('dayDone')`) – jen skutečný
+- **R-13:** třetí záznam = oslava na místě (zezelenání, jedno rozzáření, východ slunce `celebrateDay('journal')`, který hraje `dayDone` jednou za den – `technical-guides:Home.md`, pravidlo 3) – jen skutečný
   třetí záznam na viditelné obrazovce (`completedTheDay`, test), nikdy načtení záznamů po startu.
   Se zmrazenými záložkami (Z-1) to platí dál jen proto, že **se do deníku zapisuje jen v Deníku** (rychlé
   akce Home sem jen přepnou). Kdo přidá zápis odjinud, musí oslavu vázat na akci v Deníku jako Home

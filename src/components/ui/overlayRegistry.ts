@@ -37,11 +37,12 @@ function change(by: number) {
   listeners.forEach(listener => listener());
 }
 
-/** The store itself — exported for tests only. */
+/** The store itself — for tests, and for a one-off look without a re-render (tabPage). */
 export const overlayStore = {
   open: () => change(1),
   close: () => change(-1),
   covered: () => covers > 0,
+  count: () => covers,
   subscribe,
 };
 

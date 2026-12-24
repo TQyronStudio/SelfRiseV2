@@ -366,6 +366,25 @@ describe('addProgress reports its real XP and the milestones it paid', () => {
     expect(logged.milestonesPaid).toEqual([]);
   });
 
+  test('0 → 75 % in one log: the 75 % XP waits for the daily limit, the note still names 75', async () => {
+    // The real limit: 3 positive transactions per goal per day.
+    let left = 3;
+    addXPMock.mockImplementation(async (amount: number) =>
+      left-- > 0 ? { success: true, xpGained: amount } : { success: false, error: 'Goal has reached daily XP limit' }
+    );
+    const id = await createGoal(100);
+    const logged = await addProgress(id, 75);
+    expect(logged.milestonesPaid).toEqual([25, 50]);
+    expect(logged.milestoneReached).toBe(75);
+    // Still over the limit: the waiting reward is not announced with every log.
+    expect((await addProgress(id, 1)).milestoneReached).toBeNull();
+    // The next day it is paid, and says so.
+    left = 3;
+    const nextDay = await addProgress(id, 1);
+    expect(nextDay.milestonesPaid).toEqual([75]);
+    expect(nextDay.milestoneReached).toBe(75);
+  });
+
   test('a milestone paid once is not reported again', async () => {
     addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount }));
     const id = await createGoal(100);

@@ -39,11 +39,9 @@ import { ONBOARDING_CHECK_SCREEN, useTutorial } from '@/src/contexts/TutorialCon
 import { askRevealScroll, useOnboardingAskTop } from '@/src/components/onboarding/askArea';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
-import { fonts, space } from '@/src/design/tokens';
+import { space } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
-import { GamificationService } from '@/src/services/gamificationService';
 import { Habit } from '@/src/types/habit';
-import { addAppEventListener } from '@/src/utils/appEvents';
 import {
   parseDate,
 } from '@/src/utils/date';
@@ -51,8 +49,6 @@ import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
 import {
   AppText,
-  Chip,
-  chipColors,
   DetailRect,
   IntroProvider,
   ProgressBar,
@@ -63,7 +59,9 @@ import {
   Surface,
   useIntro,
   usePageScrollFrame,
+  useScrollToTopOnReselect,
 } from '@/src/components/ui';
+import { XpTodayChip } from '@/src/components/xp/XpTodayChip';
 import {
   dayStatuses,
   doneFirst,
@@ -74,6 +72,8 @@ import {
   weekFractions,
   weekOf,
 } from '@/src/screens/habits/habitListLogic';
+import { finishedHere } from '@/src/screens/home/homeHeroLogic';
+import { celebrateDay } from '@/src/components/moments/DayDoneSunrise';
 import { HabitActionsSheet } from './HabitActionsSheet';
 import { HabitCard } from './HabitCard';
 import { PausedHabitCard } from './PausedHabitCard';
@@ -194,30 +194,17 @@ function HabitsListContent({
     doneToday(h.id, completions, today)
   ).length;
 
-  // "+N XP" from habits today (option a, Petr 2026-11-23): the app's own record,
-  // refreshed whenever XP is credited.
-  const [habitXP, setHabitXP] = useState(0);
+  // The day finished by a check made HERE (Home.md rule 3: hidden tabs are frozen,
+  // a day finished on Home arrives here only on coming back — not ours to celebrate).
+  const plannedTotal = sections.planned.length;
+  const prevDay = useRef<{ done: number; planned: number } | null>(null);
+  const actedAt = useRef<number | null>(null);
   useEffect(() => {
-    let alive = true;
-    const load = () =>
-      GamificationService.getTodayHabitXP().then(xp => {
-        if (alive) setHabitXP(xp);
-      });
-    void load();
-    // The XP is stored a moment after the check: read on the event, and once
-    // more shortly after, so a cached read never leaves the chip behind.
-    let later: ReturnType<typeof setTimeout> | null = null;
-    const sub = addAppEventListener('xpGained', () => {
-      void load();
-      if (later) clearTimeout(later);
-      later = setTimeout(() => void load(), 400);
-    });
-    return () => {
-      alive = false;
-      sub.remove();
-      if (later) clearTimeout(later);
-    };
-  }, []);
+    if (finishedHere(prevDay.current, plannedDone, plannedTotal, actedAt.current, Date.now())) {
+      celebrateDay('habits');
+    }
+    prevDay.current = { done: plannedDone, planned: plannedTotal };
+  }, [plannedDone, plannedTotal]);
 
   // Onboarding: step 4 names one habit, and only its check pulses. When that
   // habit is unknown (no id, or deleted), every unticked check pulses — as before.
@@ -240,6 +227,7 @@ function HabitsListContent({
   const toggle = useCallback((id: string, kind: 'planned' | 'bonus') => {
     if (inFlight.current.has(id)) return;
     inFlight.current.add(id);
+    if (kind === 'planned') actedAt.current = Date.now();
     latest.current
       .onToggleCompletion(id, latest.current.today, kind === 'bonus')
       .finally(() => inFlight.current.delete(id));
@@ -285,6 +273,7 @@ function HabitsListContent({
   const { height: windowHeight } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
+  useScrollToTopOnReselect(scrollRef);
   const revealedFor = useRef<string | null>(null);
   const askRoom = asking && askTop !== null ? Math.max(0, windowHeight - askTop) : 0;
   useEffect(() => {
@@ -477,16 +466,7 @@ function HabitsListContent({
                     })}
                   </AppText>
                 </View>
-                <Chip icon="sparkles" tone="reward">
-                  <RollingNumber
-                    text={`+${habitXP} XP`}
-                    variant="caption"
-                    style={{
-                      color: chipColors(c, 'reward').fg,
-                      fontFamily: fonts.semibold,
-                    }}
-                  />
-                </Chip>
+                <XpTodayChip of="habits" />
               </View>
               {planned.length > 0 && (
                 <View style={styles.segments}>

@@ -25,6 +25,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { fixed, radius, space } from '@/src/design/tokens';
 import { AppText, PressableScale } from './primitives';
+import { TOUCH_TRAVEL } from './touchTravel';
 
 const LEAVE_MS = 240;
 
@@ -65,6 +66,7 @@ export function useWindowMotion(onClosed: () => void, announcement: string) {
     opacity: 0.55 * Math.min(1, p.value),
   }));
   const cardStyle = useAnimatedStyle(() => ({
+    ...TOUCH_TRAVEL,
     opacity: Math.min(1, p.value * 1.4),
     transform: [
       { translateY: (1 - p.value) * 60 },

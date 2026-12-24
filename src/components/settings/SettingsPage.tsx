@@ -4,18 +4,20 @@
  *   - Reminders (NotificationSettings: the banner, a switch and a time per row);
  *   - Appearance: three small screens in each theme's real colours;
  *   - Language: one segmented row (switches the app at runtime);
- *   - Feedback: haptics and sounds (sounds at the big moments only, L-6);
+ *   - Feedback: haptics, sounds (at the big moments only, L-6) and the opt-in
+ *     check sound;
  *   - Tutorial: How SelfRise works, Restart tutorial (with a confirmation);
  *   - Privacy: the policy (in-app browser, the system browser as fallback) and
  *     the consent form — only where the law asks for it (isPrivacyOptionsRequired);
  *   - the version at the very bottom, for support;
  *   - developer tools below, never in a store build (DevSettings).
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated as RNAnimated,
   DeviceEventEmitter,
   Linking,
+  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
@@ -41,7 +43,10 @@ import {
 } from '@/src/services/hapticsService';
 import {
   feel,
+  CHECK_SOUND_CHANGED_EVENT,
+  isCheckSoundEnabled,
   isSoundsEnabled,
+  setCheckSoundEnabled,
   setSoundsEnabled,
   SOUNDS_CHANGED_EVENT,
 } from '@/src/services/feelService';
@@ -62,6 +67,7 @@ import {
   TopRow,
   useIntro,
   usePageScrollFrame,
+  useScrollToTopOnReselect,
   useProblemNote,
 } from '@/src/components/ui';
 import { NotificationSettings } from './NotificationSettings';
@@ -95,6 +101,8 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
   const { timeline } = useIntro();
   const { showProblem } = useProblemNote();
   const { frame, onScroll, onLayout } = usePageScrollFrame(bottomInset, true);
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTopOnReselect(scrollRef);
   const {
     actions: { restartTutorial, clearCrashData },
   } = useTutorial();
@@ -102,6 +110,7 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
   const [language, setLanguage] = useState<string>(getCurrentLanguage());
   const [haptics, setHaptics] = useState(isHapticsEnabled());
   const [sounds, setSounds] = useState(isSoundsEnabled());
+  const [checkSound, setCheckSound] = useState(isCheckSoundEnabled());
   const [privacyOptions, setPrivacyOptions] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -133,6 +142,10 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
       DeviceEventEmitter.addListener(SOUNDS_CHANGED_EVENT, (value: boolean) =>
         setSounds(value)
       ),
+      DeviceEventEmitter.addListener(
+        CHECK_SOUND_CHANGED_EVENT,
+        (value: boolean) => setCheckSound(value)
+      ),
     ];
     return () => subs.forEach(sub => sub.remove());
   }, []);
@@ -152,6 +165,12 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
     setSounds(next);
     void setSoundsEnabled(next);
     feel('tap');
+  };
+
+  const onCheckSound = (next: boolean) => {
+    setCheckSound(next);
+    void setCheckSoundEnabled(next);
+    feel(next ? 'check' : 'tap'); // switched on: hear what a check will sound like
   };
 
   const onLanguage = async (next: Lang) => {
@@ -210,6 +229,7 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
         <View style={styles.page}>
           <ScrollFrameProvider value={frame}>
             <RNAnimated.ScrollView
+              ref={scrollRef}
               style={styles.flex}
               onLayout={onLayout}
               onScroll={onScroll}
@@ -344,6 +364,22 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
                         />
                       }
                     />
+                    <RowDivider />
+                    {/* The approved exception to "daily actions are silent": opt-in. */}
+                    <Row
+                      icon="checkmark-circle-outline"
+                      color={c.habit.green}
+                      title={t('settings.checkSound')}
+                      description={t('settings.checkSoundDescription')}
+                      trailing={
+                        <SettingsSwitch
+                          value={sounds && checkSound}
+                          disabled={!sounds}
+                          label={t('settings.checkSound')}
+                          onChange={onCheckSound}
+                        />
+                      }
+                    />
                   </Group>
 
                   <SectionTitle text={t('settings.tutorial')} />
@@ -419,6 +455,7 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
           confirm={t('settings.reset')}
           cancel={t('common.cancel')}
           icon="refresh"
+          tone="primary"
           bottomInset={bottomInset}
           onClosed={() => setConfirmReset(false)}
           onConfirm={() => void restart()}

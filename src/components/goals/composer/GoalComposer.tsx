@@ -52,6 +52,7 @@ import {
   useOverlayBack,
   useOverlayCover,
 } from '@/src/components/ui';
+import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { monthRows } from '@/src/screens/journal/journalHistoryLogic';
 import { formatGoalAmount, formatGoalNumber, GOAL_MILESTONES, unitFor } from '@/src/screens/goals/goalsPageLogic';
 import {
@@ -151,7 +152,7 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
     if (!saving) dismiss();
   });
   const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.35 * p.value }));
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.value) * 900 }] }));
+  const sheetStyle = useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: (1 - p.value) * 900 }] }));
 
   // --- Feedback -------------------------------------------------------------------
   const shake = useSharedValue(0);
@@ -178,7 +179,7 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
   const unitRef = useRef<TextInput>(null);
   const descriptionRef = useRef<TextInput>(null);
   const { lift, keyboardTop } = useKeyboardLift(rootRef, bottomInset);
-  const barStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }));
+  const barStyle = useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: -lift.value }] }));
   const reveal = (node: TextInput | null) => {
     setTimeout(() => {
       const top = keyboardTop.current;

@@ -72,6 +72,28 @@ const style = useAnimatedStyle(() => ({ opacity: interpolate(scrollY.value, …)
 i s vypnutými efekty (kolo 4–5, P1). Průhlednost karty se stínem a plátnem nutí kreslit mimo obrazovku
 v každém snímku (P2). Reanimated zůstává na všechno, co posun neřídí (nájezd, odškrtnutí, oblouk dne).
 
+**Animace v Reanimatedu mimo strom obrazovky (E33b, 2026-12-24).** Bez přepínače zapisuje Reanimated každý snímek
+každé animace přes celý strom všech otevřených záložek. `package.json` →
+`reanimated.staticFeatureFlags.IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS: true` posílá průhlednost, transformace, barvy
+pozadí a okrajů a zaoblení přímo do pohledu. Změřeno (12 rychlých odškrtnutí, simulátor, vývojový režim):
+nejhorší zásek JavaScriptu 4456 → 529 ms, ztracený čas obrazu 1200–2200 → ~600–770 ms, zápisy animací do stromu ~1000 → 1.
+- Je to **nativní** nastavení: platí až v novém buildu, ne po `npm start`.
+- Jediná jiná vlastnost (šířka, výška, `top`, barva textu) ve stylu pošle celý pohled zase přes strom.
+- **Panel, který se posouvá a má uvnitř něco na klepnutí, musí mít ve stylu `...TOUCH_TRAVEL`** (`ui/touchTravel.ts`).
+  Dotyk Reactu se ptá stromu, kde tlačítko stojí: bez toho se tlačítka otevřeného formuláře hlásila o 900 bodů níž
+  a klepnutí s drobným pohybem prstu by se ztratilo. Seznam panelů hlídá `touchTravel.test.ts`; nový panel do něj přidej.
+- **Co běží při odškrtnutí, jede na `Animated` z React Native s nativním ovladačem** (`CheckButton`, záře karty
+  návyku, řádek na Domů). Zápis Reactu uprostřed animace Reanimatedu vrátí pohledu na jeden snímek starší hodnotu
+  a kolečko probliklo; nativní ovladač je proti tomu chráněný. Omezený pohyb ošetři ručně (`useReducedMotion`).
+- Android má obdobu (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`); zapnout až po ověření na Androidu.
+
+```tsx
+// ✅ CORRECT – sheet s tlačítky
+useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: (1 - p.value) * 600 }] }));
+// ❌ WRONG – tlačítka zůstanou ve stromu 600 bodů pod okrajem
+useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.value) * 600 }] }));
+```
+
 ### Pravidlo 3: Dotyk a zvuk jen přes slovník pocitů
 
 ```tsx
@@ -86,8 +108,10 @@ notification(NotificationFeedbackType.Success);
 ```
 
 **Proč:** v laboratoři bylo 32 ručních vibrací a stejný okamžik se jinde cítil jinak. Okamžik má jedno
-jméno a jméno rozhoduje o vzoru i zvuku (`src/constants/feel.ts`). Zvuk jen u 6 vzácných oken —
-denní zvuk se do týdne změní v hluk. Vypínače uživatele vždy vyhrají.
+jméno a jméno rozhoduje o vzoru i zvuku (`src/constants/feel.ts`). Zvuk jen u velkých
+okamžiků (`SOUND_MOMENTS`: 6 vzácných oken, nová úroveň, hotový den) — co se děje mnohokrát denně, mlčí,
+jinak se to do týdne změní v hluk. **Jediná schválená výjimka:** „Zvuk při odškrtnutí“ v Nastavení, výchozí
+stav vypnuto; zní jen při odškrtnutí, zrušení odškrtnutí mlčí. Vypínače uživatele vždy vyhrají.
 
 ### Pravidlo 4: Jedna rodina písma na tloušťku, nikdy `fontWeight`
 
@@ -138,7 +162,7 @@ které v laboratoři nikdo neviděl (P80). Text ≥ 4,5 : 1, velký text a znač
 |---|---|
 | `palettes.light` / `.dark` (`Palette`) | plocha, povrch, text, tlumený / slabý text, hlavní, odměna, plamen, úspěch, nebezpečí (+ `onDanger`), led, barvy návyků, grafy |
 | `fixed` | barvy stejné v obou režimech: bílá, černá (závoj), inkoust, zlato, jiskra |
-| `type` (`TypeVariant`) | `display`, `title`, `titleSm`, `number`, `numberMd`, `numberSm`, `body`, `bodyStrong`, `label`, `caption`, `overline` |
+| `type` (`TypeVariant`) | `display`, `title`, `titleSm`, `number`, `numberMd`, `numberSm`, `body`, `bodyStrong`, `entry` (vlastní slova uživatele v deníku: Fraunces Regular 17/26), `label`, `caption`, `overline` |
 | `space`, `radius`, `motion` | mřížka 4/8; 12 / 16 / 24 / 28 (spodní okna a okna oslav) / pilulka; časy a pružiny |
 | `rarity`, `tier` | barvy vzácnosti trofejí a šesti stupňů úrovní |
 | `sky`, `sun`, `skyGold`, `getDaypart()` | nebe a slunce hrdiny podle denní doby |
@@ -168,13 +192,43 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `StreakFlame` | plamen série deníku; stav zvenku, hraje jen na zaměřené obrazovce (`useIsFocused` – musí být uvnitř obrazovky navigace); konec zahřátí hlásí `onWarmed`, při sníženém pohybu hned. Animace (`assets/animations/fire-effect`, `ice-effect`, `ice-to-fire-transition`) jsou živá verze ikony plamene a mění je **jen** `scripts/build-streak-flame.py` (E31b): poslední snímek zahřátí = snímek 0 ohně (výměna bez skoku), plamen vyšlehne až na konci (vibrace `ignite` při `onAnimationFinish` na něj padne); jen tvary a přechody, žádné rozmazání ani masky |
 | `SignatureIcon`, `InlineIcon` | podpisové ikony ⭐ 🔥 👑 🏆 a záložky z písma `SelfRiseIcons` |
 | `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu. Karta odjíždějící nahoru se zmenšuje ke **svému spodnímu okraji, který stojí** (`recedeEnd` v `scrollChoreographyLogic.ts`, test) – nikdy nezajede pod další sekci; dřív se posouvala o 22–35 % výšky a text hrdiny prosvítal mezi dlaždicemi rychlých akcí a pod nadpisy sekcí (E31d) |
-| `TabBar` (+ `tabBarLogic.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test) |
+| `TabBar` (+ `tabBarLogic.ts`, `glass.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test). Pluje **nad** stránkou – sekce „Spodní lišta nad obsahem“ |
+| `useTabPageInsets`, `useTabReselect`, `useScrollToTopOnReselect` (`tabPage.ts`) | místo pro lištu a banner na stránkách záložek; ťuknutí na už otevřenou záložku |
 | `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + `TOP_ROW_OFFSET` (8) + `TOP_ROW_HEIGHT` (48); vrstva odznaku, panel úrovně i přílet trofeje berou **tytéž konstanty** (jinak odznak nesedí s tlačítky); vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |
 | `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `PageTopBar` (`sheets.tsx`) | spodní okno (dokud je otevřené, reklamní banner se nekreslí a okno sjede k dolnímu okraji – `bannerGate`, `technical-guides:AdMob.md`; nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), horní řádek karty s křížkem (E4). Lišta s vrácením (`UndoToast`) smazána 2026-12-11 – potvrzení zápisu je v kartě cíle (`technical-guides:Goals.md`) |
 | `DetailFrame` | detail rostoucí z karty a zpět do ní – jeden díl pro deník, návyk i výzvu; obsah přes `children(close, p)` (E4) |
 | `useDragToClose`, `DetailScroll` (+ `dragToCloseLogic.ts`) | zavírání tažením: po puštění zavřít, nebo vrátit celé (E4) |
 | `useOverlayCover`, `useOverlayCovered`, `useOverlayBack` (`overlayRegistry.ts`) | „něco je otevřeno“ pro panel úrovně; Android zpět jen na zaměřené obrazovce (E4) |
+| `DayDoneSunriseLayer`, `celebrateDay()` (`src/components/moments/DayDoneSunrise.tsx`) | východ slunce hotového dne; barvy `sunrise` v tokenech, pravidla `technical-guides:Home.md`, pravidlo 3 |
 | `useWindowMotion`, `PrimaryButton`, `windowStyles` (`windowFrame.tsx`) | rám oken oslav: příjezd, oznámení čtečce, odchod vždy ohlášený (E4; okna E8, E10, E18) |
+
+## Spodní lišta nad obsahem (premium 11.8)
+
+Lišta je `position: 'absolute'` přes stránky na **všech** platformách, takže stránka sahá až k dolnímu
+okraji okna. Místo si drží stránka sama, z jediného zdroje – `useTabPageInsets()`:
+
+- `bar` = výška lišty + spodní bezpečná zóna → `bottom` pruhu s reklamou (neprůhledný, těsně nad lištou);
+- `bottomInset` = `bar` + `AD_BANNER_ROOM` → `paddingBottom` každého posuvníku a `bottomInset` každého okna.
+  Okno vrátí jen místo banneru (`insetWithoutBanner`), jeho pozadí pokračuje pod lištou.
+
+```tsx
+// ✅ CORRECT
+const { bar, bottomInset } = useTabPageInsets();
+// ❌ WRONG – obsah i tlačítka skončí pod lištou
+const BANNER_ROOM = 60;
+```
+
+**Proč:** sklo má smysl, jen když pod ním něco projíždí. Vrstvy v kořeni appky (`ProblemNote`, panel
+úrovně, `OnboardingAsk`) počítají od okraje okna `TAB_BAR_HEIGHT + insets.bottom` – jako dřív.
+
+- **Liquid Glass** jen na iOS 26+ (`useGlassView()`, `expo-glass-effect` se načítá hlídaně – v buildu bez
+  modulu se nic nestane). Starší iOS, Android a „Omezit průhlednost“ = plná barva `c.tabBar`.
+- **Čitelnost:** přes sklo leží závoj barvy lišty (`GLASS_VEIL`) a popisky jsou `c.text`; test drží 4,5 : 1
+  i nad čistě černým (světlý režim) a bílým (tmavý) obsahem. Závoj neubírej bez testu. Otevřenou záložku
+  značí plná pilulka, modrá ikona a tučnější popisek.
+- **Ťuknutí na otevřenou záložku** (`tabPress`): otevřený `DetailFrame` se zavře svým pohybem, jinak
+  stránka odjede nahoru. S otevřeným oknem nebo skladatelem se neděje nic.
+- `ReorderableList` má `bottomCover`: samočinný posun při tažení začíná nad lištou, ne pod ní.
 
 ## Největší systémové písmo (E27)
 
@@ -206,8 +260,16 @@ vlastního textu se s ním zužuje a není co měřit).
 
 - Okamžiky a jejich vzory: `src/constants/feel.ts` (`FEEL`), zvukové jen `SOUND_MOMENTS`.
 - Přehrání: `feel('<okamžik>')` ze `src/services/feelService.ts` — vibrace přes `hapticsService`
-  (vypínač „Haptic feedback“), zvuk přes `expo-audio` (jeden přehrávač na zvuk, hlasitost 0,6, tichý
+  (vypínač „Haptic feedback“), zvuk přes `expo-audio` (jeden přehrávač na zvuk, hlasitost 0,5, tichý
   režim telefonu vyhraje, chyba zvuku nikdy neshodí okamžik).
+- Přehrávače vznikají předem (`preloadSounds()`, 1,5 s po `awaitStartupComplete()`, jeden po druhém), aby se
+  první zvuk neopozdil. Se zvuky vypnutými nevznikne nic, tiknutí jen když je zapnuté.
+- Zvuky jsou jedna rodina (`scripts/synth-sounds.py`, tabulka a měření v `assets/sounds/README.md`). Klepnutí
+  okamžiku se zvukem padají na nástupy jeho tónů (`SOUND_ONSETS_MS`): změna zvuku = změna obojího.
+- Bohatší vzory vibrací (AHAP) nejsou: `react-native-haptic-feedback` není závislost appky, jen
+  nepovinný doplněk jiného balíčku. Zůstávají časovaná klepnutí přes `expo-haptics`.
+- Zvuk při odškrtnutí: `setCheckSoundEnabled()` / `isCheckSoundEnabled()`, `@check_sound_enabled`, událost
+  `CHECK_SOUND_CHANGED_EVENT`. Řádek pod „Zvuky“; bez zvuků je přepínač zašedlý a ukazuje vypnuto.
 - Vypínač zvuků: `setSoundsEnabled()` / `isSoundsEnabled()`, uložený pod `@sounds_enabled`, načtený
   při startu (`initSounds()` v `app/_layout.tsx`), událost `SOUNDS_CHANGED_EVENT`. Řádek „Zvuky“ v Nastavení
   pod „Haptic feedback“ (E20, `SettingsPage.tsx`); obě přepínače poslouchají své události, takže drží
@@ -265,8 +327,8 @@ vlastního textu se s ním zužuje a není co měřit).
 | `src/design/__tests__/feelOnly.test.ts` | surové vibrace jen ve `feelService` / `hapticsService` (od E26 bez dalších výjimek); vypínač smí číst kdokoli (E25) |
 | `src/contexts/__tests__/launchCurtainLayer.test.ts` | opona je nad každou vrstvou appky (i nad okny) |
 | `src/design/__tests__/noSystemAlerts.test.ts` | v `src/` ani `app/` není systémový `Alert` (chyba = `ProblemNote`, otázka = `ConfirmSheet`) |
-| `src/constants/__tests__/feel.test.ts` | zvuk jen u vzácných oken, krátké vzory, vypínače |
-| `src/services/__tests__/feelService.test.ts` | přehrávač: vzor v čase, jeden přehrávač na zvuk, vypínače, chyba zvuku |
+| `src/constants/__tests__/feel.test.ts` | zvuk jen u velkých okamžiků, klepnutí na tónech, tiknutí jen na přání, krátké vzory, vypínače |
+| `src/services/__tests__/feelService.test.ts` | přehrávač: vzor v čase, jeden přehrávač na zvuk, příprava předem, tiknutí, vypínače, chyba zvuku |
 | `src/components/ui/__tests__/rollingNumberLogic.test.ts` | sloupce číslic a okraje celého čísla |
 | `src/components/ui/__tests__/wordFitLogic.test.ts` | nejdelší slovo, bod zlomu za spojovníkem, zmenšení s rezervou a na celý pixel, 4 / 2 dlaždice, vedle sebe / pod sebou, sloupce (E27) |
 

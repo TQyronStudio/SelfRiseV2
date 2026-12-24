@@ -10,9 +10,11 @@
  * decides the pattern and the sound.
  *
  * Rules (tested):
- * - Sound only at the big moments — windows that happen rarely. Anything that
- *   happens every day (a check, an entry, a finished day) stays silent: a daily
- *   sound turns into noise within a week.
+ * - Sound only at the big moments: the rare windows, a new level and the finished
+ *   day. What happens many times a day (a check, an entry) stays silent: it turns
+ *   into noise within a week. The one approved exception is the opt-in "Check
+ *   sound" switch (default OFF) — a very soft tick, see feelFor().
+ * - Taps of a moment with a sound land on the sound's note onsets (SOUND_ONSETS_MS).
  * - At most one heavy tap per pattern, and a pattern is over in 400 ms: touch
  *   answers, it does not perform.
  * - Warnings are a single soft pattern, never with sound.
@@ -23,7 +25,28 @@
 export type Tap =
   'selection' | 'light' | 'medium' | 'heavy' | 'success' | 'warning';
 
-export type SoundId = 'celebrate' | 'chapter' | 'complete' | 'boost';
+export type SoundId =
+  | 'celebrate'
+  | 'chapter'
+  | 'complete'
+  | 'boost'
+  | 'dayDone'
+  | 'levelUp'
+  | 'check';
+
+/**
+ * When each sound's notes are heard (ms) — the onsets in scripts/synth-sounds.py.
+ * The swell of dayDone opens slowly, so its second note is heard 40 ms after it starts.
+ */
+export const SOUND_ONSETS_MS: Record<SoundId, readonly number[]> = {
+  boost: [0, 90],
+  celebrate: [0, 140],
+  chapter: [0, 110, 220],
+  complete: [0, 120],
+  dayDone: [0, 230, 420],
+  levelUp: [0, 80, 160],
+  check: [0],
+};
 
 export type FeelMoment =
   /** A toggle, a tab, a choice in a list — and PressableScale's default press. */
@@ -81,7 +104,14 @@ export const FEEL: Record<FeelMoment, Feel> = {
   saved: { pattern: [{ at: 0, tap: 'success' }], sound: null },
   invalid: { pattern: [{ at: 0, tap: 'warning' }], sound: null },
   note: { pattern: [{ at: 0, tap: 'light' }], sound: null },
-  dayDone: { pattern: [{ at: 0, tap: 'success' }], sound: null },
+  // The answer at once, the success on the second note; the third blooms alone.
+  dayDone: {
+    pattern: [
+      { at: 0, tap: 'light' },
+      { at: 230, tap: 'success' },
+    ],
+    sound: 'dayDone',
+  },
   ignite: {
     pattern: [
       { at: 0, tap: 'light' },
@@ -97,7 +127,13 @@ export const FEEL: Record<FeelMoment, Feel> = {
     ],
     sound: 'celebrate',
   },
-  streakWindow: { pattern: [{ at: 0, tap: 'success' }], sound: 'celebrate' },
+  streakWindow: {
+    pattern: [
+      { at: 0, tap: 'medium' },
+      { at: 140, tap: 'success' },
+    ],
+    sound: 'celebrate',
+  },
   // Rising: three steps up, the last one the heaviest.
   chapter: {
     pattern: [
@@ -107,7 +143,13 @@ export const FEEL: Record<FeelMoment, Feel> = {
     ],
     sound: 'chapter',
   },
-  challengeDone: { pattern: [{ at: 0, tap: 'success' }], sound: 'complete' },
+  challengeDone: {
+    pattern: [
+      { at: 0, tap: 'medium' },
+      { at: 120, tap: 'success' },
+    ],
+    sound: 'complete',
+  },
   multiplierOn: {
     pattern: [
       { at: 0, tap: 'light' },
@@ -116,7 +158,14 @@ export const FEEL: Record<FeelMoment, Feel> = {
     sound: 'boost',
   },
   confirm: { pattern: [{ at: 0, tap: 'medium' }], sound: null },
-  levelUp: { pattern: [{ at: 0, tap: 'success' }], sound: null },
+  levelUp: {
+    pattern: [
+      { at: 0, tap: 'light' },
+      { at: 80, tap: 'light' },
+      { at: 160, tap: 'success' },
+    ],
+    sound: 'levelUp',
+  },
   starUp: { pattern: [{ at: 0, tap: 'heavy' }], sound: null },
   // Daily-ish (a busy writer gets one most days): no sound.
   bonusEntry: { pattern: [{ at: 0, tap: 'success' }], sound: null },
@@ -129,7 +178,7 @@ export const FEEL: Record<FeelMoment, Feel> = {
   },
 };
 
-/** The moments that may make a sound: the rare windows. */
+/** The moments that may make a sound: the rare windows, a new level, the finished day. */
 export const SOUND_MOMENTS: readonly FeelMoment[] = [
   'trophyWindow',
   'streakWindow',
@@ -137,17 +186,22 @@ export const SOUND_MOMENTS: readonly FeelMoment[] = [
   'challengeDone',
   'multiplierOn',
   'goalDone',
+  'dayDone',
+  'levelUp',
 ];
 
 /** What actually plays, after the user's switches. */
 export function feelFor(
   moment: FeelMoment,
-  switches: { haptics: boolean; sounds: boolean }
+  switches: { haptics: boolean; sounds: boolean; checkSound?: boolean }
 ): Feel {
   const feel = FEEL[moment];
+  // The opt-in tick: only a check, never an un-check, and only with sounds on.
+  const sound =
+    moment === 'check' && switches.checkSound ? 'check' : feel.sound;
   return {
     pattern: switches.haptics ? feel.pattern : [],
-    sound: switches.sounds ? feel.sound : null,
+    sound: switches.sounds ? sound : null,
   };
 }
 

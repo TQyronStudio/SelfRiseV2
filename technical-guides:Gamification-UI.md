@@ -381,6 +381,13 @@ trofejí, výzva). Co tehdy čekalo na JS, přišlo pozdě: start vlny po „+N 
 trhaly. Práce v JS při odškrtnutí se tím nezmenší (to je samostatné téma – viz NEBEZPEČNÉ ZÓNY), jen ji animace
 přestane cítit.
 
+**8. Celá vlna jisker je JEDEN obrázek z JEDNÉ hodnoty času (E33b, 2026-12-24).** Každá jiskra měla 11 vlastních
+odvozených hodnot (60–130 na vlnu): všechny se stavěly ve chvíli ťuknutí a běžely v každém snímku; rychlá ťuknutí
+vlny vrství. `SparkWave` teď v jednom `useDerivedValue` nakreslí všechny jiskry (`createPicture`, štětce hotové
+předem) a jedna `useAnimatedReaction` ohlásí dopady. Nový efekt jiskry = řádek kreslení, ne nový uzel Skia.
+- `shownXp` má vlastní kontext (`useShownXp`) a `LevelBadge` je `memo` – číslo XP čte jen otevřený panel a stránka
+  úrovní; jinak se plátno odznaku stavělo znovu 2–3× na každé ťuknutí.
+
 **Štítek „±N XP“ (Petr 2026-11-29):** číslo se ukáže **jednou, tam kde uživatel jednal** – ale **nad prstem**, ne pod
 ním, a vždy celé na obrazovce (`src/services/xpDisplay/popPlacement.ts`, test): střed 34 b nad ovládacím prvkem,
 u okraje posunutý dovnitř (zaškrtávátko návyku je u pravého okraje). Podklad **plný** (`c.surface`) se stínem
@@ -396,6 +403,13 @@ průsvitný). Zisk se zlatou jiskřičkou, ztráta šedě bez ikony. Jiskry vyl�
 se rozpadne v 5–12 jisker (podle částky) po obloucích do kroužku; každý zásah = záblesk v místě dopadu, puls,
 odskok. Nová úroveň = kroužek se uzavře, záblesk, číslo se přeroluje, štítek `gamification.badge.levelUpTag`
 (DE „LEVEL UP“, ES „NUEVO NIVEL“). Staré okno nové úrovně (fronta) zatím zůstává – sloučí ho E8/E10.
+
+**Krystal úrovně (E33, 2026-12-23):** motiv loga uvnitř appky – `LevelCrystal` / `GrowingCrystal`
+(`src/components/ui/Crystal.tsx`). Šest kapitol úrovní = šest obrázků drúzy, každá kapitola v ní nechá úlomky své
+barvy; uvnitř kapitoly krystal s každou úrovní povyroste (`crystalStage.ts`, test). Je v hlavičce panelu úrovně,
+na stránce úrovní (hrdina + řádky kapitol) a v okně nové kapitoly, kde se starý krystal rozzáří a vyroste nový.
+Obrázky kreslí `scripts/render-crystal.py` → `assets/crystal` (obrázky, ne plátno: seznam musí plynule jet).
+Je to ozdoba bez popisku pro čtečku – úroveň říká text vedle.
 
 **Panel úrovně (E9, 2026-11-24):** `src/components/xp/LevelPanel.tsx` – ťuk na odznak (pravidla `levelPanelLogic.ts`,
 test): odznak se zvětší do kroužku panelu (tentýž odznak, ne kopie – XP dál dopadá), karta roste z jeho středu, jedna
@@ -439,6 +453,9 @@ do appky a když běžící násobič skončí.
 - `registerBadge` / `setBadgeVisible` musí mít stálou identitu (nejnovější `pump` přes ref) – jinak úklid efektu
   odznak odregistruje (změna velikosti okna na tabletu / split screen) a lety čekají navždy.
 - Časovače z doby před `sync()` (návrat z pozadí) se ignorují (`generation`) – nesmí sahat na novou knihu.
+- Dát kotvě štítku (`popPin`) rozměr 0 × 0 → iOS takový pohled nepřekreslí a z recyklovaného svítí ¼ s obrys toho,
+  čím byl předtím (Petr 2026-12-24: „blikne barevná čárka“ – byla to spojnice náhrady z karty návyku). Kotva je
+  1 bod vysoká a `POP_ROOM` široká (úzká by z bublinky vymáčkla text); rozměr 0 × 0 hlídá `ratchet.test.ts` (pravidlo „zero-size view“).
 - Přidat do letu kus, který se spouští z JS (`setTimeout`, `scheduleOnRN` → RN Animated, `setState` v půli letu) →
   při rychlém odškrtávání se trhá (bod 7). JS je v té chvíli zablokované stovky ms.
 - Měřit plynulost jen na simulátoru Macu bez zátěže nic neprokáže; zaseknutí JS se dá změřit dočasným hlídačem

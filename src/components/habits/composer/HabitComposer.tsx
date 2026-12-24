@@ -47,6 +47,7 @@ import {
   useOverlayBack,
   useOverlayCover,
 } from '@/src/components/ui';
+import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { weekOf } from '@/src/screens/habits/habitListLogic';
 import { HABIT_DESCRIPTION_MAX, HABIT_NAME_MAX, habitFormErrors } from '../habitFormRules';
 import { insetWithoutBanner, useHoldBannerOff } from '@/src/components/ads/bannerGate';
@@ -122,7 +123,7 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
     if (!saving) dismiss();
   });
   const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.35 * p.value }));
-  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.value) * 900 }] }));
+  const sheetStyle = useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: (1 - p.value) * 900 }] }));
 
   // --- Feedback -------------------------------------------------------------------
   const shake = useSharedValue(0);
@@ -146,7 +147,7 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
   const nameRef = useRef<TextInput>(null);
   const descriptionRef = useRef<TextInput>(null);
   const { lift, keyboardTop } = useKeyboardLift(rootRef, bottomInset);
-  const barStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }));
+  const barStyle = useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: -lift.value }] }));
   const reveal = (node: TextInput | null) => {
     setTimeout(() => {
       const top = keyboardTop.current;

@@ -60,9 +60,16 @@ export interface GoalProgress extends BaseEntity {
   xpAwarded?: number | null;
 }
 
-/** What a new log did: the entry, and the milestones (25/50/75) it paid. */
+/** What a new log did: the entry, and its milestones (25/50/75). */
 export interface LoggedGoalProgress extends GoalProgress {
+  /** Milestones whose XP this log paid. */
   milestonesPaid: number[];
+  /**
+   * The milestone to name after this log (null = none). Can be higher than the
+   * highest paid one: 0 → 75 % in one log uses the goal's 3 XP a day on the log,
+   * 25 % and 50 %, and the 75 % reward waits for the next log.
+   */
+  milestoneReached: number | null;
 }
 
 // Timeline status for goal progress tracking

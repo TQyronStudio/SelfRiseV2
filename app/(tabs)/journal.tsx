@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AdBanner } from '@/src/components/ads/AdBanner';
 import { JournalPage } from '@/src/components/journal/JournalPage';
 import { EntryType } from '@/src/components/journal/EntryCard';
+import { useTabPageInsets } from '@/src/components/ui';
 import { useMomentNotes } from '@/src/components/xp/XpDisplay';
 import { useGratitude } from '@/src/contexts/GratitudeContext';
 import { ModalPriority, useModalQueue } from '@/src/contexts/ModalQueueContext';
@@ -12,9 +13,6 @@ import { useI18n } from '@/src/hooks/useI18n';
 import { streakMomentSize } from '@/src/services/moments/momentRules';
 import { getJournalStreakReward } from '@/src/utils/journalStreakMilestones';
 import { JOURNAL_DAILY_GOAL, journalMilestoneXp } from '@/src/utils/journalXp';
-
-/** Room kept at the bottom for the ad banner (as on the other tabs). */
-const BANNER_ROOM = 60;
 
 /**
  * My Journal (migration E12: the page is JournalPage). This screen keeps what
@@ -30,6 +28,7 @@ const BANNER_ROOM = 60;
 export default function JournalScreen() {
   const { t } = useI18n();
   const { c } = useDesign();
+  const { bar, bottomInset } = useTabPageInsets();
   const router = useRouter();
   const params = useLocalSearchParams();
   const { actions } = useGratitude();
@@ -106,9 +105,9 @@ export default function JournalScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: c.canvas }]}>
-      <JournalPage bottomInset={BANNER_ROOM} openWrite={openWrite} onAdded={handleAdded} />
+      <JournalPage bottomInset={bottomInset} openWrite={openWrite} onAdded={handleAdded} />
       {!isKeyboardVisible && (
-        <View style={[styles.banner, { backgroundColor: c.canvas }]}>
+        <View style={[styles.banner, { bottom: bar, backgroundColor: c.canvas }]}>
           <AdBanner />
         </View>
       )}
@@ -122,7 +121,6 @@ const styles = StyleSheet.create({
   },
   banner: {
     position: 'absolute',
-    bottom: 0,
     left: 0,
     right: 0,
   },

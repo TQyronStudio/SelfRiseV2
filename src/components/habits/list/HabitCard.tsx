@@ -111,11 +111,16 @@ function HabitCardView(props: HabitCardProps) {
     onToggle(id, kind);
   };
 
-  const glow = useSharedValue(done ? 1 : 0);
+  // React Native's own driver, as in CheckButton: renders land while this runs.
+  const glow = useRef(new RNAnimated.Value(done ? 1 : 0)).current;
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    glow.value = withTiming(done ? 1 : 0, { duration: 250 });
-  }, [done, glow]);
-  const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
+    if (reducedMotion) {
+      glow.setValue(done ? 1 : 0);
+      return;
+    }
+    RNAnimated.timing(glow, { toValue: done ? 1 : 0, duration: 250, useNativeDriver: true }).start();
+  }, [done, glow, reducedMotion]);
 
   const arrive = useSharedValue(0);
   useEffect(() => {
@@ -151,14 +156,13 @@ function HabitCardView(props: HabitCardProps) {
       }}
     >
       <Surface style={styles.card}>
-        <Animated.View
+        <RNAnimated.View
           pointerEvents="none"
           style={[
             StyleSheet.absoluteFill,
             styles.cardGlow,
             // The habit's own colour, softly — identity, not a status colour.
-            { backgroundColor: withAlpha(color, 0.1) },
-            glowStyle,
+            { backgroundColor: withAlpha(color, 0.1), opacity: glow },
           ]}
         />
         <Animated.View
@@ -331,7 +335,7 @@ function WeekDots({
   );
 }
 
-function DotMark({ shape, color }: { shape: DotShape; color: string }) {
+const DotMark = memo(function DotMark({ shape, color }: { shape: DotShape; color: string }) {
   if (shape === 'star') {
     return (
       <View style={styles.dotBox}>
@@ -364,7 +368,7 @@ function DotMark({ shape, color }: { shape: DotShape; color: string }) {
       />
     </View>
   );
-}
+});
 
 /** A bonus just made today ripples once in gold — once, then rests (not a loop). */
 function BonusRipple() {

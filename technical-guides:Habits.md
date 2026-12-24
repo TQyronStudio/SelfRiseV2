@@ -387,7 +387,8 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
   sedm kroužků v **jednom** plátně.
 - Karta „Dnes“: počet splněných plánovaných, segmenty se plní **zleva** (splněné první, `doneFirst`),
   a **„+N XP“ jen za návyky** – `GamificationService.getTodayHabitXP()`
-  (denní záznam, zdroje `habit_*`; obnovuje se při `xpGained`).
+  (denní záznam, zdroje `habit_*`; obnovuje se při `xpGained`). Číslo drží `XpTodayChip` sám: ve stavu seznamu
+  překreslilo po každém odškrtnutí celou stránku podruhé (2026-12-24).
 - Sekce: Dnes (plánované; nadpis bez počtu – ten už nese karta), **Bonus** (aktivní, dnes neplánované;
   karta bez štítku „Bonus“ – říká to nadpis sekce), **Pozastavené** („Pozastaveno N dní –
   nikdy se nepočítá jako vynechané“; pauza od dneška = „dnes“; i pozastavený má „⋯“).
@@ -649,6 +650,11 @@ function getHabitAgeInfo(habit: Habit): HabitAgeInfo {
 
 Kalendář a statistiky jednoho návyku jsou v detailu návyku (`HabitDetail`, oddíl „Detail návyku“ výše).
 Starý `HabitCalendarView` a `HabitStatsAccordionItem` smazal E26.
+
+### Hotový den v Návycích (2026-12-23)
+Zaškrtnutí naplánovaného návyku **v této záložce**, které dokončí den, spustí východ slunce
+(`celebrateDay('habits')` v `HabitsListView`, pravidlo `finishedHere` jako na Home). Bonusové návyky ani den
+dokončený na Home ho nespustí. Podrobně `technical-guides:Home.md`, pravidlo 3.
 
 ### Statistiky návyků na Home (`HabitStatsCard`, od E11d 2026-11-25)
 Jedna karta se třemi obdobími (7 dní / 30 dní / Rok) nahradila `HabitStatsDashboard` a jeho tři grafy

@@ -378,9 +378,24 @@ export const chart: Record<
   },
 };
 
-export const skyGold: Record<DesignMode, readonly [string, string]> = {
-  light: ['rgba(255, 214, 150, 0)', 'rgba(255, 196, 110, 0.5)'],
-  dark: ['rgba(255, 170, 70, 0)', 'rgba(255, 170, 70, 0.22)'],
+/**
+ * The light of a filling day over the hero (its opacity follows the progress).
+ * Dark is a whole dawn sky of its own, not gold laid over navy — that mix is brown.
+ * Its bright amber stays in the last few points, inside the card's padding: the
+ * text ends above it (contrast.test.ts).
+ */
+export const skyGold: Record<
+  DesignMode,
+  { colors: readonly [string, string, ...string[]]; stops: readonly [number, number, ...number[]] }
+> = {
+  light: {
+    colors: ['rgba(255, 214, 150, 0)', 'rgba(255, 196, 110, 0.5)'],
+    stops: [0, 1],
+  },
+  dark: {
+    colors: ['#141A40', '#2A2358', '#5A2F5C', '#8E4456', '#E0904A'],
+    stops: [0, 0.5, 0.82, 0.94, 1],
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -571,6 +586,40 @@ export const night = {
 } as const;
 
 /**
+ * The sunrise of a finished day (DayDoneSunrise.tsx): the onboarding's sun over the
+ * app's own light or dark. `sky` runs from the top edge to the horizon; the text
+ * stands on `land`, under it (`Palette.text`, contrast.test.ts).
+ */
+export const sunrise: Record<
+  DesignMode,
+  {
+    sky: readonly [string, string, string, string];
+    land: string;
+    glow: string;
+    ray: string;
+    sun: string;
+    mote: string;
+  }
+> = {
+  light: {
+    sky: ['#FFF4E2', '#FFEBCB', '#FFDDAC', '#FFCF8C'],
+    land: '#FFFAF1',
+    glow: fixed.sparkCore,
+    ray: fixed.gold[1],
+    sun: fixed.gold[1],
+    mote: fixed.gold[1],
+  },
+  dark: {
+    sky: [night.skies[2][0], '#34235F', '#8E4468', '#E58E50'],
+    land: '#0B0A24',
+    glow: fixed.gold[1],
+    ray: fixed.gold[0],
+    sun: night.sun,
+    mote: fixed.sparkCore,
+  },
+};
+
+/**
  * The launch curtain (E23, from the lab's LaunchCurtain): the night's soft edge,
  * the first light on its horizon (night.streak, gold → blue) and the glow behind
  * the S (night.glow). All of it fades in after the first frame, which is the
@@ -602,6 +651,8 @@ export const curtain = {
 export const fonts = {
   display: 'Fraunces-SemiBold',
   displayItalic: 'Fraunces-SemiBoldItalic',
+  /** The user's own words (journal entries). */
+  serif: 'Fraunces-Regular',
   regular: 'Figtree-Regular',
   medium: 'Figtree-Medium',
   semibold: 'Figtree-SemiBold',
@@ -632,6 +683,7 @@ export type TypeVariant =
   | 'numberSm'
   | 'body'
   | 'bodyStrong'
+  | 'entry'
   | 'label'
   | 'caption'
   | 'micro'
@@ -703,6 +755,14 @@ export const type: Record<TypeVariant, TypeStyle> = {
     fontFamily: fonts.semibold,
     fontSize: 16,
     lineHeight: 22,
+    letterSpacing: 0,
+    maxScale: 1.6,
+  },
+  /** A journal entry: a book page, not a form — reading and writing alike. */
+  entry: {
+    fontFamily: fonts.serif,
+    fontSize: 17,
+    lineHeight: 26,
     letterSpacing: 0,
     maxScale: 1.6,
   },

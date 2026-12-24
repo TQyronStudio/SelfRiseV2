@@ -13,8 +13,11 @@ import {
   palettes,
   rarity,
   Rarity,
+  skyGold,
+  sunrise,
   tier,
   TierId,
+  withAlpha,
 } from '../tokens';
 
 type RGB = [number, number, number];
@@ -157,6 +160,37 @@ describe('the first-run night (always dark)', () => {
 
   it('ink reads on a white chip', () => {
     expect(contrast(night.ink, fixed.white)).toBeGreaterThanOrEqual(TEXT);
+  });
+});
+
+describe('the finished day', () => {
+  it.each(MODES)('%s: the sunrise text reads on the land under the horizon', mode => {
+    const other = mode === 'light' ? fixed.ink : fixed.white;
+    // Even where the page behind shines through the land.
+    expect(
+      contrast(palettes[mode].text, withAlpha(sunrise[mode].land, 0.94), other)
+    ).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  it('the dark hero at dawn: text down to the last line, hints down to the arc hint', () => {
+    const { colors, stops } = skyGold.dark;
+    const at = (y: number) => {
+      const i = Math.max(1, stops.findIndex(s => s >= y));
+      const k = (y - stops[i - 1]!) / (stops[i]! - stops[i - 1]!);
+      const [a, b] = [parse(colors[i - 1]!), parse(colors[i]!)];
+      return `rgb(${a.map((v, n) => v + (b[n]! - v) * k).join(',')})`;
+    };
+    const c = palettes.dark;
+    // Shares of the card's height: the last line ends at 0.94, the counts at 0.65.
+    for (const y of [0, 0.3, 0.6, 0.8, 0.94]) {
+      expect(contrast(fixed.white, at(y))).toBeGreaterThanOrEqual(TEXT);
+      expect(contrast(c.text, at(y))).toBeGreaterThanOrEqual(TEXT);
+    }
+    for (const y of [0, 0.3, 0.65]) {
+      expect(contrast(c.textMuted, at(y))).toBeGreaterThanOrEqual(TEXT);
+    }
+    expect(contrast(c.primary, at(0.08))).toBeGreaterThanOrEqual(TEXT);
+    expect(contrast(c.textFaint, at(0.6))).toBeGreaterThanOrEqual(LARGE_OR_MARK);
   });
 });
 

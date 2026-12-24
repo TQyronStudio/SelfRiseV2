@@ -223,10 +223,14 @@ přes frontu + značka `goal_completion_celebrations_shown`.
 - Selhání okna oslavy po uloženém zápisu se nehlásí jako „neuloženo“ (opakování by zapsalo dvakrát).
 - **Potvrzení po zápisu říká jen to, co úložiště opravdu udělalo** (E14c): `addProgress` vrací
   `LoggedGoalProgress` – zápis + `xpAwarded` (skutečné XP) + `milestonesPaid` (milníky vyplacené
-  **tímto** zápisem). Věta: „+1 zapsáno“, k tomu „· 50 % – milník dosažen“ (nejvyšší vyplacený), nebo
+  **tímto** zápisem) + `milestoneReached` (milník, který hláška jmenuje). Věta: „+1 zapsáno“, k tomu
+  „· 75 % – milník dosažen“, nebo
   „· Uloženo. XP za tenhle cíl zase zítra.“ (přičtení s `xpAwarded === 0` = vyčerpané 3 XP za den;
   `null` = neznámo → nic netvrdí). Pravidlo `logNoteParts` v `goalsPageLogic.ts` (test).
   ❌ WRONG: odvozovat „bez XP“ z toho, že nepřišla událost `xpGained` (P49).
+  ❌ WRONG: jmenovat nejvyšší **vyplacený** milník. Skok 0 → 75 % jedním zápisem spotřebuje 3 XP místa dne
+  (zápis, 25 %, 50 %), odměna za 75 % počká na další zápis – a hláška tvrdila „50 %“. `milestoneToName()`
+  (`goalCalculations.ts`) jmenuje nejvyšší **dosažený**; čekající odměnu znovu nehlásí, dokud se nevyplatí.
 - **„Zpět“ vrací přesně to, co zápis dostal** (`goal_progress.xp_awarded`, sloupec přidán 2026-11-25
   migrací `ALTER TABLE … ADD COLUMN xp_awarded INTEGER` – staré zápisy NULL = staré chování). Čtvrté
   ťuknutí dne + „Zpět“ tak nic neodečte. Pomocná `awardedXP()` v `SQLiteGoalStorage.ts`; testy

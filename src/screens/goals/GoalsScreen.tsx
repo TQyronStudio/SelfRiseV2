@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { RoundButton, TopRow } from '@/src/components/ui/TopRow';
+import { useTabPageInsets } from '@/src/components/ui';
 import { AdBanner } from '@/src/components/ads/AdBanner';
 import { GoalComposer } from '@/src/components/goals/composer/GoalComposer';
 import { GoalsPage } from '@/src/components/goals/page/GoalsPage';
@@ -25,12 +26,10 @@ import { useI18n } from '@/src/hooks/useI18n';
 import { useToday } from '@/src/hooks/useToday';
 import { useGoalActions } from '@/src/hooks/useGoalActions';
 
-/** Room for the ad banner at the bottom (banner 50 + its padding). */
-const BANNER_ROOM = 60;
-
 export function GoalsScreen() {
   const { t } = useI18n();
   const { c } = useDesign();
+  const { bar, bottomInset } = useTabPageInsets();
   const { goals } = useGoalsData();
   const params = useLocalSearchParams();
   // Today follows the clock: midnight, or coming back to the app the next day.
@@ -83,7 +82,7 @@ export function GoalsScreen() {
 
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: c.canvas },
-    banner: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: c.canvas },
+    banner: { position: 'absolute', bottom: bar, left: 0, right: 0, backgroundColor: c.canvas },
   });
 
   return (
@@ -102,12 +101,12 @@ export function GoalsScreen() {
       </TopRow>
 
       {isEditMode ? (
-        <GoalsReorderView goals={goals} bottomInset={BANNER_ROOM} onReorder={goalActions.reorder} />
+        <GoalsReorderView goals={goals} bottomInset={bottomInset} onReorder={goalActions.reorder} />
       ) : (
         <GoalsPage
           goals={goals}
           today={today}
-          bottomInset={BANNER_ROOM}
+          bottomInset={bottomInset}
           freshId={freshId}
           onLog={goalActions.log}
           note={goalActions.note}
@@ -124,13 +123,13 @@ export function GoalsScreen() {
         <GoalComposer
           goal={editingGoal}
           today={today}
-          bottomInset={BANNER_ROOM}
+          bottomInset={bottomInset}
           onSubmit={handleSubmitGoal}
           onClosed={handleCloseModal}
         />
       )}
 
-      {/* AdMob banner, fixed at the bottom — stays above the composer */}
+      {/* AdMob banner, right above the tab bar — stays above the composer */}
       <View style={styles.banner}>
         <AdBanner />
       </View>

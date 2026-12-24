@@ -191,6 +191,9 @@ názvy vzácností (Common, Rare…). Popis říká přesně to, co výpočet po
 den se 4+/8+/13+ zápisy). Nová
 trofej = katalog + texty ve 3 jazycích + výpočet jejího `source` (pravidlo 3) + řádek v přehledu níže.
 
+**Prsten (E33, 2026-12-23):** běžné a vzácné mají hladký prsten, **epické a legendární prsten z broušeného krystalu**
+(`CrystalRing`, obrázky ze `scripts/render-crystal.py`), v síni i ve velkém okně. Emoji uvnitř zůstává.
+
 **Obrázek (`icon`):** emoji v prstenu vzácnosti (`TrophyMedal`) – Petrova volba 2026-12-13 (E31a) proti
 vlastním medailím. Každá trofej má **jiné** emoji a žádná nenese ⭐🔥👑🏆 (to jsou ikony appky, E24) – hlídá
 `achievementCatalog.test.ts`. Jen emoji z Unicode ≤ 9 (Android 7 z nich jiné neumí a ukázal by čtvereček);
@@ -203,13 +206,24 @@ Appka trofeje kontroluje po akci uživatele, ne průběžně:
 | Spouštěč | Kde | Co zkontroluje |
 |---|---|---|
 | Vytvoření návyku / cíle | `HabitsContext` / `GoalsContext` (`runBatchAchievementCheck`) | všechny |
-| Každé připsané XP | `GamificationService.addXP` → `checkAchievementsAfterXPAction` (v nečinnosti; v Jestu vypnuté) | trofeje související se zdrojem XP |
+| Každé připsané XP | `GamificationService.addXP` → `queueCheckAfterXPAction` (fronta níže; v Jestu vypnuté) | trofeje související se zdrojem XP |
 | Start appky | `appInitializationService` → `checkLoyaltyAchievements` | věrnostní |
 | Otevření Síně trofejí | `useTrophyRoom` → `dueForUnlock` | jen zamčené se 100 % |
 
 XP za trofeje (`ACHIEVEMENT_UNLOCK`) další kontrolu nespouští (ochrana proti smyčce). Trofej, jejíž podmínka
 se splní bez akce (cíl dozraje na 7 dní, laťka klesla pod to, co uživatel má), se odemkne při nejbližší akci
 nebo při otevření Síně.
+
+**Jedna kontrola na sérii akcí (E33b, 2026-12-24).** Petr: „čím více jsem označoval návyky, tím více se aplikace
+sekala“. Jedna kontrola čte celou historii a dřív běžela po každém ťuknutí znovu, uprostřed animací. Teď:
+- `achievements/checkQueue.ts` počká, až se akce na 0,7 s utiší (nejdéle 3 s od první), a pro každý zdroj XP
+  pustí **jednu** kontrolu. Podmínky čtou uložený stav, takže jedna kontrola po pěti odškrtnutích vidí všech pět.
+  Kontroly se nikdy nepřekrývají; co přijde během běhu, čeká na další.
+- `AchievementIntegration.withSharedReads` – v rámci jedné kontroly se každá tabulka načte **jednou**.
+  Nová podmínka čte přes `allHabits()`, `allCompletions()`, `allEntries()`, `journalStreak()`, `allGoals()`,
+  `allTransactions()`, nikdy přímo `this.habitStorage.getAll()`. Sdílené pole se nemění na místě (před `sort`
+  kopie). Mezi kontrolami se nepamatuje nic.
+- Testy: `checkQueue.test.ts`, `achievementSharedReads.test.ts`.
 
 ### Vyhodnocení
 
@@ -267,6 +281,8 @@ Obrazovka `/achievements` = `TrophyRoomPage` (`src/components/achievements/`). S
 Nedávné, Blíží se, Sbírky, Věrnostní cesta, zeď všech trofejí s hledáním a filtry, list trofeje (`TrophySheet`,
 spodní list). Pravidla: `src/services/achievements/trophyRoom.ts`, data: `useTrophyRoom`.
 - **Datum odemčení** = první událost odemčení. Trofej odemčená dřív, než appka data ukládala, je bez data.
+- **Nadpis zdi bez počtu:** jen při hledání nebo filtru ukáže „12 shown“ (`shown`). „51 z 51“ vedle „23/51“
+  odemčených se četlo jako postup.
 - **„Kdy“:** dnes / včera / 2–6 dní / týdny (7–34 dní) / starší = datum (`whenUnlocked`).
 - **Blíží se** = zamčené s průběhem > 0, nikdy tajná; bez nich sekce není. Popis na **2 řádky** (jeden
   řádek usekl i krátké podmínky).

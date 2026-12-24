@@ -1,9 +1,9 @@
 /**
  * One journal entry, and its "⋯" menu (migration E12, from the Design Lab's
- * journalParts). The number is the entry's place in its day, always 1..N — a
- * deletion renumbers the day. Bonus entries (4+) wear a gold rim and a BONUS
- * tag; the ⭐ 🔥 👑 positions show their icon in the tag (the icon is drawn, the
- * text carries no emoji — E12/7).
+ * journalParts; calmer since premium plan 11.7). The words lead, in the serif:
+ * above them only the type's coloured icon and the time. No place number, type
+ * or BONUS tag (the Today card counts the day); the ⭐ 🔥 👑 positions keep their
+ * one small icon. What the eye no longer reads, the spoken label still says.
  */
 import React, { memo, useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -25,7 +25,6 @@ import {
   BottomSheet,
   InlineIcon,
   PressableScale,
-  RollingNumber,
 } from '@/src/components/ui';
 import { highlightParts } from './highlightParts';
 
@@ -44,11 +43,11 @@ interface EntryCardProps {
   type: EntryType;
   text: string;
   time: string;
-  /** 1-based place in its day. */
+  /** 1-based place in its day (its ⭐ 🔥 👑, and the spoken "bonus"). */
   position: number;
   /** Just written: glows twice in its type's colour as it arrives. */
   fresh: boolean;
-  /** Shown above the text (search results span many days). */
+  /** Shown before the time (search results span many days). */
   dateLabel?: string;
   /** Search term to pick out in the text. */
   term?: string;
@@ -69,8 +68,15 @@ export const EntryCard = memo(function EntryCard({
   const { c } = useDesign();
   const { t } = useI18n();
   const look = typeLook(c, type);
-  const bonus = position > JOURNAL_DAILY_GOAL;
   const milestone = journalMilestoneAt(position);
+  const when = dateLabel ? `${dateLabel} · ${time}` : time;
+  // The icons say it to the eye; VoiceOver / TalkBack get the words.
+  const spoken = [
+    type === 'gratitude' ? t('journal.input.typeGratitude') : t('journal.input.typeSelfPraise'),
+    when,
+    ...(position > JOURNAL_DAILY_GOAL ? [t('gratitude.bonus.label')] : []),
+    ...(milestone ? [t(`journal.iconNames.${milestone}`)] : []),
+  ].join(', ');
 
   const arrive = useSharedValue(0);
   useEffect(() => {
@@ -99,51 +105,18 @@ export const EntryCard = memo(function EntryCard({
         ]}
       />
       <View style={styles.head}>
-        <View
-          style={[
-            styles.number,
-            { backgroundColor: look.soft },
-            bonus && { borderWidth: 1.5, borderColor: c.reward },
-          ]}
-        >
-          <RollingNumber
-            text={`${position}`}
-            variant="caption"
-            style={{ color: look.fg, fontFamily: fonts.bold }}
-          />
+        <View accessible accessibilityLabel={spoken} style={styles.meta}>
+          <Ionicons name={look.icon} size={14} color={look.fg} />
+          <AppText variant="caption" tone="muted" style={styles.when}>
+            {when}
+            {milestone ? (
+              <>
+                {'  '}
+                <InlineIcon name={milestone} />
+              </>
+            ) : null}
+          </AppText>
         </View>
-        <Ionicons name={look.icon} size={13} color={look.fg} style={styles.typeIcon} />
-        <AppText variant="caption" style={[styles.typeName, { color: look.fg }]}>
-          {type === 'gratitude'
-            ? t('journal.input.typeGratitude')
-            : t('journal.input.typeSelfPraise')}
-        </AppText>
-        {bonus && (
-          <View style={[styles.bonusTag, { backgroundColor: c.rewardSoft }]}>
-            <AppText
-              variant="micro"
-              tone="reward"
-              style={styles.semibold}
-              accessibilityLabel={
-                milestone
-                  ? `${t(`journal.iconNames.${milestone}`)} ${t('gratitude.bonus.label')}`
-                  : t('gratitude.bonus.label')
-              }
-            >
-              {milestone ? (
-                <>
-                  <InlineIcon name={milestone} /> {t('gratitude.bonus.label')}
-                </>
-              ) : (
-                t('gratitude.bonus.label')
-              )}
-            </AppText>
-          </View>
-        )}
-        <View style={styles.flex} />
-        <AppText variant="caption" tone="faint">
-          {time}
-        </AppText>
         <PressableScale
           hitSlop={4}
           onPress={() => {
@@ -158,12 +131,7 @@ export const EntryCard = memo(function EntryCard({
           <Ionicons name="ellipsis-horizontal" size={18} color={c.textMuted} />
         </PressableScale>
       </View>
-      {dateLabel && (
-        <AppText variant="overline" tone="muted" style={styles.text}>
-          {dateLabel}
-        </AppText>
-      )}
-      <AppText variant="body" style={styles.text}>
+      <AppText variant="entry" style={styles.text}>
         <Highlighted text={text} term={term} />
       </AppText>
     </View>
@@ -181,7 +149,7 @@ function Highlighted({ text, term }: { text: string; term: string }) {
         part.hit ? (
           <Text
             key={k}
-            style={{ fontFamily: fonts.semibold, color: c.primary, backgroundColor: c.primarySoft }}
+            style={{ fontFamily: fonts.display, color: c.primary, backgroundColor: c.primarySoft }}
           >
             {part.s}
           </Text>
@@ -242,12 +210,6 @@ export function EntryActionsSheet({
 }
 
 const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
-  semibold: {
-    fontFamily: fonts.semibold,
-  },
   entry: {
     padding: space.lg,
     paddingTop: space.md,
@@ -263,25 +225,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     minHeight: 36,
   },
-  number: {
-    width: 28,
-    height: 28,
-    borderRadius: radius.pill,
+  meta: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  typeIcon: {
+  when: {
+    flexShrink: 1,
     marginLeft: space.sm,
-  },
-  typeName: {
-    marginLeft: 4,
-    fontFamily: fonts.semibold,
-  },
-  bonusTag: {
-    marginLeft: space.sm,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-    borderRadius: radius.pill,
   },
   more: {
     width: 36,
@@ -292,7 +243,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: {
-    marginTop: space.sm,
+    marginTop: space.xs,
   },
   quote: {
     marginBottom: space.sm,

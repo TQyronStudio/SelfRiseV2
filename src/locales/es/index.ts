@@ -88,6 +88,10 @@ const es: Partial<TranslationKeys> = {
       xpToday: '+{{xp}} XP hoy',
       nothingPlanned: 'Hoy no hay nada programado. Disfruta del día libre.',
     },
+    sunrise: {
+      habits: 'Todo hecho por hoy.',
+      journal: 'Las tres de hoy, hechas.',
+    },
     subline: 'Un pequeño paso al día.',
     greeting: {
       morning: 'Buenos días',
@@ -991,7 +995,9 @@ const es: Partial<TranslationKeys> = {
     hapticFeedback: 'Vibración háptica',
     hapticFeedbackDescription: 'Vibración al marcar hábitos, completar desafíos y otras interacciones',
     sounds: 'Sonidos',
-    soundsDescription: 'Un sonido suave en los grandes momentos: trofeos, nuevos capítulos, un desafío completado. El modo silencio siempre manda.',
+    soundsDescription: 'Un sonido suave en los grandes momentos: un día completado, un nivel nuevo, un trofeo. El modo silencio siempre manda.',
+    checkSound: 'Sonido al marcar',
+    checkSoundDescription: 'Un tic muy suave al marcar un hábito. Necesita que los sonidos estén activados.',
 
     // Notifications
     notifications: 'Notificaciones',
@@ -1026,7 +1032,7 @@ const es: Partial<TranslationKeys> = {
     howItWorks: 'Cómo funciona SelfRise',
     howItWorksDescription: 'Lo que no se ve a simple vista',
     tutorialResetConfirmTitle: '¿Reiniciar Tutorial?',
-    tutorialResetConfirmMessage: 'Esto reiniciará el tutorial desde el principio. Esta acción no se puede deshacer.',
+    tutorialResetConfirmMessage: 'Harás la introducción otra vez. No se borra nada: tus hábitos, tu diario, tus metas y tus trofeos se quedan como están.',
     tutorialResetFailed: 'El tutorial no se reinició. Tus hábitos y entradas siguen intactos.',
 
     // Common
@@ -1056,7 +1062,7 @@ const es: Partial<TranslationKeys> = {
       nextLoyaltySecret: 'Más adelante en el camino te espera un trofeo secreto.',
       loyaltyAllDone: 'Todos los trofeos de lealtad son tuyos.',
       wall: 'Todos los trofeos',
-      ofTotal: '{{count}} de {{total}}',
+      shown: 'Mostrando {{count}}',
       search: 'Buscar trofeos',
       filter: 'Filtros',
       unlockedOnly: 'Solo desbloqueados',
@@ -1178,15 +1184,15 @@ const es: Partial<TranslationKeys> = {
     },
     century_club: {
       name: 'Club del siglo',
-      description: 'Completa 100 tareas de hábitos - únete a las filas élite de los ejecutores consistentes'
+      description: 'Completa 100 tareas de hábitos — únete a las filas élite de los ejecutores consistentes'
     },
     consistency_king: {
       name: 'Rey de la consistencia',
-      description: 'Completa 1000 tareas de hábitos - eres el maestro de la consistencia'
+      description: 'Completa 1000 tareas de hábitos — eres el maestro de la consistencia'
     },
     streak_champion: {
       name: 'Campeón de rachas',
-      description: 'Alcanza una racha de 21 días con cualquier hábito - construye un cambio duradero'
+      description: 'Alcanza una racha de 21 días con cualquier hábito — construye un cambio duradero'
     },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
@@ -1196,19 +1202,19 @@ const es: Partial<TranslationKeys> = {
     },
     deep_thinker: {
       name: 'Pensador profundo',
-      description: 'Escribe una entrada de al menos 200 caracteres - muestra tu reflexión'
+      description: 'Escribe una entrada de al menos 200 caracteres — muestra tu reflexión'
     },
     journal_enthusiast: {
       name: 'Entusiasta del diario',
-      description: 'Escribe 200 entradas - estás construyendo un hábito maravilloso de reflexión'
+      description: 'Escribe 200 entradas — estás construyendo un hábito maravilloso de reflexión'
     },
     gratitude_guru: {
       name: 'Gurú de la gratitud',
-      description: 'Alcanza una racha de 45 días escribiendo en el diario - eres un maestro de la reflexión diaria'
+      description: 'Alcanza una racha de 45 días escribiendo en el diario — eres un maestro de la reflexión diaria'
     },
     eternal_gratitude: {
       name: 'Gratitud eterna',
-      description: 'Mantén una racha de 150 días en el diario - tu práctica de gratitud es legendaria'
+      description: 'Mantén una racha de 150 días en el diario — tu práctica de gratitud es legendaria'
     },
     journal_streaker: {
       name: 'Guardián de la gratitud',
@@ -1220,47 +1226,47 @@ const es: Partial<TranslationKeys> = {
     },
     first_star: {
       name: 'Primera estrella',
-      description: 'Consigue tu primera estrella - un día con 4 o más entradas en el diario'
+      description: 'Consigue tu primera estrella — un día con 4 o más entradas en el diario'
     },
     flame_achiever: {
       name: 'Cazador de llamas',
-      description: 'Gana 3 llamas (días con 8+ entradas) - días de intensa gratitud y reflexión'
+      description: 'Gana 3 llamas (días con 8+ entradas) — días de intensa gratitud y reflexión'
     },
     golden_bonus_streak: {
       name: 'Racha dorada de bonos',
-      description: 'Al menos 3 entradas de bonificación al día durante 18 días seguidos - semanas de reflexión profunda'
+      description: 'Al menos 3 entradas de bonificación al día durante 18 días seguidos — semanas de reflexión profunda'
     },
     star_collector: {
       name: 'Coleccionista de estrellas',
-      description: 'Reúne 25 estrellas (días con 4+ entradas) - ir más allá se vuelve un hábito'
+      description: 'Reúne 25 estrellas (días con 4+ entradas) — ir más allá se vuelve un hábito'
     },
     star_champion: {
       name: 'Campeón de estrellas',
-      description: 'Reúne 100 estrellas (días con 4+ entradas) - la gratitud extra es parte de ti'
+      description: 'Reúne 100 estrellas (días con 4+ entradas) — la gratitud extra es parte de ti'
     },
     star_legend: {
       name: 'Leyenda de estrellas',
-      description: 'Reúne 200 estrellas (días con 4+ entradas) - leyenda de la gratitud extra'
+      description: 'Reúne 200 estrellas (días con 4+ entradas) — leyenda de la gratitud extra'
     },
     flame_accumulator: {
       name: 'Acumulador de llamas',
-      description: 'Reúne 10 llamas (días con 8+ entradas) - días excepcionales de gratitud'
+      description: 'Reúne 10 llamas (días con 8+ entradas) — días excepcionales de gratitud'
     },
     flame_champion: {
       name: 'Campeón de llamas',
-      description: 'Reúne 50 llamas (días con 8+ entradas) - campeón de la reflexión profunda'
+      description: 'Reúne 50 llamas (días con 8+ entradas) — campeón de la reflexión profunda'
     },
     crown_achiever: {
       name: 'Cazador de coronas',
-      description: 'Gana 3 coronas (días con 13+ entradas) - días de reflexión dignos de una corona'
+      description: 'Gana 3 coronas (días con 13+ entradas) — días de reflexión dignos de una corona'
     },
     crown_master: {
       name: 'Maestro de coronas',
-      description: 'Reúne 10 coronas (días con 13+ entradas) - maestro de los días de corona'
+      description: 'Reúne 10 coronas (días con 13+ entradas) — maestro de los días de corona'
     },
     crown_champion: {
       name: 'Campeón de coronas',
-      description: 'Reúne 25 coronas (días con 13+ entradas) - campeón de los días de corona'
+      description: 'Reúne 25 coronas (días con 13+ entradas) — campeón de los días de corona'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1270,81 +1276,81 @@ const es: Partial<TranslationKeys> = {
     },
     goal_getter: {
       name: 'Conquistador de metas',
-      description: 'Completa una meta de al menos una semana - tu primera gran victoria'
+      description: 'Completa una meta de al menos una semana — tu primera gran victoria'
     },
     goal_champion: {
       name: 'Campeón de metas',
-      description: 'Completa 5 metas, cada una de al menos una semana - te estás convirtiendo en maestro del logro'
+      description: 'Completa 5 metas, cada una de al menos una semana — te estás convirtiendo en maestro del logro'
     },
     progress_tracker: {
       name: 'Rastreador de progreso',
-      description: 'Haz progreso en metas durante 12 días consecutivos - la consistencia lleva al éxito'
+      description: 'Haz progreso en metas durante 12 días consecutivos — la consistencia lleva al éxito'
     },
     goal_achiever: {
       name: 'Realizador de sueños',
-      description: 'Completa 3 metas, cada una de al menos una semana - conviertes sueños en realidad'
+      description: 'Completa 3 metas, cada una de al menos una semana — conviertes sueños en realidad'
     },
 
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
     weekly_warrior: {
       name: 'Guerrero semanal',
-      description: 'Mantén una racha de 7 días con cualquier hábito - demuestra tu dedicación'
+      description: 'Mantén una racha de 7 días con cualquier hábito — demuestra tu dedicación'
     },
     monthly_master: {
       name: 'Maestro mensual',
-      description: 'Alcanza una racha de 30 días con cualquier hábito - realmente estás construyendo hábitos duraderos'
+      description: 'Alcanza una racha de 30 días con cualquier hábito — realmente estás construyendo hábitos duraderos'
     },
     hundred_days: {
       name: 'Centurión',
-      description: 'Alcanza una racha de 100 días con cualquier hábito - únete a la élite de los maestros de hábitos'
+      description: 'Alcanza una racha de 100 días con cualquier hábito — únete a la élite de los maestros de hábitos'
     },
     perfect_month: {
       name: 'Mes perfecto',
-      description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día - 28 días en un mes'
+      description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día — 28 días en un mes'
     },
 
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Subir de nivel',
-      description: 'Alcanza el nivel 10 "Principiante V" - te estás volviendo más fuerte'
+      description: 'Alcanza el nivel 10 "Principiante V" — te estás volviendo más fuerte'
     },
     selfrise_expert: {
       name: 'Experto SelfRise',
-      description: 'Alcanza el nivel 25 "Adepto V" - has dominado los fundamentos'
+      description: 'Alcanza el nivel 25 "Adepto V" — has dominado los fundamentos'
     },
     selfrise_master: {
       name: 'Maestro SelfRise',
-      description: 'Alcanza el nivel 50 "Especialista V" - eres un verdadero maestro de la superación personal'
+      description: 'Alcanza el nivel 50 "Especialista V" — eres un verdadero maestro de la superación personal'
     },
     balance_master: {
       name: 'Maestro del equilibrio',
-      description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día - en 9 días distintos'
+      description: 'Marca un hábito, escribe en el diario y registra progreso en una meta el mismo día — en 9 días distintos'
     },
     trophy_collector_basic: {
       name: 'Coleccionista de trofeos',
-      description: 'Desbloquea 15 trofeos - estás construyendo una colección impresionante'
+      description: 'Desbloquea 15 trofeos — estás construyendo una colección impresionante'
     },
     trophy_collector_master: {
       name: 'Maestro de trofeos',
-      description: 'Desbloquea 30 trofeos - tu sala de trofeos es legendaria'
+      description: 'Desbloquea 30 trofeos — tu sala de trofeos es legendaria'
     },
     ultimate_selfrise_legend: {
       name: 'Leyenda definitiva de SelfRise',
-      description: 'Alcanza el nivel 100 "Mítico V" - has logrado la maestría definitiva de la superación personal'
+      description: 'Alcanza el nivel 100 "Mítico V" — has logrado la maestría definitiva de la superación personal'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
     grateful_heart: {
       name: 'Corazón agradecido',
-      description: 'Mantén una racha de 10 días escribiendo en el diario - la consistencia construye gratitud'
+      description: 'Mantén una racha de 10 días escribiendo en el diario — la consistencia construye gratitud'
     },
     achievement_unlocked: {
       name: 'Logro desbloqueado',
-      description: 'Completa 10 metas, cada una de al menos una semana - eres un conquistador legendario de metas'
+      description: 'Completa 10 metas, cada una de al menos una semana — eres un conquistador legendario de metas'
     },
     persistence_pays: {
       name: 'La persistencia paga',
-      description: 'Vuelve tras 3 o más días de pausa y completa 7 actividades - campeón del regreso'
+      description: 'Vuelve tras 3 o más días de pausa y completa 7 actividades — campeón del regreso'
     },
     legendary_master: {
       name: 'Leyenda SelfRise',
@@ -1352,35 +1358,35 @@ const es: Partial<TranslationKeys> = {
     },
     loyalty_first_week: {
       name: 'Primera semana',
-      description: '7 días activos en total - comienzo de tu viaje de lealtad'
+      description: '7 días activos en total — comienzo de tu viaje de lealtad'
     },
     loyalty_two_weeks_strong: {
       name: 'Dos semanas fuerte',
-      description: '14 días activos en total - tu dedicación está creciendo'
+      description: '14 días activos en total — tu dedicación está creciendo'
     },
     loyalty_month_explorer: {
       name: 'Explorador mensual',
-      description: '30 días activos en total - explora tu potencial'
+      description: '30 días activos en total — explora tu potencial'
     },
     loyalty_two_month_veteran: {
       name: 'Veterano de dos meses',
-      description: '60 días activos en total - experimentado en crecimiento personal'
+      description: '60 días activos en total — experimentado en crecimiento personal'
     },
     loyalty_century_user: {
       name: 'Usuario del siglo',
-      description: '100 días activos en total - entre los usuarios élite'
+      description: '100 días activos en total — entre los usuarios élite'
     },
     loyalty_half_year_hero: {
       name: 'Héroe de medio año',
-      description: '183 días activos en total - tu compromiso es legendario'
+      description: '183 días activos en total — tu compromiso es legendario'
     },
     loyalty_year_legend: {
       name: 'Leyenda del año',
-      description: '365 días activos en total - has alcanzado estatus legendario'
+      description: '365 días activos en total — has alcanzado estatus legendario'
     },
     loyalty_master: {
       name: 'Maestro de lealtad',
-      description: '1000 días activos en total - has alcanzado la lealtad definitiva'
+      description: '1000 días activos en total — has alcanzado la lealtad definitiva'
     },
   } as any,
 
@@ -1545,11 +1551,11 @@ const es: Partial<TranslationKeys> = {
 
     // Level tier descriptions
     levelTiers: {
-      common: 'Nivel Común - Construyendo la base de tu viaje de crecimiento personal.',
-      rare: 'Nivel Raro - Desarrollando consistencia y comprensión más profunda de tus hábitos.',
-      epic: 'Nivel Épico - Dominando el arte de la superación personal con técnicas avanzadas.',
-      legendary: 'Nivel Legendario - Logrando un crecimiento extraordinario e inspirando a otros.',
-      mythic: 'Nivel Mítico - Trascendiendo límites ordinarios y convirtiéndote en un verdadero maestro.',
+      common: 'Nivel Común — Construyendo la base de tu viaje de crecimiento personal.',
+      rare: 'Nivel Raro — Desarrollando consistencia y comprensión más profunda de tus hábitos.',
+      epic: 'Nivel Épico — Dominando el arte de la superación personal con técnicas avanzadas.',
+      legendary: 'Nivel Legendario — Logrando un crecimiento extraordinario e inspirando a otros.',
+      mythic: 'Nivel Mítico — Trascendiendo límites ordinarios y convirtiéndote en un verdadero maestro.',
       default: 'Continuando tu viaje de crecimiento personal y superación.',
     },
 

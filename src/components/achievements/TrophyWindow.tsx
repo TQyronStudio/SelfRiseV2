@@ -64,12 +64,15 @@ import { feel } from '@/src/services/feelService';
 import { registerMomentOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { Achievement } from '@/src/types/gamification';
 import { getModalWidth } from '@/src/utils/layout';
-import { AppText, PressableScale, RollingNumber, typeStyle } from '@/src/components/ui';
+import { AppText, CrystalRing, hasCrystalRing, PressableScale, RollingNumber, typeStyle } from '@/src/components/ui';
+import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 
 const TOTAL = 2000;
 const EXIT_MS = 520;
 const MEDAL = 132;
+/** The crystal ring of an epic or legendary medal lies over the plain one. */
+const GEM = MEDAL + 14;
 const RING_R = 80;
 const CANVAS = 340;
 
@@ -266,6 +269,7 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
     transform: [{ translateY: (1 - headlineIn.value) * 14 - 10 * out.value }],
   }));
   const panelStyle = useAnimatedStyle(() => ({
+    ...TOUCH_TRAVEL,
     opacity: Math.min(1, panelIn.value * 1.5) * (1 - out.value),
     transform: [{ translateY: (1 - panelIn.value) * 40 + 30 * out.value }, { scale: 0.96 + 0.04 * panelIn.value }],
   }));
@@ -438,6 +442,11 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
             )}
           </View>
         </LinearGradient>
+        {hasCrystalRing(rarityName) && (
+          <View style={styles.gem}>
+            <CrystalRing rarity={rarityName} size={GEM} />
+          </View>
+        )}
       </Animated.View>
     </View>
   );
@@ -515,6 +524,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   ctaFill: { borderRadius: radius.pill },
+  gem: { position: 'absolute', left: (MEDAL - GEM) / 2, top: (MEDAL - GEM) / 2, width: GEM, height: GEM },
   medalWrap: { position: 'absolute', width: MEDAL, height: MEDAL },
   medalRing: {
     width: MEDAL,

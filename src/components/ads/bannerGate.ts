@@ -9,7 +9,7 @@
  * too; it loads a fresh ad when the sheet closes.
  *
  * Every sheet host passes a `bottomInset` that already reserves `AD_BANNER_ROOM` for the
- * banner (tabs: 60, stack screens: 60 + safe area). With the banner gone the sheet gives
+ * banner (tabs: 60 + tab bar + safe area — useTabPageInsets, stack screens: 60 + safe area). With the banner gone the sheet gives
  * that room back (`insetWithoutBanner`), so it reaches the bottom instead of floating.
  *
  * Plain module state (no React Native import) so Jest can test it.

@@ -7,7 +7,8 @@
  * - The frame animates its rectangle (one view, only while opening/closing); the
  *   content is laid out ONCE at full size and uncovered as the frame grows, so
  *   nothing reflows mid-animation.
- * - Closing: the close button, Android back (only on the focused screen), or a
+ * - Closing: the close button, Android back (only on the focused screen), a tap on
+ *   the tab that is already open, or a
  *   pull down from the top of the content (DetailScroll) — never left half open.
  * - It counts as an open overlay (overlayRegistry) while mounted.
  *
@@ -35,6 +36,7 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { fixed, radius } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { useOverlayBack, useOverlayCover } from './overlayRegistry';
+import { useTabReselect } from './tabPage';
 
 export interface DetailRect {
   x: number;
@@ -79,8 +81,7 @@ export function DetailFrame({
     p.value = withSpring(1, OPEN_SPRING);
   }, [p]);
 
-  const close = useCallback(() => {
-    feel('tap');
+  const shrink = useCallback(() => {
     p.value = withTiming(
       0,
       { duration: CLOSE_MS, easing: Easing.inOut(Easing.cubic) },
@@ -89,8 +90,14 @@ export function DetailFrame({
       }
     );
   }, [p, onClosed]);
+  const close = useCallback(() => {
+    feel('tap');
+    shrink();
+  }, [shrink]);
 
   useOverlayBack(close);
+  // A tap on the open tab closes the detail; the tab itself already played its tap.
+  useTabReselect(shrink, 1);
 
   const frameStyle = useAnimatedStyle(() => ({
     left: interpolate(p.value, [0, 1], [origin.x, 0]),

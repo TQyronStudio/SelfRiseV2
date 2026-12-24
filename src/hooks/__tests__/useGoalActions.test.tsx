@@ -59,7 +59,7 @@ it('a log that completes the goal celebrates once; the note offers Undo', async 
   mockGetById
     .mockResolvedValueOnce({ id: 'g', status: GoalStatus.ACTIVE })
     .mockResolvedValueOnce({ id: 'g', status: GoalStatus.COMPLETED, completedDate: '2026-11-29' });
-  mockAddProgress.mockResolvedValueOnce({ id: 'p1', xpAwarded: 35, milestonesPaid: [] });
+  mockAddProgress.mockResolvedValueOnce({ id: 'p1', xpAwarded: 35, milestonesPaid: [], milestoneReached: null });
   const { result } = renderHook(() => useGoalActions());
   act(() => result.current.log(goal, input, 'add'));
   await waitFor(() => expect(result.current.note).not.toBeNull());
@@ -76,7 +76,7 @@ it('a log that completes the goal celebrates once; the note offers Undo', async 
 
 it('the note belongs to its goal, says what was logged, and is announced', async () => {
   mockGetById.mockResolvedValue({ id: 'g', status: GoalStatus.ACTIVE });
-  mockAddProgress.mockResolvedValueOnce({ id: 'p3', xpAwarded: 15, milestonesPaid: [50] });
+  mockAddProgress.mockResolvedValueOnce({ id: 'p3', xpAwarded: 15, milestonesPaid: [50], milestoneReached: 50 });
   const { result } = renderHook(() => useGoalActions());
   act(() => result.current.log(goal, { ...input, value: 5 }, 'add'));
   await waitFor(() => expect(result.current.note).not.toBeNull());
@@ -93,8 +93,8 @@ it('the note ends on its own after NOTE_MS — kept by the hook, not by a ring o
   try {
     mockGetById.mockResolvedValue({ id: 'g', status: GoalStatus.ACTIVE });
     mockAddProgress
-      .mockResolvedValueOnce({ id: 'p4', xpAwarded: 10, milestonesPaid: [] })
-      .mockResolvedValueOnce({ id: 'p5', xpAwarded: 10, milestonesPaid: [] });
+      .mockResolvedValueOnce({ id: 'p4', xpAwarded: 10, milestonesPaid: [], milestoneReached: null })
+      .mockResolvedValueOnce({ id: 'p5', xpAwarded: 10, milestonesPaid: [], milestoneReached: null });
     const { result } = renderHook(() => useGoalActions());
     act(() => result.current.log(goal, input, 'add'));
     await waitFor(() => expect(result.current.note).not.toBeNull());
@@ -117,8 +117,8 @@ it('the note ends on its own after NOTE_MS — kept by the hook, not by a ring o
 it('Undo ends only its own note and deletes once, even when tapped twice', async () => {
   mockGetById.mockResolvedValue({ id: 'g', status: GoalStatus.ACTIVE });
   mockAddProgress
-    .mockResolvedValueOnce({ id: 'p6', xpAwarded: 10, milestonesPaid: [] })
-    .mockResolvedValueOnce({ id: 'p7', xpAwarded: 10, milestonesPaid: [] });
+    .mockResolvedValueOnce({ id: 'p6', xpAwarded: 10, milestonesPaid: [], milestoneReached: null })
+    .mockResolvedValueOnce({ id: 'p7', xpAwarded: 10, milestonesPaid: [], milestoneReached: null });
   const { result } = renderHook(() => useGoalActions());
   act(() => result.current.log(goal, input, 'add'));
   await waitFor(() => expect(result.current.note).not.toBeNull());
@@ -139,7 +139,7 @@ it('Undo ends only its own note and deletes once, even when tapped twice', async
 
 it('a goal already completed before the log is not celebrated again', async () => {
   mockGetById.mockResolvedValue({ id: 'g', status: GoalStatus.COMPLETED });
-  mockAddProgress.mockResolvedValueOnce({ id: 'p2', xpAwarded: 0, milestonesPaid: [] });
+  mockAddProgress.mockResolvedValueOnce({ id: 'p2', xpAwarded: 0, milestonesPaid: [], milestoneReached: null });
   const { result } = renderHook(() => useGoalActions());
   act(() => result.current.log(goal, input, 'add'));
   await waitFor(() => expect(result.current.note).not.toBeNull());

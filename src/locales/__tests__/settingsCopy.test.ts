@@ -12,7 +12,8 @@ const KEYS: [string, object][] = [
   ...[
     'title', 'subline', 'notifications', 'appearance', 'lightMode', 'darkMode', 'systemAuto', 'language',
     'languageEnglish', 'languageGerman', 'languageSpanish', 'feedback', 'hapticFeedback',
-    'hapticFeedbackDescription', 'sounds', 'soundsDescription', 'tutorial', 'howItWorks',
+    'hapticFeedbackDescription', 'sounds', 'soundsDescription', 'checkSound',
+    'checkSoundDescription', 'tutorial', 'howItWorks',
     'howItWorksDescription', 'tutorialReset', 'tutorialResetDescription', 'tutorialResetConfirmTitle',
     'tutorialResetConfirmMessage', 'tutorialResetFailed', 'reset', 'privacy', 'privacyPolicy',
     'privacyPolicyDescription', 'privacySettings', 'privacySettingsDescription', 'version',

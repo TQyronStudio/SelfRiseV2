@@ -189,6 +189,9 @@ forbids ads right next to interactive elements because of accidental clicks
   hidden with opacity — hiding an ad is a policy breach of its own).
 - `insetWithoutBanner(bottomInset)` — hosts pass a `bottomInset` that INCLUDES `AD_BANNER_ROOM` (60);
   the sheet subtracts it, so on stack screens only the safe-area part remains.
+- On the five tabs the tab bar floats over the page: the banner's strip stands at `bottom: bar` (never 0,
+  it would be covered by the bar) and both numbers come from `useTabPageInsets()`
+  (`technical-guides:Design-System.md`, "Spodní lišta nad obsahem").
 
 ```tsx
 // ✅ CORRECT – a new kind of bottom panel

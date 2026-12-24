@@ -4,7 +4,7 @@ import { useI18n } from '@/src/hooks/useI18n';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { MonthlyChallengeSection } from '@/src/components/challenges';
 import { ChallengeDetail } from '@/src/components/challenges/ChallengeDetail';
-import { DetailRect } from '@/src/components/ui';
+import { DetailRect, useTabPageInsets } from '@/src/components/ui';
 import { MonthlyProgressIntegration } from '@/src/services/monthlyProgressIntegration';
 import { useRouter } from 'expo-router';
 import { useHabits } from '@/src/contexts/HabitsContext';
@@ -22,12 +22,10 @@ import { AdBanner } from '@/src/components/ads/AdBanner';
 import { RoundButton } from '@/src/components/ui/TopRow';
 import { HomePage } from '@/src/components/home/HomePage';
 
-/** Room kept at the bottom for the ad banner (as on the Habits tab). */
-const BANNER_ROOM = 60;
-
 export default function HomeScreen() {
   const { t } = useI18n();
   const { c } = useDesign();
+  const { bar, bottomInset } = useTabPageInsets();
   const router = useRouter();
   const { actions, state: habitsState } = useHabits();
   const { state: customizationState, actions: customizationActions } = useHomeCustomization();
@@ -186,7 +184,7 @@ export default function HomeScreen() {
         }
         sections={sectionIds}
         renderSection={renderComponent}
-        bottomInset={BANNER_ROOM}
+        bottomInset={bottomInset}
         onToggleHabit={handleHabitToggle}
         onOpenJournal={handleStreakPress}
         onWriteEntry={() =>
@@ -202,13 +200,13 @@ export default function HomeScreen() {
           progress={challengeDetail.progress}
           origin={challengeDetail.origin}
           size={pageSize}
-          bottomInset={BANNER_ROOM}
+          bottomInset={bottomInset}
           onClosed={() => setChallengeDetail(null)}
         />
       )}
 
-      {/* AdMob Banner - Fixed at bottom — stays above the detail (as on Habits) */}
-      <View style={[styles.bannerContainer, { backgroundColor: c.canvas }]}>
+      {/* AdMob Banner - right above the tab bar — stays above the detail (as on Habits) */}
+      <View style={[styles.bannerContainer, { bottom: bar, backgroundColor: c.canvas }]}>
         <AdBanner />
       </View>
     </View>
@@ -221,7 +219,6 @@ const styles = StyleSheet.create({
   },
   bannerContainer: {
     position: 'absolute',
-    bottom: 0,
     left: 0,
     right: 0,
   },

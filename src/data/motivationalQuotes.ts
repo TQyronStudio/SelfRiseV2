@@ -27,7 +27,7 @@ export const motivationalQuotes: MotivationalQuote[] = [
   },
   {
     id: 'mot_en_3',
-    text: 'Believe you can and you\'re halfway there.',
+    text: 'Believe you can and you’re halfway there.',
     author: 'Theodore Roosevelt',
     category: 'motivation',
     language: 'en',
@@ -49,7 +49,7 @@ export const motivationalQuotes: MotivationalQuote[] = [
   },
   {
     id: 'grat_en_2',
-    text: 'Be thankful for what you have; you\'ll end up having more.',
+    text: 'Be thankful for what you have; you’ll end up having more.',
     author: 'Oprah Winfrey',
     category: 'gratitude',
     language: 'en',
@@ -108,7 +108,7 @@ export const motivationalQuotes: MotivationalQuote[] = [
   },
   {
     id: 'goal_en_2',
-    text: 'Set your goals high, and don\'t stop till you get there.',
+    text: 'Set your goals high, and don’t stop till you get there.',
     author: 'Bo Jackson',
     category: 'goals',
     language: 'en',
@@ -543,7 +543,7 @@ export const motivationalQuotes: MotivationalQuote[] = [
   // Achievement - English
   {
     id: 'ach_en_1',
-    text: 'Every achievement is a step closer to the person you\'re becoming.',
+    text: 'Every achievement is a step closer to the person you’re becoming.',
     category: 'achievement',
     language: 'en',
     context: 'general_unlock',
@@ -582,7 +582,7 @@ export const motivationalQuotes: MotivationalQuote[] = [
   },
   {
     id: 'level_en_3',
-    text: 'You are not the same person you were yesterday, and that\'s beautiful.',
+    text: 'You are not the same person you were yesterday, and that’s beautiful.',
     category: 'level',
     language: 'en',
     context: 'personal_growth',
@@ -625,7 +625,7 @@ export const motivationalQuotes: MotivationalQuote[] = [
   // Growth - English
   {
     id: 'grow_en_1',
-    text: 'Personal growth is not a destination, it\'s a way of traveling.',
+    text: 'Personal growth is not a destination, it’s a way of traveling.',
     category: 'growth',
     language: 'en',
     context: 'continuous_journey',

@@ -4,12 +4,13 @@ import {
   feelFor,
   MAX_PATTERN_MS,
   SOUND_MOMENTS,
+  SOUND_ONSETS_MS,
 } from '../feel';
 
 const moments = Object.keys(FEEL) as FeelMoment[];
 
 describe('the feel of SelfRise', () => {
-  it('makes a sound only at the rare windows', () => {
+  it('makes a sound only at the big moments', () => {
     for (const moment of moments) {
       if (FEEL[moment].sound !== null) {
         expect(SOUND_MOMENTS).toContain(moment);
@@ -22,7 +23,7 @@ describe('the feel of SelfRise', () => {
       'check',
       'uncheck',
       'saved',
-      'dayDone',
+      'bonusEntry',
       'note',
     ] as const) {
       expect(FEEL[daily].sound).toBeNull();
@@ -45,6 +46,26 @@ describe('the feel of SelfRise', () => {
         1
       );
     }
+  });
+
+  it('lands every tap of a sounding moment on a note of its sound', () => {
+    for (const moment of SOUND_MOMENTS) {
+      const { pattern, sound } = FEEL[moment];
+      expect(sound).not.toBeNull();
+      for (const step of pattern) {
+        expect(SOUND_ONSETS_MS[sound!]).toContain(step.at);
+      }
+    }
+  });
+
+  it('ticks on a check only when asked, and never on an un-check', () => {
+    const on = { haptics: true, sounds: true, checkSound: true };
+    expect(feelFor('check', on).sound).toBe('check');
+    expect(feelFor('uncheck', on).sound).toBeNull();
+    expect(feelFor('saved', on).sound).toBeNull();
+    expect(feelFor('dayDone', on).sound).toBe('dayDone');
+    expect(feelFor('check', { ...on, checkSound: false }).sound).toBeNull();
+    expect(feelFor('check', { ...on, sounds: false }).sound).toBeNull();
   });
 
   it("follows the user's switches", () => {

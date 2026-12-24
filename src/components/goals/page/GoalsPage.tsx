@@ -12,7 +12,7 @@
  * This page draws, holds its sheets and shows the note it is given.
  */
 import React, { useMemo, useRef, useState } from 'react';
-import { Animated as RNAnimated, StyleSheet, View } from 'react-native';
+import { Animated as RNAnimated, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
@@ -37,6 +37,7 @@ import {
   Surface,
   useIntro,
   usePageScrollFrame,
+  useScrollToTopOnReselect,
 } from '@/src/components/ui';
 import {
   formatGoalAmount,
@@ -90,6 +91,8 @@ function GoalsContent({
   const locale = t('common.locale');
   const { timeline } = useIntro();
   const { frame, onScroll, onLayout } = usePageScrollFrame(bottomInset, true);
+  const scrollRef = useRef<ScrollView>(null);
+  useScrollToTopOnReselect(scrollRef);
 
   const active = useMemo(() => goals.filter(g => g.status === GoalStatus.ACTIVE), [goals]);
   const completed = useMemo(() => goals.filter(g => g.status === GoalStatus.COMPLETED), [goals]);
@@ -130,6 +133,7 @@ function GoalsContent({
       <View style={styles.page}>
         <ScrollFrameProvider value={frame}>
           <RNAnimated.ScrollView
+            ref={scrollRef}
             style={styles.flex}
             onLayout={onLayout}
             onScroll={onScroll}

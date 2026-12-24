@@ -88,6 +88,10 @@ const de: Partial<TranslationKeys> = {
       xpToday: '+{{xp}} XP heute',
       nothingPlanned: 'Heute ist nichts geplant. Genieß den freien Tag.',
     },
+    sunrise: {
+      habits: 'Für heute alles erledigt.',
+      journal: 'Die drei für heute sind geschafft.',
+    },
     subline: 'Ein kleiner Schritt pro Tag.',
     greeting: {
       morning: 'Guten Morgen',
@@ -991,7 +995,9 @@ const de: Partial<TranslationKeys> = {
     hapticFeedback: 'Haptisches Feedback',
     hapticFeedbackDescription: 'Vibration beim Antippen von Routinen, beim Abschluss von Herausforderungen und bei anderen Interaktionen',
     sounds: 'Töne',
-    soundsDescription: 'Ein leiser Ton bei den großen Momenten: Trophäen, neue Kapitel, eine geschaffte Herausforderung. Der Lautlos-Modus hat immer Vorrang.',
+    soundsDescription: 'Ein leiser Ton bei den großen Momenten: ein geschaffter Tag, ein neues Level, eine Trophäe. Der Lautlos-Modus hat immer Vorrang.',
+    checkSound: 'Ton beim Abhaken',
+    checkSoundDescription: 'Ein sehr leises Ticken, wenn du eine Routine abhakst. Dafür müssen die Töne an sein.',
 
     // Notifications
     notifications: 'Mitteilungen',
@@ -1026,7 +1032,7 @@ const de: Partial<TranslationKeys> = {
     howItWorks: 'So funktioniert SelfRise',
     howItWorksDescription: 'Die Dinge, die man nicht auf den ersten Blick sieht',
     tutorialResetConfirmTitle: 'Tutorial neustarten?',
-    tutorialResetConfirmMessage: 'Dies startet das Tutorial von Anfang an neu. Diese Aktion kann nicht rückgängig gemacht werden.',
+    tutorialResetConfirmMessage: 'Du gehst die Einführung noch einmal durch. Nichts wird gelöscht: Deine Routinen, dein Tagebuch, deine Ziele und Trophäen bleiben, wie sie sind.',
     tutorialResetFailed: 'Das Tutorial wurde nicht neu gestartet. Deine Routinen und Einträge sind unberührt.',
 
     // Common
@@ -1056,7 +1062,7 @@ const de: Partial<TranslationKeys> = {
       nextLoyaltySecret: 'Weiter vorn auf dem Weg wartet eine geheime Trophäe.',
       loyaltyAllDone: 'Alle Treue-Trophäen gehören dir.',
       wall: 'Alle Trophäen',
-      ofTotal: '{{count}} von {{total}}',
+      shown: '{{count}} angezeigt',
       search: 'Trophäen suchen',
       filter: 'Filter',
       unlockedOnly: 'Nur freigeschaltete',
@@ -1178,15 +1184,15 @@ const de: Partial<TranslationKeys> = {
     },
     century_club: {
       name: 'Hunderter-Club',
-      description: 'Schließe 100 Routinen ab - tritt den Elite-Reihen der konsequenten Leistungsträger bei'
+      description: 'Schließe 100 Routinen ab – tritt den Elite-Reihen der konsequenten Leistungsträger bei'
     },
     consistency_king: {
       name: 'König der Beständigkeit',
-      description: 'Schließe 1000 Routinen ab - du bist der Meister der Beständigkeit'
+      description: 'Schließe 1000 Routinen ab – du bist der Meister der Beständigkeit'
     },
     streak_champion: {
       name: 'Routinen-Serien-Champion',
-      description: 'Erreiche eine 21-Tage-Serie mit einer beliebigen Routine - baue dauerhafte Veränderung auf'
+      description: 'Erreiche eine 21-Tage-Serie mit einer beliebigen Routine – baue dauerhafte Veränderung auf'
     },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
@@ -1196,19 +1202,19 @@ const de: Partial<TranslationKeys> = {
     },
     deep_thinker: {
       name: 'Tiefgründiger Denker',
-      description: 'Schreibe einen Tagebuch-Eintrag mit mindestens 200 Zeichen - zeige deine Nachdenklichkeit'
+      description: 'Schreibe einen Tagebuch-Eintrag mit mindestens 200 Zeichen – zeige deine Nachdenklichkeit'
     },
     journal_enthusiast: {
       name: 'Tagebuch-Enthusiast',
-      description: 'Schreibe 200 Tagebuch-Einträge - du baust eine wunderbare Gewohnheit der Reflexion auf'
+      description: 'Schreibe 200 Tagebuch-Einträge – du baust eine wunderbare Gewohnheit der Reflexion auf'
     },
     gratitude_guru: {
       name: 'Dankbarkeits-Guru',
-      description: 'Erreiche eine 45-Tage-Serie beim Tagebuch-Schreiben - du bist ein Meister der täglichen Reflexion'
+      description: 'Erreiche eine 45-Tage-Serie beim Tagebuch-Schreiben – du bist ein Meister der täglichen Reflexion'
     },
     eternal_gratitude: {
       name: 'Ewige Dankbarkeit',
-      description: 'Halte eine 150-Tage-Tagebuch-Serie aufrecht - deine Dankbarkeitspraxis ist legendär'
+      description: 'Halte eine 150-Tage-Tagebuch-Serie aufrecht – deine Dankbarkeitspraxis ist legendär'
     },
     journal_streaker: {
       name: 'Dankbarkeits-Wächter',
@@ -1220,47 +1226,47 @@ const de: Partial<TranslationKeys> = {
     },
     first_star: {
       name: 'Erster Stern',
-      description: 'Hol dir deinen ersten Stern - ein Tag mit 4 oder mehr Tagebucheinträgen'
+      description: 'Hol dir deinen ersten Stern – ein Tag mit 4 oder mehr Tagebucheinträgen'
     },
     flame_achiever: {
       name: 'Flammen-Erreicher',
-      description: 'Erhalte 3 Flammen (Tage mit 8+ Einträgen) - Tage intensiver Dankbarkeit und Reflexion'
+      description: 'Erhalte 3 Flammen (Tage mit 8+ Einträgen) – Tage intensiver Dankbarkeit und Reflexion'
     },
     golden_bonus_streak: {
       name: 'Goldene Bonus-Serie',
-      description: 'Mindestens 3 Bonus-Einträge am Tag, 18 Tage in Folge - Wochen tiefer Reflexion'
+      description: 'Mindestens 3 Bonus-Einträge am Tag, 18 Tage in Folge – Wochen tiefer Reflexion'
     },
     star_collector: {
       name: 'Stern-Sammler',
-      description: 'Sammle 25 Sterne (Tage mit 4+ Einträgen) - die Extrameile wird zur Gewohnheit'
+      description: 'Sammle 25 Sterne (Tage mit 4+ Einträgen) – die Extrameile wird zur Gewohnheit'
     },
     star_champion: {
       name: 'Stern-Champion',
-      description: 'Sammle 100 Sterne (Tage mit 4+ Einträgen) - zusätzliche Dankbarkeit gehört zu dir'
+      description: 'Sammle 100 Sterne (Tage mit 4+ Einträgen) – zusätzliche Dankbarkeit gehört zu dir'
     },
     star_legend: {
       name: 'Stern-Legende',
-      description: 'Sammle 200 Sterne (Tage mit 4+ Einträgen) - eine Legende der zusätzlichen Dankbarkeit'
+      description: 'Sammle 200 Sterne (Tage mit 4+ Einträgen) – eine Legende der zusätzlichen Dankbarkeit'
     },
     flame_accumulator: {
       name: 'Flammen-Akkumulator',
-      description: 'Sammle 10 Flammen (Tage mit 8+ Einträgen) - außergewöhnliche Tage der Dankbarkeit'
+      description: 'Sammle 10 Flammen (Tage mit 8+ Einträgen) – außergewöhnliche Tage der Dankbarkeit'
     },
     flame_champion: {
       name: 'Flammen-Champion',
-      description: 'Sammle 50 Flammen (Tage mit 8+ Einträgen) - Champion der tiefen Reflexion'
+      description: 'Sammle 50 Flammen (Tage mit 8+ Einträgen) – Champion der tiefen Reflexion'
     },
     crown_achiever: {
       name: 'Kronen-Erreicher',
-      description: 'Erhalte 3 Kronen (Tage mit 13+ Einträgen) - königliche Tage der Reflexion'
+      description: 'Erhalte 3 Kronen (Tage mit 13+ Einträgen) – königliche Tage der Reflexion'
     },
     crown_master: {
       name: 'Kronen-Meister',
-      description: 'Sammle 10 Kronen (Tage mit 13+ Einträgen) - Meister der königlichen Reflexion'
+      description: 'Sammle 10 Kronen (Tage mit 13+ Einträgen) – Meister der königlichen Reflexion'
     },
     crown_champion: {
       name: 'Kronen-Champion',
-      description: 'Sammle 25 Kronen (Tage mit 13+ Einträgen) - Champion der königlichen Dankbarkeitstage'
+      description: 'Sammle 25 Kronen (Tage mit 13+ Einträgen) – Champion der königlichen Dankbarkeitstage'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1270,81 +1276,81 @@ const de: Partial<TranslationKeys> = {
     },
     goal_getter: {
       name: 'Ziel-Erreicher',
-      description: 'Schließe ein Ziel ab, das mindestens eine Woche alt ist - dein erster großer Erfolg'
+      description: 'Schließe ein Ziel ab, das mindestens eine Woche alt ist – dein erster großer Erfolg'
     },
     goal_champion: {
       name: 'Ziel-Champion',
-      description: 'Schließe 5 Ziele ab, jedes mindestens eine Woche alt - du wirst zum Meister der Leistung'
+      description: 'Schließe 5 Ziele ab, jedes mindestens eine Woche alt – du wirst zum Meister der Leistung'
     },
     progress_tracker: {
       name: 'Fortschritts-Tracker',
-      description: 'Mache 12 aufeinanderfolgende Tage Fortschritte bei Zielen - Beständigkeit führt zum Erfolg'
+      description: 'Mache 12 aufeinanderfolgende Tage Fortschritte bei Zielen – Beständigkeit führt zum Erfolg'
     },
     goal_achiever: {
       name: 'Traum-Erfüller',
-      description: 'Schließe 3 Ziele ab, jedes mindestens eine Woche alt - du verwandelst Träume in Realität'
+      description: 'Schließe 3 Ziele ab, jedes mindestens eine Woche alt – du verwandelst Träume in Realität'
     },
 
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
     weekly_warrior: {
       name: 'Wöchentlicher Krieger',
-      description: 'Halte eine 7-Tage-Serie mit einer beliebigen Routine - beweise deine Hingabe'
+      description: 'Halte eine 7-Tage-Serie mit einer beliebigen Routine – beweise deine Hingabe'
     },
     monthly_master: {
       name: 'Monatlicher Meister',
-      description: 'Erreiche eine 30-Tage-Serie mit einer beliebigen Routine - du baust wirklich dauerhafte Gewohnheiten auf'
+      description: 'Erreiche eine 30-Tage-Serie mit einer beliebigen Routine – du baust wirklich dauerhafte Gewohnheiten auf'
     },
     hundred_days: {
       name: 'Zenturio',
-      description: 'Erreiche eine 100-Tage-Serie mit einer beliebigen Routine - tritt in die Elite der Routinen-Meister ein'
+      description: 'Erreiche eine 100-Tage-Serie mit einer beliebigen Routine – tritt in die Elite der Routinen-Meister ein'
     },
     perfect_month: {
       name: 'Perfekter Monat',
-      description: 'Hake eine Routine ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 28 Tagen innerhalb eines Monats'
+      description: 'Hake eine Routine ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein – alles am selben Tag, an 28 Tagen innerhalb eines Monats'
     },
 
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Levelaufstieg',
-      description: 'Erreiche Level 10 "Anfänger V" - du wirst stärker'
+      description: 'Erreiche Level 10 "Anfänger V" – du wirst stärker'
     },
     selfrise_expert: {
       name: 'SelfRise-Experte',
-      description: 'Erreiche Level 25 "Adept V" - du hast die Grundlagen gemeistert'
+      description: 'Erreiche Level 25 "Adept V" – du hast die Grundlagen gemeistert'
     },
     selfrise_master: {
       name: 'SelfRise-Meister',
-      description: 'Erreiche Level 50 "Spezialist V" - du bist ein wahrer Meister der Selbstverbesserung'
+      description: 'Erreiche Level 50 "Spezialist V" – du bist ein wahrer Meister der Selbstverbesserung'
     },
     balance_master: {
       name: 'Balance-Meister',
-      description: 'Hake eine Routine ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein - alles am selben Tag, an 9 verschiedenen Tagen'
+      description: 'Hake eine Routine ab, schreib ins Tagebuch und trag Fortschritt bei einem Ziel ein – alles am selben Tag, an 9 verschiedenen Tagen'
     },
     trophy_collector_basic: {
       name: 'Trophäen-Sammler',
-      description: 'Schalte 15 Trophäen frei - du baust eine beeindruckende Sammlung auf'
+      description: 'Schalte 15 Trophäen frei – du baust eine beeindruckende Sammlung auf'
     },
     trophy_collector_master: {
       name: 'Trophäen-Meister',
-      description: 'Schalte 30 Trophäen frei - dein Trophäenraum ist legendär'
+      description: 'Schalte 30 Trophäen frei – dein Trophäenraum ist legendär'
     },
     ultimate_selfrise_legend: {
       name: 'Ultimative SelfRise-Legende',
-      description: 'Erreiche Level 100 "Mythos V" - du hast die ultimative Meisterschaft der Selbstverbesserung erreicht'
+      description: 'Erreiche Level 100 "Mythos V" – du hast die ultimative Meisterschaft der Selbstverbesserung erreicht'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
     grateful_heart: {
       name: 'Dankbares Herz',
-      description: 'Halte eine 10-Tage-Tagebuchschreib-Serie aufrecht - Beständigkeit baut Dankbarkeit auf'
+      description: 'Halte eine 10-Tage-Tagebuchschreib-Serie aufrecht – Beständigkeit baut Dankbarkeit auf'
     },
     achievement_unlocked: {
       name: 'Erfolg Freigeschaltet',
-      description: 'Schließe 10 Ziele ab, jedes mindestens eine Woche alt - du bist ein legendärer Ziel-Erreicher'
+      description: 'Schließe 10 Ziele ab, jedes mindestens eine Woche alt – du bist ein legendärer Ziel-Erreicher'
     },
     persistence_pays: {
       name: 'Beharrlichkeit Zahlt Sich Aus',
-      description: 'Komm nach 3 oder mehr Tagen Pause zurück und schließe 7 Aktivitäten ab - Comeback-Champion'
+      description: 'Komm nach 3 oder mehr Tagen Pause zurück und schließe 7 Aktivitäten ab – Comeback-Champion'
     },
     legendary_master: {
       name: 'SelfRise-Legende',
@@ -1352,35 +1358,35 @@ const de: Partial<TranslationKeys> = {
     },
     loyalty_first_week: {
       name: 'Erste Woche',
-      description: 'Insgesamt 7 aktive Tage - Beginn deiner Loyalitätsreise'
+      description: 'Insgesamt 7 aktive Tage – Beginn deiner Loyalitätsreise'
     },
     loyalty_two_weeks_strong: {
       name: 'Zwei Wochen Stark',
-      description: 'Insgesamt 14 aktive Tage - deine Hingabe wächst'
+      description: 'Insgesamt 14 aktive Tage – deine Hingabe wächst'
     },
     loyalty_month_explorer: {
       name: 'Monats-Entdecker',
-      description: 'Insgesamt 30 aktive Tage - erkunde dein Potenzial'
+      description: 'Insgesamt 30 aktive Tage – erkunde dein Potenzial'
     },
     loyalty_two_month_veteran: {
       name: 'Zwei-Monats-Veteran',
-      description: 'Insgesamt 60 aktive Tage - erfahren in persönlichem Wachstum'
+      description: 'Insgesamt 60 aktive Tage – erfahren in persönlichem Wachstum'
     },
     loyalty_century_user: {
       name: 'Jahrhundert-Nutzer',
-      description: 'Insgesamt 100 aktive Tage - unter den Elite-Nutzern'
+      description: 'Insgesamt 100 aktive Tage – unter den Elite-Nutzern'
     },
     loyalty_half_year_hero: {
       name: 'Halbjahres-Held',
-      description: 'Insgesamt 183 aktive Tage - dein Engagement ist legendär'
+      description: 'Insgesamt 183 aktive Tage – dein Engagement ist legendär'
     },
     loyalty_year_legend: {
       name: 'Jahres-Legende',
-      description: 'Insgesamt 365 aktive Tage - du hast legendären Status erreicht'
+      description: 'Insgesamt 365 aktive Tage – du hast legendären Status erreicht'
     },
     loyalty_master: {
       name: 'Loyalitäts-Meister',
-      description: 'Insgesamt 1000 aktive Tage - du hast ultimative Loyalität erreicht'
+      description: 'Insgesamt 1000 aktive Tage – du hast ultimative Loyalität erreicht'
     },
   } as any,
 
@@ -1546,11 +1552,11 @@ const de: Partial<TranslationKeys> = {
 
     // Level tier descriptions
     levelTiers: {
-      common: 'Gewöhnlich - Aufbau der Grundlage deiner persönlichen Wachstumsreise.',
-      rare: 'Selten - Entwicklung von Konsistenz und tieferem Verständnis deiner Routinen.',
-      epic: 'Episch - Meisterung der Kunst der Selbstverbesserung mit fortgeschrittenen Techniken.',
-      legendary: 'Legendär - Außergewöhnliches Wachstum erreichen und andere inspirieren.',
-      mythic: 'Mythisch - Gewöhnliche Grenzen überschreiten und ein wahrer Meister werden.',
+      common: 'Gewöhnlich – Aufbau der Grundlage deiner persönlichen Wachstumsreise.',
+      rare: 'Selten – Entwicklung von Konsistenz und tieferem Verständnis deiner Routinen.',
+      epic: 'Episch – Meisterung der Kunst der Selbstverbesserung mit fortgeschrittenen Techniken.',
+      legendary: 'Legendär – Außergewöhnliches Wachstum erreichen und andere inspirieren.',
+      mythic: 'Mythisch – Gewöhnliche Grenzen überschreiten und ein wahrer Meister werden.',
       default: 'Fortsetzung deiner Reise des persönlichen Wachstums und der Selbstverbesserung.',
     },
 

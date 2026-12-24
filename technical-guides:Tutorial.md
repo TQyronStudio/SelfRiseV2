@@ -390,6 +390,9 @@ await FirstDayAnalytics.habitCreated(name);
 
 **Žádná hláška „úspěšně restartováno".** Potvrzením je samotný úvod.
 
+**Potvrzení je klidné** (`tone="primary"`) a říká, že se nic nemaže – restart maže jen vlastní klíče úvodu,
+nikdy návyky, zápisy, cíle ani trofeje. ❌ WRONG: červené tlačítko a „nelze vrátit zpět“.
+
 `restartTutorial()` smaže `COMPLETED`, `CURRENT_STEP`, `SKIPPED`, `HABIT_ID`,
 `NEW_TROPHIES` → `RESTARTED='true'` → taby → **uvítání** (restart má působit jako
 to pravé). Trofeje, které uživatel vlastní, se v závěru neukážou znovu (pravidlo 3);

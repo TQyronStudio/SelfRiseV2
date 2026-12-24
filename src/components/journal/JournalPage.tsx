@@ -60,6 +60,7 @@ import {
   TopRow,
   useIntro,
   usePageScrollFrame,
+  useScrollToTopOnReselect,
   useProblemNote,
   useScrollRest,
 } from '@/src/components/ui';
@@ -143,6 +144,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
   // (R-13), and scrolling away would hide that moment.
   const scrollToFresh = useRef(true);
   const scrollRef = useRef<ScrollView>(null);
+  useScrollToTopOnReselect(scrollRef);
   const pageRef = useRef<View>(null);
   const entryRefs = useRef(new Map<string, View | null>());
   useEffect(() => {

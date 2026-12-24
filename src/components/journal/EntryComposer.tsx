@@ -261,7 +261,7 @@ export function EntryComposer({
                 cursorColor={look.fill}
                 accessibilityLabel={isNew ? prompt : t('gratitude.edit.title')}
                 style={[
-                  typeStyle('body', c.text),
+                  typeStyle('entry', c.text),
                   styles.input,
                   {
                     backgroundColor: c.canvas,

@@ -48,6 +48,7 @@ import { useDragToClose } from './dragToClose';
 import { useOverlayBack, useOverlayCover } from './overlayRegistry';
 import { AppText, PressableScale } from './primitives';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from './TopRow';
+import { TOUCH_TRAVEL } from './touchTravel';
 import { insetWithoutBanner, useHoldBannerOff } from '../ads/bannerGate';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -209,6 +210,7 @@ export function BottomSheet({
 
   const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.35 * p.value }));
   const panelStyle = useAnimatedStyle(() => ({
+    ...TOUCH_TRAVEL,
     transform: [{ translateY: (1 - p.value) * SHEET_TRAVEL - lift.value }],
   }));
   // Pulled down, the sheet follows the finger (R-33). Never a sheet with a text
@@ -283,7 +285,7 @@ export function ConfirmSheet({
   onClosed: () => void;
   onConfirm: () => void;
   /**
-   * 'danger' (default) = the choice destroys something (delete, restart);
+   * 'danger' (default) = the choice destroys something (delete);
    * 'primary' = a calm way on, nothing is lost (e.g. "Open Settings", E20).
    */
   tone?: 'danger' | 'primary';

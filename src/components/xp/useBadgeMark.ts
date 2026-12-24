@@ -8,6 +8,7 @@
  * Read again when XP arrives (harmony may have just become ready), when a
  * multiplier starts, when the app comes back, and when the running one ends.
  */
+import { useMemo } from 'react';
 import { useI18n } from '@/src/hooks/useI18n';
 import { XP_MULTIPLIERS } from '@/src/constants/gamification';
 import { badgeMark } from '@/src/services/xpDisplay/multiplierDisplay';
@@ -18,15 +19,18 @@ import type { BadgeMark } from './XpDisplay';
 export function useBadgeMark(state: MultiplierState): BadgeMark {
   const { t } = useI18n();
   const { status, print } = state;
-  if (!status) return null;
-  const kind = badgeMark(status);
-  if (kind === 'tag' && status.kind === 'running') {
-    const factor = print(status.factor);
-    return { kind: 'tag', factor, label: t('gamification.badge.markRunning', { factor }) };
-  }
-  if (kind === 'dot') {
-    const factor = print(XP_MULTIPLIERS.HARMONY_STREAK_MULTIPLIER);
-    return { kind: 'dot', label: t('gamification.badge.markReady', { factor }) };
-  }
-  return null;
+  // One object while nothing changed: the badge (memo) redraws only for a new mark.
+  return useMemo((): BadgeMark => {
+    if (!status) return null;
+    const kind = badgeMark(status);
+    if (kind === 'tag' && status.kind === 'running') {
+      const factor = print(status.factor);
+      return { kind: 'tag', factor, label: t('gamification.badge.markRunning', { factor }) };
+    }
+    if (kind === 'dot') {
+      const factor = print(XP_MULTIPLIERS.HARMONY_STREAK_MULTIPLIER);
+      return { kind: 'dot', label: t('gamification.badge.markReady', { factor }) };
+    }
+    return null;
+  }, [status, print, t]);
 }

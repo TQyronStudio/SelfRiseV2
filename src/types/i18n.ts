@@ -75,6 +75,10 @@ export interface TranslationKeys {
       xpToday: string;
       nothingPlanned: string;
     };
+    sunrise: {
+      habits: string;
+      journal: string;
+    };
     subline: string;
     greeting: {
       morning: string;
@@ -818,7 +822,7 @@ export interface TranslationKeys {
       nextLoyaltySecret: string;
       loyaltyAllDone: string;
       wall: string;
-      ofTotal: string;
+      shown: string;
       search: string;
       filter: string;
       unlockedOnly: string;
@@ -912,6 +916,8 @@ export interface TranslationKeys {
     hapticFeedbackDescription: string;
     sounds: string;
     soundsDescription: string;
+    checkSound: string;
+    checkSoundDescription: string;
     notifications: string;
     reminders: {
       changeTime: string;

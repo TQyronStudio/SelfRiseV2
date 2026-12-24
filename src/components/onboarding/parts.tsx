@@ -15,6 +15,7 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableScale, typeStyle, useKeyboardLift } from '@/src/components/ui';
+import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { fonts, radius, space } from '@/src/design/tokens';
 import type { IoniconName } from '@/src/constants/habitIcons';
 import { useI18n } from '@/src/hooks/useI18n';
@@ -332,7 +333,7 @@ function LiftedFooter({
   children: React.ReactNode;
 }) {
   // Rides on top of the keyboard, so the button never disappears (lesson 43).
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: -lift.value }] }));
+  const style = useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: -lift.value }] }));
   return (
     <Animated.View
       onLayout={e => onHeight(e.nativeEvent.layout.height)}

@@ -35,7 +35,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   feel,
   initSounds,
+  isCheckSoundEnabled,
   isSoundsEnabled,
+  setCheckSoundEnabled,
   setSoundsEnabled,
 } from '../feelService';
 
@@ -45,6 +47,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   mockHapticsOn = true;
   await setSoundsEnabled(true);
+  await setCheckSoundEnabled(false);
 });
 
 describe('feel()', () => {
@@ -93,6 +96,67 @@ describe('feel()', () => {
     expect(() => feel('goalDone')).not.toThrow();
     await flush();
     expect(mockImpact).toHaveBeenCalledWith('medium');
+  });
+});
+
+describe('the check sound', () => {
+  it('is silent until switched on, then ticks on a check only', async () => {
+    feel('check');
+    await flush();
+    expect(mockPlay).not.toHaveBeenCalled();
+
+    await setCheckSoundEnabled(true);
+    feel('uncheck');
+    await flush();
+    expect(mockPlay).not.toHaveBeenCalled();
+    feel('check');
+    await flush();
+    expect(mockPlay).toHaveBeenCalledTimes(1);
+  });
+
+  it('is stored, loaded, and off for whoever never touched it', async () => {
+    await setCheckSoundEnabled(true);
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+      '@check_sound_enabled',
+      'true'
+    );
+    (AsyncStorage.getItem as jest.Mock)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null);
+    await initSounds();
+    expect(isSoundsEnabled()).toBe(true);
+    expect(isCheckSoundEnabled()).toBe(false);
+  });
+});
+
+describe('preloadSounds()', () => {
+  /** A fresh module: the players of the other tests do not count. */
+  const fresh = () => {
+    let service!: typeof import('../feelService');
+    jest.isolateModules(() => {
+      service = require('../feelService');
+    });
+    return service;
+  };
+
+  it('makes the players one by one, without playing or the unasked tick', () => {
+    jest.useFakeTimers();
+    try {
+      fresh().preloadSounds();
+      expect(mockCreatePlayer.mock.calls.length).toBeLessThanOrEqual(1);
+      jest.runAllTimers();
+      expect(mockCreatePlayer).toHaveBeenCalledTimes(6); // all but the tick
+      expect(mockPlay).not.toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('makes nothing with the sounds off', async () => {
+    const service = fresh();
+    await service.setSoundsEnabled(false);
+    service.preloadSounds();
+    expect(mockCreatePlayer).not.toHaveBeenCalled();
   });
 });
 

@@ -5,7 +5,8 @@
  * streak and the milestone badges (they open the statistics).
  *
  * R-13: the third entry completes the day HERE — the segments turn green, the
- * card glows once, one success haptic — instead of a "congratulations" window.
+ * card glows once, the sunrise with its haptic (DayDoneSunrise) — instead of a
+ * "congratulations" window.
  * Only a real third entry on the focused screen (completedTheDay), never the
  * entries arriving after launch. The rules: src/screens/journal/journalDayLogic.ts.
  */
@@ -24,7 +25,7 @@ import { useIsFocused } from '@react-navigation/native';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fonts, radius, space } from '@/src/design/tokens';
-import { feel } from '@/src/services/feelService';
+import { celebrateDay } from '@/src/components/moments/DayDoneSunrise';
 import { journalMilestoneAt, JOURNAL_DAILY_GOAL } from '@/src/utils/journalXp';
 import {
   completedTheDay,
@@ -88,7 +89,7 @@ export function TodayCard({
   const prev = useRef<number | null>(null);
   useEffect(() => {
     if (completedTheDay(prev.current, count) && focused) {
-      feel('dayDone');
+      celebrateDay('journal');
       glow.value = withSequence(
         withTiming(1, { duration: 360, easing: Easing.out(Easing.cubic) }),
         withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.cubic) })

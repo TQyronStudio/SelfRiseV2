@@ -8,7 +8,7 @@ import { HabitsListView } from '@/src/components/habits/list/HabitsListView';
 import { HabitsReorderView } from '@/src/components/habits/list/HabitsReorderView';
 import { HabitDetail } from '@/src/components/habits/detail/HabitDetail';
 import { HabitComposer } from '@/src/components/habits/composer/HabitComposer';
-import { DetailRect, useProblemNote } from '@/src/components/ui';
+import { DetailRect, useProblemNote, useTabPageInsets } from '@/src/components/ui';
 import { useFocusEffect } from '@react-navigation/native';
 import { AdBanner } from '@/src/components/ads/AdBanner';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -19,12 +19,10 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 // XPSourceType removed - XP handled by habitStorage
 
-/** Room for the ad banner at the bottom (banner 50 + its padding). */
-const BANNER_ROOM = 60;
-
 export function HabitsScreen() {
   const { t } = useI18n();
   const { c } = useDesign();
+  const { bar, bottomInset } = useTabPageInsets();
   const { habits, completions, actions } = useHabitsData();
   // addXP/subtractXP removed - XP handled by habitStorage
   const params = useLocalSearchParams();
@@ -37,7 +35,7 @@ export function HabitsScreen() {
     },
     bannerContainer: {
       position: 'absolute',
-      bottom: 0,
+      bottom: bar,
       left: 0,
       right: 0,
       backgroundColor: c.canvas,
@@ -237,12 +235,12 @@ export function HabitsScreen() {
         // New look (E6 point 3); the drag rules are ReorderableList's, unchanged.
         <HabitsReorderView
           habits={habits}
-          bottomInset={BANNER_ROOM}
+          bottomInset={bottomInset}
           onReorder={handleReorderHabits}
         />
       ) : (
         <HabitsListView
-          bottomInset={BANNER_ROOM}
+          bottomInset={bottomInset}
           freshId={freshId}
           onToggleCompletion={handleToggleCompletion}
           onOpenStats={handleViewHabitStats}
@@ -257,7 +255,7 @@ export function HabitsScreen() {
           habit={detailHabit}
           origin={detail.origin}
           size={pageSize}
-          bottomInset={BANNER_ROOM}
+          bottomInset={bottomInset}
           onClosed={() => setDetail(null)}
         />
       )}
@@ -265,13 +263,13 @@ export function HabitsScreen() {
       {modalVisible && (
         <HabitComposer
           habit={editingHabit}
-          bottomInset={BANNER_ROOM}
+          bottomInset={bottomInset}
           onSubmit={handleSubmitHabit}
           onClosed={handleCloseModal}
         />
       )}
 
-      {/* AdMob Banner - Fixed at bottom — stays above the detail and the composer */}
+      {/* AdMob Banner - right above the tab bar — stays above the detail and the composer */}
       <View style={styles.bannerContainer}>
         <AdBanner />
       </View>

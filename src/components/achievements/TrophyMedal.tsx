@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { rarity as rarityLook } from '@/src/design/tokens';
+import { CrystalRing, hasCrystalRing } from '@/src/components/ui/Crystal';
 import { isHiddenTrophy, TrophyState } from '@/src/services/achievements/trophyRoom';
 
 export const TrophyMedal = React.memo(function TrophyMedal({ trophy, size }: { trophy: TrophyState; size: number }) {
@@ -34,6 +35,21 @@ export const TrophyMedal = React.memo(function TrophyMedal({ trophy, size }: { t
       </View>
     );
   }
+  if (hasCrystalRing(trophy.rarity)) {
+    // Epic and legendary stand in a cut-gem ring; common and rare keep the plain one.
+    const face = size * 0.8;
+    return (
+      <View style={[styles.medal, { width: size, height: size }]}>
+        <View
+          style={[styles.medal, { width: face, height: face, borderRadius: face / 2, backgroundColor: c.surface }]}
+        />
+        <CrystalRing rarity={trophy.rarity} size={size} />
+        <Text maxFontSizeMultiplier={1} style={[styles.emblem, { fontSize: emoji * 0.94, lineHeight: size }]}>
+          {trophy.achievement.icon}
+        </Text>
+      </View>
+    );
+  }
   const inner = size - 7;
   return (
     <LinearGradient
@@ -54,6 +70,10 @@ export const TrophyMedal = React.memo(function TrophyMedal({ trophy, size }: { t
 });
 
 const styles = StyleSheet.create({
+  emblem: {
+    ...StyleSheet.absoluteFillObject,
+    textAlign: 'center',
+  },
   medal: {
     alignItems: 'center',
     justifyContent: 'center',

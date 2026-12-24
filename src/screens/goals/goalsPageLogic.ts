@@ -162,11 +162,11 @@ export function loggedAmount(
  * What the note after a log adds (E14c, D-4) — only what the storage reports
  * it really did, never a guess:
  *   noXp      — an "add" that earned nothing (the goal's 3 XP a day are used);
- *   milestone — the highest milestone THIS log paid (null when none).
+ *   milestone — the milestone the storage says to name (null when none).
  */
 export function logNoteParts(
   mode: LogMode,
-  result: { xpAwarded?: number | null; milestonesPaid?: number[] },
+  result: { xpAwarded?: number | null; milestoneReached?: number | null },
   /**
    * Was XP due for this log? An "add" always; a measure goal's reading only when
    * closer to the target (E16) — a reading further away earns nothing by rule,
@@ -174,10 +174,9 @@ export function logNoteParts(
    */
   xpDue: boolean = mode === 'add'
 ): { noXp: boolean; milestone: number | null } {
-  const paid = result.milestonesPaid ?? [];
   return {
     noXp: xpDue && result.xpAwarded === 0,
-    milestone: paid.length > 0 ? Math.max(...paid) : null,
+    milestone: result.milestoneReached ?? null,
   };
 }
 

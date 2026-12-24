@@ -12,6 +12,8 @@ export * from './Stars';
 export * from './scrollChoreography';
 export * from './introTimeline';
 export * from './TabBar';
+export * from './tabPage';
+export * from './Crystal';
 export * from './TopRow';
 export * from './overlayRegistry';
 export * from './dragToClose';

@@ -1,20 +1,27 @@
-# Zvuky SelfRise – kandidáti (kolo 50, rozhodnutí O-12)
+# Zvuky SelfRise – jedna rodina: teplá skleněná marimba
 
-Petr 2026-11-21: vibrace + **pár jemných zvuků u velkých okamžiků**, vypínatelné v Nastavení.
-Pravidla a mapa okamžiků: `src/screens/design-lab/labFeel.ts` (slovník pocitů, s testem).
+Sedm zvuků z jednoho nástroje v jedné malé světlé místnosti, stereo, všechny v C dur pentatonice
+(C D E G A) – kterékoli dva se smějí překrýt a ladí spolu (např. hotový den + nová úroveň).
+Vyrábí je `scripts/synth-sounds.py` (numpy + `afconvert`; hlasitost měří `ffmpeg`), slovník okamžiků je
+v `src/constants/feel.ts`, přehrávač v `src/services/feelService.ts`.
 
-| Soubor | Kdy zní | Charakter | Délka |
-|---|---|---|---|
-| `celebrate.m4a` | velké okno trofeje (epická, legendární), okno série deníku (7/30/100/365/1000) | dva tóny marimby nahoru o velkou tercii | 1,0 s |
-| `chapter.m4a` | nová kapitola úrovní (5× za život účtu) | skleněný zvon, arpeggio přes oktávu | 1,7 s |
-| `complete.m4a` | splněná měsíční výzva, dosažený cíl | měkký akord zvonu | 1,2 s |
-| `boost.m4a` | zapnutí násobiče XP | rychlá jasná kvinta nahoru, marimba | 0,75 s |
+| Soubor | Kdy zní | Gesto | Nástupy tónů (ms) | Délka | Hlasitost | Špička |
+|---|---|---|---|---|---|---|
+| `boost.m4a` | zapnutí násobiče XP | kvinta nahoru | 0, 90 | 1,1 s | −19,0 LUFS | −7,2 dBFS |
+| `celebrate.m4a` | okno velké trofeje, okno série deníku | krok a otevřená tercie | 0, 140 | 1,7 s | −18,0 | −6,2 |
+| `chapter.m4a` | nová kapitola úrovní (5× za život účtu) | přes oktávu, na konci třpyt | 0, 110, 220 | 2,8 s | −18,0 | −6,0 |
+| `complete.m4a` | splněná výzva, dosažený cíl | akord, který se usadí | 0, 120 | 2,0 s | −18,0 | −4,8 |
+| `dayDone.m4a` | hotový den | východ slunce: tři „smýkané“ tóny | 0, 190, 380 | 1,9 s | −20,0 | −9,7 |
+| `levelUp.m4a` | nová úroveň | krátký krystalový běh nahoru | 0, 80, 160 | 1,25 s | −18,5 | −7,7 |
+| `check.m4a` | odškrtnutí návyku, **jen když si to uživatel zapne** | tiknutí | 0 | 0,24 s | −31,1 (nejhlasitějších 400 ms) | −16,1 |
 
-- Hlasitost: špička −14 dBFS, průměr kolem −28 dB – tiché, nesmí přehlušit hudbu, kterou uživatel poslouchá.
-- **Jsou to syntetizované návrhy** (`scripts/synth-sounds.py`), ne finální zvukový design. Poslechnout na Macu:
-  `afplay assets/sounds/chapter.m4a`. Když nebudou znít dost prémiově, nahradit sadou od zvukového designéra
-  nebo licencovanou knihovnou – názvy souborů a místa zůstanou.
-- Nic z appky je zatím nenačítá: přehrávač (`expo-audio`) je nativní modul a přijde s buildem E0
-  (`design-migration-plan.md`; přehrávač vzniká v E2). Do té doby `feelPlayer.ts` jen zapíše do logu, kdy by zvuk zazněl.
-- Ztlumený telefon = žádný zvuk (`playsInSilentMode: false`). Každodenní akce (odškrtnutí, záznam, hotový den)
-  zvuk nemají – po týdnu by z nich byl hluk.
+- Předchozí sada (4 mono tóny) měla stejným měřením −26,7 až −28,3 LUFS, špičku −14 dBFS.
+- Přehrávač hraje vše na 0,5 (−6 dB); poměr hlasitostí mezi zvuky je už v souborech.
+- **Nástupy tónů a vibrace patří k sobě:** změníš-li `SOUNDS` ve skriptu, změň `SOUND_ONSETS_MS` a vzory
+  v `feel.ts` (test hlídá, že klepnutí padne na tón).
+- Hlavní tón je v obou kanálech stejný, rozladěný je jen tichý doprovod: s celým rozladěným tónem se
+  zvuk na telefonu s jedním reproduktorem částečně vyrušil (změřeno). Sloupec „in mono“ skriptu to hlídá.
+- Měření hotových souborů: `python3 scripts/synth-sounds.py --measure`. Poslech na Macu:
+  `afplay assets/sounds/chapter.m4a`.
+- Zvuky jsou navržené podle čísel (hlasitost, spektrum, obálka), **ne podle sluchu** – rozhodne poslech na telefonu.
+- Ztlumený telefon = žádný zvuk (`playsInSilentMode: false`).

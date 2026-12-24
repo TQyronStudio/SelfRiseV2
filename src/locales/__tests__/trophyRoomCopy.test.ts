@@ -26,7 +26,7 @@ const KEYS: [string, object][] = [
   [`${R}.activeDays`, { count: 148 }],
   [`${R}.nextLoyalty`, { count: 1, name: 'Year Legend' }],
   [`${R}.nextLoyalty`, { count: 17, name: 'Year Legend' }],
-  [`${R}.ofTotal`, { count: 12, total: 75 }],
+  [`${R}.shown`, { count: 12 }],
   [`${R}.percent`, { percent: 84 }],
   [`${R}.whenDays`, { count: 3 }],
   [`${R}.whenWeeks`, { count: 1 }],

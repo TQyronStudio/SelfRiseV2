@@ -76,6 +76,10 @@ const en: TranslationKeys = {
       xpToday: '+{{xp}} XP today',
       nothingPlanned: 'Nothing planned today. Enjoy the free day.',
     },
+    sunrise: {
+      habits: 'All done for today.',
+      journal: 'Today’s three are done.',
+    },
     subline: 'One small step a day.',
     greeting: {
       morning: 'Good morning',
@@ -545,7 +549,7 @@ const en: TranslationKeys = {
         'What beautiful thing did you see today?',
         'What skill are you grateful to have?',
         'What part of your day are you most thankful for?',
-        'What is something you\'re looking forward to?',
+        'What is something you’re looking forward to?',
         'What food are you grateful for today?',
         'What song made your day better?',
         'What simple pleasure did you enjoy?',
@@ -554,8 +558,8 @@ const en: TranslationKeys = {
       // Self-praise placeholders (rotating)
       selfPraisePlaceholders: [
         'What challenge did you overcome today?',
-        'What\'s one thing you did well today?',
-        'What did you do today that you\'re proud of?',
+        'What’s one thing you did well today?',
+        'What did you do today that you’re proud of?',
         'How did you take a step towards your goals?',
         'What good decision did you make?',
         'When were you disciplined today?',
@@ -1008,7 +1012,7 @@ const en: TranslationKeys = {
       nextLoyaltySecret: 'A secret trophy waits further along the road.',
       loyaltyAllDone: 'Every loyalty trophy is yours.',
       wall: 'All trophies',
-      ofTotal: '{{count}} of {{total}}',
+      shown: '{{count}} shown',
       search: 'Search trophies',
       filter: 'Filters',
       unlockedOnly: 'Unlocked only',
@@ -1143,15 +1147,15 @@ const en: TranslationKeys = {
     },
     century_club: {
       name: 'Century Club',
-      description: 'Complete 100 habit tasks - join the elite ranks of consistent achievers'
+      description: 'Complete 100 habit tasks — join the elite ranks of consistent achievers'
     },
     consistency_king: {
       name: 'Consistency King',
-      description: 'Complete 1000 habit tasks - you are the master of consistency'
+      description: 'Complete 1000 habit tasks — you are the master of consistency'
     },
     streak_champion: {
       name: 'Habit Streak Champion',
-      description: 'Achieve a 21-day streak with any single habit - building lasting change'
+      description: 'Achieve a 21-day streak with any single habit — building lasting change'
     },
 
     // JOURNAL ACHIEVEMENTS (33 achievements)
@@ -1161,19 +1165,19 @@ const en: TranslationKeys = {
     },
     deep_thinker: {
       name: 'Deep Thinker',
-      description: 'Write a journal entry with at least 200 characters - show your thoughtfulness'
+      description: 'Write a journal entry with at least 200 characters — show your thoughtfulness'
     },
     journal_enthusiast: {
       name: 'Journal Enthusiast',
-      description: 'Write 200 journal entries - you are building a beautiful habit of reflection'
+      description: 'Write 200 journal entries — you are building a beautiful habit of reflection'
     },
     gratitude_guru: {
       name: 'Gratitude Guru',
-      description: 'Achieve a 45-day journal writing streak - you are a master of daily reflection'
+      description: 'Achieve a 45-day journal writing streak — you are a master of daily reflection'
     },
     eternal_gratitude: {
       name: 'Eternal Gratitude',
-      description: 'Maintain a 150-day journal streak - your gratitude practice is legendary'
+      description: 'Maintain a 150-day journal streak — your gratitude practice is legendary'
     },
     journal_streaker: {
       name: 'Gratitude Guardian',
@@ -1185,47 +1189,47 @@ const en: TranslationKeys = {
     },
     first_star: {
       name: 'First Star',
-      description: 'Get your first star - a day with 4 or more journal entries'
+      description: 'Get your first star — a day with 4 or more journal entries'
     },
     flame_achiever: {
       name: 'Flame Achiever',
-      description: 'Earn 3 flames (days with 8+ entries) - days of intense gratitude and reflection'
+      description: 'Earn 3 flames (days with 8+ entries) — days of intense gratitude and reflection'
     },
     golden_bonus_streak: {
       name: 'Golden Bonus Streak',
-      description: 'At least 3 bonus entries a day, 18 days in a row - weeks of deep reflection'
+      description: 'At least 3 bonus entries a day, 18 days in a row — weeks of deep reflection'
     },
     star_collector: {
       name: 'Star Collector',
-      description: 'Collect 25 stars (days with 4+ entries) - going the extra mile is becoming a habit'
+      description: 'Collect 25 stars (days with 4+ entries) — going the extra mile is becoming a habit'
     },
     star_champion: {
       name: 'Star Champion',
-      description: 'Collect 100 stars (days with 4+ entries) - extra gratitude is part of who you are'
+      description: 'Collect 100 stars (days with 4+ entries) — extra gratitude is part of who you are'
     },
     star_legend: {
       name: 'Star Legend',
-      description: 'Collect 200 stars (days with 4+ entries) - a legend of extra gratitude'
+      description: 'Collect 200 stars (days with 4+ entries) — a legend of extra gratitude'
     },
     flame_accumulator: {
       name: 'Flame Accumulator',
-      description: 'Collect 10 flames (days with 8+ entries) - exceptional days of gratitude'
+      description: 'Collect 10 flames (days with 8+ entries) — exceptional days of gratitude'
     },
     flame_champion: {
       name: 'Flame Champion',
-      description: 'Collect 50 flames (days with 8+ entries) - champion of deep reflection'
+      description: 'Collect 50 flames (days with 8+ entries) — champion of deep reflection'
     },
     crown_achiever: {
       name: 'Crown Achiever',
-      description: 'Earn 3 crowns (days with 13+ entries) - royal days of reflection'
+      description: 'Earn 3 crowns (days with 13+ entries) — royal days of reflection'
     },
     crown_master: {
       name: 'Crown Master',
-      description: 'Collect 10 crowns (days with 13+ entries) - master of royal reflection'
+      description: 'Collect 10 crowns (days with 13+ entries) — master of royal reflection'
     },
     crown_champion: {
       name: 'Crown Champion',
-      description: 'Collect 25 crowns (days with 13+ entries) - champion of royal gratitude days'
+      description: 'Collect 25 crowns (days with 13+ entries) — champion of royal gratitude days'
     },
 
     // GOALS ACHIEVEMENTS (8 achievements)
@@ -1235,81 +1239,81 @@ const en: TranslationKeys = {
     },
     goal_getter: {
       name: 'Goal Getter',
-      description: 'Complete a goal that is at least a week old - your first big win'
+      description: 'Complete a goal that is at least a week old — your first big win'
     },
     goal_champion: {
       name: 'Goal Champion',
-      description: 'Complete 5 goals, each at least a week old - you are becoming a master of achievement'
+      description: 'Complete 5 goals, each at least a week old — you are becoming a master of achievement'
     },
     progress_tracker: {
       name: 'Progress Tracker',
-      description: 'Make progress on goals for 12 consecutive days - consistency leads to success'
+      description: 'Make progress on goals for 12 consecutive days — consistency leads to success'
     },
     goal_achiever: {
       name: 'Dream Fulfiller',
-      description: 'Complete 3 goals, each at least a week old - you turn dreams into reality'
+      description: 'Complete 3 goals, each at least a week old — you turn dreams into reality'
     },
 
     // CONSISTENCY ACHIEVEMENTS (6 achievements)
     weekly_warrior: {
       name: 'Weekly Warrior',
-      description: 'Maintain a 7-day streak in any habit - prove your dedication'
+      description: 'Maintain a 7-day streak in any habit — prove your dedication'
     },
     monthly_master: {
       name: 'Monthly Master',
-      description: 'Reach a 30-day streak with any habit - you are truly building lasting habits'
+      description: 'Reach a 30-day streak with any habit — you are truly building lasting habits'
     },
     hundred_days: {
       name: 'Centurion',
-      description: 'Reach a 100-day streak with any habit - join the elite ranks of habit masters'
+      description: 'Reach a 100-day streak with any habit — join the elite ranks of habit masters'
     },
     perfect_month: {
       name: 'Perfect Month',
-      description: 'Check off a habit, write in your journal and log goal progress on the same day - on 28 days within one month'
+      description: 'Check off a habit, write in your journal and log goal progress on the same day — on 28 days within one month'
     },
 
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Level Up',
-      description: 'Reach level 10 "Beginner V" - you are growing stronger'
+      description: 'Reach level 10 "Beginner V" — you are growing stronger'
     },
     selfrise_expert: {
       name: 'SelfRise Expert',
-      description: 'Reach level 25 "Adept V" - you have mastered the fundamentals'
+      description: 'Reach level 25 "Adept V" — you have mastered the fundamentals'
     },
     selfrise_master: {
       name: 'SelfRise Master',
-      description: 'Reach level 50 "Specialist V" - you are a true master of self-improvement'
+      description: 'Reach level 50 "Specialist V" — you are a true master of self-improvement'
     },
     balance_master: {
       name: 'Balance Master',
-      description: 'Check off a habit, write in your journal and log goal progress on the same day - on 9 different days'
+      description: 'Check off a habit, write in your journal and log goal progress on the same day — on 9 different days'
     },
     trophy_collector_basic: {
       name: 'Trophy Collector',
-      description: 'Unlock 15 trophies - you are building an impressive collection'
+      description: 'Unlock 15 trophies — you are building an impressive collection'
     },
     trophy_collector_master: {
       name: 'Trophy Master',
-      description: 'Unlock 30 trophies - your trophy room is legendary'
+      description: 'Unlock 30 trophies — your trophy room is legendary'
     },
     ultimate_selfrise_legend: {
       name: 'Ultimate SelfRise Legend',
-      description: 'Reach level 100 "Mythic V" - you have achieved the ultimate mastery of self-improvement'
+      description: 'Reach level 100 "Mythic V" — you have achieved the ultimate mastery of self-improvement'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
     grateful_heart: {
       name: 'Grateful Heart',
-      description: 'Maintain a 10-day journal writing streak - consistency builds gratitude'
+      description: 'Maintain a 10-day journal writing streak — consistency builds gratitude'
     },
     achievement_unlocked: {
       name: 'Achievement Unlocked',
-      description: 'Complete 10 goals, each at least a week old - you are a legendary goal achiever'
+      description: 'Complete 10 goals, each at least a week old — you are a legendary goal achiever'
     },
     persistence_pays: {
       name: 'Persistence Pays',
-      description: 'Come back after 3 or more days away and complete 7 activities - comeback champion'
+      description: 'Come back after 3 or more days away and complete 7 activities — comeback champion'
     },
     legendary_master: {
       name: 'SelfRise Legend',
@@ -1317,35 +1321,35 @@ const en: TranslationKeys = {
     },
     loyalty_first_week: {
       name: 'First Week',
-      description: '7 active days total - beginning of your loyalty journey'
+      description: '7 active days total — beginning of your loyalty journey'
     },
     loyalty_two_weeks_strong: {
       name: 'Two Weeks Strong',
-      description: '14 active days total - your dedication grows'
+      description: '14 active days total — your dedication grows'
     },
     loyalty_month_explorer: {
       name: 'Month Explorer',
-      description: '30 active days total - exploring your potential'
+      description: '30 active days total — exploring your potential'
     },
     loyalty_two_month_veteran: {
       name: 'Two Month Veteran',
-      description: '60 active days total - experienced in personal growth'
+      description: '60 active days total — experienced in personal growth'
     },
     loyalty_century_user: {
       name: 'Century User',
-      description: '100 active days total - among the elite users'
+      description: '100 active days total — among the elite users'
     },
     loyalty_half_year_hero: {
       name: 'Half Year Hero',
-      description: '183 active days total - your commitment is legendary'
+      description: '183 active days total — your commitment is legendary'
     },
     loyalty_year_legend: {
       name: 'Year Legend',
-      description: '365 active days total - you have reached legendary status'
+      description: '365 active days total — you have reached legendary status'
     },
     loyalty_master: {
       name: 'Loyalty Master',
-      description: '1000 active days total - you have achieved ultimate loyalty'
+      description: '1000 active days total — you have achieved ultimate loyalty'
     },
   },
 
@@ -1371,7 +1375,9 @@ const en: TranslationKeys = {
     hapticFeedback: 'Haptic Feedback',
     hapticFeedbackDescription: 'Vibration when tapping habits, completing challenges and other interactions',
     sounds: 'Sounds',
-    soundsDescription: 'A soft sound at the big moments: trophies, new chapters, a finished challenge. Silent mode always wins.',
+    soundsDescription: 'A soft sound at the big moments: a finished day, a new level, a trophy. Silent mode always wins.',
+    checkSound: 'Check sound',
+    checkSoundDescription: 'A very soft tick when you check off a habit. Needs Sounds to be on.',
 
     // Notifications
     notifications: 'Notifications',
@@ -1406,7 +1412,7 @@ const en: TranslationKeys = {
     howItWorks: 'How SelfRise Works',
     howItWorksDescription: 'The things that are not obvious at a glance',
     tutorialResetConfirmTitle: 'Restart Tutorial?',
-    tutorialResetConfirmMessage: 'This will restart the tutorial from the beginning and guide you through the app again. This action cannot be undone.',
+    tutorialResetConfirmMessage: 'You’ll go through the introduction once more. Nothing is deleted: your habits, journal, goals and trophies stay as they are.',
     tutorialResetFailed: 'The tutorial didn\'t restart. Your habits and entries are untouched.',
 
     // Common
@@ -1581,11 +1587,11 @@ const en: TranslationKeys = {
 
     // Level tier descriptions
     levelTiers: {
-      common: 'Common tier - Building the foundation of your personal growth journey.',
-      rare: 'Rare tier - Developing consistency and deeper understanding of your habits.',
-      epic: 'Epic tier - Mastering the art of self-improvement with advanced techniques.',
-      legendary: 'Legendary tier - Achieving extraordinary growth and inspiring others.',
-      mythic: 'Mythic tier - Transcending ordinary limits and becoming a true master.',
+      common: 'Common tier — Building the foundation of your personal growth journey.',
+      rare: 'Rare tier — Developing consistency and deeper understanding of your habits.',
+      epic: 'Epic tier — Mastering the art of self-improvement with advanced techniques.',
+      legendary: 'Legendary tier — Achieving extraordinary growth and inspiring others.',
+      mythic: 'Mythic tier — Transcending ordinary limits and becoming a true master.',
       default: 'Continuing your journey of personal growth and self-improvement.',
     },
 

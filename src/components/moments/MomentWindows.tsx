@@ -46,7 +46,8 @@ import { Achievement } from '@/src/types/gamification';
 import { Goal } from '@/src/types/goal';
 import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import { daysBetween, formatDateToString } from '@/src/utils/date';
-import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
+import { AppText, GrowingCrystal, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
+import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { goalCompletionBlock } from '@/src/services/gamification/goalCompletionGuard';
 
 type AnimatedViewStyle = React.ComponentProps<typeof Animated.View>['style'];
@@ -112,6 +113,7 @@ export function useMomentWindow(onClose: () => void, announcement: string, momen
   }, []);
   const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.55 * Math.min(1, p.value) }));
   const cardStyle = useAnimatedStyle(() => ({
+    ...TOUCH_TRAVEL,
     opacity: Math.min(1, p.value * 1.4),
     transform: [{ translateY: (1 - p.value) * 60 }, { scale: 0.9 + 0.1 * p.value }],
   }));
@@ -232,13 +234,10 @@ export function ChapterWindow({
   );
   return (
     <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
-      <Emblem ringColor={look.fill[1]}>
-        <View style={[styles.medal, { backgroundColor: look.fill[1] }]}>
-          <Text maxFontSizeMultiplier={1.2} style={[typeStyle('number', look.on), styles.bold]}>
-            {level}
-          </Text>
-        </View>
-      </Emblem>
+      {/* The user's crystal takes on the shards of the new chapter. */}
+      <View style={styles.crystalBox}>
+        <GrowingCrystal level={level} size={148} />
+      </View>
       <Text maxFontSizeMultiplier={1.4} style={[typeStyle('overline', look.text[mode]), styles.centered]}>
         {t('gamification.chapter.overline')}
       </Text>
@@ -498,6 +497,7 @@ const styles = StyleSheet.create({
   gapSm: { marginTop: space.sm },
   gapMd: { marginTop: space.md },
   gapLg: { marginTop: space.lg },
+  crystalBox: { alignItems: 'center', marginBottom: space.lg },
   medalBox: { height: 116, alignItems: 'center', justifyContent: 'center', marginBottom: space.lg },
   medal: { width: 96, height: 96, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   medalRing: { position: 'absolute', width: 96, height: 96, borderRadius: radius.pill, borderWidth: 3 },

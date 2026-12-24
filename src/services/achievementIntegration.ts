@@ -49,6 +49,59 @@ export class AchievementIntegration {
   private static goalStorage = getGoalStorageImpl();
 
   // ========================================
+  // SHARED READS OF ONE CHECK
+  // ========================================
+
+  /**
+   * One trophy check evaluates dozens of conditions, and many read the same whole
+   * table. While `withSharedReads` runs, each table is read once and shared
+   * (E33b, 2026-12-24). Nothing is kept after the check: the next one reads afresh.
+   * The shared arrays are never changed in place — copy before sorting.
+   */
+  private static reads: Map<string, Promise<unknown>> | null = null;
+
+  static async withSharedReads<T>(check: () => Promise<T>): Promise<T> {
+    if (this.reads) return check();
+    this.reads = new Map();
+    try {
+      return await check();
+    } finally {
+      this.reads = null;
+    }
+  }
+
+  private static shared<T>(key: string, load: () => Promise<T>): Promise<T> {
+    const reads = this.reads;
+    if (!reads) return load();
+    const known = reads.get(key) as Promise<T> | undefined;
+    if (known) return known;
+    const loading = load();
+    reads.set(key, loading);
+    loading.catch(() => reads.delete(key)); // a failed read is tried again
+    return loading;
+  }
+
+  private static allHabits() {
+    return this.shared('habits', () => this.habitStorage.getAll());
+  }
+  private static allCompletions() {
+    return this.shared('completions', () => this.habitStorage.getAllCompletions());
+  }
+  private static allEntries() {
+    return this.shared('entries', () => this.gratitudeStorage.getAll());
+  }
+  private static journalStreak() {
+    return this.shared('journalStreak', () => this.gratitudeStorage.getStreak());
+  }
+  private static allGoals() {
+    return this.shared('goals', () => this.goalStorage.getAll());
+  }
+  static allTransactions() {
+    const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
+    return this.shared('transactions', () => GamificationService.getAllTransactions());
+  }
+
+  // ========================================
   // HABIT DATA INTEGRATION
   // ========================================
 
@@ -66,7 +119,7 @@ export class AchievementIntegration {
         return await this.habitStorage.countCreatedTotal();
       }
 
-      const habits = await this.habitStorage.getAll();
+      const habits = await this.allHabits();
       
       // Filter by timeframe if specified - safe mapping
       const habitsWithSafeDates = habits.map((h: { id: string; createdAt?: Date | string | number }) => {
@@ -101,7 +154,7 @@ export class AchievementIntegration {
    */
   static async getHabitCompletionsCount(timeframe?: string): Promise<number> {
     try {
-      const completions = await this.habitStorage.getAllCompletions();
+      const completions = await this.allCompletions();
       if (!timeframe || timeframe === 'all_time') {
         return completions.length;
       }
@@ -149,7 +202,7 @@ export class AchievementIntegration {
 
   private static async computeMaxHabitStreak(): Promise<number> {
     try {
-      const habits = await this.habitStorage.getAll();
+      const habits = await this.allHabits();
       const todayDate = today();
       let maxStreak = 0;
 
@@ -180,7 +233,7 @@ export class AchievementIntegration {
    */
   static async getDailyHabitVariety(timeframe?: string): Promise<number> {
     try {
-      const habits = await this.habitStorage.getAll();
+      const habits = await this.allHabits();
       const dailyVarietyCounts: Record<string, Set<string>> = {};
       
       // Analyze completions for each habit
@@ -219,7 +272,7 @@ export class AchievementIntegration {
    */
   static async getTotalHabitCompletions(timeframe?: string): Promise<number> {
     try {
-      const habits = await this.habitStorage.getAll();
+      const habits = await this.allHabits();
       let totalCompletions = 0;
       
       for (const habit of habits) {
@@ -268,7 +321,7 @@ export class AchievementIntegration {
       }
       
       // For specific timeframes, we need to get entries and filter
-      const allEntries = await this.gratitudeStorage.getAll();
+      const allEntries = await this.allEntries();
       const filteredEntries = this.filterByTimeframe(allEntries, timeframe);
       
       return filteredEntries.length;
@@ -283,7 +336,7 @@ export class AchievementIntegration {
    */
   static async getMaxJournalEntryLength(timeframe?: string): Promise<number> {
     try {
-      const allEntries = await this.gratitudeStorage.getAll();
+      const allEntries = await this.allEntries();
       let maxLength = 0;
       
       // Filter by timeframe if specified
@@ -312,7 +365,7 @@ export class AchievementIntegration {
     try {
       // This would need to integrate with GratitudeStorage to count bonus entries
       // For now, estimate based on total entries (entries beyond 3 per day are bonus)
-      const allEntries = await this.gratitudeStorage.getAll();
+      const allEntries = await this.allEntries();
       
       // Group entries by date
       const entriesByDate: Record<string, number> = {};
@@ -350,7 +403,7 @@ export class AchievementIntegration {
    */
   static async getGoalCreationCount(timeframe?: string): Promise<number> {
     try {
-      const goals = await this.goalStorage.getAll();
+      const goals = await this.allGoals();
       
       if (!timeframe || timeframe === 'all_time') {
         return goals.length;
@@ -387,7 +440,7 @@ export class AchievementIntegration {
    */
   static async getCompletedGoalsCount(timeframe?: string): Promise<number> {
     try {
-      const goals = await this.goalStorage.getAll();
+      const goals = await this.allGoals();
       const todayDate = today();
       let completedCount = 0;
       
@@ -416,7 +469,7 @@ export class AchievementIntegration {
    */
   static async getGoalCompletionMillionPlus(timeframe?: string): Promise<number> {
     try {
-      const goals = await this.goalStorage.getAll();
+      const goals = await this.allGoals();
       let millionPlusCompletedCount = 0;
       
       for (const goal of goals) {
@@ -445,7 +498,7 @@ export class AchievementIntegration {
    */
   static async getMaxGoalTargetValue(timeframe?: string): Promise<number> {
     try {
-      const goals = await this.goalStorage.getAll();
+      const goals = await this.allGoals();
       let maxTargetValue = 0;
       
       // Filter by timeframe if specified
@@ -490,7 +543,7 @@ export class AchievementIntegration {
    */
   static async getTotalGoalProgressEntries(timeframe?: string): Promise<number> {
     try {
-      const goals = await this.goalStorage.getAll();
+      const goals = await this.allGoals();
       let totalProgressEntries = 0;
       
       for (const goal of goals) {
@@ -529,8 +582,7 @@ export class AchievementIntegration {
    */
   static async getGoalProgressConsecutiveDays(timeframe?: string): Promise<number> {
     try {
-      const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
-      const transactions = await GamificationService.getAllTransactions();
+      const transactions = await this.allTransactions();
 
       const netByDay = new Map<string, number>();
       for (const t of transactions) {
@@ -560,8 +612,7 @@ export class AchievementIntegration {
    */
   static async getHabitXPRatio(timeframe?: string): Promise<number> {
     try {
-      const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
-      const transactions = await GamificationService.getAllTransactions();
+      const transactions = await this.allTransactions();
       
       if (transactions.length === 0) {
         return 0;
@@ -604,9 +655,9 @@ export class AchievementIntegration {
   static async getDailyFeatureCombo(timeframe?: string): Promise<number> {
     try {
       // Get data from all features
-      const habits = await this.habitStorage.getAll();
-      const journalEntries = await this.gratitudeStorage.getAll();
-      const goals = await this.goalStorage.getAll();
+      const habits = await this.allHabits();
+      const journalEntries = await this.allEntries();
+      const goals = await this.allGoals();
       
       // Track dates when each feature was used
       const habitDates = new Set<string>();
@@ -665,8 +716,7 @@ export class AchievementIntegration {
    */
   static async getConsecutiveAppUsageDays(): Promise<number> {
     try {
-      const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
-      const transactions = await GamificationService.getAllTransactions();
+      const transactions = await this.allTransactions();
       
       if (transactions.length === 0) {
         return 0;
@@ -752,7 +802,7 @@ export class AchievementIntegration {
    */
   static async getSameDayHabitCreationCompletionCount(timeframe?: string): Promise<number> {
     try {
-      const habits = await this.habitStorage.getAll();
+      const habits = await this.allHabits();
       let sameDayCount = 0;
       
       for (const habit of habits) {
@@ -801,7 +851,7 @@ export class AchievementIntegration {
    */
   static async getActiveHabitsSimultaneousCount(timeframe?: string): Promise<number> {
     try {
-      const habits = await this.habitStorage.getAll();
+      const habits = await this.allHabits();
 
       // N-2.12 fix (audit F2g, decision 2026-07-18): "7 ACTIVE habits
       // simultaneously" — paused habits (isActive === false) do not count.
@@ -850,9 +900,7 @@ export class AchievementIntegration {
    */
   static async getComebackActivitiesCount(timeframe?: string): Promise<number> {
     try {
-      // Lazy require (not dynamic import) — project convention for Jest compatibility
-      const { GamificationService } = require('./gamificationService') as typeof import('./gamificationService');
-      const transactions = await GamificationService.getAllTransactions();
+      const transactions = await this.allTransactions();
 
       // Only what the user DID counts (audit 2026-12-13): trophy XP, the
       // monthly challenge or the welcome-back bonus are not activities, and
@@ -1055,13 +1103,13 @@ export class AchievementIntegration {
         // Crown Royalty etc. could NEVER unlock. The counters live in the
         // journal streak state and are maintained by the journal storage.
         case 'journal_star_count':
-          return (await this.gratitudeStorage.getStreak()).starCount || 0;
+          return (await this.journalStreak()).starCount || 0;
 
         case 'journal_flame_count':
-          return (await this.gratitudeStorage.getStreak()).flameCount || 0;
+          return (await this.journalStreak()).flameCount || 0;
 
         case 'journal_crown_count':
-          return (await this.gratitudeStorage.getStreak()).crownCount || 0;
+          return (await this.journalStreak()).crownCount || 0;
 
         case 'user_level':
           // This is handled directly in AchievementService via GamificationStats
@@ -1135,7 +1183,7 @@ export class AchievementIntegration {
    */
   static async getBonusJournalDayStreak(minBonusPerDay: number): Promise<number> {
     try {
-      const entries = await this.gratitudeStorage.getAll();
+      const entries = await this.allEntries();
 
       // Count bonus entries per date
       const bonusPerDay = new Map<string, number>();
@@ -1214,7 +1262,7 @@ export class AchievementIntegration {
    */
   private static async getHabitCompletions(habitId: string): Promise<any[]> {
     try {
-      return await this.habitStorage.getCompletionsByHabitId(habitId);
+      return await this.shared(`completions:${habitId}`, () => this.habitStorage.getCompletionsByHabitId(habitId));
     } catch (error) {
       console.error('AchievementIntegration.getHabitCompletions error:', error);
       return [];
@@ -1226,7 +1274,7 @@ export class AchievementIntegration {
    */
   private static async getGratitudeCurrentStreak(): Promise<number> {
     try {
-      const streak = await this.gratitudeStorage.getStreak();
+      const streak = await this.journalStreak();
       return streak.currentStreak;
     } catch (error) {
       console.error('AchievementIntegration.getGratitudeCurrentStreak error:', error);
@@ -1238,7 +1286,7 @@ export class AchievementIntegration {
    * Get total entry count - simple fallback implementation
    */
   private static async getTotalEntryCount(): Promise<number> {
-    const entries = await this.gratitudeStorage.getAll();
+    const entries = await this.allEntries();
     return entries.length;
   }
 
@@ -1247,7 +1295,7 @@ export class AchievementIntegration {
    */
   private static async getGoalProgress(goalId: string): Promise<any[]> {
     try {
-      return await this.goalStorage.getProgressByGoalId(goalId);
+      return await this.shared(`progress:${goalId}`, () => this.goalStorage.getProgressByGoalId(goalId));
     } catch (error) {
       console.error('AchievementIntegration.getGoalProgress error:', error);
       return [];

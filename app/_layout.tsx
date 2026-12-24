@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { LevelBadgeLayer, XpDisplayProvider } from '@/src/components/xp/XpDisplay';
+import { DayDoneSunriseLayer } from '@/src/components/moments/DayDoneSunrise';
 import { ModalQueueOutlet } from '@/src/contexts/ModalQueueContext';
 import { ChallengeMomentsLayer } from '@/src/components/challenges/ChallengeMomentsLayer';
 import { ProblemNoteLayer, ProblemNoteProvider } from '@/src/components/ui/ProblemNote';
@@ -46,7 +47,8 @@ import { finalizeAdsAndDiagnostics } from '../src/services/adConsentService';
 import { initializeDatabase } from '../src/services/database/init'; // ENABLED: Development build ready
 import { DatabaseErrorScreen } from '../src/screens/system/DatabaseErrorScreen';
 import { initHaptics } from '../src/services/hapticsService';
-import { initSounds } from '../src/services/feelService';
+import { initSounds, preloadSounds } from '../src/services/feelService';
+import { awaitStartupComplete } from '../src/services/startup';
 // Fonts of the new look (Fraunces, Figtree, the icon font) — design-migration-plan.md E1.
 import { fontFiles } from '../src/design/fontFiles';
 
@@ -125,6 +127,9 @@ function LayoutContent() {
         <StatusBar style={curtainUp || isDark ? 'light' : 'dark'} translucent={true} />
         {/* Last sibling so it paints over the navigator; a full-screen view, not
             a <Modal>, so it can never collide with a native or RN modal. */}
+        {/* The finished day's sunrise — over the screens, under the badge: the
+            sparks of the last check land in it over the dawn. */}
+        <DayDoneSunriseLayer />
         {/* Layer 2: the level badge (tabs only; hidden during onboarding). */}
         <LevelBadgeLayer />
         {/* E18: hears the challenge services — a milestone note, the "complete"
@@ -225,6 +230,10 @@ export default function RootLayout() {
     initSounds().catch(error => {
       console.warn('Sounds preference failed to load (non-critical):', error);
     });
+    // The players are made once the start is over and its last animations are done.
+    awaitStartupComplete()
+      .then(() => setTimeout(preloadSounds, 1500))
+      .catch(() => undefined);
   }, [initDatabase]);
 
   if (dbErrorShown) {
