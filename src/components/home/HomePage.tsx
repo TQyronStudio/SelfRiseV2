@@ -8,7 +8,9 @@
  *      crystal (HeroCrystal.tsx): its shape is the level, its light the day, gold
  *      the finished day. Under it the level line, the count with "+N XP" and one
  *      sentence;
- *   4. the user's sections in the user's order (HomeCustomization, R-4b).
+ *   4. the user's sections in the user's order (HomeCustomization, R-4b); first by default
+ *      the row of today's habits (HabitStrip.tsx), so the crystal that answers a check is
+ *      on screen. A light flies from the tile to it (habitLights.ts) and only then it does.
  * Scrolling hands the greeting over to a compact bar (greeting, mini arc, x/y)
  * that slides out from under the top row — it slides, never fades (it holds a
  * Skia canvas, P1–P3).
@@ -24,9 +26,9 @@
  *   while this tab is focused (tabs stay mounted, R-32);
  * - the encouragement keeps the room of the day's longest sentence (one line or
  *   two), so the hero never changes height when the sentence does (P79);
- * - the crystal lives by the same signal as the sun's loops and waits while a
- *   window covers the page; it turns to gold only when the sunrise of the finished
- *   day has melted away;
+ * - the crystal rests with the page too, and already when it goes behind the top row:
+ *   what it should show waits until it can be seen. It also waits while a window covers
+ *   the page, and turns to gold only when the sunrise of the finished day has melted away;
  * - finishing the day plays the arc's flare and one success haptic — only on
  *   Home, never while another tab is in front.
  * - the first cold start of a day (E23): Home mounts under the launch curtain
@@ -54,6 +56,7 @@ import { useIsFocused } from '@react-navigation/native';
 import Animated, {
   Easing,
   ReduceMotion,
+  SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
@@ -81,11 +84,7 @@ import { feel } from '@/src/services/feelService';
 import { parseDate } from '@/src/utils/date';
 import { useToday } from '@/src/hooks/useToday';
 import { contentColumn, getContentWidth } from '@/src/utils/layout';
-import {
-  doneToday,
-  scheduleLabel,
-  splitHabits,
-} from '@/src/screens/habits/habitListLogic';
+import { doneToday, splitHabits } from '@/src/screens/habits/habitListLogic';
 import {
   arcOrder,
   encouragementOf,
@@ -115,29 +114,36 @@ import {
   useScrollToTopOnReselect,
   useScrollRest,
 } from '@/src/components/ui';
+import { crystalMiddle } from '@/src/components/crystal/crystalMotion';
 import { XpTodayChip } from '@/src/components/xp/XpTodayChip';
 import { useDayFinish } from './useDayFinish';
 import { useLaunch } from '@/src/components/ui/launchCurtain';
 import { TOP_ROW_HEIGHT } from '@/src/components/ui/TopRow';
 import { ForYouCard } from './ForYouCard';
+import { HabitLightLayer } from './HabitLightLayer';
+import { createHabitLights, type Point } from './habitLights';
 import { HabitStatsCard } from './HabitStatsCard';
+import { HabitStrip, PAGE_PADDING, type TodayHabit } from './HabitStrip';
 import { HeroCrystal, LevelLine } from './HeroCrystal';
 import { HomeCustomizeSheet } from './HomeCustomizeSheet';
 import { InsightsCard } from './InsightsCard';
 import { JournalStreakCard } from './JournalStreakCard';
 import { QuickActions } from './QuickActions';
-import { TodayHabitItem, TodayHabits } from './TodayHabits';
 
-const SCREEN_PADDING = space.xl;
+const SCREEN_PADDING = PAGE_PADDING;
+/** The card of today's habits: a row that runs to the edges of the screen. */
+const ROW = { variant: 'row', bleed: SCREEN_PADDING } as const;
 /** Scroll distance over which the large greeting hands over to the compact bar. */
 const COLLAPSE_START = 8;
 const COLLAPSE_END = 56;
 /** Past this offset the hero is behind the compact bar — its loops can rest. */
 const HERO_VISIBLE_UNTIL = 460;
+/** From the greeting to the hero's card. */
+const HERO_GAP = space.xxl;
+/** With its middle this close to the top row the crystal rests: a part of it is hidden already. */
+const CRYSTAL_MARGIN = 24;
 /** The arc grows with the screen up to here: the crystal inside needs the room (11.6). */
 const ARC_MAX = 360;
-/** The crystal's light on a day with nothing planned: calm, neither low nor finished. */
-const FREE_DAY_LIGHT = 0.5;
 /** The morning light behind the top of the screen. */
 const GLOW_HEIGHT = 380;
 /** Ids the page draws itself; every other section comes from `renderSection`. */
@@ -161,6 +167,8 @@ interface HomePageProps {
   bottomInset: number;
   /** Stored check; a second tap on the same habit waits for it. */
   onToggleHabit: (habitId: string) => Promise<void>;
+  /** Its last toggle is still being written; another one would be refused. */
+  isHabitBusy: (habitId: string) => boolean;
   onOpenJournal: () => void;
   onWriteEntry: () => void;
   /** The customise sheet is open (the top row's button). */
@@ -188,6 +196,7 @@ function HomeContent({
   renderSection,
   bottomInset,
   onToggleHabit,
+  isHabitBusy,
   onOpenJournal,
   onWriteEntry,
   customizing,
@@ -207,21 +216,20 @@ function HomeContent({
     () => splitHabits(habits, today).planned,
     [habits, today]
   );
-  const everyDay = t('habits.schedule.everyDay');
-  const todayItems: TodayHabitItem[] = useMemo(
+  const todayItems: TodayHabit[] = useMemo(
     () =>
       planned.map(habit => ({
         id: habit.id,
         name: habit.name,
         icon: habit.icon,
         color: habit.color,
-        schedule: scheduleLabel(habit, today, locale, everyDay),
         done: doneToday(habit.id, completions, today),
       })),
-    [planned, completions, today, locale, everyDay]
+    [planned, completions, today]
   );
   const total = todayItems.length;
-  const doneCount = todayItems.filter(h => h.done).length;
+  const doneIds = useMemo(() => todayItems.filter(h => h.done).map(h => h.id), [todayItems]);
+  const doneCount = doneIds.length;
 
   // --- Time of day -----------------------------------------------------------------
   // Re-read on focus: a tab left open overnight greets the new morning.
@@ -274,13 +282,6 @@ function HomeContent({
 
   // The one real celebration: finishing the day, on this screen.
   const { gold, celebrateKey, acted } = useDayFinish(doneCount, total, focused);
-  const toggleHere = useCallback(
-    (habitId: string) => {
-      acted();
-      return onToggleHabit(habitId);
-    },
-    [acted, onToggleHabit]
-  );
 
   const markerLabels = useMemo(
     () =>
@@ -304,17 +305,20 @@ function HomeContent({
   useScrollToTopOnReselect(scrollRef);
   const rest = useScrollRest();
   const ambient = useSharedValue(1);
+  const crystalAwake = useSharedValue(1);
+  const crystalUntil = useRef(HERO_VISIBLE_UNTIL);
   const moving = useRef({ dragging: false, gliding: false });
   const focusedRef = useRef(focused);
   const updateAmbient = useCallback(() => {
-    const on =
-      focusedRef.current &&
-      !moving.current.dragging &&
-      !moving.current.gliding &&
-      frame.getScrollY() < HERO_VISIBLE_UNTIL;
-    const next = on ? 1 : 0;
-    if (ambient.value !== next) ambient.value = next;
-  }, [ambient, frame]);
+    const calm = focusedRef.current && !moving.current.dragging && !moving.current.gliding;
+    const y = frame.getScrollY();
+    const set = (loop: SharedValue<number>, on: boolean) => {
+      const next = on ? 1 : 0;
+      if (loop.value !== next) loop.value = next;
+    };
+    set(ambient, calm && y < HERO_VISIBLE_UNTIL);
+    set(crystalAwake, calm && y < crystalUntil.current);
+  }, [ambient, crystalAwake, frame]);
   useEffect(() => {
     focusedRef.current = focused;
     updateAmbient();
@@ -377,6 +381,48 @@ function HomeContent({
     ARC_MAX
   );
   const arcPlace = dayArcGeometry(arcWidth);
+
+  // --- A check on Home: the light for the crystal ----------------------------------------
+  const pageRef = useRef<View>(null);
+  const arcRef = useRef<View>(null);
+  const still = useReducedMotion();
+  const { x: crystalX, y: crystalY } = crystalMiddle(arcPlace);
+  // Half behind the top row it rests (and gets no light): its answer waits for the way back.
+  useEffect(() => {
+    crystalUntil.current =
+      heroTop !== null && arcBox !== null
+        ? heroTop + HERO_GAP + arcBox.y + crystalY - CRYSTAL_MARGIN
+        : HERO_VISIBLE_UNTIL;
+    updateAmbient();
+  }, [heroTop, arcBox, crystalY, updateAmbient]);
+
+  const [lights] = useState(createHabitLights);
+  useEffect(() => () => lights.clear(), [lights]);
+  const sendLight = useCallback(
+    (id: string, color: string, from: Point) => {
+      if (still || frame.getScrollY() >= crystalUntil.current) return;
+      pageRef.current?.measureInWindow((px, py) =>
+        arcRef.current?.measureInWindow((ax, ay) =>
+          lights.launch(id, {
+            color,
+            from: { x: from.x - px, y: from.y - py },
+            to: { x: ax - px + crystalX, y: ay - py + crystalY },
+          })
+        )
+      );
+    },
+    [still, frame, lights, crystalX, crystalY]
+  );
+  const toggleHere = useCallback(
+    (habit: Pick<TodayHabit, 'id' | 'color'>, done: boolean, from: Point | null) => {
+      acted();
+      // First the light, then the check: the crystal must not hear of it before the light comes.
+      if (done && from) sendLight(habit.id, c.habit[habit.color], from);
+      void onToggleHabit(habit.id);
+    },
+    [acted, onToggleHabit, sendLight, c]
+  );
+
   const header = timeline.header;
   const wordSpan = (header[1] - header[0]) * 0.5;
   const sectionWindow = (i: number) =>
@@ -393,7 +439,6 @@ function HomeContent({
   // "Start fresh" asks first; the sheet covers the page, so it lives here.
   const [freshConfirm, setFreshConfirm] = useState<(() => void) | null>(null);
 
-
   const renderOwn = (id: string) => {
     if (id === 'quickActions') return <QuickActions />;
     if (id === 'journalStreak')
@@ -408,13 +453,10 @@ function HomeContent({
     if (id === 'habitStats') return <HabitStatsCard />;
     if (id === 'insights') return <InsightsCard />;
     if (id === 'recommendations') return <ForYouCard />;
-    if (id === 'todayHabits')
+    // A new day starts with a new row: at its beginning, nothing held in its place.
+    if (id === 'todayHabits' && total > 0)
       return (
-        <TodayHabits
-          title={t('home.todayHabits')}
-          habits={todayItems}
-          onToggle={toggleHere}
-        />
+        <HabitStrip key={today} habits={todayItems} onToggle={toggleHere} isBusy={isHabitBusy} />
       );
     return null;
   };
@@ -451,7 +493,7 @@ function HomeContent({
       {glow}
       <TopRow center={compact}>{actions}</TopRow>
 
-      <View style={styles.page}>
+      <View ref={pageRef} collapsable={false} style={styles.page}>
         <ScrollFrameProvider value={frame}>
           <RNAnimated.ScrollView
             ref={scrollRef}
@@ -464,6 +506,8 @@ function HomeContent({
             onScrollEndDrag={() => setMoving({ dragging: false })}
             onMomentumScrollBegin={() => setMoving({ gliding: true })}
             onMomentumScrollEnd={() => setMoving({ gliding: false })}
+            // A tap on the status bar: iOS reports the end of that scroll only here.
+            onScrollToTop={() => setMoving({ gliding: false })}
             contentContainerStyle={[
               contentColumn,
               {
@@ -532,6 +576,8 @@ function HomeContent({
                     {t('home.today')}
                   </AppText>
                   <View
+                    ref={arcRef}
+                    collapsable={false}
                     style={styles.arc}
                     onLayout={e => {
                       const { y, height } = e.nativeEvent.layout;
@@ -554,10 +600,11 @@ function HomeContent({
                         radius={arcPlace.radius}
                         cx={arcPlace.cx}
                         cy={arcPlace.cy}
-                        day={total > 0 ? share : FREE_DAY_LIGHT}
-                        done={doneCount}
+                        doneIds={doneIds}
+                        planned={total}
                         gold={gold}
-                        running={ambient}
+                        lights={lights}
+                        running={crystalAwake}
                         entrance={sunIntro}
                       />
                     </DayArc>
@@ -607,7 +654,7 @@ function HomeContent({
 
             {/* Below the hero: the user's sections, in the user's order. */}
             {sections.map((id, i) => (
-              <ScrollCard key={id}>
+              <ScrollCard key={id} {...(id === 'todayHabits' ? ROW : null)}>
                 <Rise window={sectionWindow(i)}>
                   {OWN_SECTIONS.has(id) ? (
                     renderOwn(id)
@@ -619,6 +666,7 @@ function HomeContent({
             ))}
           </RNAnimated.ScrollView>
         </ScrollFrameProvider>
+        <HabitLightLayer lights={lights} />
       </View>
 
       {/* Over the whole page, so the dim covers the top row too. */}
@@ -734,7 +782,7 @@ const styles = StyleSheet.create({
   },
   hero: {
     alignItems: 'center',
-    marginTop: space.xxl,
+    marginTop: HERO_GAP,
   },
   heroGold: {
     borderRadius: radius.lg - 1,

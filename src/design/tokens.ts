@@ -145,6 +145,8 @@ export interface Palette {
   tierGreen: readonly [string, string];
   heroGradient: readonly [string, string];
   shadow: string;
+  /** Tiles close to each other: it stays under the tile (a card's shadow would darken the neighbour). */
+  shadowTile: string;
   tabBar: string;
   /** Same hue in both modes (the old light palette called blue "green"). */
   habit: Record<HabitColorName, string>;
@@ -198,6 +200,8 @@ const light: Palette = {
   heroGradient: ['#FFFFFF', '#EDF3FF'],
   shadow:
     '0px 1px 2px rgba(16, 24, 40, 0.04), 0px 12px 32px rgba(16, 24, 40, 0.07)',
+  shadowTile:
+    '0px 1px 2px rgba(16, 24, 40, 0.05), 0px 10px 16px -8px rgba(16, 24, 40, 0.12)',
   tabBar: '#FFFFFF',
   habit: {
     blue: '#2F7BF6',
@@ -253,6 +257,7 @@ const dark: Palette = {
   tierGreen: ['#22A565', '#157F4A'],
   heroGradient: ['#1A1E27', '#13213A'],
   shadow: '0px 12px 32px rgba(0, 0, 0, 0.35)',
+  shadowTile: '0px 10px 16px -8px rgba(0, 0, 0, 0.5)',
   tabBar: '#15181E',
   habit: {
     blue: '#4C8DFF',

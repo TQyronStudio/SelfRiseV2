@@ -175,6 +175,7 @@ které v laboratoři nikdo neviděl (P80). Text ≥ 4,5 : 1, velký text a znač
 | `signatureTones` | dvě barvy každé podpisové ikony |
 | `night`, `SPLASH_*`, `curtain` | noční scéna úvodu a spuštění (vždy tmavá); barvy opony při spuštění (ocas noci, světlo obzoru, záře za S) |
 | `shadows` | stíny plovoucích vrstev (oznámení, panel, okno trofeje…) |
+| `c.shadow`, `c.shadowTile` | stín karty; `shadowTile` pro dlaždice těsně vedle sebe (pás návyků na Home) – drží se pod dlaždicí, stín karty by přes úzkou mezeru ztmavil sousední |
 | `withAlpha()`, `onHabitColor()` | průhledná verze barvy (jen `#RGB` / `#RRGGBB`, jinak výjimka); čitelný symbol na barvě návyku |
 
 V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.tsx`).
@@ -198,7 +199,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `Ring`, `Stars` | kruh s procenty; pět hvězd |
 | `StreakFlame` | plamen série deníku; stav zvenku, hraje jen na zaměřené obrazovce (`useIsFocused` – musí být uvnitř obrazovky navigace); konec zahřátí hlásí `onWarmed`, při sníženém pohybu hned. Animace (`assets/animations/fire-effect`, `ice-effect`, `ice-to-fire-transition`) jsou živá verze ikony plamene a mění je **jen** `scripts/build-streak-flame.py` (E31b): poslední snímek zahřátí = snímek 0 ohně (výměna bez skoku), plamen vyšlehne až na konci (vibrace `ignite` při `onAnimationFinish` na něj padne); jen tvary a přechody, žádné rozmazání ani masky |
 | `SignatureIcon`, `InlineIcon` | podpisové ikony ⭐ 🔥 👑 🏆 a záložky z písma `SelfRiseIcons` |
-| `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu. Karta odjíždějící nahoru se zmenšuje ke **svému spodnímu okraji, který stojí** (`recedeEnd` v `scrollChoreographyLogic.ts`, test) – nikdy nezajede pod další sekci; dřív se posouvala o 22–35 % výšky a text hrdiny prosvítal mezi dlaždicemi rychlých akcí a pod nadpisy sekcí (E31d) |
+| `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu. Karta odjíždějící nahoru se zmenšuje ke **svému spodnímu okraji, který stojí** (`recedeEnd` v `scrollChoreographyLogic.ts`, test) – nikdy nezajede pod další sekci; dřív se posouvala o 22–35 % výšky a text hrdiny prosvítal mezi dlaždicemi rychlých akcí a pod nadpisy sekcí (E31d). Varianta `row` (pás přes okraje obrazovky) jen najede, nezmenšuje se: zmenšená by ukázala uříznuté kraje |
 | `TabBar` (+ `tabBarLogic.ts`, `glass.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test). Pluje **nad** stránkou – sekce „Spodní lišta nad obsahem“ |
 | `useTabPageInsets`, `useTabReselect`, `useScrollToTopOnReselect` (`tabPage.ts`) | místo pro lištu a banner na stránkách záložek; ťuknutí na už otevřenou záložku |
 | `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + `TOP_ROW_OFFSET` (8) + `TOP_ROW_HEIGHT` (48); vrstva odznaku, panel úrovně i přílet trofeje berou **tytéž konstanty** (jinak odznak nesedí s tlačítky); vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |

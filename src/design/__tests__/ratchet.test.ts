@@ -79,7 +79,10 @@ const CONVERTED: readonly string[] = [
   // E11 – Home
   'src/hooks/useStreakWarmUp.ts',
   'src/components/home/HomePage.tsx',
-  'src/components/home/TodayHabits.tsx',
+  'src/components/home/HabitStrip.tsx',
+  'src/components/home/habitStripLogic.ts',
+  'src/components/home/HabitLightLayer.tsx',
+  'src/components/home/habitLights.ts',
   'src/components/home/QuickActions.tsx',
   'src/screens/home/homeHeroLogic.ts',
   'src/components/home/JournalStreakCard.tsx',

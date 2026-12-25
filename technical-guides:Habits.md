@@ -387,7 +387,7 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
   sedm kroužků v **jednom** plátně.
 - Karta „Dnes“: počet splněných plánovaných, segmenty se plní **zleva** (splněné první, `doneFirst`),
   a **„+N XP“ jen za návyky** – `GamificationService.getTodayHabitXP()`
-  (denní záznam, zdroje `habit_*`; obnovuje se při `xpGained`). Číslo drží `XpTodayChip` sám: ve stavu seznamu
+  (denní záznam, zdroje `habit_*`; obnovuje se při `xpGained` a s novým dnem). Číslo drží `XpTodayChip` sám: ve stavu seznamu
   překreslilo po každém odškrtnutí celou stránku podruhé (2026-12-24).
 - Sekce: Dnes (plánované; nadpis bez počtu – ten už nese karta), **Bonus** (aktivní, dnes neplánované;
   karta bez štítku „Bonus“ – říká to nadpis sekce), **Pozastavené** („Pozastaveno N dní –

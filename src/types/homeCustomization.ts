@@ -22,13 +22,14 @@ export interface HomeScreenPreferences {
 
 /**
  * The Home sections below the hero, in the default order (migration E11e; the
- * hero of the day is fixed on top, R-4b). Stored layouts of the old ten
+ * hero of the day is fixed on top, R-4b). Today's habits come first: right under
+ * the crystal that answers a check (11.6b). Stored layouts of the old ten
  * sections are translated by mergeHomeComponents (src/utils/homeComponents.ts).
  * `name` is an internal label; the sheet shows each card's own title.
  */
 export const defaultHomeComponents: HomeScreenComponent[] = [
-  { id: 'quickActions', name: 'Quick Actions', visible: true, order: 1, configurable: true },
-  { id: 'todayHabits', name: "Today's Habits", visible: true, order: 2, configurable: true },
+  { id: 'todayHabits', name: "Today's Habits", visible: true, order: 1, configurable: true },
+  { id: 'quickActions', name: 'Quick Actions', visible: true, order: 2, configurable: true },
   { id: 'journalStreak', name: 'Journal Streak', visible: true, order: 3, configurable: true },
   { id: 'monthlyChallenges', name: 'Monthly Challenge', visible: true, order: 4, configurable: true },
   { id: 'habitStats', name: 'Habit Statistics', visible: true, order: 5, configurable: true },

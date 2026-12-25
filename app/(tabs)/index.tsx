@@ -123,6 +123,7 @@ export default function HomeScreen() {
       inFlight.current.delete(habitId);
     }
   }, []);
+  const isHabitBusy = useCallback((habitId: string) => inFlight.current.has(habitId), []);
 
   // Visible sections in the user's order (E11e: the seven sections of the new
   // Home; stored layouts of the old ten are translated by mergeHomeComponents).
@@ -186,6 +187,7 @@ export default function HomeScreen() {
         renderSection={renderComponent}
         bottomInset={bottomInset}
         onToggleHabit={handleHabitToggle}
+        isHabitBusy={isHabitBusy}
         onOpenJournal={handleStreakPress}
         onWriteEntry={() =>
           router.push('/(tabs)/journal?quickAction=addGratitude')

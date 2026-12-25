@@ -8,7 +8,7 @@
  * The crystal IS the level (its chapter and size) and its light IS the day. A tap on it, or
  * on the line, opens the same panel as the level badge.
  */
-import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
@@ -24,9 +24,12 @@ import { emitAppEvent } from '@/src/utils/appEvents';
 import { FloatingCrystal } from '@/src/components/crystal/FloatingCrystal';
 import { AppText, PressableScale } from '@/src/components/ui';
 import { useKnownXp, useMomentNotes } from '@/src/components/xp/XpDisplay';
+import type { HabitLights } from './habitLights';
 
 /** A window that covered Home needs this long to be gone. */
 const AFTER_WINDOW_MS = 420;
+/** Its light on a day with nothing planned: calm, neither low nor finished. */
+const FREE_DAY_LIGHT = 0.5;
 /** From this system text size the level line stands on two lines. */
 const STACK_FROM = 1.25;
 
@@ -52,10 +55,12 @@ interface HeroCrystalProps {
   radius: number;
   cx: number;
   cy: number;
-  /** The light inside: the share of the day that is done. */
-  day: number;
-  done: number;
+  /** Today's finished habits; their share of the plan is the light inside. */
+  doneIds: readonly string[];
+  planned: number;
   gold: boolean;
+  /** The lights on their way here (rule 8): until one arrives, its habit is not done for the crystal. */
+  lights: HabitLights;
   running: SharedValue<number>;
   entrance: SharedValue<number>;
 }
@@ -64,9 +69,10 @@ export const HeroCrystal = memo(function HeroCrystal({
   radius,
   cx,
   cy,
-  day,
-  done,
+  doneIds,
+  planned,
   gold,
+  lights,
   running,
   entrance,
 }: HeroCrystalProps) {
@@ -75,7 +81,14 @@ export const HeroCrystal = memo(function HeroCrystal({
   const level = xp === null ? null : getXPProgress(Math.max(0, xp)).currentLevel;
   // Behind a window the crystal keeps its look; what changed meanwhile (a new chapter, the
   // gold) plays when the user can see it.
-  const now = { level, day, done, gold };
+  const waiting = useSyncExternalStore(lights.subscribe, lights.waiting);
+  const done = doneIds.filter(id => !waiting.has(id)).length;
+  const now = {
+    level,
+    day: planned > 0 ? done / planned : FREE_DAY_LIGHT,
+    done,
+    gold: gold && done === doneIds.length,
+  };
   const seen = useRef(now);
   if (inView || seen.current.level === null) seen.current = now;
   const shown = seen.current;

@@ -38,6 +38,7 @@ import {
   arrange,
   changeStage,
   createMotion,
+  crystalMiddle,
   CrystalMotion,
   drag,
   grab,
@@ -62,9 +63,8 @@ import { warmUpCrystal } from './crystalWarmUp';
 const QUALITY = [2.4, 1.8, 1.3];
 /** This close to the display's own pixels it is drawn exactly in them. */
 const EXACT = 2.6;
-/** Where the still stands on the stage when the crystal cannot be drawn: its height and its middle. */
+/** The height of the still that stands there when the crystal cannot be drawn. */
 const STILL_SIZE = 112;
-const STILL_MIDDLE = 163;
 /** Seconds the entrance takes: the crystal grows out of its root, shard by shard. */
 const GROW_S = 1.15;
 /** The dissolve of reduced motion: the old picture leaves first (blue over amber is grey). */
@@ -345,12 +345,13 @@ export const FloatingCrystal = memo(function FloatingCrystal({
 
   if (!kit || failed) {
     const tall = STILL_SIZE * k * size;
+    const middle = crystalMiddle({ radius: arcRadius, cx, cy });
     return (
       <View
         pointerEvents="none"
         style={[
           styles.stage,
-          { width: tall, height: tall, left: cx - tall / 2, top: cy + (STILL_MIDDLE - STAGE_ARC_Y) * k - tall / 2 },
+          { width: tall, height: tall, left: middle.x - tall / 2, top: middle.y - tall / 2 },
         ]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"

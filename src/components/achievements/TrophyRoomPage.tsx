@@ -229,6 +229,7 @@ export function TrophyRoomPage({
       ) : (
         <ScrollView
           horizontal
+          scrollsToTop={false}
           showsHorizontalScrollIndicator={false}
           style={styles.bleed}
           contentContainerStyle={styles.recentRow}
@@ -296,6 +297,7 @@ export function TrophyRoomPage({
       <Heading text={t(`${R}.collections`)} />
       <ScrollView
         horizontal
+        scrollsToTop={false}
         showsHorizontalScrollIndicator={false}
         style={[styles.bleed, styles.collectionsScroll]}
         contentContainerStyle={styles.collections}
@@ -383,6 +385,7 @@ export function TrophyRoomPage({
       </View>
       <ScrollView
         horizontal
+        scrollsToTop={false}
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         style={styles.bleed}
@@ -584,7 +587,12 @@ function LoyaltyRoad({ trophies, activeDays }: { trophies: TrophyState[]; active
             ? t(`${R}.nextLoyaltySecret`)
             : t(`${R}.loyaltyAllDone`)}
       </AppText>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: space.md }}>
+      <ScrollView
+        horizontal
+        scrollsToTop={false}
+        showsHorizontalScrollIndicator={false}
+        style={{ marginTop: space.md }}
+      >
         {road.stops.map((stop, i) => (
           <View
             key={stop.trophy.id}

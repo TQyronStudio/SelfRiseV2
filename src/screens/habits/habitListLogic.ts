@@ -51,8 +51,8 @@ export function weekOf(day: DateString): DateString[] {
 
 /**
  * The habit's schedule in words: "Every day", or its days in week order
- * ("Mon · Wed · Fri"), in the app's language. One copy for the Habits list, the
- * habit detail and Home's today section.
+ * ("Mon · Wed · Fri"), in the app's language. One copy for the Habits list and the
+ * habit detail.
  */
 export function scheduleLabel(
   habit: Habit,

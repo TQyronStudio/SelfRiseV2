@@ -74,8 +74,8 @@ describe('mergeHomeComponents: stored layouts of the old Home (E11e)', () => {
 
   test('no custom order (everyone today): the new default order, gone sections dropped', () => {
     expect(shown(mergeHomeComponents(defaultHomeComponents, old(), false))).toEqual([
-      'quickActions',
       'todayHabits',
+      'quickActions',
       'journalStreak',
       'monthlyChallenges',
       'habitStats',
@@ -92,13 +92,13 @@ describe('mergeHomeComponents: stored layouts of the old Home (E11e)', () => {
     expect(both.find(c => c.id === 'insights')!.visible).toBe(false);
   });
 
-  test('custom order: kept, merged card at its first part, today’s habits after quick actions', () => {
+  test('custom order: kept, merged card at its first part, today’s habits before quick actions', () => {
     const order = ['habitTrends', 'monthlyChallenges', 'xpProgressBar', 'quickActions', 'habitPerformance', 'journalStreak', 'habitStats', 'recommendations'];
     expect(shown(mergeHomeComponents(defaultHomeComponents, old([], order), true))).toEqual([
       'insights',
       'monthlyChallenges',
-      'quickActions',
       'todayHabits',
+      'quickActions',
       'journalStreak',
       'habitStats',
       'recommendations',
@@ -117,6 +117,17 @@ describe('mergeHomeComponents: stored layouts of the old Home (E11e)', () => {
       expect(again.find(c => c.id === 'insights')!.visible).toBe(false);
       expect(ids([...again].sort((a, b) => a.order - b.order))).toEqual(ids(defaultHomeComponents));
     }
+  });
+
+  // Before 11.6b the quick actions stood first. Who moved a section keeps that; who only hid
+  // one, or touched nothing, gets the row of habits under the crystal.
+  test('a layout saved with the older default order: moved only if the user never reordered', () => {
+    const saved = defaultHomeComponents.map(c =>
+      c.id === 'quickActions' ? { ...c, order: 1 } : c.id === 'todayHabits' ? { ...c, order: 2 } : c
+    );
+    const first = (custom: boolean) => shown(mergeHomeComponents(defaultHomeComponents, saved, custom)).slice(0, 2);
+    expect(first(false)).toEqual(['todayHabits', 'quickActions']);
+    expect(first(true)).toEqual(['quickActions', 'todayHabits']);
   });
 
   test('every section of the app is there exactly once', () => {

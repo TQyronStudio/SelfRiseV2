@@ -13,6 +13,7 @@ import { View } from 'react-native';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { fonts } from '@/src/design/tokens';
 import { useI18n } from '@/src/hooks/useI18n';
+import { useToday } from '@/src/hooks/useToday';
 import { GamificationService } from '@/src/services/gamificationService';
 import { addAppEventListener } from '@/src/utils/appEvents';
 import { Chip, RollingNumber, chipColors } from '@/src/components/ui';
@@ -29,6 +30,7 @@ interface XpTodayChipProps {
 export const XpTodayChip = memo(function XpTodayChip({ of, delay, short }: XpTodayChipProps) {
   const { c } = useDesign();
   const { t } = useI18n();
+  const today = useToday();
   const [xp, setXp] = useState(0);
 
   useEffect(() => {
@@ -53,7 +55,8 @@ export const XpTodayChip = memo(function XpTodayChip({ of, delay, short }: XpTod
       sub.remove();
       if (later) clearTimeout(later);
     };
-  }, [of]);
+    // `today`: over midnight the chip kept saying what yesterday had earned.
+  }, [of, today]);
 
   const full = t('home.hero.xpToday', { xp });
   const chip = (

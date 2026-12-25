@@ -4,7 +4,8 @@
  *
  * - Every section below the hero can be hidden and dragged to a new place; the
  *   hero of the day stays on top (R-4b) and is not in the list.
- * - A section is called exactly what its card says on Home (decision E11/4).
+ * - A section is called exactly what its card says on Home (decision E11/4); the row of
+ *   today's habits and the quick actions have no heading there, only a name here.
  * - The rules are the app's: HomeCustomizationContext (toggleComponentVisibility,
  *   reorderComponents → hasCustomOrder, resetToDefaults) over
  *   homePreferencesStorage and mergeHomeComponents. A reorder always sends ALL
@@ -34,7 +35,7 @@ import {
   useProblemNote,
 } from '@/src/components/ui';
 
-/** The title of each section's card on Home (E11/4). */
+/** The title of each section's card on Home (E11/4); without a heading, its name. */
 const NAME_KEYS: Record<string, string> = {
   quickActions: 'home.customization.componentNames.quickActions',
   todayHabits: 'home.todayHabits',

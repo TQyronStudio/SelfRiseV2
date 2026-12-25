@@ -1472,6 +1472,64 @@ nebezpečné zóny 18–21.*
   - [ ] e) **Na Petrově iPhonu:** plynulost, zahřívání, baterie (simulátor to neřekne).
   - [ ] f) Rychlost na skutečném Android telefonu; na emulátoru kreslí správně.
 
+### 11.6b Pás dnešních návyků pod krystalem (Petr 2026-12-24)
+
+**Proč:** s více návyky musel sjet dolů, tam odškrtnout, a než se vrátil, efekt krystalu byl pryč. Celý krystal byl
+vidět jen u 1.–3. návyku, od šestého vůbec.
+
+**Dohoda** („souhlasím s tebou, pust se do práce“):
+- Pořadí odshora: karta s krystalem → **vodorovný pás dnešních návyků** → rychlé akce → zbytek. Kdo si pořadí na Home
+  upravil sám, tomu zůstane jeho.
+- Dlaždice místo řádků: ikona a jméno, celá dlaždice je tlačítko. Kousek další dlaždice vždy vykukuje.
+- Hotový návyk **nezmizí**, ale odsune se na konec pásu, zůstane zelený a jedním ťuknutím se vrátí. Odsune se 1,5 s po
+  posledním ťuknutí, aby dlaždice neuskočily pod prstem.
+- Po odškrtnutí letí z dlaždice světlo do krystalu a ten zareaguje, až když do něj dorazí.
+- Rychlé akce se zmenší, aby se ty dvě řady nepletly. Žádný malý krystal v horní liště, žádné samovolné vracení nahoru.
+
+**Stavba** (hotovo 2026-12-25, vzhled schválený):
+- [x] a) Výchozí pořadí sekcí a pravidlo pro uložená rozložení, testy.
+- [x] b) Pás: rozměry, pořadí, čekání na prst, přesun, omezený pohyb, čtečka, velké písmo; testy.
+- [x] c) Rychlé akce jako jedna nízká lišta.
+- [x] d) Světlo do krystalu; krystal reaguje jednou, až dorazí.
+- [x] e) Oprava: krystal schovaný za horní lištou svou reakci nepřehraje naprázdno, ale počká na návrat.
+- [x] f) Simulátor: malý a velký iPhone, světle a tmavě, 1/2/3/4/10 návyků, omezený pohyb, největší písmo.
+  - Velký iPhone hotový: světle i tmavě, 1, 2, 10 a 11 návyků, DE a ES, omezený pohyb, největší písmo (i změna
+    za běhu), půlnoc, návrat z Návyků.
+  - Malý iPhone hotový: 3, 4 a 11 návyků, světle i tmavě, DE a EN, odškrtnutí, největší písmo, odchod ze záložky během
+    přesunu, ťuknutí na stavový řádek. Po malém posunu je vidět krystal i pás najednou. Poslední návyk dne: světlo →
+    východ slunce → zlatý krystal. Lišta rychlých akcí měla německy prázdný druhý řádek (popisek o 2 body širší) → opraveno.
+  - Nikde nevyzkoušeno: rychlá odškrtnutí po sobě (jen testy), Android, iPad.
+- [x] g) Nezávislá kontrola kódu, opravy, druhá kontrola oprav, průvodce Home.
+- [ ] h) **Na Petrově iPhonu:** pocit z pásu a plynulost.
+  - 2026-12-25 vzhled schválený („vypadá to nádherně“). K plynulosti a rychlým odškrtnutím po sobě se nevyjádřil.
+
+**Nálezy nezávislé kontroly – 1–10 a 12 opravené 2026-12-25** (1, 4 a 5 ověřené i v simulátoru). Čísla řádků platí pro stav
+před opravou; bez jména souboru jde o `src/components/home/HabitStrip.tsx`.
+- [x] 1. **Větší, vzácná** (171): odchod na jinou záložku během přesunu (asi 1,5–1,9 s po odškrtnutí) → po návratu
+  přesunutá dlaždice na ťuknutí nereaguje. `freezeOnBlur` pohled odpojí a konec animace se nikam nezapíše. Oprava:
+  příznak „byl jsem pryč“ (úklid prázdného `useLayoutEffect`); po návratu srovnat všechny dlaždice animacemi délky 0,
+  bez představení, i když se pořadí nezměnilo. Stejný příznak pokryje většinu 2 a 3.
+- [x] 2. (214–228) Pás se srovná i ve chvíli, kdy je Home schovaný: ztratí se návrat na začátek a změna udělaná
+  v Návycích se po návratu přehraje jako přesun. Zmeškaný návrat si pamatovat a udělat ho po návratu bez animace.
+- [x] 3. (205) Po hotovém dni zůstanou dlaždice podržené (`held`); přidaný nebo odznačený návyk z Návyků se po návratu
+  přehraje. Po návratu `held` zahodit bez představení.
+- [x] 4. **Každý iPhone, nové s pásem** (264): ťuknutí na horní okraj displeje už nevyjede Home nahoru, na obrazovce jsou dva
+  posuvníky se `scrollsToTop`. Oprava `scrollsToTop={false}` na pásu; totéž starší v `TrophyRoomPage.tsx` 231, 298, 385.
+- [x] 5. **Opravit spolu se 4** (`HomePage.tsx` 307–325, 498–501): po tomhle vyjetí nahoru krystal spí a na světlo
+  neodpoví. Oprava `onScrollToTop={() => setMoving({ gliding: false })}`.
+- [x] 6. iOS (250–252): když na displeji leží jiný prst, `touching` zůstane a dlaždice neodejdou. Sledovat `changedTouches`.
+- [x] 7. Android (258–261): po tažení zrušeném systémem zůstane `dragging`. V `onTouchStart` ho shodit.
+- [x] 8. Android (281–284): po ubrání návyku zůstane řada odsunutá za koncem. Když je posun větší než zbytek řady, srovnat.
+- [x] 9. Android (280, `HomePage.tsx` 648–649): tažení od samého kraje displeje pásem nehne. Záporný okraj patří na obal.
+  Na telefonu opraveno; na Android tabletu tažení mimo střední sloupec dál pásem nehne (vědomě, ťuknutí funguje).
+- [x] 10. (387–396, `HomePage.tsx` 411–419, `app/(tabs)/index.tsx` 115): rychlé druhé ťuknutí na týž návyk se neuloží, světlo
+  ale vyletí. Nejdřív zjistit, jestli se návyk právě neukládá.
+- [ ] 11. Jen podezření: TalkBack může číst dlaždice v pořadí uživatele, ne v tom viditelném. Ověřit na zařízení.
+- [x] 12. Komentáře, které nesedí: `HabitStrip.tsx` 15–18 a 268, pravidlo 8 v průvodci Home (do opravy 1 neplatí při odchodu
+  ze záložky), `habitListLogic.ts` 53–55, `HomeCustomizeSheet.tsx` 7 a 37.
+
+Zbývá h) a při zkoušce Androidu bod 11.
+
 ### 11.7 Bod 6 – Deník víc jako deník
 
 - [x] Text zápisu patkovým písmem (nový řez Fraunces Regular), karta jen s ikonou druhu a časem.

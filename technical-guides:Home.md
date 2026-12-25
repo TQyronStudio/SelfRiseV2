@@ -4,6 +4,7 @@
 - **Co je „dnes“** na Home: jen návyky naplánované na dnešek, stejná pravidla jako záložka Návyky
 - **Hrdina dne**: oblouk se sluncem, pod ním vznášející se krystal úrovně, řádek s úrovní, počet x/y,
   „+N XP“, povzbuzující věta, oslava dokončeného dne
+- **Pás dnešních návyků** hned pod krystalem a **světlo**, které z odškrtnuté dlaždice doletí do krystalu
 - **Pozdrav podle denní doby** (vlastní hranice 5 / 12 / 18 h, odděleně od barvy nebe)
 - **Kompaktní hlavička** při rolování a pravidla plynulosti (P1–P3, P79)
 - **Rychlé akce** a jejich odkazy `?quickAction=…`
@@ -19,6 +20,7 @@
 - Přidáváš nebo přesouváš sekci Home, měníš přizpůsobení Home
 - Řešíš zadrhávání při rolování Home nebo „slunce se točí, i když se nedívám“
 - Měníš krystal: jak se hýbe, kdy svítí, kdy zezlátne, kde ještě je (`src/components/crystal/`)
+- Měníš pás návyků: pořadí dlaždic, kdy se hotová odsune, světlo do krystalu (`HabitStrip`, `habitLights`)
 
 *Stav: převod designu E11 běží po krocích. **E11b hotová** (2026-11-25): hrdina, pozdrav,
 kompaktní hlavička, rychlé akce, dnešní návyky. **E11c hotová** (2026-11-25): karta série se
@@ -32,7 +34,7 @@ výzvy měsíce (přijde v E17).*
 
 Home je první obrazovka po otevření appky. Má odpovědět na jedinou otázku: **„Jak jsem na tom
 dnes a jaký je další malý krok?“** Proto je nahoře jeden hrdina (dnešek jako cesta slunce po
-obloze), hned pod ním další krok (rychlé akce, dnešní návyky) a teprve potom pomalejší
+obloze), hned pod ním další krok (dnešní návyky, rychlé akce) a teprve potom pomalejší
 statistiky. Každé číslo je na obrazovce **jednou** (P60) – „x/y“ jen v hrdinovi a v kompaktním
 titulku, série deníku jen ve své kartě. **Číslo úrovně** nese odznak (R-31); řádek pod krystalem říká
 to, co odznak neumí: hodnost a kolik XP chybí do další úrovně (Petr 2026-12-24).
@@ -65,7 +67,7 @@ Pravidla: `src/screens/habits/habitListLogic.ts` (`splitHabits`, `doneToday`, `s
 
 ```ts
 // ✅ CORRECT – čip z deníku XP, obnova po události
-GamificationService.getTodayXP();          // + znovu po 'xpGained' a ještě jednou za 400 ms
+GamificationService.getTodayXP();          // + znovu po 'xpGained', ještě jednou za 400 ms a o půlnoci (useToday)
 registerXpOrigin({ source: 'habit', sourceId: id }, point); // jen ODKUD jiskry letí
 
 // ❌ WRONG – konstanta v obrazovce
@@ -132,7 +134,7 @@ v ořezaném středu horního řádku.
 
 ```tsx
 // ✅ CORRECT – co se stalo, říkají data; jak se to pohne, rozhodne crystalMotion.ts
-<HeroCrystal day={done / planned} done={done} gold={gold} running={ambient} … />
+<HeroCrystal doneIds={doneIds} planned={total} gold={gold} lights={lights} running={crystalAwake} … />
 if (await celebrateDay('habits')) setTimeout(() => setGold(true), SUNRISE_TIMELINE.melt[0]); // useDayFinish
 
 // ❌ WRONG
@@ -181,6 +183,53 @@ const image = surface.makeImageSnapshot(); image.dispose();   // dispose() na te
   = nesmysl na obrazovce bez chyby; `crystalUniforms.test.ts` proto čte pořadí ze shaderu a u **každého jména**
   hlídá jeho hodnotu.
 
+### Pravidlo 8: Dlaždice návyku čeká na prst a krystal čeká na světlo
+
+```ts
+// ✅ CORRECT – nejdřív světlo, potom zápis; krystal se o návyku dozví, až světlo dorazí
+lights.launch(id, { from, to, color });
+void onToggleHabit(id);
+const done = doneIds.filter(id => !waiting.has(id)).length;     // HeroCrystal
+
+// ❌ WRONG
+setOrder(todoFirst);                       // hotová dlaždice odskočí hned, pod prstem je najednou jiná
+setTimeout(() => land(id), FLIGHT_MS);     // čas od ťuknutí: vytížený telefon světlo nakreslí později a to zhasne hned nad dlaždicí
+place.x.setValue(slot * step);             // dlaždice je jinde, ale dotyk ji hledá na starém místě
+```
+
+**Proč:** Petr má i deset návyků denně. Pod sebou je musel hledat dole na stránce a krystal, který na ně
+odpovídá, zůstal nahoře mimo obrazovku (2026-12-24, `premium-design-plan.md` 11.6b). Proto:
+- **Pás je hned pod kartou s krystalem** a jede do strany, takže stránka se kvůli odškrtnutí neposouvá.
+- **Hotový návyk nezmizí:** zůstane zelený a odsune se na konec pásu. Jedním ťuknutím jde vrátit.
+- **Dokud člověk odškrtává, nic se nehne.** Dlaždice odejde 1,5 s po posledním ťuknutí (počítá se od chvíle, kdy je
+  odškrtnutí **vidět**), ne když je na pásu prst nebo když dojíždí, a až **odletí její „+25 XP“** – to se ukazuje nad
+  dlaždicí a jinak by svítilo nad sousedem. Když XP nepřijde (denní strop), čeká se nejdéle 4 s (`settleIn`, test).
+- **Odškrtnuto a vráceno = nic se nestalo**, dlaždice nemá kam jít (`hold` si pamatuje stav před **prvním** ťuknutím).
+- **Hotový den:** všechny dlaždice jsou zelené a zůstanou stát.
+- **Co se změnilo jinde** (záložka Návyky, nový den), je rovnou na svém místě bez představení. Totéž po návratu na
+  Home: dokud je záložka schovaná, nic se nepřesouvá, a po návratu stojí všechno rovnou tam, kde má, i pás odsunutý doprava, když vlevo čeká neodškrtnutý návyk
+  (`away`, test).
+- **Čas světla běží od chvíle, kdy je na obrazovce** (`drawn`), a dopad hlásí časovač, ne konec animace: krystal se
+  o návyku dozví vždycky. Světlo, které nikdo nenakreslil (odchod ze záložky), se do 1,5 s bere jako doručené.
+- **Světlo letí, jen když je krystal vidět** a pohyb není omezený. Jinak návyk prostě platí a krystal odpoví, až se
+  k němu člověk vrátí.
+- Dlaždice i světlo hýbe `Animated` z React Native, ne Reanimated: s odškrtnutím přijde vykreslení a to na iOS uprostřed
+  animace Reanimated ukáže starší snímek. Na konci si RN místo dlaždice samo zapíše, takže ji dotyk najde. Platí to jen
+  pro **animaci**; `setValue` nic nezapíše, proto je i skok animace s délkou 0. Schovaná záložka je zmrazená
+  (`freezeOnBlur`) a konec přesunu nezapíše ani tak, proto se po každém návratu místa zapíšou znovu.
+- **Pás nesmí vzít stránce ťuknutí na stavový řádek:** každá další `ScrollView` na obrazovce potřebuje
+  `scrollsToTop={false}`, jinak iOS nevyjede žádnou. Konec toho vyjetí hlásí iOS jen v `onScrollToTop`; bez něj krystal
+  zůstane spát.
+- **Odmítnuté ťuknutí nesmí vypadat jako přijaté:** dokud se minulé odškrtnutí zapisuje (`isHabitBusy`), není ani haptika,
+  ani světlo.
+- **Přes okraj stránky sahá karta** (`ScrollCard bleed`), ne pás uvnitř: Android pošle dotyk jen dítěti uvnitř všech rodičů.
+  Na tabletu s Androidem proto tažení začaté mimo střední sloupec pásem nehne (ťuknutí funguje); vědomě necháno.
+- **Dlaždice jiné velikosti je nová dlaždice** (`key` s velikostí, `places` podle velikosti), nikdy posunutá stará. Když se
+  prvku změní rozměr, iOS mu vrátí polohu, kterou naposledy znal React (`RCTViewComponentView updateLayoutMetrics`), a konec
+  přesunu spuštěného ve stejné chvíli už nezapíše. Po přidání čtvrtého návyku zůstaly dlaždice na starých místech
+  přes sebe (2026-12-25).
+- **Se čtečkou obrazovky se nehýbe nic**, dlaždice by s sebou odnesla její kurzor.
+
 ---
 
 ## Stavba stránky
@@ -193,8 +242,9 @@ const image = surface.makeImageSnapshot(); image.dispose();   // dispose() na te
 | Hotový den na Home | `src/components/home/useDayFinish.ts` | oslava, rozzáření oblouku a zlato krystalu (pravidla 3 a 6, test) |
 | Krystal pod obloukem a řádek s úrovní | `src/components/home/HeroCrystal.tsx` | `HeroCrystal`, `LevelLine`; ťuk na oba = panel úrovně (`emitAppEvent('openLevelPanel')`) |
 | Živý krystal | `src/components/crystal/` | `FloatingCrystal` (smyčka, prst), `crystalMotion` (pohyb, test), `crystalUniforms` (čísla pro shader, test), `crystalPace` (stíhá telefon?, test), `crystalPainter` (kreslení), `crystalWarmUp`, `crystalData` (**generovaný**: `scripts/crystal-float/export_app.py`) |
-| Dnešní návyky | `src/components/home/TodayHabits.tsx` | řádek se překreslí jen při změně svého návyku |
-| Rychlé akce | `src/components/home/QuickActions.tsx` | čtyři v řadě; když se nejširší slovo popisku nevejde do dlaždice (největší písmo), 2 × 2 – změří `TextProbe`, rozhodne `quickTileColumns` (E27) |
+| Pás dnešních návyků | `src/components/home/HabitStrip.tsx` | dlaždice se překreslí jen při změně svého návyku; pořadí, časy a velikosti: `habitStripLogic.ts` (test) |
+| Světlo do krystalu | `src/components/home/HabitLightLayer.tsx` | přes celou stránku, dotyky nebere; dráha a seznam světel: `habitLights.ts` (test) |
+| Rychlé akce | `src/components/home/QuickActions.tsx` | jeden nízký pruh, čtyři v řadě; když se nejširší slovo popisku nevejde (největší písmo), 2 × 2 – změří `TextProbe`, rozhodne `quickTileColumns` (E27) |
 
 ### Pozdrav
 `greetingKey(hour)`: ráno 5–12, odpoledne 12–18, večer 18–5 (rozhodnutí E11/1). „Dobrou noc“
@@ -235,9 +285,22 @@ titulku není – vedle oblouku se nevejde a viděl ho uživatel velký o vteři
 ### Smyčky slunce a krystal
 Paprsky a dýchání slunce i krystal běží jen když: Home je vpředu (`useIsFocused`), stránka stojí (ne táhnutí,
 ne dojezd) a hrdina je na obrazovce (posun < 460). Jinak plátno, na které nikdo nekouká, krade
-snímky rolování.
+snímky rolování. **Krystal usíná dřív, když jeho střed zajíždí pod horní řádek** (`crystalUntil`): do 2026-12-24 tam
+odpovídal na odškrtnutí schovaný a po návratu nahoru už nebylo nic vidět. Teď odpoví, až je na něj vidět.
+
+### Pás dnešních návyků (11.6b, Petr 2026-12-24)
+Pravidla chování jsou v pravidle 8, tady podoba:
+- **Celá dlaždice je tlačítko** (`checkbox`, jméno návyku). Kroužek má barvu návyku a prsten = „k odškrtnutí“; hotový
+  je zelený s fajfkou. Prsten a barva ho odlišují od rychlých akcí pod ním.
+- **Na konci vždy vykukuje kus další dlaždice** (`PEEK`), aby bylo poznat, že pás pokračuje. Vejdou-li se všechny,
+  rozdělí si šířku a pás se nehýbe. Kde je na to šířka (jeden nebo dva návyky, na tabletu i víc), stojí jméno vedle kroužku.
+- Jméno má dva řádky, delší se zkrátí; celé je v záložce Návyky.
+- Pás zastavuje vždy na celé dlaždici. Když se hotové odsunou a na obrazovce nezbude nic k odškrtnutí, vrátí se na začátek.
+- Stín dlaždice je `shadowTile`: běžný stín karty (rozptyl 32) přes 8bodovou mezeru ztmavil sousední dlaždici.
+- `key={today}`: nový den začíná novým pásem od začátku. Den bez plánu pás nemá.
 
 ### Rychlé akce
+Od 11.6b **jeden nízký pruh** ikon s popiskem, bez kroužků: hlavní řada na Home jsou návyky.
 `/(tabs)/habits?quickAction=addHabit`, `/(tabs)/journal?quickAction=addGratitude` / `addSelfPraise`,
 `/(tabs)/goals?quickAction=addGoal` – cílové záložky na ně poslouchají. Bublina nápovědy
 `home.quickActions` zanikla (plán 7.10, `technical-guides:Help-Tooltips.md`). Ikony = ikony Deníku
@@ -314,8 +377,8 @@ Návyků) je pryč a test `src/design/__tests__/noSystemAlerts.test.ts` hlídá,
 systémový `Alert` (import ani volání).
 
 ### Sekce a jejich pořadí (E11e)
-Sedm sekcí pod hrdinou (`defaultHomeComponents` v `src/types/homeCustomization.ts`): rychlé akce,
-dnešní návyky, série deníku, výzva měsíce, statistiky návyků, Přehledy, Pro tebe. Hrdina je pevně
+Sedm sekcí pod hrdinou (`defaultHomeComponents` v `src/types/homeCustomization.ts`): **dnešní návyky,
+rychlé akce** (v tomhle pořadí od 11.6b), série deníku, výzva měsíce, statistiky návyků, Přehledy, Pro tebe. Hrdina je pevně
 nahoře a v přizpůsobení není (R-4b). Stránka sama kreslí `quickActions`, `todayHabits`,
 `journalStreak`, `habitStats`; ostatní dodá `renderSection` z `index.tsx`.
 
@@ -324,7 +387,8 @@ nahoře a v přizpůsobení není (R-4b). Stránka sama kreslí `quickActions`, 
 - staré sekce se přeloží (`LEGACY_HOME_SECTIONS`): `xpProgressBar`, `xpMultiplier`, `streakHistory`
   zmizí; `habitPerformance` + `habitTrends` → `insights`, vidět, když byla vidět aspoň jedna;
 - viditelnost je vždy uživatelova; **pořadí jen když uživatel řadil** (`hasCustomOrder`), jinak
-  aktuální výchozí; sekce, kterou nikdy neumístil, jde na konec – dnešní návyky hned za rychlé akce;
+  aktuální výchozí; sekce, kterou nikdy neumístil, jde na konec – dnešní návyky těsně **před** rychlé akce
+  (`STANDS_BEFORE`). Kdo si Home sám přeskládal, má tedy dál své pořadí; nové dostane přes „Obnovit výchozí“;
 - rozložení uložené už v novém tvaru (s `todayHabits`, `insights`) projde beze změny – skrytá sekce
   zůstane skrytá (test „the trap“).
 
@@ -337,7 +401,7 @@ by se vrátilo jako nová viditelná sekce. Neuložená změna = přepínač zů
 ### Odškrtnutí
 `handleHabitToggle` v `index.tsx`: jeden zápis na návyk naráz (druhé ťuknutí během ukládání se
 ignoruje – úložiště čte a pak píše, dva zápisy naráz by mohly dát XP dvakrát). `isBonus` je
-`false`, protože Home ukazuje jen naplánované.
+`false`, protože Home ukazuje jen naplánované. Před zápisem pošle `toggleHere` (`HomePage`) světlo (pravidlo 8).
 
 ---
 
@@ -363,6 +427,12 @@ ignoruje – úložiště čte a pak píše, dva zápisy naráz by mohly dát XP
 18. **Úprava `crystalData.ts` rukou** → přepíše ji příští export. Měň zdroj ve `scripts/crystal-float/`.
 19. **Krystal bez `paused` pod oknem** → kreslí se dva najednou a nová kapitola se přehraje tam, kde ji nikdo nevidí.
 20. **Hodiny scény puštěné mimo plátno, které ji kreslí** → text a krytí běží, obrázek ještě není.
+21. **Zápis návyku před `lights.launch`** → krystal poskočí hned a světlo doletí k něčemu, co už proběhlo.
+22. **Přeskládání pásu hned po ťuknutí** → druhé rychlé ťuknutí odškrtne jiný návyk, než na který člověk mířil.
+23. **Box na jméno přesně na dva řádky** → iOS má řádek o vlásek vyšší a jméno uřízne po prvním (`NAME_SLACK`).
+24. **Posouvat transformací prvek, kterému se ve stejném kroku mění velikost** → na iOS zůstane, kde byl; testy to neuvidí.
+25. **Další `ScrollView` bez `scrollsToTop={false}`** → ťuknutí na horní okraj iPhonu přestane fungovat na celé stránce.
+26. **Čekat, že konec animace doběhne i na opuštěné záložce** → dlaždice je vidět jinde, než kde bere dotyk.
 
 ---
 
@@ -383,7 +453,13 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
   pohyb neblikne bez důvodu.
 - `src/components/home/__tests__/useDayFinish.test.tsx` – zlato až po východu slunce počítaném od jeho skutečného
   začátku, vrácený návyk ho zruší, den dokončený jinde neslaví.
-- `src/components/home/__tests__/HeroCrystal.test.tsx` – krystal za oknem drží podobu, změna se přehraje po něm.
+- `src/components/home/__tests__/HeroCrystal.test.tsx` – krystal za oknem drží podobu, změna se přehraje po něm;
+  na odškrtnutí odpoví jednou, až světlo dorazí, a zezlátne až s posledním.
+- `src/components/home/__tests__/HabitStrip.test.tsx` – kdy se dlaždice hne a kdy ne: poslední ťuknutí, prst na pásu,
+  vlastní XP, hotový den, změna odjinud, omezený pohyb, čtečka.
+- `src/components/home/__tests__/habitStripLogic.test.ts` – pořadí, čekání, návrat na začátek, velikosti na všech šířkách.
+- `src/components/home/__tests__/habitLights.test.ts`, `HabitLightLayer.test.tsx` – dráha světla, jeho čas od vykreslení,
+  dopad i bez kreslení.
 - `src/screens/habits/__tests__/habitListLogic.test.ts` – `scheduleLabel`, `splitHabits`, `doneToday`.
 - `src/locales/__tests__/homeCopy.test.ts` – texty Home ve třech jazycích.
 - `src/hooks/__tests__/useStreakWarmUp.test.tsx` – reklama = den, obnova po platbě, tichá oprava, pruhy.
@@ -405,15 +481,17 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
 - Zaplacený den na Home je hned zaplacený i v Deníku (jeden stav).
 - Jiskry XP letí z odškrtnutí k odznaku.
 - Krystal se otáčí stále stejně, zlatý je jen v hotový den a při posouvání stránky stojí.
+- Odškrtnutí na pásu je vidět i s odpovědí krystalu bez posouvání stránky; hotový návyk jde jedním ťuknutím vrátit.
 
 ---
 
 ## Device scénáře
 
 1. **Ráno / odpoledne / večer / po půlnoci** → správný pozdrav, nebe podle denní doby.
-2. **Odškrtni návyky jeden po druhém** → slunce jde dál, krystal se stlačí, poskočí a přibude v něm světla,
-   číslo roluje, čip XP roste, věta se prolne; poslední → východ slunce + jedna vibrace, a když odplyne,
-   krystal od země zezlátne. Vrať návyk → zase led.
+2. **Odškrtni návyky jeden po druhém** → dlaždice zezelená a vyletí z ní světlo do krystalu; slunce jde dál, krystal se
+   se světlem stlačí, poskočí a přibude v něm světla, číslo roluje, čip XP roste, věta se prolne; poslední → východ
+   slunce + jedna vibrace, a když odplyne, krystal od země zezlátne. Vrať návyk → zase led.
+   **Rychle tři za sebou** → nic se nehne, dokud neskončíš; pak se hotové odsunou na konec pásu.
 3. **Dokonči den v záložce Návyky** a vrať se → Home ukazuje vše hotovo, **bez** vibrace.
 4. **Den bez naplánovaného návyku** → věta o volném dni, žádné „0/0“.
 5. **Rychle roluj nahoru a dolů** → bez zadrhnutí; až velký oblouk zajede pod horní řádek, vyjede v jeho středu malý oblouk + x/y, nic pod ním.
@@ -429,6 +507,11 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
 14. **Omezit pohyb** (nastavení telefonu) → krystal stojí, změny se jen prolnou. Otevři Trofeje a vrať se → odznak
     úrovně je hned zpátky.
 15. **Největší písmo** → řádek s úrovní na dvou řádcích, štítek XP pod počtem, nic uříznuté.
+16. **Pás:** 1, 2, 4 a 10 návyků (vejdou se / vykukuje další); přejeď doprava, odškrtni poslední → pás se vrátí na začátek.
+    Odškrtni a do dvou vteřin přepni záložku a zpět → dlaždice je na konci a na ťuknutí reaguje.
+    Sjeď dolů, ťukni na čas nahoře → stránka vyjede a krystal na další odškrtnutí odpoví.
+    V Návycích přidej čtvrtý ke třem a vrať se → dlaždice jsou užší a stojí vedle sebe, žádná přes druhou.
+17. **Posuň stránku, až krystal zajede nahoru, a odškrtni** → bez světla; vrať se nahoru → krystal poskočí teď.
 10. **Statistiky:** přepni 7 / 30 / Rok; ťukni na sloupec; odškrtni návyk a vrať se – dnešní sloupec vyrostl.
     Nový uživatel (pár dní dat) → žádné „o X bodů lépe“, jen „X z Y“.
 

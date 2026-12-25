@@ -94,8 +94,18 @@ const TALL_SHARE = 0.6;
 
 interface ScrollCardProps {
   children: ReactNode;
-  /** The hero recedes more — it hands the day over to the compact header. */
-  variant?: 'card' | 'hero';
+  /**
+   * The hero recedes more — it hands the day over to the compact header. A 'row' runs off
+   * the sides of the screen (HabitStrip): it only rises into place, because scaled it would
+   * show its cut edges.
+   */
+  variant?: 'card' | 'hero' | 'row';
+  /**
+   * How far it reaches over the page's side padding. It belongs here, not on the content:
+   * Android gives a touch to a child only inside the bounds of everything around it (so on
+   * its tablets a swipe from outside the centered column still does not reach the row).
+   */
+  bleed?: number;
   /** The card's place in the scroll content (y, height) — e.g. to hand over to a compact header. */
   onPlaced?: (y: number, height: number) => void;
 }
@@ -144,7 +154,7 @@ export function usePageScrollFrame(bottomInset: number, enabled: boolean) {
   return { frame, onScroll, onLayout };
 }
 
-export function ScrollCard({ children, variant = 'card', onPlaced }: ScrollCardProps) {
+export function ScrollCard({ children, variant = 'card', bleed = 0, onPlaced }: ScrollCardProps) {
   const frame = useScrollFrame();
   const reducedMotion = useReducedMotion();
   const enabled = frame.enabled && !reducedMotion;
@@ -190,16 +200,17 @@ export function ScrollCard({ children, variant = 'card', onPlaced }: ScrollCardP
       outputRange: [0, 1],
       extrapolate: 'clamp',
     });
+    const rise = surface.interpolate({
+      inputRange: [0, 1],
+      outputRange: [30, 0],
+    });
+    if (variant === 'row') return { transform: [{ translateY: rise }] };
     const recede = frame.scrollY.interpolate({
       inputRange: [y, y + Math.max(h, 1)],
       outputRange: [0, 1],
       extrapolate: 'clamp',
     });
     const end = recedeEnd(h, hero);
-    const rise = surface.interpolate({
-      inputRange: [0, 1],
-      outputRange: [30, 0],
-    });
     const translateY = RNAnimated.add(
       rise,
       recede.interpolate({
@@ -215,7 +226,7 @@ export function ScrollCard({ children, variant = 'card', onPlaced }: ScrollCardP
       })
     );
     return { transform: [{ translateY }, { scale }] };
-  }, [enabled, layout, frame, hero]);
+  }, [enabled, layout, frame, hero, variant]);
 
   const seenValue = useMemo(
     () => ({ seen: seenAfter !== null, seenAfter: seenAfter ?? 0 }),
@@ -231,7 +242,7 @@ export function ScrollCard({ children, variant = 'card', onPlaced }: ScrollCardP
           prev && prev.y === y && prev.h === height ? prev : { y, h: height }
         );
       }}
-      style={style}
+      style={bleed ? [{ marginHorizontal: -bleed }, style] : style}
     >
       <CardSeenContext.Provider value={seenValue}>
         {children}

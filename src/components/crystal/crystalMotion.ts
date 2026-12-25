@@ -19,6 +19,8 @@ export const STAGE_CX = 200;
 export const STAGE_ARC_Y = 224;
 export const STAGE_ARC_RADIUS = 146;
 export const GROUND = 240;
+/** The crystal's middle, whatever its chapter. */
+export const CRYSTAL_MIDDLE = 163;
 /** The part of the stage that is drawn: beyond it the glow, the field and the dust are gone. */
 export const VIEW = { x: 40, y: 60, width: 320, height: 240 } as const;
 
@@ -114,6 +116,11 @@ export interface CrystalPose {
   day: number;
   size: number;
   time: number;
+}
+
+/** Where the crystal's middle is, for an arc of this radius with its centre here. */
+export function crystalMiddle(arc: { radius: number; cx: number; cy: number }): { x: number; y: number } {
+  return { x: arc.cx, y: arc.cy + ((CRYSTAL_MIDDLE - STAGE_ARC_Y) * arc.radius) / STAGE_ARC_RADIUS };
 }
 
 function clamp01(x: number): number {

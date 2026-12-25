@@ -18,10 +18,11 @@ export const LEGACY_HOME_SECTIONS: Readonly<Record<string, string | null>> = {
 };
 
 /**
- * A section the user never had placed follows this one, wherever the user put
- * it: today's habits used to be the bottom row of the quick actions card.
+ * A section the user never had placed stands right before this one, wherever the
+ * user put it: today's habits used to be a part of the quick actions card, and
+ * on the new Home they stand above it (11.6b).
  */
-const FOLLOWS: Readonly<Record<string, string>> = {
+const STANDS_BEFORE: Readonly<Record<string, string>> = {
   todayHabits: 'quickActions',
 };
 
@@ -41,8 +42,8 @@ const own = (map: object, key: string) =>
  * - Order is the user's ONLY if they reordered (`hasCustomOrder`). Without it
  *   they get the current default order, so an app update can rearrange Home for
  *   everyone who never touched it. With it, sections they never placed go to
- *   the end in default order — except one that FOLLOWS another (today's habits
- *   right after the quick actions).
+ *   the end in default order — except one that STANDS_BEFORE another (today's
+ *   habits right before the quick actions).
  *
  * Before 2026-10-04 the order was always taken from defaults, so a saved custom
  * order was silently thrown away on the next load.
@@ -86,10 +87,10 @@ export function mergeHomeComponents(
   const byDefault = [...defaults].sort((a, b) => a.order - b.order);
   for (const component of byDefault) {
     if (order.includes(component.id)) continue;
-    const after = own(FOLLOWS, component.id)
-      ? order.indexOf(FOLLOWS[component.id]!)
+    const at = own(STANDS_BEFORE, component.id)
+      ? order.indexOf(STANDS_BEFORE[component.id]!)
       : -1;
-    if (after >= 0) order.splice(after + 1, 0, component.id);
+    if (at >= 0) order.splice(at, 0, component.id);
     else order.push(component.id);
   }
   const byId = new Map(merged.map(component => [component.id, component]));
