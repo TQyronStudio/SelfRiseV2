@@ -59,6 +59,17 @@ describe('one trophy check for a burst of actions', () => {
     expect(most).toBe(1);
   });
 
+  test('leaving the app runs at once what waits, and only once', async () => {
+    const { run, queue } = setup();
+    queue.flush();
+    expect(run).not.toHaveBeenCalled();
+    queue.push('habit', 1);
+    queue.flush();
+    expect(run.mock.calls).toEqual([['habit', 1]]);
+    await jest.advanceTimersByTimeAsync(5000);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
   test('a failed check does not block the next one', async () => {
     const error = jest.spyOn(console, 'error').mockImplementation(() => {});
     const run = jest.fn().mockRejectedValueOnce(new Error('db')).mockResolvedValue(undefined);

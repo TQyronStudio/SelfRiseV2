@@ -8,13 +8,15 @@
  * SOUND: expo-audio (native module in the build since E0). One player per sound,
  * made shortly after the start (preloadSounds) or on first use, mixed with other
  * audio, the phone's silent switch wins. A sound never breaks the moment it belongs to: any failure is swallowed.
+ * On Android our own native module plays them instead (androidSounds.ts): expo-audio does not
+ * know the silent mode there.
  * On a build without the native module the app stays silent instead of crashing.
  *
  * The sounds switch is stored like the haptics switch (same pattern as
  * setHapticsEnabled); so is the opt-in "Check sound" (default OFF).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { DeviceEventEmitter } from 'react-native';
+import { AppState, DeviceEventEmitter } from 'react-native';
 import {
   impact,
   ImpactFeedbackStyle,
@@ -23,6 +25,7 @@ import {
   NotificationFeedbackType,
   selection,
 } from './hapticsService';
+import { androidSounds } from './androidSounds';
 import { FeelMoment, feelFor, SoundId, Tap } from '../constants/feel';
 
 // --- The sounds switch ------------------------------------------------------------
@@ -120,21 +123,63 @@ const VOLUME = 0.5;
 /** Nobody reads the players' status; the default 500 ms would wake JS for it. */
 const STATUS_INTERVAL_MS = 10_000;
 
-type Player = {
+export type Player = {
   volume: number;
+  /** Seconds; 0 until loaded. */
+  duration: number;
   play: () => void;
+  pause: () => void;
   seekTo: (seconds: number) => Promise<void>;
 };
-type AudioModule = {
+export type AudioModule = {
   createAudioPlayer: (
     source: number,
-    options?: { updateInterval?: number }
+    options?: { updateInterval?: number; keepAudioSessionActive?: boolean }
   ) => Player;
   setAudioModeAsync: (mode: object) => Promise<void>;
 };
 
 let audio: AudioModule | null | undefined;
 const players: Partial<Record<SoundId, Player>> = {};
+/** When each sound was last started. */
+const startedAt = new Map<Player, number>();
+/** Longer than any of the sounds (chapter 2.8 s). */
+const LONGEST_MS = 4000;
+
+/** Mix with whatever plays (no ducking, no pause); the silent switch wins. */
+function setMode(module: AudioModule): void {
+  void module
+    .setAudioModeAsync({
+      playsInSilentMode: false,
+      interruptionMode: 'mixWithOthers',
+      shouldPlayInBackground: false,
+      allowsRecording: false,
+    })
+    .catch(() => undefined);
+}
+
+/** A video ad may leave its own audio mode behind; ours would then stop the user's music. */
+export function restoreAudioMode(): void {
+  if (audio) setMode(audio);
+}
+
+/**
+ * Leaving the app ends a sound. The library only pauses it and plays the rest on
+ * return, an hour later perhaps; at its end there is no rest.
+ */
+function endSounds(): void {
+  const now = Date.now();
+  startedAt.forEach((at, player) => {
+    if (now - at > LONGEST_MS) return;
+    try {
+      player.pause();
+      player.seekTo(player.duration).catch(() => undefined);
+    } catch {
+      // Nothing to end.
+    }
+  });
+  startedAt.clear();
+}
 
 /**
  * Loaded on first use, inside a try: a build without expo-audio stays silent
@@ -144,17 +189,12 @@ function audioModule(): AudioModule | null {
   if (audio !== undefined) return audio;
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const loaded = require('expo-audio') as AudioModule;
+    const loaded = androidSounds() ?? (require('expo-audio') as AudioModule);
     audio = loaded;
-    // Mix with whatever plays (no ducking, no pause); the silent switch wins.
-    void loaded
-      .setAudioModeAsync({
-        playsInSilentMode: false,
-        interruptionMode: 'mixWithOthers',
-        shouldPlayInBackground: false,
-        allowsRecording: false,
-      })
-      .catch(() => undefined);
+    setMode(loaded);
+    AppState.addEventListener('change', state => {
+      if (state !== 'active') endSounds();
+    });
   } catch {
     audio = null;
   }
@@ -169,6 +209,9 @@ function playerFor(sound: SoundId): Player | null {
   if (!module) return null;
   const player = module.createAudioPlayer(SOURCES[sound], {
     updateInterval: STATUS_INTERVAL_MS,
+    // Otherwise iOS switches the audio session off after every sound, on the main
+    // thread, and a quick second tick could be cut. It only mixes, so it disturbs nobody.
+    keepAudioSessionActive: true,
   });
   player.volume = VOLUME;
   players[sound] = player;
@@ -210,6 +253,7 @@ function playSound(sound: SoundId): void {
   try {
     const p = playerFor(sound);
     if (!p) return;
+    startedAt.set(p, Date.now());
     // From the start every time (the same sound may come twice in a row).
     p.seekTo(0)
       .catch(() => undefined)

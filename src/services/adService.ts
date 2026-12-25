@@ -4,6 +4,7 @@ import {
   RewardedAdEventType,
   AdEventType,
 } from 'react-native-google-mobile-ads';
+import { restoreAudioMode } from './feelService';
 
 /**
  * AdService - Handles rewarded ads for the WarmUp system
@@ -153,6 +154,7 @@ class AdService {
 
           // Clear the ad reference so a new one will be loaded next time
           this.rewardedAd = null;
+          restoreAudioMode();
 
           if (hasRewarded) {
             resolve({

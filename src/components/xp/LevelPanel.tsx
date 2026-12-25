@@ -8,7 +8,7 @@
  *   the card growing from the badge's centre and the badge growing into the
  *   panel's big ring. The badge is never copied — the ring in the panel IS the
  *   badge, so XP landing while it is open still lands.
- * - Closes by a tap beside it, a tap on the ring, Android back, a tab switch, or a
+ * - Closes by a tap beside it, a tap on the ring, Android back, a tab tap, or a
  *   drag that scrubs the same value (can be let go halfway to stay — R-33).
  * - Only on the five tabs, not over a sheet / detail, not during a moment; a
  *   moment that arrives puts it away. Rules: levelPanelLogic.ts (tested).
@@ -49,6 +49,7 @@ import {
 import { wholeXp } from '@/src/services/levels/levelsJourney';
 import { rankTitle } from '@/src/services/levels/rankTitle';
 import { LevelCrystal, AppText, Divider, HelpLink, PressableScale, ProgressBar } from '@/src/components/ui';
+import { openPanel } from '@/src/components/ui/overlayRegistry';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 import { insetWithoutBanner, useHoldBannerOff } from '@/src/components/ads/bannerGate';
 import type { MultiplierState } from './useMultiplierState';
@@ -200,11 +201,15 @@ export function useLevelPanel({
   }, [closeKey, close]);
   useEffect(() => {
     if (!shown) return undefined;
+    openPanel.close = close;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       close();
       return true;
     });
-    return () => sub.remove();
+    return () => {
+      openPanel.close = null;
+      sub.remove();
+    };
   }, [shown, close]);
 
   return { shown, progress, onBadgePress, openFromPage, close, grab, drag, drop };

@@ -532,32 +532,22 @@ export class AchievementStorage {
       const { FEATURE_FLAGS } = require('../config/featureFlags') as typeof import('../config/featureFlags');
 
       if (FEATURE_FLAGS.USE_SQLITE_GAMIFICATION) {
-        // SQLite implementation - INSERT OR REPLACE to handle non-existent rows
+        // One statement: what another check unlocks at the same moment stays unlocked.
         const { getDatabase } = require('./database/init') as typeof import('./database/init');
         const db = getDatabase();
 
         const clampedProgress = Math.round(Math.max(0, Math.min(100, progress)));
         const now = Date.now();
 
-        // Use INSERT OR REPLACE to create row if it doesn't exist
-        // Preserve unlocked status if row exists
-        const existing = await db.getFirstAsync<{ unlocked: number; unlocked_at: number | null; xp_awarded: number }>(
-          'SELECT unlocked, unlocked_at, xp_awarded FROM achievement_progress WHERE achievement_id = ?',
-          [achievementId]
-        );
-
         await db.runAsync(
-          `INSERT OR REPLACE INTO achievement_progress (
+          `INSERT INTO achievement_progress (
             achievement_id, current_value, target_value, unlocked, unlocked_at, xp_awarded, updated_at
-          ) VALUES (?, ?, 100, ?, ?, ?, ?)`,
-          [
-            achievementId,
-            clampedProgress,
-            existing?.unlocked ?? 0,
-            existing?.unlocked_at ?? null,
-            existing?.xp_awarded ?? 0,
-            now
-          ]
+          ) VALUES (?, ?, 100, 0, NULL, 0, ?)
+          ON CONFLICT(achievement_id) DO UPDATE SET
+            current_value = excluded.current_value,
+            target_value = excluded.target_value,
+            updated_at = excluded.updated_at`,
+          [achievementId, clampedProgress, now]
         );
       } else {
         // Legacy AsyncStorage implementation

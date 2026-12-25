@@ -93,7 +93,7 @@ const de: Partial<TranslationKeys> = {
     },
     sunrise: {
       habits: 'Für heute alles erledigt.',
-      journal: 'Die drei für heute sind geschafft.',
+      journal: 'Drei für heute geschafft.',
     },
     subline: 'Ein kleiner Schritt pro Tag.',
     greeting: {

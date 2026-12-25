@@ -131,7 +131,6 @@ export function JournalStreakCard({
   return (
     <PressableScale
       pressScale={CARD_PRESS}
-      feel={null}
       onPress={onOpen}
       accessibilityLabel={`${t('home.journalStreak')}, ${current} ${t('journal.streakDaysUnit', { count: current })}`}
       accessibilityActions={a11yActions}

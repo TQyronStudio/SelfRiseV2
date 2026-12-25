@@ -1,7 +1,7 @@
 // Achievement Detection Engine - Sub-checkpoint 4.5.4.C
 // Comprehensive system for detecting, unlocking, and managing achievements
 
-import { DeviceEventEmitter } from 'react-native';
+import { AppState, DeviceEventEmitter } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Achievement,
@@ -483,7 +483,12 @@ export class AchievementService {
     // The XP of a trophy never starts another check (recursion prevention)
     if (source === XPSourceType.ACHIEVEMENT_UNLOCK) return;
     this.checkQueue.push(source, { amount, sourceId, metadata });
+    // The queue lives in memory only: leaving the app runs what waits at once.
+    this.leaving ??= AppState.addEventListener('change', state => {
+      if (state === 'background') this.checkQueue.flush();
+    });
   }
+  private static leaving: { remove: () => void } | null = null;
 
   /**
    * Check achievements after an XP action (from the queue above). Each table is
@@ -1133,8 +1138,15 @@ export class AchievementService {
   /**
    * Run batch achievement check (daily background process)
    */
-  static async runBatchAchievementCheck(
+  static runBatchAchievementCheck(
     options: BatchEvaluationOptions = {}
+  ): Promise<AchievementUnlockResult> {
+    const { AchievementIntegration } = require('./achievementIntegration') as typeof import('./achievementIntegration');
+    return AchievementIntegration.withSharedReads(() => this.evaluateBatch(options));
+  }
+
+  private static async evaluateBatch(
+    options: BatchEvaluationOptions
   ): Promise<AchievementUnlockResult> {
     try {
       console.log('🔄 Running batch achievement check...');
@@ -1572,7 +1584,12 @@ export class AchievementService {
    * Calculate real-time progress for all achievements
    * Optimized batch calculation for UI components that need multiple progress values
    */
-  static async calculateAllProgressRealTime(): Promise<Record<string, number>> {
+  static calculateAllProgressRealTime(): Promise<Record<string, number>> {
+    const { AchievementIntegration } = require('./achievementIntegration') as typeof import('./achievementIntegration');
+    return AchievementIntegration.withSharedReads(() => this.evaluateAllProgress());
+  }
+
+  private static async evaluateAllProgress(): Promise<Record<string, number>> {
     try {
       const progressMap: Record<string, number> = {};
       

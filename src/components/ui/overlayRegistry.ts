@@ -46,6 +46,12 @@ export const overlayStore = {
   subscribe,
 };
 
+/**
+ * The level panel while it is open. It is not a cover (a cover puts it away), but a tap
+ * on the open tab is its to take: the panel closes, the page behind stays (tabPage).
+ */
+export const openPanel: { close: (() => void) | null } = { close: null };
+
 /** Call in every overlay; `active = false` for one that is mounted but not showing. */
 export function useOverlayCover(active = true) {
   const onScreen = useIsFocused();

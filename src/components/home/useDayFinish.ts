@@ -5,10 +5,11 @@
  * - Celebrated once, and only when a check made ON Home finished the day (finishedHere).
  * - Gold means "the day is done" and nothing else. The sunrise takes the eye, so the gold
  *   comes as it melts away; at once when no sunrise plays (it played today already, a window
- *   is open) or the day was finished elsewhere. A habit taken back meanwhile calls it off.
+ *   is open) or the day was finished elsewhere. A habit taken back meanwhile calls it off,
+ *   the sunrise too.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { celebrateDay } from '@/src/components/moments/DayDoneSunrise';
+import { celebrateDay, dayTakenBack } from '@/src/components/moments/DayDoneSunrise';
 import { SUNRISE_TIMELINE } from '@/src/components/moments/dayDoneLogic';
 import { finishedHere } from '@/src/screens/home/homeHeroLogic';
 
@@ -36,6 +37,7 @@ export function useDayFinish(done: number, planned: number, focused: boolean): D
     const here = finishedHere(prev.current, done, planned, actedAt.current, Date.now()) && focused;
     prev.current = { done, planned };
     if (!here) {
+      if (!dayDone) dayTakenBack('habits');
       setGold(dayDone);
       return undefined;
     }

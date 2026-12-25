@@ -16,11 +16,17 @@ jest.mock('../hapticsService', () => ({
   NotificationFeedbackType: { Success: 'success', Warning: 'warning' },
 }));
 
+// iOS: Android's own player is not in the build (androidSounds.test.ts).
+jest.mock('../androidSounds', () => ({ androidSounds: () => null }));
 const mockPlay = jest.fn();
-const mockCreatePlayer = jest.fn(() => ({
+const mockPause = jest.fn();
+const mockSeek = jest.fn((_seconds: number) => Promise.resolve());
+const mockCreatePlayer = jest.fn((_source?: unknown, _options?: unknown) => ({
   volume: 1,
+  duration: 1.9,
   play: mockPlay,
-  seekTo: () => Promise.resolve(),
+  pause: mockPause,
+  seekTo: mockSeek,
 }));
 jest.mock(
   'expo-audio',
@@ -96,6 +102,39 @@ describe('feel()', () => {
     expect(() => feel('goalDone')).not.toThrow();
     await flush();
     expect(mockImpact).toHaveBeenCalledWith('medium');
+  });
+});
+
+describe('leaving the app', () => {
+  it('ends a sound still playing, so its rest does not play on return', async () => {
+    const { AppState } = require('react-native');
+    const listen = jest.spyOn(AppState, 'addEventListener');
+    let service!: typeof import('../feelService');
+    jest.isolateModules(() => {
+      jest.doMock('react-native', () => ({ AppState, DeviceEventEmitter: { emit: () => {} } }));
+      service = require('../feelService');
+    });
+    const now = jest.spyOn(Date, 'now').mockReturnValue(100_000);
+    service.feel('dayDone');
+    await flush();
+    const goTo = listen.mock.calls.at(-1)![1] as (state: string) => void;
+    mockSeek.mockClear();
+
+    goTo('active');
+    expect(mockPause).not.toHaveBeenCalled();
+    goTo('background');
+    expect(mockPause).toHaveBeenCalledTimes(1);
+    expect(mockSeek.mock.calls).toEqual([[1.9]]);
+
+    // A sound long over is left alone.
+    service.feel('dayDone');
+    await flush();
+    now.mockReturnValue(200_000);
+    goTo('background');
+    expect(mockPause).toHaveBeenCalledTimes(1);
+    now.mockRestore();
+    listen.mockRestore();
+    jest.dontMock('react-native');
   });
 });
 

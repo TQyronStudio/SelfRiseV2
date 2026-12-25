@@ -6,6 +6,7 @@
 import { GoalStatus } from '../../types/goal';
 import {
   fractionOf,
+  percentOf,
   goalDate,
   PaceGoal,
   paceOf,
@@ -109,6 +110,12 @@ describe('projected finish', () => {
     const p = paceOf(goal({ targetValue: 1e12, currentValue: 1, targetDate: undefined }), TODAY);
     expect(p.projected).toBeNull();
     expect(paceOf(goal({ targetValue: 100000, currentValue: 10 }), TODAY).projected).toBeNull();
+  });
+});
+
+describe('percentOf', () => {
+  it('shows 100 % only for a goal that is reached', () => {
+    expect([0, 0.504, 199 / 200, 0.9999, 1, 1.5].map(percentOf)).toEqual([0, 50, 99, 99, 100, 150]);
   });
 });
 

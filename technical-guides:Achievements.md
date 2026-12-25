@@ -218,11 +218,16 @@ nebo při otevření Síně.
 sekala“. Jedna kontrola čte celou historii a dřív běžela po každém ťuknutí znovu, uprostřed animací. Teď:
 - `achievements/checkQueue.ts` počká, až se akce na 0,7 s utiší (nejdéle 3 s od první), a pro každý zdroj XP
   pustí **jednu** kontrolu. Podmínky čtou uložený stav, takže jedna kontrola po pěti odškrtnutích vidí všech pět.
-  Kontroly se nikdy nepřekrývají; co přijde během běhu, čeká na další.
+  Co přijde během běhu, čeká na další. Fronta žije jen v paměti: při odchodu z appky (`background`) se pustí hned (`flush`).
 - `AchievementIntegration.withSharedReads` – v rámci jedné kontroly se každá tabulka načte **jednou**.
   Nová podmínka čte přes `allHabits()`, `allCompletions()`, `allEntries()`, `journalStreak()`, `allGoals()`,
   `allTransactions()`, nikdy přímo `this.habitStorage.getAll()`. Sdílené pole se nemění na místě (před `sort`
   kopie). Mezi kontrolami se nepamatuje nic.
+  **Kontroly se nepřekrývají, střídají se** (fronta, ta na pozadí, `runBatchAchievementCheck` i pokrok pro Síň trofejí):
+  kdo by se přidal k běžící, posoudil by nové odškrtnutí podle starších tabulek a trofej by přišla až s další akcí
+  (2026-12-25). Proto `withSharedReads` nikdy nevolej zevnitř kontroly – čekala by sama na sebe.
+  Nejdelší série návyku se uvnitř kontroly počítá z jejích tabulek; paměť na pár sekund (`streakMemo`) platí jen mimo ni.
+- Zápis pokroku (`updateAchievementProgress`) je jeden příkaz a odemčení nikdy nemění.
 - Testy: `checkQueue.test.ts`, `achievementSharedReads.test.ts`.
 
 ### Vyhodnocení

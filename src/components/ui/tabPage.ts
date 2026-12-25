@@ -12,7 +12,7 @@ import {
 } from '@react-navigation/native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { overlayStore } from './overlayRegistry';
+import { openPanel, overlayStore } from './overlayRegistry';
 import { tabBarSpace, tabPageInset } from './tabBarLogic';
 
 /**
@@ -27,7 +27,8 @@ export function useTabPageInsets(): { bar: number; bottomInset: number } {
 /**
  * Runs `onReselect` when the user taps the tab that is already open, but only with
  * exactly `overlays` things open over the page: a page scrolls with 0, a detail
- * closes with 1 (itself). A sheet on top keeps the tap without effect.
+ * closes with 1 (itself). A sheet on top keeps the tap without effect; an open level
+ * panel closes and that is all.
  */
 export function useTabReselect(onReselect: () => void, overlays: number) {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
@@ -38,8 +39,9 @@ export function useTabReselect(onReselect: () => void, overlays: number) {
       // Only a tab navigator emits it; in a pushed page this never fires.
       navigation.addListener('tabPress' as never, () => {
         // Emitted before the switch: a tab being opened is not focused yet.
-        if (navigation.isFocused() && overlayStore.count() === overlays)
-          latest.current();
+        if (!navigation.isFocused()) return;
+        if (openPanel.close) openPanel.close();
+        else if (overlayStore.count() === overlays) latest.current();
       }),
     [navigation, overlays]
   );

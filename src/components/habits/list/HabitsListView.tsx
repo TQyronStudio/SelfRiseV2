@@ -73,7 +73,7 @@ import {
   weekOf,
 } from '@/src/screens/habits/habitListLogic';
 import { finishedHere } from '@/src/screens/home/homeHeroLogic';
-import { celebrateDay } from '@/src/components/moments/DayDoneSunrise';
+import { celebrateDay, dayTakenBack } from '@/src/components/moments/DayDoneSunrise';
 import { HabitActionsSheet } from './HabitActionsSheet';
 import { HabitCard } from './HabitCard';
 import { PausedHabitCard } from './PausedHabitCard';
@@ -202,6 +202,8 @@ function HabitsListContent({
   useEffect(() => {
     if (finishedHere(prevDay.current, plannedDone, plannedTotal, actedAt.current, Date.now())) {
       void celebrateDay('habits');
+    } else if (plannedDone < plannedTotal) {
+      dayTakenBack('habits');
     }
     prevDay.current = { done: plannedDone, planned: plannedTotal };
   }, [plannedDone, plannedTotal]);
@@ -224,6 +226,7 @@ function HabitsListContent({
   // is ignored (the storage toggle reads, then writes — two at once could store
   // twice or give the XP twice). The old list had the same guard.
   const inFlight = useRef(new Set<string>());
+  const isBusy = useCallback((id: string) => inFlight.current.has(id), []);
   const toggle = useCallback((id: string, kind: 'planned' | 'bonus') => {
     if (inFlight.current.has(id)) return;
     inFlight.current.add(id);
@@ -371,6 +374,7 @@ function HabitsListContent({
           }
           fresh={freshId === habit.id}
           onToggle={toggle}
+          isBusy={isBusy}
           onOpen={open}
           onMore={more}
         />

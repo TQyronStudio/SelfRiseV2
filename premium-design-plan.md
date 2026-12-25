@@ -1498,7 +1498,7 @@ vidět jen u 1.–3. návyku, od šestého vůbec.
   - Malý iPhone hotový: 3, 4 a 11 návyků, světle i tmavě, DE a EN, odškrtnutí, největší písmo, odchod ze záložky během
     přesunu, ťuknutí na stavový řádek. Po malém posunu je vidět krystal i pás najednou. Poslední návyk dne: světlo →
     východ slunce → zlatý krystal. Lišta rychlých akcí měla německy prázdný druhý řádek (popisek o 2 body širší) → opraveno.
-  - Nikde nevyzkoušeno: rychlá odškrtnutí po sobě (jen testy), Android, iPad.
+  - Android a iPad: viz „Typy zařízení“ níže.
 - [x] g) Nezávislá kontrola kódu, opravy, druhá kontrola oprav, průvodce Home.
 - [ ] h) **Na Petrově iPhonu:** pocit z pásu a plynulost.
   - 2026-12-25 vzhled schválený („vypadá to nádherně“). K plynulosti a rychlým odškrtnutím po sobě se nevyjádřil.
@@ -1524,11 +1524,16 @@ před opravou; bez jména souboru jde o `src/components/home/HabitStrip.tsx`.
   Na telefonu opraveno; na Android tabletu tažení mimo střední sloupec dál pásem nehne (vědomě, ťuknutí funguje).
 - [x] 10. (387–396, `HomePage.tsx` 411–419, `app/(tabs)/index.tsx` 115): rychlé druhé ťuknutí na týž návyk se neuloží, světlo
   ale vyletí. Nejdřív zjistit, jestli se návyk právě neukládá.
-- [ ] 11. Jen podezření: TalkBack může číst dlaždice v pořadí uživatele, ne v tom viditelném. Ověřit na zařízení.
+- [x] 11. TalkBack může číst dlaždice v pořadí uživatele, ne v tom viditelném. V emulátoru 2026-12-25 potvrzeno, že je
+  systém v tomto pořadí předává → se čtečkou se zapisují v pořadí, ve kterém stojí (test). Poslech na telefonu chybí.
 - [x] 12. Komentáře, které nesedí: `HabitStrip.tsx` 15–18 a 268, pravidlo 8 v průvodci Home (do opravy 1 neplatí při odchodu
   ze záložky), `habitListLogic.ts` 53–55, `HomeCustomizeSheet.tsx` 7 a 37.
 
-Zbývá h) a při zkoušce Androidu bod 11.
+Zbývá h).
+
+**Typy zařízení (2026-12-25):** Android v emulátoru (malý telefon 360 dp, Pixel, tablet na výšku i na šířku): vykreslení;
+na Pixelu i tři odškrtnutí rychle po sobě, tažení a ťuknutí na přesunutou dlaždici. iPad 11" v simulátoru: vykreslení,
+odškrtnutí a odsun. Skutečný Android ani iPad ne.
 
 ### 11.7 Bod 6 – Deník víc jako deník
 
@@ -1548,7 +1553,16 @@ Zbývá h) a při zkoušce Androidu bod 11.
 ### 11.10 Zbývá před commitem / vydáním
 
 - [ ] Prohlédnout na zařízení: světlý režim, prsteny trofejí, okno nové kapitoly, malý iPhone, Android, klávesnice v oknech, reklama nad lištou.
-- [ ] Nezávislá kontrola kódu E33b.
+- [x] Nezávislá kontrola kódu E33b (2026-12-25, tři kontroloři: východ slunce, zvuky a lišta, trofeje a data). Žádný pád,
+  zaseknutí ani dvojí XP. Opraveno: trofej za sérii mohla přijít až s další akcí; kontrola trofejí se přidávala k běžící;
+  čekající kontrola se při zabití appky ztratila; zápis pokroku mohl trofej znovu zamknout; nedosažený cíl ukazoval 100 %;
+  slunce po odznačení svítilo dál; německá věta v deníku se nevešla; odmítnuté ťuknutí v Návycích vibrovalo; zbytek zvuku
+  po návratu do appky; zvuková relace iOS; ikona v pilulce lišty; ťuknutí na záložku pod panelem úrovně; dvě němé akce.
+  Vědomě ponecháno: selhaný zápis posledního návyku vyčerpá oslavu dne; první sekunda po půlnoci v Návycích.
+- [x] **Android: zvuky hrály i v tichém režimu** a zůstával po nich přehrávač, který může převzít tlačítko na sluchátkách.
+  Petr 2026-12-25 souhlasil s vlastním modulem → `modules/selfrise-sounds`. Zkušební appka v emulátoru: normální režim
+  hraje, vibrace a tichý režim nehrají nic, relace médií nevzniká.
+- [ ] Totéž v release buildu pro Android (zvuky jsou tam zabalené v appce, R8) a poslech na skutečném telefonu.
 - [x] **Sekání při odškrtávání** (Petr, video 2026-12-24): kontrola trofejí po každém XP ve frontě a se sdíleným čtením;
   jiskry jako jeden obraz; animace mimo strom obrazovky (panely s tlačítky chráněné); číslo „+N XP“ už nepřekresluje
   celou stránku. Simulátor, ostrý režim JavaScriptu: 12 rychlých odškrtnutí = 0–2 vynechané snímky, bez růstu.

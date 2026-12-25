@@ -57,17 +57,25 @@ export class AchievementIntegration {
    * table. While `withSharedReads` runs, each table is read once and shared
    * (E33b, 2026-12-24). Nothing is kept after the check: the next one reads afresh.
    * The shared arrays are never changed in place — copy before sorting.
+   *
+   * Checks take turns: one that joined a running check would judge a tick made
+   * meanwhile by the older tables, and nothing would check it again (2026-12-25).
+   * Never call it from inside a check: it would wait for itself.
    */
   private static reads: Map<string, Promise<unknown>> | null = null;
+  private static lastCheck: Promise<unknown> = Promise.resolve();
 
-  static async withSharedReads<T>(check: () => Promise<T>): Promise<T> {
-    if (this.reads) return check();
-    this.reads = new Map();
-    try {
-      return await check();
-    } finally {
-      this.reads = null;
-    }
+  static withSharedReads<T>(check: () => Promise<T>): Promise<T> {
+    const mine = this.lastCheck.then(async () => {
+      this.reads = new Map();
+      try {
+        return await check();
+      } finally {
+        this.reads = null;
+      }
+    });
+    this.lastCheck = mine.catch(() => undefined);
+    return mine;
   }
 
   private static shared<T>(key: string, load: () => Promise<T>): Promise<T> {
@@ -177,9 +185,11 @@ export class AchievementIntegration {
    * part of Triple Crown could not unlock (found by the E29e simulation).
    */
   static async getMaxHabitStreak(): Promise<number> {
-    // One trophy check evaluates up to 5 streak trophies (+ Triple Crown) one after
-    // another, each asking for this number, and the walk covers every habit's whole
-    // history. The result is shared while the habit data and the day are unchanged
+    // Inside a check it belongs to the check's own tables. Kept under the fingerprint of the
+    // CURRENT data it outlived them: a tick made meanwhile got the older streak (2026-12-25).
+    if (this.reads) return this.shared('maxHabitStreak', () => this.computeMaxHabitStreak());
+    // Outside a check: the walk covers every habit's whole history and several callers
+    // ask one after another. The result is shared while the habit data and the day are unchanged
     // (fingerprint of the 4 habit tables) — and for at most a few seconds.
     let key: string | null = null;
     try {

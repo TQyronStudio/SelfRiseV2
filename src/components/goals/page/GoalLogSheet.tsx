@@ -27,6 +27,7 @@ import { AddGoalProgressInput, Goal } from '@/src/types/goal';
 import { DateString } from '@/src/types/common';
 import {
   fractionOf,
+  percentOf,
   goalSpan,
   quickAmounts,
 } from '@/src/utils/goalCalculations';
@@ -92,7 +93,7 @@ export function GoalLogSheet({
   const saveRef = useRef<View>(null);
   const amount = Number(text) || 0;
   const after = valueAfter(goal.currentValue, mode, amount);
-  const percentAfter = Math.round(fractionOf(goal, after) * 100);
+  const percentAfter = percentOf(fractionOf(goal, after));
 
   const shake = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({

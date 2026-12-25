@@ -68,7 +68,10 @@ const STARTS_WITHIN_MS = 1500;
 
 let record: DayDoneRecord = {};
 let loading: Promise<void> | null = null;
-let host: ((kind: DayDoneKind) => Promise<boolean>) | null = null;
+let host: {
+  play: (kind: DayDoneKind) => Promise<boolean>;
+  takeBack: (kind: DayDoneKind) => void;
+} | null = null;
 
 /** Read once per app run; a failed read only means the sunrise may play once more. */
 function loadRecord(): Promise<void> {
@@ -86,7 +89,12 @@ function loadRecord(): Promise<void> {
  * (Home's crystal turns to gold as it melts away).
  */
 export function celebrateDay(kind: DayDoneKind): Promise<boolean> {
-  return loadRecord().then(() => host?.(kind) ?? false);
+  return loadRecord().then(() => host?.play(kind) ?? false);
+}
+
+/** The day is not finished any more (a check taken back): a sunrise still up melts away. */
+export function dayTakenBack(kind: DayDoneKind): void {
+  host?.takeBack(kind);
 }
 
 export function DayDoneSunriseLayer() {
@@ -100,6 +108,8 @@ export function DayDoneSunriseLayer() {
   } | null>(null);
   const [yielding, setYielding] = useState(false);
   const nextId = useRef(1);
+  const up = useRef(playing);
+  up.current = playing;
 
   const windowOpen = queueLength > 0;
   const now = useRef({ windowOpen, onboarding: tutorial.isActive });
@@ -122,9 +132,15 @@ export function DayDoneSunriseLayer() {
         setTimeout(started, STARTS_WITHIN_MS);
       });
     };
-    host = play;
+    const mine = {
+      play,
+      takeBack: (kind: DayDoneKind) => {
+        if (up.current?.kind === kind) setYielding(true);
+      },
+    };
+    host = mine;
     return () => {
-      if (host === play) host = null;
+      if (host === mine) host = null;
     };
   }, []);
 

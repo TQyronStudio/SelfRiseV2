@@ -20,7 +20,9 @@
  * - Tiles of a new size are new tiles, made where they belong. iOS puts a view whose size
  *   changes back to the place React last knew, and the end of a move started in the same
  *   moment is then never written: the tiles stayed in their old places (2026-12-25).
- * - With a screen reader nothing moves: a tile would take the reader's cursor with it.
+ * - With a screen reader nothing moves: a tile would take the reader's cursor with it. The
+ *   tiles are then written in the order they stand in: Android reads them as written, not by
+ *   their `translateX` (seen in the emulator 2026-12-25).
  */
 import React, { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -150,7 +152,7 @@ export const HabitStrip = memo(function HabitStrip({ habits, onToggle, isBusy }:
     });
     return () => listener.remove();
   }, [last, owed]);
-  const screenReader = useScreenReader();
+  const reader = useScreenReader();
 
   // --- The tab was left ----------------------------------------------------------------
   // Off the screen React undoes the layout effects and runs them again on return.
@@ -266,7 +268,7 @@ export const HabitStrip = memo(function HabitStrip({ habits, onToggle, isBusy }:
     };
     const wait = () => {
       // Off the screen there is nobody to show it to: the return puts everything in place.
-      if (screenReader.current || away.current) return;
+      if (reader || away.current) return;
       const ms = left();
       if (ms > 0) timer = setTimeout(wait, ms);
       else settle();
@@ -275,7 +277,7 @@ export const HabitStrip = memo(function HabitStrip({ habits, onToggle, isBusy }:
     return () => clearTimeout(timer);
     // `rewind` is made of what is listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [held, habits, order, lead, tile, still, last, owed, fingers, screenReader]);
+  }, [held, habits, order, lead, tile, still, last, owed, fingers, reader]);
 
   // --- The finger ------------------------------------------------------------------------
   const tap = useCallback(
@@ -340,7 +342,7 @@ export const HabitStrip = memo(function HabitStrip({ habits, onToggle, isBusy }:
         height: height + SHADOW_ABOVE + SHADOW_BELOW,
       }}
     >
-      {habits.map(habit => (
+      {(reader ? [...habits].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)) : habits).map(habit => (
         <HabitTile
           key={`${habit.id} ${size}`}
           {...habit}
@@ -357,13 +359,12 @@ export const HabitStrip = memo(function HabitStrip({ habits, onToggle, isBusy }:
   );
 });
 
-/** Whether a screen reader is on (a ref: nothing here looks different with it). */
-function useScreenReader() {
-  const on = useRef(false);
+function useScreenReader(): boolean {
+  const [on, setOn] = useState(false);
   useEffect(() => {
     let here = true;
     const set = (enabled: boolean) => {
-      if (here) on.current = enabled;
+      if (here) setOn(enabled);
     };
     void AccessibilityInfo.isScreenReaderEnabled().then(set);
     const listener = AccessibilityInfo.addEventListener('screenReaderChanged', set);

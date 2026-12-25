@@ -16,6 +16,8 @@
 export interface CheckQueue<S, P> {
   /** Ask for a check of this source; the newest payload of a source wins. */
   push: (source: S, payload: P) => void;
+  /** Do not wait for the quiet: the app is being left. A running check still ends first. */
+  flush: () => void;
 }
 
 export function createCheckQueue<S, P>(
@@ -54,6 +56,11 @@ export function createCheckQueue<S, P>(
       if (waiting.size === 0) firstAt = Date.now();
       waiting.set(source, payload);
       if (!running) arm();
+    },
+    flush() {
+      if (waiting.size === 0 || running) return;
+      if (timer) clearTimeout(timer);
+      void start();
     },
   };
 }

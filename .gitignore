@@ -48,6 +48,10 @@ android/
 !marketing/**/ios/**
 !marketing/**/android/
 !marketing/**/android/**
+# Our own native modules: EAS uploads only what git does not ignore
+!modules/*/android/
+!modules/*/android/**
+modules/*/android/build/
 
 # Metro log mirrored for Claude (`script -q .metro.log npm start`)
 .metro.log

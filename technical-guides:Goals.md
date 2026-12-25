@@ -417,6 +417,7 @@ Dny napřed / pozadu = o kolik dní té přímky je pokrok před (za) dnešním 
 **Proč:** dvě pravidla tempa = karta říká „v plánu“ a detail „pozadu“ (P37).
 
 - Data cíle parsuje `goalDate()` **místně** (i starý tvar `DD.MM.YYYY`), nikdy `new Date('YYYY-MM-DD')`.
+- Procento pro oko jen přes `percentOf`: 100 % až po dosažení cíle (199 z 200 = 99 %).
 - `fractionOf` umí směr dolů (`startValue` > cíl – připraveno pro druh „Messen“ v E16) a smí přes 100 %.
 - První den cíle není „pozadu“ (uplynulé dny se počítají nejméně jako 1).
 - Starý `calculateTimelineStatus` (pásma ±1/±30 dní z odhadu) zůstává jen pro `getGoalStats().timelineStatus`

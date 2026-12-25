@@ -381,6 +381,17 @@ it('stands still for a screen reader', async () => {
   expect(row()).toBe('abcdefgh');
 });
 
+it('is written for a screen reader in the order it stands in', async () => {
+  reader = true;
+  const { view, row } = await open('a', 3);
+  const written = view
+    .UNSAFE_queryAllByType('PressableScale' as never)
+    .map(tile => tile.props.accessibilityLabel)
+    .join('');
+  expect(row()).toBe('bca');
+  expect(written).toBe('bca');
+});
+
 it('leaves with another finger resting elsewhere on the screen', async () => {
   const { row, tap, scroller } = await open();
   act(() => scroller().props.onTouchStart(finger('2', ['1', '2'])));

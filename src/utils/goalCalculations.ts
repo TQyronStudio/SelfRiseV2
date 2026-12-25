@@ -115,6 +115,12 @@ export function fractionOf(goal: PaceGoal, value = goal.currentValue): number {
   return Math.max(0, (value - start) / span);
 }
 
+/** Whole percent for the eye: 100 only when the goal is reached (199 of 200 is 99 %). */
+export function percentOf(fraction: number): number {
+  const percent = Math.round(fraction * 100);
+  return fraction < 1 ? Math.min(99, percent) : percent;
+}
+
 export type PaceState = 'ahead' | 'onPace' | 'behind' | 'overdue' | 'none' | 'done';
 
 export interface Pace {

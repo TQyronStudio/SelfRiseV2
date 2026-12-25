@@ -200,8 +200,8 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `StreakFlame` | plamen série deníku; stav zvenku, hraje jen na zaměřené obrazovce (`useIsFocused` – musí být uvnitř obrazovky navigace); konec zahřátí hlásí `onWarmed`, při sníženém pohybu hned. Animace (`assets/animations/fire-effect`, `ice-effect`, `ice-to-fire-transition`) jsou živá verze ikony plamene a mění je **jen** `scripts/build-streak-flame.py` (E31b): poslední snímek zahřátí = snímek 0 ohně (výměna bez skoku), plamen vyšlehne až na konci (vibrace `ignite` při `onAnimationFinish` na něj padne); jen tvary a přechody, žádné rozmazání ani masky |
 | `SignatureIcon`, `InlineIcon` | podpisové ikony ⭐ 🔥 👑 🏆 a záložky z písma `SelfRiseIcons` |
 | `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useScrollRest` | choreografie posunu a klid při posunu. Karta odjíždějící nahoru se zmenšuje ke **svému spodnímu okraji, který stojí** (`recedeEnd` v `scrollChoreographyLogic.ts`, test) – nikdy nezajede pod další sekci; dřív se posouvala o 22–35 % výšky a text hrdiny prosvítal mezi dlaždicemi rychlých akcí a pod nadpisy sekcí (E31d). Varianta `row` (pás přes okraje obrazovky) jen najede, nezmenšuje se: zmenšená by ukázala uříznuté kraje |
-| `TabBar` (+ `tabBarLogic.ts`, `glass.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka; `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test). Pluje **nad** stránkou – sekce „Spodní lišta nad obsahem“ |
-| `useTabPageInsets`, `useTabReselect`, `useScrollToTopOnReselect` (`tabPage.ts`) | místo pro lištu a banner na stránkách záložek; ťuknutí na už otevřenou záložku |
+| `TabBar` (+ `tabBarLogic.ts`, `glass.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka (visí s ikonou od horního okraje lišty, `PILL_TOP`, takže sedí i s větším písmem); `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test). Pluje **nad** stránkou – sekce „Spodní lišta nad obsahem“ |
+| `useTabPageInsets`, `useTabReselect`, `useScrollToTopOnReselect` (`tabPage.ts`) | místo pro lištu a banner na stránkách záložek; ťuknutí na už otevřenou záložku: vyjede nahoru, otevřený panel úrovně jen zavře (`openPanel` v `overlayRegistry.ts`) |
 | `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + `TOP_ROW_OFFSET` (8) + `TOP_ROW_HEIGHT` (48); vrstva odznaku, panel úrovně i přílet trofeje berou **tytéž konstanty** (jinak odznak nesedí s tlačítky); vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |
 | `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `PageTopBar` (`sheets.tsx`) | spodní okno (dokud je otevřené, reklamní banner se nekreslí a okno sjede k dolnímu okraji – `bannerGate`, `technical-guides:AdMob.md`; nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), horní řádek karty s křížkem (E4). Lišta s vrácením (`UndoToast`) smazána 2026-12-11 – potvrzení zápisu je v kartě cíle (`technical-guides:Goals.md`) |
 | `DetailFrame` | detail rostoucí z karty a zpět do ní – jeden díl pro deník, návyk i výzvu; obsah přes `children(close, p)` (E4) |
@@ -268,8 +268,16 @@ vlastního textu se s ním zužuje a není co měřit).
 
 - Okamžiky a jejich vzory: `src/constants/feel.ts` (`FEEL`), zvukové jen `SOUND_MOMENTS`.
 - Přehrání: `feel('<okamžik>')` ze `src/services/feelService.ts` — vibrace přes `hapticsService`
-  (vypínač „Haptic feedback“), zvuk přes `expo-audio` (jeden přehrávač na zvuk, hlasitost 0,5, tichý
-  režim telefonu vyhraje, chyba zvuku nikdy neshodí okamžik).
+  (vypínač „Haptic feedback“), zvuk přes `expo-audio` (jeden přehrávač na zvuk, hlasitost 0,5, chyba
+  zvuku nikdy neshodí okamžik). Ťuknutí, které se neuloží (předchozí se ještě zapisuje), nesmí nic přehrát: `isBusy`.
+- **Tichý režim telefonu vyhraje na obou systémech, na Androidu díky vlastnímu modulu** `modules/selfrise-sounds`
+  (`MomentSounds.kt`, most `src/services/androidSounds.ts`). `expo-audio` tam hraje jako média: nahlas i v tichém režimu
+  a nechá po sobě relaci, která může převzít tlačítka sluchátek. Náš modul hraje jako systémový zvuk (`SoundPool`,
+  `USAGE_ASSISTANCE_SONIFICATION`), jeho hlasitost je hlasitost zvonění. Build bez modulu a iOS → `expo-audio`.
+  Modul je nativní: změna v něm = nový build. Ověření: `adb shell cmd audio set-ringer-mode VIBRATE`, odškrtni návyk
+  a v `adb shell dumpsys audio` nesmí přibýt `event:started`.
+- Odchod z appky zvuk ukončí (jinak knihovna přehraje zbytek po návratu). Zvuková relace na iOS zůstává zapnutá
+  (`keepAudioSessionActive`), jen se mísí. Po reklamě s videem se náš režim nastaví znovu (`restoreAudioMode`).
 - Přehrávače vznikají předem (`preloadSounds()`, 1,5 s po `awaitStartupComplete()`, jeden po druhém), aby se
   první zvuk neopozdil. Se zvuky vypnutými nevznikne nic, tiknutí jen když je zapnuté.
 - Zvuky jsou jedna rodina (`scripts/synth-sounds.py`, tabulka a měření v `assets/sounds/README.md`). Klepnutí

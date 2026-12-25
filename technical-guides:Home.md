@@ -102,6 +102,9 @@ oslavu nespustí (`src/screens/home/homeHeroLogic.ts`, `finishedTheDay`, test).
 je), proto platí přísnější: **den dokončilo zaškrtnutí udělané na Home** (`finishedHere`,
 `HOME_ACT_WINDOW_MS` = 4 s, test). Jinak by oslava i vibrace proběhly podruhé.
 
+**Odškrtnutí vzaté zpět během východu slunce:** volající zavolá `dayTakenBack('habits')` a slunce hned vybledne; „Pro dnešek
+hotovo“ by jinak svítilo nad nehotovým dnem. Oslava dne je tím vyčerpaná.
+
 **Východ slunce hotového dne (`src/components/moments/DayDoneSunrise.tsx`, 2026-12-23):** jediný vstup je
 `celebrateDay('habits' | 'journal')`. Vrstva v `app/_layout.tsx` (nad obrazovkami, pod odznakem úrovně) na
 2,6 s rozední horní část obrazovky; dotyky nebere. **`feel('dayDone')` hraje jen ona**, obrazovky ho
@@ -228,7 +231,8 @@ odpovídá, zůstal nahoře mimo obrazovku (2026-12-24, `premium-design-plan.md`
   prvku změní rozměr, iOS mu vrátí polohu, kterou naposledy znal React (`RCTViewComponentView updateLayoutMetrics`), a konec
   přesunu spuštěného ve stejné chvíli už nezapíše. Po přidání čtvrtého návyku zůstaly dlaždice na starých místech
   přes sebe (2026-12-25).
-- **Se čtečkou obrazovky se nehýbe nic**, dlaždice by s sebou odnesla její kurzor.
+- **Se čtečkou obrazovky se nehýbe nic**, dlaždice by s sebou odnesla její kurzor. Dlaždice se s ní zapisují v pořadí, ve
+  kterém stojí: Android je předává čtečce podle zápisu, ne podle `translateX` (emulátor 2026-12-25).
 
 ---
 

@@ -37,7 +37,7 @@ import { fonts, radius, space, withAlpha } from '@/src/design/tokens';
 import { goalLook } from '@/src/constants/goalLook';
 import { Goal } from '@/src/types/goal';
 import { DateString } from '@/src/types/common';
-import { fractionOf, goalDate, Pace, paceOf, quickAmounts } from '@/src/utils/goalCalculations';
+import { fractionOf, goalDate, Pace, paceOf, percentOf, quickAmounts } from '@/src/utils/goalCalculations';
 import { parseDate } from '@/src/utils/date';
 import { registerXpOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { feel } from '@/src/services/feelService';
@@ -244,7 +244,7 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
   const color = c.habit[look.color];
   const pace = paceOf(goal, today);
   const fraction = fractionOf(goal);
-  const percent = Math.round(fraction * 100);
+  const percent = percentOf(fraction);
   const done = pace.state === 'done';
   const unit = goal.unit.trim();
   const unitFirst = unitGoesFirst(unit, locale);

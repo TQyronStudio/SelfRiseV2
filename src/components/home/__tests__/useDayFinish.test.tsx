@@ -8,8 +8,10 @@ import { SUNRISE_TIMELINE } from '../../moments/dayDoneLogic';
 import { useDayFinish } from '../useDayFinish';
 
 const mockCelebrate = jest.fn();
+const mockTakenBack = jest.fn();
 jest.mock('../../moments/DayDoneSunrise', () => ({
   celebrateDay: (kind: string) => mockCelebrate(kind),
+  dayTakenBack: (kind: string) => mockTakenBack(kind),
 }));
 
 const MELTS = SUNRISE_TIMELINE.melt[0];
@@ -48,6 +50,7 @@ const answer = (plays: boolean) =>
 beforeEach(() => {
   jest.useFakeTimers();
   mockCelebrate.mockReset();
+  mockTakenBack.mockReset();
   mockCelebrate.mockImplementation(
     () =>
       new Promise<boolean>(resolve => {
@@ -86,10 +89,13 @@ describe('the finished day on Home', () => {
   ])('stays ice when a habit is taken back $when', async ({ before }) => {
     const home = open();
     home.check(3);
+    mockTakenBack.mockClear();
     if (before) home.check(2);
     await answer(true);
     await pass(300);
     if (!before) home.check(2);
+    // The sunrise still up melts away too.
+    expect(mockTakenBack.mock.calls).toEqual([['habits']]);
     await pass(MELTS * 2);
     expect(home.gold()).toBe(false);
     expect(mockCelebrate).toHaveBeenCalledTimes(1);

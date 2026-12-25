@@ -1269,11 +1269,14 @@ export function MiniArc({
 export function CheckButton({
   done,
   onToggle,
+  isBusy,
   label,
   tone = 'success',
 }: {
   done: boolean;
   onToggle: () => void;
+  /** The last check is still being written: a tap would be refused, so it must not feel taken. */
+  isBusy?: () => boolean;
   label: string;
   /** Gold for a bonus check (a day that is not on the plan). */
   tone?: 'success' | 'reward';
@@ -1320,6 +1323,7 @@ export function CheckButton({
       feel={null}
       pressScale={0.9}
       onPress={() => {
+        if (isBusy?.()) return;
         playFeel(done ? 'uncheck' : 'check');
         onToggle();
       }}

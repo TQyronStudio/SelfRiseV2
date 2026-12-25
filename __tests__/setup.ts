@@ -33,6 +33,10 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 // Mock React Native modules
 jest.mock('react-native', () => ({
+  AppState: {
+    currentState: 'active',
+    addEventListener: jest.fn(() => ({ remove: jest.fn() })),
+  },
   DeviceEventEmitter: {
     emit: jest.fn(),
     addListener: jest.fn(() => ({ remove: jest.fn() })),

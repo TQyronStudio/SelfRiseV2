@@ -40,7 +40,8 @@ import { GLASS_VEIL, pressTab, TAB_BAR_HEIGHT, tabIcon } from './tabBarLogic';
 export { TAB_BAR_HEIGHT };
 const PILL_WIDTH = 52;
 const PILL_HEIGHT = 30;
-const PILL_TOP = 8;
+/** The pill and the open tab's icon in it: both hang from the bar's top, whatever the text size. */
+const PILL_TOP = 6;
 const ICON_SIZE = 23;
 const GLIDE = { damping: 18, stiffness: 220, mass: 0.8 };
 
@@ -174,12 +175,11 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     height: TAB_BAR_HEIGHT,
-    alignItems: 'center',
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingTop: PILL_TOP,
   },
   pill: {
     width: PILL_WIDTH,

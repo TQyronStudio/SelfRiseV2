@@ -36,6 +36,7 @@ import {
   Surface,
 } from '@/src/components/ui';
 import { getHabitIonicon } from '@/src/constants/habitIcons';
+import { feel } from '@/src/services/feelService';
 import { registerXpOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import {
   DayStatus,
@@ -73,6 +74,8 @@ export interface HabitCardProps {
   /** Just created: glows twice in its own colour as it arrives. */
   fresh: boolean;
   onToggle: (id: string, kind: 'planned' | 'bonus') => void;
+  /** Its last check is still being written (a stable function). */
+  isBusy: (id: string) => boolean;
   onOpen: (id: string) => void;
   onMore: (id: string) => void;
 }
@@ -97,6 +100,7 @@ function HabitCardView(props: HabitCardProps) {
     highlight,
     fresh,
     onToggle,
+    isBusy,
     onOpen,
     onMore,
   } = props;
@@ -151,7 +155,11 @@ function HabitCardView(props: HabitCardProps) {
         { name: 'more', label: moreLabel },
       ]}
       onAccessibilityAction={e => {
-        if (e.nativeEvent.actionName === 'check') check();
+        if (e.nativeEvent.actionName === 'check') {
+          if (isBusy(id)) return;
+          feel(done ? 'uncheck' : 'check');
+          check();
+        }
         else if (e.nativeEvent.actionName === 'more') onMore(id);
       }}
     >
@@ -231,6 +239,7 @@ function HabitCardView(props: HabitCardProps) {
               tone={kind === 'bonus' && !makeupText ? 'reward' : 'success'}
               label={checkLabel}
               onToggle={check}
+              isBusy={() => isBusy(id)}
             />
           </View>
         </View>

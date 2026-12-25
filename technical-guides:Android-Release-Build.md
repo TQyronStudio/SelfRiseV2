@@ -127,7 +127,10 @@ Před přidáním nebo upgradem knihovny se složkou `android/`:
 5. **Oprávnění v manifestu knihovny?** `grep uses-permission node_modules/<modul>/android/src/main/AndroidManifest.xml`.
    Gradle je vmíchá do appky, i když je config plugin „vypne“ – nevyužité se odebírají přes
    `android.blockedPermissions` v `app.json`. Dnes tam je `RECORD_AUDIO` z `expo-audio`.
-6. Pak **release build + logcat + test přes aktualizaci** (Device scénáře níže)
+6. **Vlastní moduly** jsou v `modules/<jméno>/android`. `.gitignore` jinak skrývá každou složku `android/` a EAS nahraje jen
+   to, co git neskrývá → výjimka `!modules/*/android/` musí zůstat (hlídá `androidSounds.test.ts`), jinak modul v buildu
+   tiše chybí. `modules/selfrise-sounds` nemá Records, reflexi, JNI, uložená data ani oprávnění → bez keep pravidla.
+7. Pak **release build + logcat + test přes aktualizaci** (Device scénáře níže)
 
 **Proč**: přesně takhle vznikl případ expo-notifications – pravidlo ve zdroji existuje, do buildu
 se nedostane. A `expo-audio` s `recordAudioAndroid: false` by appce pro návyky stejně přidal mikrofon
