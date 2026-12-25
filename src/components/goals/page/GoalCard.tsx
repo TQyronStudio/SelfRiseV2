@@ -24,6 +24,7 @@ import {
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withSequence,
@@ -140,9 +141,11 @@ export function GoalTrack({
   const [trackWidth, setTrackWidth] = useState(0);
   const fill = useRef(new RNAnimated.Value(filled)).current;
   const first = useRef(true);
+  // React Native's own Animated does not follow the system switch by itself.
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
     if (trackWidth === 0) return;
-    if (first.current) {
+    if (first.current || reducedMotion) {
       // Opening the page: the bar stands where it is (P44).
       first.current = false;
       fill.setValue(filled);
@@ -154,7 +157,7 @@ export function GoalTrack({
       easing: RNEasing.out(RNEasing.cubic),
       useNativeDriver: true,
     }).start();
-  }, [filled, fill, trackWidth]);
+  }, [filled, fill, trackWidth, reducedMotion]);
   const translateX = useMemo(
     () => fill.interpolate({ inputRange: [0, 1], outputRange: [-trackWidth, 0] }),
     [fill, trackWidth]
@@ -195,15 +198,16 @@ function Notch({ percent, reached, color }: { percent: number; reached: boolean;
   const { c } = useDesign();
   const pop = useRef(new RNAnimated.Value(1)).current;
   const was = useRef(reached);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
-    if (reached && !was.current) {
+    if (reached && !was.current && !reducedMotion) {
       RNAnimated.sequence([
         RNAnimated.spring(pop, { toValue: 1.8, damping: 6, stiffness: 300, useNativeDriver: true }),
         RNAnimated.spring(pop, { toValue: 1, damping: 10, stiffness: 200, useNativeDriver: true }),
       ]).start();
     }
     was.current = reached;
-  }, [reached, pop]);
+  }, [reached, pop, reducedMotion]);
   return (
     <RNAnimated.View
       pointerEvents="none"

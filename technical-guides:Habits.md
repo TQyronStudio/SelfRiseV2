@@ -414,6 +414,7 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
 - Popis se posílá vždy (i prázdný) – smazaný popis při úpravě musí přepsat starý.
 
 **Detail návyku (migrace E6 bod 1, 2026-11-24)** – `src/components/habits/detail/HabitDetail.tsx`:
+- Popis návyku stojí pod názvem (do 2026-12-25 se mimo úpravy neukázal nikde).
 - Ťuk na kartu (i „⋯ → Kalendář a statistiky“) **nevede na trasu `habit-stats`**: karta změří svou polohu
   (`measureInWindow`) a detail z ní vyroste (`DetailFrame`); `HabitsScreen` ji přepočte na svůj rámeček.
   Trasa a její soubory (`IndividualHabitStatsScreen`, starý `HabitCalendarView` se „zlatou fajfkou“ a jeho
@@ -662,7 +663,7 @@ Jedna karta se třemi obdobími (7 dní / 30 dní / Rok) nahradila `HabitStatsDa
 - **Počítání dne se nezměnilo:** `countDay` v `src/screens/home/homeChartsLogic.ts` je pravidlo starého
   týdenního grafu přenesené beze změny (Smart Bonus Conversion: náhrada = splněno, bonus navíc, krytý den
   zůstává v plánu). **Jeden třídič pro 7, 30 i 365 dní** – starý rok třídil náhrady jinak.
-- **Míra** = všechna splnění vč. bonusů / naplánované (jednotný vzorec; smí být nad 100 %).
+- **Míra** = všechna splnění vč. bonusů / naplánované; z dneška jen splněná část (`daySoFar`) (jednotný vzorec; smí být nad 100 %).
 - **Srovnání s obdobím předtím** jen když předchozí období celé leží v datech uživatele (`comparable`) –
   jinak by nový uživatel četl „o 8 bodů lépe“ ze srovnání měsíce s jedním dnem.
 - **Rok** = dostupná data, nejvýš posledních 365 dní (`yearWindow`); počítá se až po přepnutí na Rok.

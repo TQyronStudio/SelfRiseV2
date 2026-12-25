@@ -52,6 +52,15 @@ export function totalsOf(days: DayStat[]): PeriodTotals {
   };
 }
 
+/**
+ * Today inside a period's numbers: only the part of its plan that is done. Counted whole, an
+ * untouched morning pulled the week down (92 % read as 83 %) and the card said the week was
+ * weaker than the one before, every day until the last check. The bar shows the whole plan.
+ */
+export function daySoFar<T extends DayStat>(day: T): T {
+  return { ...day, scheduled: Math.min(day.scheduled, day.done) };
+}
+
 /** The tallest thing any bar has to show — never 0, so the scale always exists. */
 export function barScale(days: DayStat[]): number {
   return Math.max(1, ...days.map(d => Math.max(d.scheduled, d.done + d.bonus)));

@@ -15,9 +15,12 @@
  *   caller reopens the sheet with the text (`mode.text`) and a calm note (7.9)
  *   — nothing typed is lost. XP is the storage's; the sheet only tells the XP
  *   layer where the sparks start (the Add button).
- * Lengths as before: a new entry up to 200 characters, an edit up to 500.
+ * - Closed any other way than Cancel or a save, the words wait for the next time
+ *   (entryDraft).
+ * An entry holds up to 500 characters, new or edited (a new one had 200 until
+ * 2026-12-25, so a longer thought had to be finished in the edit sheet).
  */
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import Animated, {
   FadeIn,
@@ -46,16 +49,23 @@ import {
   typeStyle,
 } from '@/src/components/ui';
 import { EntryType, typeLook } from './EntryCard';
+import { draftOf, dropDraft, keepDraft } from './entryDraft';
 
 /** Shortest entry the journal takes (the error text shows this number). */
 export const MIN_ENTRY_LENGTH = 3;
-const MAX_NEW = 200;
-const MAX_EDIT = 500;
+const MAX_LENGTH = 500;
 
 export type ComposerMode =
   /** `text`: a draft to start from (a save that failed comes back with it). */
   | { kind: 'new'; type: EntryType; text?: string }
-  | { kind: 'edit'; id: string; type: EntryType; text: string };
+  | {
+      kind: 'edit';
+      id: string;
+      type: EntryType;
+      text: string;
+      /** The entry as stored, when `text` is not it (a save that failed). */
+      stored?: string;
+    };
 
 function usePrompts(type: EntryType) {
   const { t } = useI18n();
@@ -90,8 +100,20 @@ export function EntryComposer({
   const { c } = useDesign();
   const { t } = useI18n();
   const isNew = mode.kind === 'new';
-  const [type, setType] = useState<EntryType>(mode.type);
-  const [text, setText] = useState(mode.text ?? '');
+  const draftId = mode.kind === 'edit' ? mode.id : null;
+  const [draft] = useState(() => draftOf(draftId));
+  const [type, setType] = useState<EntryType>(draft?.type ?? mode.type);
+  const [text, setText] = useState(draft?.text ?? mode.text ?? '');
+  // Closed by a tap beside the sheet, by back or with the whole page (a swipe from the
+  // edge): the words wait. A save or Cancel ends them.
+  const ended = useRef(false);
+  const leave = useRef(() => {});
+  leave.current = () => {
+    const untouched = mode.kind === 'edit' && text === (mode.stored ?? mode.text);
+    if (ended.current || untouched) dropDraft(draftId);
+    else keepDraft(draftId, type, text);
+  };
+  useEffect(() => () => leave.current(), []);
   const [error, setError] = useState<string | null>(null);
   const prompts = usePrompts(type);
   const [promptIndex, setPromptIndex] = useState(() =>
@@ -103,7 +125,6 @@ export function EntryComposer({
   const bonus = isNew && nextPosition > JOURNAL_DAILY_GOAL;
   const xp = journalPositionXp(nextPosition);
   const milestone = journalMilestoneAt(nextPosition);
-  const max = isNew ? MAX_NEW : MAX_EDIT;
 
   const shake = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({
@@ -151,6 +172,7 @@ export function EntryComposer({
               registerXpOrigin({ source: 'journal' }, { x: x + w / 2, y: y + h / 2 })
             );
           }
+          ended.current = true;
           // Close first (smooth, on the UI thread), store once it is gone.
           dismiss(() => onSave(type, trimmed));
         };
@@ -254,7 +276,7 @@ export function EntryComposer({
                 }}
                 autoFocus
                 multiline
-                maxLength={max}
+                maxLength={MAX_LENGTH}
                 placeholder={isNew ? '' : t('journal.editPlaceholder')}
                 placeholderTextColor={c.textFaint}
                 selectionColor={look.fill}
@@ -279,12 +301,15 @@ export function EntryComposer({
             )}
 
             <View style={styles.foot}>
-              <AppText variant="caption" tone={max - text.length <= 20 ? 'flame' : 'faint'}>
-                {`${text.length}/${max}`}
+              <AppText variant="caption" tone={MAX_LENGTH - text.length <= 20 ? 'flame' : 'faint'}>
+                {`${text.length}/${MAX_LENGTH}`}
               </AppText>
               <View style={styles.flex} />
               <PressableScale
-                onPress={() => dismiss()}
+                onPress={() => {
+                  ended.current = true;
+                  dismiss();
+                }}
                 accessibilityLabel={t('common.cancel')}
                 style={styles.textButton}
               >

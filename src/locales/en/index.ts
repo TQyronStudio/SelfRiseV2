@@ -440,6 +440,7 @@ const en: TranslationKeys = {
     // Daily Progress Display
     progress: {
       bonusAmazing: 'Every extra entry is a bonus.',
+      waitsForFlame: 'Waiting for the flame',
       dailyComplete: 'Today’s three are done — your streak grows.',
       entriesNeeded_one: '{{count}} more entry needed',
       entriesNeeded_other: '{{count}} more entries needed',
@@ -727,6 +728,7 @@ const en: TranslationKeys = {
     
     progress: {
       addProgress: 'Add progress',
+      setTo: 'Set to {{value}}',
       progressHistory: 'Progress history',
       noProgress: 'No progress entries yet',
       confirmDelete: 'Delete progress entry',

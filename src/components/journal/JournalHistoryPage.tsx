@@ -51,6 +51,7 @@ import {
   Chip,
   ConfirmSheet,
   PageTopBar,
+  PageTopSpace,
   PressableScale,
   Surface,
   typeStyle,
@@ -145,8 +146,10 @@ export function JournalHistoryPage({
     } catch (error) {
       console.error('Journal entry not saved:', error);
       showProblem({ message: t('common.errors.gratitude.failedToSave') });
-      setComposer({ ...mode, text });
+      setComposer({ ...mode, text, stored: mode.stored ?? mode.text });
+      return;
     }
+    feel('saved');
   };
   const confirmDelete = async (entry: Gratitude) => {
     try {
@@ -159,7 +162,7 @@ export function JournalHistoryPage({
 
   const header = (
     <View>
-      <PageTopBar onClose={onClose} label={t('common.close')} />
+      <PageTopSpace />
       <AppText variant="overline" tone="muted" style={styles.overline}>
         {t('journal.title')}
       </AppText>
@@ -308,6 +311,7 @@ export function JournalHistoryPage({
           </View>
         )}
       />
+      <PageTopBar onClose={onClose} label={t('common.close')} topInset={topInset} />
 
       {actionsFor && (
         <EntryActionsSheet
@@ -441,7 +445,6 @@ function MonthGrid({
             if (!d) return <View key={i} style={styles.cell} />;
             const state = stateOf(d);
             const streak = carriesStreak(state);
-            const prev = row[i - 1];
             const next = row[i + 1];
             return (
               <DayCell
@@ -451,8 +454,7 @@ function MonthGrid({
                 count={countOf(d)}
                 isToday={d === today}
                 selected={d === selected}
-                ribbonLeft={streak && !!prev && carriesStreak(stateOf(prev))}
-                ribbonRight={streak && !!next && carriesStreak(stateOf(next))}
+                ribbon={streak && !!next && carriesStreak(stateOf(next))}
                 locale={locale}
                 onPress={() => onSelect(d)}
               />
@@ -470,8 +472,7 @@ function DayCell({
   count,
   isToday,
   selected,
-  ribbonLeft,
-  ribbonRight,
+  ribbon,
   locale,
   onPress,
 }: {
@@ -480,8 +481,8 @@ function DayCell({
   count: number;
   isToday: boolean;
   selected: boolean;
-  ribbonLeft: boolean;
-  ribbonRight: boolean;
+  /** The streak goes on into the next day of the row. */
+  ribbon: boolean;
   locale: string;
   onPress: () => void;
 }) {
@@ -521,12 +522,7 @@ function DayCell({
       accessibilityState={{ selected }}
       style={styles.cell}
     >
-      {ribbonLeft && (
-        <View style={[styles.ribbon, styles.ribbonLeft, { backgroundColor: c.primarySoft }]} />
-      )}
-      {ribbonRight && (
-        <View style={[styles.ribbon, styles.ribbonRight, { backgroundColor: c.primarySoft }]} />
-      )}
+      {ribbon && <View style={[styles.ribbon, { backgroundColor: c.primarySoft }]} />}
       {selected && <View style={[styles.selectRing, { borderColor: c.text }]} />}
       <View>
         <View style={[styles.disc, disc]}>
@@ -748,17 +744,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // One piece from this day's middle to the next one's: the pieces meet under a disc. Two
+  // halves meeting between the days left a hairline there.
   ribbon: {
     position: 'absolute',
     top: (CELL_H - DISC) / 2,
     height: DISC,
-    width: '50%',
-  },
-  ribbonLeft: {
-    left: 0,
-  },
-  ribbonRight: {
-    right: 0,
+    left: '50%',
+    width: '100%',
   },
   selectRing: {
     position: 'absolute',

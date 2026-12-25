@@ -234,6 +234,9 @@ const styles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
+    // Filled as strongly as the shadow is at the rim: alone it leaves a dark hole behind the
+    // emblem, and any stronger the disc shows.
+    backgroundColor: 'rgba(125, 227, 244, 0.22)',
     boxShadow: '0px 0px 70px 18px rgba(125, 227, 244, 0.4)',
   },
   quietRow: {

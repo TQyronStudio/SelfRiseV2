@@ -173,8 +173,9 @@ def fire_layers(t0=0, op=FIRE_LEN, grow=None, poses=LOOP_POSES):
     glow_o = anim([(t0 + 0, 100), (t0 + 40, 80), (t0 + 85, 100), (t0 + 120, 100)]) if not grow else \
         anim([(t0 + f, min(100, v)) for f, v in grow])
     glow = layer('glow', [group([
-        ellipse(100, 128, 190, 190),
-        grad([(0, '#FF9A3D'), (1, '#FF6A1F')], alphas=[(0, 0.42), (0.55, 0.14), (1, 0)], kind=2, s=(100, 128), e=(100, 33)),
+        # The whole halo inside the 200 x 200 picture: centred at 128 it was cut flat at the bottom.
+        ellipse(100, 109, 180, 180),
+        grad([(0, '#FF9A3D'), (1, '#FF6A1F')], alphas=[(0, 0.42), (0.55, 0.14), (1, 0)], kind=2, s=(100, 109), e=(100, 19)),
     ], tr=gtr(o=glow_o))], 0, t0, op)
     flame = layer('flame', [core, mid, outer], 0, t0, op, ks=flame_ks)
     return [flame, glow]
@@ -298,8 +299,8 @@ def sparkle_layers(t0, op, length, spots):
 def ice_glow(t0, op, fade=None):
     o = anim(fade) if fade else anim([(t0, 100), (t0 + 90, 70), (t0 + 180, 100)])
     return layer('frost', [group([
-        ellipse(100, 120, 180, 180),
-        grad([(0, '#9FD3FF'), (1, '#5FA8E8')], alphas=[(0, 0.38), (0.6, 0.1), (1, 0)], kind=2, s=(100, 120), e=(100, 30)),
+        ellipse(100, 109, 180, 180),
+        grad([(0, '#9FD3FF'), (1, '#5FA8E8')], alphas=[(0, 0.38), (0.6, 0.1), (1, 0)], kind=2, s=(100, 109), e=(100, 19)),
     ], tr=gtr(o=o))], 0, t0, op)
 
 SPARKS = [(64, 70, 7, 20), (140, 98, 5.5, 70), (78, 150, 4.5, 120), (128, 54, 4, 150)]

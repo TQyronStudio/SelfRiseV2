@@ -52,6 +52,7 @@ jest.mock('@/src/components/ui', () => {
     IconBadge: () => null,
     InlineIcon: () => null,
     PageTopBar: () => null,
+    PageTopSpace: () => null,
     SignatureIcon: () => null,
     StreakFlame: () => null,
   };

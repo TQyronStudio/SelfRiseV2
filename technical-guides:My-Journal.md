@@ -575,7 +575,11 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
 - **Psaní i úprava = jeden sheet** nad klávesnicí (`EntryComposer`): typ, otázka, „+N XP“. **Platný text sheet
   zavře HNED a ukládá se až po dojezdu jeho animace** (Petr 2026-11-25: čekání na databázi, XP a přepočet série
   při otevřeném sheetu bylo „trhavé“). Neúspěšné uložení → sheet se znovu otevře s textem + pruh `ProblemNote`
-  (`common.errors.gratitude.failedToSave`).
+  (`common.errors.gratitude.failedToSave`). Uložený zápis je cítit (`feel('saved')`); třetí a milníkový mají vlastní oslavu.
+- **Rozepsaná slova se neztratí (2026-12-25, `entryDraft.ts`, testy):** ťuknutí vedle okna, zpět i odchod ze
+  stránky je schovají i s typem a příští okno je vrátí; zahodí je jen uložení nebo Zrušit. Drží se v paměti, ne v úložišti.
+  Úprava se porovnává s textem **v úložišti** (`stored`), ne s textem, se kterým se okno po neúspěchu otevřelo.
+  Limit je jeden: 500 znaků.
 - **XP podle pořadí = jedno pravidlo** `src/utils/journalXp.ts` (úložiště podle něj připisuje i vrací;
   dlaždice a sheet ho jen ukazují). Smazání: úložiště vrátí XP poslední pozice dne, záznamy se přečíslují.
 - **R-13:** třetí záznam = oslava na místě (zezelenání, jedno rozzáření, východ slunce `celebrateDay('journal')`, který hraje `dayDone` jednou za den – `technical-guides:Home.md`, pravidlo 3) – jen skutečný
@@ -586,6 +590,7 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
   `celebration_daily_complete` i `CelebrationModal` zanikly. Okno série a okno ⭐🔥👑 zůstávají (E10).
   Po třetím záznamu stránka **nedoroluje** k novému záznamu (jinak by oslava na kartě Dnes proběhla mimo
   obrazovku – Petr 2026-11-25 „nic nevyskočilo“); u ostatních záznamů ano.
+- Zamrzlá karta Dnes říká, že den čeká na plamen (`journal.progress.waitsForFlame`), ne „chybí 3 zápisy“.
 - **R-14:** zamrzlá série zamkne dlaždice **dřív, než uživatel začne psát**; zahřátí je přímo v Deníku
   (`WarmUpControls` + `useStreakWarmUp`, stejné jako Home). **Pojistka v ukládání zůstává**
   (`src/screens/journal/journalWritingGate.ts`, beze změny přenesená z `GratitudeInput`): dluh → nic se
@@ -649,6 +654,8 @@ přehrála. Jinak by každá návštěva Home led roztála znovu. Přehraje ho j
 což dávalo „frozen for 2 days. Watch 1 ads“). Dny ukazuje řada vloček. Tvar `_zero` = vše zaplaceno, plamen se zahřívá.
 
 ### ⏱️ Okno série se rozhoduje podle série PO dnešním zápisu (2026-11-24)
+
+Okno se zařadí až po východu slunce (`await afterSunrise()`), jinak ho utne v půlce.
 
 ```typescript
 // ✅ CORRECT (app/(tabs)/journal.tsx): refreshStats() vrací čerstvou sérii

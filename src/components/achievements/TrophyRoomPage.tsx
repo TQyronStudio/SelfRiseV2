@@ -30,6 +30,7 @@ import {
   AppText,
   BottomSheet,
   PageTopBar,
+  PageTopSpace,
   PressableScale,
   ProgressBar,
   Ring,
@@ -148,7 +149,7 @@ export function TrophyRoomPage({
 
   const top = (
     <View>
-      <PageTopBar onClose={onClose} label={t('common.close')} />
+      <PageTopSpace />
       <AppText variant="display" style={{ marginTop: space.sm }}>
         {t('screens.trophyRoom.title')}
       </AppText>
@@ -158,17 +159,22 @@ export function TrophyRoomPage({
     </View>
   );
 
+  const closeButton = <PageTopBar onClose={onClose} label={t('common.close')} topInset={topInset} />;
+
   if (data.status !== 'ready') {
     return (
-      <ScrollView
-        contentContainerStyle={[
-          contentColumn,
-          { paddingTop: topInset, paddingHorizontal: space.xl, paddingBottom: bottomInset + space.xxl },
-        ]}
-      >
-        {top}
-        {data.status === 'loading' ? <Skeleton /> : <LoadError onRetry={reload} />}
-      </ScrollView>
+      <View style={{ flex: 1 }}>
+        <ScrollView
+          contentContainerStyle={[
+            contentColumn,
+            { paddingTop: topInset, paddingHorizontal: space.xl, paddingBottom: bottomInset + space.xxl },
+          ]}
+        >
+          {top}
+          {data.status === 'loading' ? <Skeleton /> : <LoadError onRetry={reload} />}
+        </ScrollView>
+        {closeButton}
+      </View>
     );
   }
 
@@ -186,7 +192,8 @@ export function TrophyRoomPage({
             </AppText>
             <View style={styles.heroCount}>
               <AppText variant="number">{`${count.unlocked}`}</AppText>
-              <AppText variant="title" tone="faint" style={{ marginLeft: 2, marginBottom: 4 }}>
+              {/* The number's own figures: the headline face has old-style ones. */}
+              <AppText variant="title" tone="faint" style={styles.heroTotal}>
                 {`/${count.total}`}
               </AppText>
             </View>
@@ -246,7 +253,7 @@ export function TrophyRoomPage({
               <AppText variant="caption" numberOfLines={2} style={styles.medalName}>
                 {nameOf(x)}
               </AppText>
-              <AppText variant="caption" tone="faint" style={styles.medalDate}>
+              <AppText variant="caption" tone="muted" style={styles.medalDate}>
                 {whenText(x, t, locale, true)}
               </AppText>
             </PressableScale>
@@ -487,6 +494,7 @@ export function TrophyRoomPage({
           { paddingTop: topInset, paddingHorizontal: space.xl, paddingBottom: bottomInset + space.xxl },
         ]}
       />
+      {closeButton}
 
       {sheet && (
         <TrophySheet
@@ -591,7 +599,9 @@ function LoyaltyRoad({ trophies, activeDays }: { trophies: TrophyState[]; active
         horizontal
         scrollsToTop={false}
         showsHorizontalScrollIndicator={false}
-        style={{ marginTop: space.md }}
+        // To the card's edges: cut at its padding, the last medal looked broken off.
+        style={styles.road}
+        contentContainerStyle={styles.roadContent}
       >
         {road.stops.map((stop, i) => (
           <View
@@ -904,6 +914,9 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: 2.5,
   },
+  heroTotal: { fontFamily: fonts.semibold, marginLeft: 1, marginBottom: 3 },
+  road: { marginTop: space.md, marginHorizontal: -space.xl },
+  roadContent: { paddingHorizontal: space.xl },
   loyaltyHead: {
     flexDirection: 'row',
     alignItems: 'flex-end',

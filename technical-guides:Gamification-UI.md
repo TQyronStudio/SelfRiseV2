@@ -343,11 +343,14 @@ zaškrtávátko návyku. Bez bodu jiskry letí ze středu obrazovky. Měřit př
 
 **4. XP momentu se přidrží a rozletí, až se zavře jeho okno** (trofej, dokončený cíl / výzva, série deníku,
 milníková část ⭐🔥👑 – `heldMoments.holdKindOfModal`); není-li okno do 2 s ve frontě (`queuedTypes`), rozletí se ze
-středu. Nic nezůstane přidržené navždy.
+středu. Výjimka: XP série drží, dokud její okno čeká na východ slunce (`sunriseHoldsWindow`). Nic nezůstane přidržené navždy.
 
 **5. Když odznak není vidět, nic neletí – lety počkají.** Odznak je jen na pěti záložkách, ne během úvodu a ne pod
 otevřeným sheetem nebo detailem (`useOverlayCovered`). Tím se splní i „XP z úvodu se rozletí po jeho zavření“.
-Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne.
+Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne; nová úroveň se ozve i tak, je-li odznak vidět.
+
+**Zvuk okna přistane s obrazem:** nová kapitola hraje až s pulzem krystalu (`CHAPTER_PULSE_MS`), trofej s dopadem
+medaile; přeskočení ho přehraje hned, zavření před dopadem ho zruší.
 
 **6. Odebrané XP je vidět, ale tiše (2026-11-29, Petr: „abych viděl, že jsem přišel o XP a nemohu farmit“).**
 Zisk je oslava, ztráta jen pravdivá zpráva – žádné jiskry, žádná červená, žádný zvuk ani vibrace navíc:

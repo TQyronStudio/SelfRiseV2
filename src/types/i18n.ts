@@ -342,6 +342,7 @@ export interface TranslationKeys {
     statistics: string;
     progress: {
       bonusAmazing: string;
+      waitsForFlame: string;
       dailyComplete: string;
       entriesNeeded_one: string;
       entriesNeeded_other: string;
@@ -574,6 +575,7 @@ export interface TranslationKeys {
     };
     progress: {
       addProgress: string;
+      setTo: string;
       progressHistory: string;
       noProgress: string;
       confirmDelete: string;

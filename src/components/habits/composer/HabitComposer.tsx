@@ -15,7 +15,7 @@
  *   the sheet with the user's input (submitFailed), success settles it away.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeInDown,
   useAnimatedStyle,
@@ -496,6 +496,9 @@ function Label({ text }: { text: string }) {
   );
 }
 
+/** From this screen width on each of the eight colours in one line keeps 44 pt. */
+const SWATCHES_IN_LINE_FROM = 8 * 44 + 2 * space.xl;
+
 export function Swatch({
   color,
   label,
@@ -507,6 +510,7 @@ export function Swatch({
   selected: boolean;
   onPress: () => void;
 }) {
+  const narrow = useWindowDimensions().width < SWATCHES_IN_LINE_FROM;
   const s = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
     s.value = withSpring(selected ? 1 : 0, { damping: 14, stiffness: 320 });
@@ -519,7 +523,7 @@ export function Swatch({
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={styles.swatchHit}
+      style={[styles.swatchHit, narrow && styles.swatchHitNarrow]}
     >
       <Animated.View style={[styles.swatchRing, { borderColor: color }, ringStyle]} />
       <Animated.View style={[styles.swatch, { backgroundColor: color }, dotStyle]}>
@@ -639,13 +643,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   ideaText: { marginLeft: 6 },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  swatchHit: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  // Always full rows: eight colours in one line (or four and four), fifteen icons in three.
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', maxWidth: 480 },
+  swatchHit: { width: '12.5%', height: 48, alignItems: 'center', justifyContent: 'center' },
   swatchRing: { position: 'absolute', width: 46, height: 46, borderRadius: radius.pill, borderWidth: 2 },
   swatch: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   icons: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   iconCell: {
-    width: 52,
+    flexBasis: '17%',
+    flexGrow: 1,
     height: 52,
     borderRadius: radius.sm + 2,
     borderWidth: 1.5,
@@ -663,6 +669,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  /** Eight in a line would be under the 44 pt a finger needs. */
+  swatchHitNarrow: { width: '25%' },
   dayFill: { borderRadius: radius.pill },
   quick: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
   quickChip: { paddingHorizontal: space.md, paddingVertical: 6, borderRadius: radius.pill },

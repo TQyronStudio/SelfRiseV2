@@ -34,6 +34,7 @@ import {
   Divider,
   IconBadge,
   PageTopBar,
+  PageTopSpace,
   RulePicture,
   ruleParams,
   Surface,
@@ -111,7 +112,7 @@ export function HowItWorksScreen() {
           { paddingTop: insets.top, paddingBottom: insets.bottom + space.xxl },
         ]}
       >
-        <PageTopBar onClose={() => router.back()} label={t('common.close')} />
+        <PageTopSpace />
         <View accessibilityRole="header">
           <AppText variant="display" style={styles.title}>
             {t('help.page.title')}
@@ -164,6 +165,7 @@ export function HowItWorksScreen() {
         pointerEvents="none"
         style={[styles.statusStrip, { height: insets.top, backgroundColor: c.canvas }]}
       />
+      <PageTopBar onClose={() => router.back()} label={t('common.close')} topInset={insets.top} />
     </View>
   );
 }

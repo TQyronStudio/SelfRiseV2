@@ -80,7 +80,8 @@ function SkyLayer({ stage, index }: { stage: number; index: number }) {
 /** Deterministic, so the stars do not jump when the screen re-renders. */
 const STARS = Array.from({ length: 26 }, (_, i) => ({
   x: ((i * 37 + 11) % 97) / 100,
-  y: ((i * 61 + 7) % 62) / 100,
+  // Above and below the welcome text, never through it: a star at a letter read as a dot.
+  y: i % 3 === 2 ? 0.64 + ((i * 7) % 13) / 100 : ((i * 61 + 7) % 27) / 100,
   size: 1.5 + (i % 3) * 0.7,
 }));
 
@@ -91,7 +92,7 @@ export function Sky({ stage, nudged = false }: { stage: SkyStage; nudged?: boole
   const hillHeight = HILL_TOP + insets.bottom;
   const target = SUN_RISE[stage]! + (nudged ? SUN_NUDGE : 0);
   const rise = useRef(new RNAnimated.Value(target)).current;
-  const stars = useRef(new RNAnimated.Value(stage === 0 ? 1 : 0.6)).current;
+  const stars = useRef(new RNAnimated.Value(stage === 0 ? 1 : 0)).current;
 
   useEffect(() => {
     if (reducedMotion) {
@@ -107,7 +108,8 @@ export function Sky({ stage, nudged = false }: { stage: SkyStage; nudged?: boole
   }, [target, rise, reducedMotion]);
   useEffect(() => {
     RNAnimated.timing(stars, {
-      toValue: Math.max(0, 1 - stage * 0.34),
+      // The steps after the welcome have tiles all over the sky.
+      toValue: stage === 0 ? 1 : 0,
       duration: 900,
       useNativeDriver: true,
     }).start();

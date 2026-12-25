@@ -46,6 +46,7 @@ import {
   HelpHost,
   HelpLink,
   PageTopBar,
+  PageTopSpace,
   PressableScale,
   Ring,
   RollingNumber,
@@ -108,10 +109,8 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   if (!goal) {
     // Deleted, or not loaded yet: only the way back.
     return (
-      <View style={[styles.flex, { paddingTop: topInset }]}>
-        <View style={[contentColumn, styles.side]}>
-          <PageTopBar onClose={onClose} label={t('common.close')} />
-        </View>
+      <View style={styles.flex}>
+        <PageTopBar onClose={onClose} label={t('common.close')} topInset={topInset} />
       </View>
     );
   }
@@ -168,7 +167,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
             { paddingTop: topInset, paddingBottom: bottomInset + space.xxl },
           ]}
         >
-          <PageTopBar onClose={onClose} label={t('common.close')} />
+          <PageTopSpace />
           <View style={styles.overlineRow}>
             <Ionicons name={look.icon} size={14} color={color} />
             <AppText variant="overline" tone="muted" style={styles.overline}>
@@ -299,7 +298,11 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
                       <View style={[styles.historyDot, { backgroundColor: color }]} />
                       <View style={styles.historyText}>
                         <AppText variant="bodyStrong">
-                          {measure ? withUnit(value) : `${sign === '=' ? '= ' : sign}${withUnit(value)}`}
+                          {measure
+                            ? withUnit(value)
+                            : sign === '='
+                              ? t('goals.progress.setTo', { value: withUnit(value) })
+                              : `${sign}${withUnit(value)}`}
                         </AppText>
                         <AppText variant="caption" tone="muted" numberOfLines={2}>
                           {[when, measure ? changeText(value - (before.get(entry.id) ?? value)) : null, entry.note?.trim()]
@@ -343,6 +346,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
             </PressableScale>
           </Animated.View>
         </ScrollView>
+        <PageTopBar onClose={onClose} label={t('common.close')} topInset={topInset} />
       </HelpHost>
 
       {logging && (

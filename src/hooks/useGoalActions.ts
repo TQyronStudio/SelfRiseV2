@@ -34,6 +34,7 @@ import {
 } from '@/src/types/goal';
 import { loggedAmount, LogMode, logNoteParts } from '@/src/screens/goals/goalsPageLogic';
 import { readingEarnsXp } from '@/src/utils/goalCalculations';
+import { feel } from '@/src/services/feelService';
 import { registerXpOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 
 const goalStorage = getGoalStorageImpl();
@@ -131,6 +132,9 @@ export function useGoalActions() {
         const after = await goalStorage.getById(goal.id);
         if (after && after.status === GoalStatus.COMPLETED && before?.status !== GoalStatus.COMPLETED) {
           await celebrate(after);
+        } else {
+          // A finished goal is felt in its own window.
+          feel('saved');
         }
       } catch (error) {
         console.error('Goal progress not saved:', error);

@@ -55,6 +55,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused } from '@react-navigation/native';
 import Animated, {
   Easing,
+  LinearTransition,
   ReduceMotion,
   SharedValue,
   useAnimatedReaction,
@@ -612,7 +613,9 @@ function HomeContent({
                   <LevelLine />
                   <View style={styles.countRow}>
                     {total > 0 && (
-                      <View
+                      <Animated.View
+                        // The day's first XP brings the chip: the count slides aside, no jump.
+                        layout={LinearTransition.duration(260)}
                         style={styles.count}
                         accessible
                         accessibilityLabel={t('home.hero.habitsDone', {
@@ -632,7 +635,7 @@ function HomeContent({
                         <AppText variant="label" tone="muted" style={styles.countLabel}>
                           {t('home.hero.doneLabel', { count: total })}
                         </AppText>
-                      </View>
+                      </Animated.View>
                     )}
                     <Rise window={timeline.chips} scaleFrom={0.9} distance={6}>
                       {/* Only today's XP: the journal streak has its own card (P60, D-3). */}
@@ -641,7 +644,7 @@ function HomeContent({
                   </View>
                   {total > 0 && (
                     <Animated.View style={hintStyle}>
-                      <AppText variant="caption" tone="faint" style={styles.arcHint}>
+                      <AppText variant="caption" tone="muted" style={styles.arcHint}>
                         {t('home.hero.arcHint')}
                       </AppText>
                     </Animated.View>

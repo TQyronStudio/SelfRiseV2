@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReducedMotion } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableScale, typeStyle } from '@/src/components/ui';
-import { fonts, radius, space } from '@/src/design/tokens';
+import { fonts, radius, rarity as rarityLook, space } from '@/src/design/tokens';
 import { useI18n } from '@/src/hooks/useI18n';
 import { CORE_ACHIEVEMENTS } from '@/src/constants/achievementCatalog';
 import type { IoniconName } from '@/src/constants/habitIcons';
@@ -270,7 +270,8 @@ export function OnboardingEnding({
                       accessible
                       accessibilityLabel={t(a.nameKey)}
                     >
-                      <View style={styles.earnedMedal}>
+                      {/* The same ring as in the Trophy Room. */}
+                      <View style={[styles.earnedMedal, { borderColor: rarityLook[a.rarity].ring[0] }]}>
                         <Text maxFontSizeMultiplier={1} style={styles.earnedIcon}>
                           {a.icon}
                         </Text>
@@ -428,7 +429,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: SUN_GOLD,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.12)',

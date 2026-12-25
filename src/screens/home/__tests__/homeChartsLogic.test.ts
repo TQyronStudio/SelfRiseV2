@@ -5,6 +5,7 @@ import {
   compareRates,
   comparable,
   countDay,
+  daySoFar,
   HabitOnDate,
   heatLevel,
   lastDays,
@@ -36,6 +37,22 @@ describe('habit statistics: the rate of a period', () => {
   it('has no rate when nothing was planned', () => {
     expect(totalsOf([day(0, 0), day(0, 0, 2)]).rate).toBeNull();
     expect(totalsOf([]).rate).toBeNull();
+  });
+});
+
+describe('habit statistics: a day that is still running', () => {
+  it('counts only the part of its plan that is done', () => {
+    expect(daySoFar(day(4, 1))).toEqual(day(1, 1));
+    expect(daySoFar(day(4, 0))).toEqual(day(0, 0));
+  });
+
+  it('an untouched morning leaves the week where it was', () => {
+    const week = [day(5, 4), day(5, 5), day(4, 4)];
+    expect(totalsOf([...week, daySoFar(day(4, 0))]).rate).toBe(totalsOf(week).rate);
+  });
+
+  it('a finished day and its bonuses count whole', () => {
+    expect(daySoFar(day(3, 3, 1))).toEqual(day(3, 3, 1));
   });
 });
 

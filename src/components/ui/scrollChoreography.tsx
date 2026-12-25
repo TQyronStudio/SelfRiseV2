@@ -73,6 +73,13 @@ interface CardSeen {
 
 const CardSeenContext = createContext<CardSeen>({ seen: true, seenAfter: 0 });
 
+/**
+ * Inside a ScrollCard: tells a loop when the card is on the screen right now (null outside
+ * one). The same shape as the page's rest, so a loop stops for either.
+ */
+const CardInViewContext = createContext<RestSignal | null>(null);
+export const useCardInView = () => useContext(CardInViewContext);
+
 /** Inside a ScrollCard: whether it has been on screen yet (start fills then). */
 export const useCardSeen = () => useContext(CardSeenContext);
 
@@ -228,6 +235,26 @@ export function ScrollCard({ children, variant = 'card', bleed = 0, onPlaced }: 
     return { transform: [{ translateY }, { scale }] };
   }, [enabled, layout, frame, hero, variant]);
 
+  const inView = useMemo<RestSignal>(
+    () => ({
+      subscribe: fn => {
+        if (!layout || frame.viewportHeight === 0) {
+          fn(true);
+          return () => {};
+        }
+        let last: boolean | null = null;
+        const check = (y: number) => {
+          const now = layout.y < y + frame.viewportHeight && layout.y + layout.h > y;
+          if (now !== last) fn(now);
+          last = now;
+        };
+        check(frame.getScrollY());
+        return frame.subscribe(check);
+      },
+    }),
+    [layout, frame]
+  );
+
   const seenValue = useMemo(
     () => ({ seen: seenAfter !== null, seenAfter: seenAfter ?? 0 }),
     [seenAfter]
@@ -245,7 +272,7 @@ export function ScrollCard({ children, variant = 'card', bleed = 0, onPlaced }: 
       style={bleed ? [{ marginHorizontal: -bleed }, style] : style}
     >
       <CardSeenContext.Provider value={seenValue}>
-        {children}
+        <CardInViewContext.Provider value={inView}>{children}</CardInViewContext.Provider>
       </CardSeenContext.Provider>
     </RNAnimated.View>
   );

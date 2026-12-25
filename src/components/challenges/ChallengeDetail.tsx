@@ -59,6 +59,7 @@ import {
   HelpHost,
   HelpLink,
   PageTopBar,
+  PageTopSpace,
   ProgressBar,
   Ring,
   Stars,
@@ -107,13 +108,13 @@ export function ChallengeDetail({
             contentContainerStyle={[
               styles.content,
               {
-                paddingTop: insets.top, // PageTopBar brings its own offset
+                paddingTop: insets.top, // PageTopSpace brings its own offset
                 paddingBottom: bottomInset + space.xxl,
               },
             ]}
             showsVerticalScrollIndicator={false}
           >
-            <PageTopBar onClose={close} label={t('common.close')} raised />
+            <PageTopSpace />
             <ChallengeDetailBody
               challenge={challenge}
               initialProgress={progress}
@@ -128,6 +129,7 @@ export function ChallengeDetail({
               { height: insets.top, backgroundColor: c.surface },
             ]}
           />
+          <PageTopBar onClose={close} label={t('common.close')} topInset={insets.top} raised />
         </HelpHost>
       )}
     </DetailFrame>
@@ -422,17 +424,20 @@ function ChallengeDetailBody({
           <Stars count={challenge.starLevel} />
         </View>
         <Divider style={{ marginTop: space.md }} />
-        <View style={styles.row}>
-          <AppText variant="label" tone="muted" style={styles.flexText}>
-            {t('monthlyChallenge.detail.starChallenge', {
-              count: challenge.starLevel,
-            })}
-          </AppText>
-          <AppText variant="numberSm">{xp(reward.base)}</AppText>
-        </View>
+        {/* The sum is broken down only when it has parts: alone, the base is the number above. */}
+        {monthsBefore !== null && reward.streakBonus > 0 && (
+          <View style={styles.row}>
+            <AppText variant="label" tone="muted" style={styles.flexText}>
+              {t('monthlyChallenge.detail.starChallenge', {
+                count: challenge.starLevel,
+              })}
+            </AppText>
+            <AppText variant="numberSm">{xp(reward.base)}</AppText>
+          </View>
+        )}
         {/* The streak and the level wait for their numbers: never a wrong line
             that flips a moment later (no bonus shown, then a bonus). */}
-        {monthsBefore !== null && <Divider />}
+        {monthsBefore !== null && reward.streakBonus > 0 && <Divider />}
         {monthsBefore === null ? null : reward.streakBonus > 0 ? (
           <View style={styles.row}>
             <AppText variant="label" tone="muted" style={styles.flexText}>

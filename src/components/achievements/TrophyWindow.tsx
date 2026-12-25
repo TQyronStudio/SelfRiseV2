@@ -47,6 +47,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { usePathname } from 'expo-router';
 import {
   Canvas,
   Circle,
@@ -70,6 +71,8 @@ import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 
 const TOTAL = 2000;
 const EXIT_MS = 520;
+/** The ring closes and bursts (the `burst` window below). */
+const LANDS_AT_MS = 1100;
 const MEDAL = 132;
 /** The crystal ring of an epic or legendary medal lies over the plain one. */
 const GEM = MEDAL + 14;
@@ -134,6 +137,14 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
   const clock = useSharedValue(reducedMotion ? 1 : 0);
   const out = useSharedValue(0);
   const closing = useRef(false);
+  const landing = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The trophy lands: its sound and touch, once. */
+  const land = () => {
+    if (!landing.current) return;
+    clearTimeout(landing.current);
+    landing.current = null;
+    feel('trophyWindow');
+  };
   const ctaRef = useRef<View>(null);
 
   useEffect(() => {
@@ -149,14 +160,18 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
         )
         .join(' ')
     );
-    const id = setTimeout(() => feel('trophyWindow'), reducedMotion ? 0 : 1100);
-    return () => clearTimeout(id);
+    landing.current = setTimeout(land, reducedMotion ? 0 : LANDS_AT_MS);
+    return () => {
+      if (landing.current) clearTimeout(landing.current);
+    };
     // One window = one entrance.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const skip = () => {
     if (clock.value < 1) clock.value = withTiming(1, { duration: 220 });
+    // The sound comes along: left on its timer it rang after the picture stood still.
+    land();
   };
 
   const spin = useSharedValue(0);
@@ -188,6 +203,9 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
   const close = () => {
     if (closing.current) return;
     closing.current = true;
+    // Closed before it landed: no fanfare over a window that is leaving.
+    if (landing.current) clearTimeout(landing.current);
+    landing.current = null;
     feel('tap');
     cancelAnimation(spin);
     cancelAnimation(float);
@@ -251,14 +269,18 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
   const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.78 * scrim.value * (1 - out.value) }));
   const canvasStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -4 * float.value }] }));
   // Exit: the medal flies up to the Trophy Room button (Home's top row, right).
-  const flyX = width - 108 - width / 2;
-  const flyY = insets.top + TOP_ROW_OFFSET + TOP_ROW_HEIGHT / 2 - medalCy;
+  // Only Home has that button; anywhere else the medal settles where it stands.
+  const flies = usePathname() === '/';
+  const flyX = flies ? width - 108 - width / 2 : 0;
+  const flyY = flies ? insets.top + TOP_ROW_OFFSET + TOP_ROW_HEIGHT / 2 - medalCy : 0;
+  const shrinks = flies ? 0.82 : 0.12;
+  const fadesFrom = flies ? 0.75 : 0.1;
   const medalStyle = useAnimatedStyle(() => ({
-    opacity: Math.min(1, rise.value * 1.4) * (1 - interpolate(out.value, [0.75, 1], [0, 1], 'clamp')),
+    opacity: Math.min(1, rise.value * 1.4) * (1 - interpolate(out.value, [fadesFrom, 1], [0, 1], 'clamp')),
     transform: [
       { translateX: flyX * out.value },
       { translateY: (1 - rise.value) * 90 - 4 * float.value + flyY * out.value },
-      { scale: (0.55 + 0.45 * rise.value) * (1 - 0.82 * out.value) },
+      { scale: (0.55 + 0.45 * rise.value) * (1 - shrinks * out.value) },
     ],
   }));
   const sheenStyle = useAnimatedStyle(() => ({

@@ -445,6 +445,7 @@ const de: Partial<TranslationKeys> = {
     // Daily Progress Display
     progress: {
       bonusAmazing: 'Jeder weitere Eintrag ist ein Bonus.',
+      waitsForFlame: 'Wartet auf die Flamme',
       dailyComplete: 'Die drei für heute sind geschafft – deine Serie wächst.',
       entriesNeeded_one: '{{count}} weiterer Eintrag erforderlich',
       entriesNeeded_other: '{{count}} weitere Einträge erforderlich',
@@ -728,6 +729,7 @@ const de: Partial<TranslationKeys> = {
 
     progress: {
       addProgress: 'Fortschritt hinzufügen',
+      setTo: 'Auf {{value}} gesetzt',
       progressHistory: 'Fortschrittsverlauf',
       noProgress: 'Noch keine Fortschrittseinträge',
       confirmDelete: 'Fortschrittseintrag löschen',

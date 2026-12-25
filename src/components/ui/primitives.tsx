@@ -670,6 +670,9 @@ export function ProgressBar({
 const SIN_IN_OUT = Easing.inOut(Easing.sin);
 const ARC_STROKE = 12;
 const SUN_GLOW = 16;
+/** One turn of the sun's rays, and how many pictures it is drawn in (30 a second). */
+const SPIN_MS = 30000;
+const SPIN_FRAMES = 900;
 /** Room around the arc so the sun's glow and rays are never clipped at the horizon ends. */
 const ARC_PAD = 34;
 const BURST_SIZE = 180;
@@ -803,21 +806,32 @@ export function DayArc({
           -1
         );
         // +1 turn from wherever it stopped; the restart jump is a whole turn, invisible.
-        if (rays) {
-          spin.value = withRepeat(
-            withTiming(spin.value + 1, {
-              duration: 30000,
-              easing: Easing.linear,
-            }),
-            -1
-          );
-        }
+        // It turns without rays, too: it is also the beat the sun is drawn in (below).
+        spin.value = withRepeat(
+          withTiming(spin.value + 1, {
+            duration: SPIN_MS,
+            easing: Easing.linear,
+          }),
+          -1
+        );
       } else {
         cancelAnimation(breath);
         cancelAnimation(spin);
       }
-    },
-    [rays]
+    }
+  );
+  // At rest the sun is drawn 30 times a second, like the crystal beside it: read straight
+  // from the clocks, a 120 Hz phone redrew the whole arc four times as often for nothing.
+  const breathShown = useSharedValue(0);
+  const spinShown = useSharedValue(0);
+  useAnimatedReaction(
+    () => Math.floor(spin.value * SPIN_FRAMES),
+    (beat, before) => {
+      // The reaction runs on every frame; only a new beat is drawn.
+      if (beat === before) return;
+      breathShown.value = breath.value;
+      spinShown.value = spin.value;
+    }
   );
 
   const sunX = useDerivedValue(
@@ -830,16 +844,16 @@ export function DayArc({
     Math.min(1, Math.max(0, (draw.value - 0.55) / 0.45))
   );
   // A radial gradient (not a blur) — so the arcRadius is larger than the old blurred disc.
-  const glowR = useDerivedValue(() => SUN_GLOW + 8 + 6 * breath.value);
+  const glowR = useDerivedValue(() => SUN_GLOW + 8 + 6 * breathShown.value);
   const sunCenter = useDerivedValue(() => ({ x: sunX.value, y: sunY.value }));
   const glowOpacity = useDerivedValue(
-    () => sunOpacity.value * (0.55 + 0.2 * breath.value)
+    () => sunOpacity.value * (0.55 + 0.2 * breathShown.value)
   );
   const raysTransform = useDerivedValue(() => [
     { translateX: sunX.value },
     { translateY: sunY.value },
-    { rotate: spin.value * Math.PI * 2 },
-    { scale: 0.92 + 0.12 * breath.value },
+    { rotate: spinShown.value * Math.PI * 2 },
+    { scale: 0.92 + 0.12 * breathShown.value },
   ]);
   const raysOpacity = useDerivedValue(() => sunOpacity.value * 0.45);
 

@@ -11,7 +11,8 @@
  * - A flame nobody sees rests: tabs stay mounted when the user leaves (R-32), so
  *   only the focused screen plays — one ignition, one haptic (useIsFocused). It
  *   needs a navigation screen around it (useIsFocused throws outside one).
- * - A loop pauses while the page scrolls (`rest`, useScrollRest — P79); the
+ * - A loop pauses while the page scrolls (`rest`, useScrollRest — P79) and while its
+ *   card is scrolled off the screen (useCardInView); the
  *   warming plays through, it is a one-off the user started.
  * - Reduce motion: a still frame instead of a loop.
  */
@@ -21,7 +22,7 @@ import LottieView from 'lottie-react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { feel } from '@/src/services/feelService';
-import type { RestSignal } from './scrollChoreography';
+import { useCardInView, type RestSignal } from './scrollChoreography';
 
 const FIRE = require('../../../assets/animations/fire-effect.json');
 const ICE = require('../../../assets/animations/ice-effect.json');
@@ -71,14 +72,36 @@ export function StreakFlame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, reducedMotion, onScreen]);
 
-  // A loop rests while the page scrolls: pause / resume, no remount.
+  // A loop rests while the page scrolls and while its card is off the screen: pause /
+  // resume, no remount.
+  const inView = useCardInView();
   useEffect(() => {
-    if (!rest || still || !loop) return undefined;
-    return rest.subscribe(atRest => {
-      if (atRest) lottie.current?.resume();
+    if (still || !loop) return undefined;
+    const on = { rest: true, inView: true };
+    let playing = true;
+    const apply = () => {
+      const play = on.rest && on.inView;
+      if (play === playing) return;
+      playing = play;
+      if (play) lottie.current?.resume();
       else lottie.current?.pause();
-    });
-  }, [rest, still, loop, state]);
+    };
+    const offs = [
+      rest?.subscribe(atRest => {
+        on.rest = atRest;
+        apply();
+      }),
+      inView?.subscribe(visible => {
+        on.inView = visible;
+        apply();
+      }),
+    ];
+    return () => {
+      offs.forEach(off => off?.());
+      // The next run starts from a playing loop (the card moved: `inView` is a new one).
+      if (!playing) lottie.current?.resume();
+    };
+  }, [rest, inView, still, loop, state]);
 
   return (
     <View

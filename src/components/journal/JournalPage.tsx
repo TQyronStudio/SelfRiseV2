@@ -44,7 +44,7 @@ import { parseDate } from '@/src/utils/date';
 import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
 import { blockingDebtDays } from '@/src/screens/journal/journalWritingGate';
-import { JOURNAL_DAILY_GOAL } from '@/src/utils/journalXp';
+import { JOURNAL_DAILY_GOAL, journalMilestoneXp } from '@/src/utils/journalXp';
 import {
   AppText,
   ConfirmSheet,
@@ -68,6 +68,7 @@ import { WarmUpControls } from '@/src/components/home/JournalStreakCard';
 import { EmptyDay, QuoteCard, WriteTile } from './JournalBlocks';
 import { EntryActionsSheet, EntryCard, EntryType } from './EntryCard';
 import { ComposerMode, EntryComposer } from './EntryComposer';
+import { keepDraft } from './entryDraft';
 import { TodayCard } from './TodayCard';
 
 const SCREEN_PADDING = space.xl;
@@ -172,7 +173,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
     const reopen = (message: string) => {
       showProblem({ message });
       setComposer(
-        mode.kind === 'edit' ? { ...mode, text } : { kind: 'new', type, text }
+        mode.kind === 'edit' ? { ...mode, text, stored: mode.stored ?? mode.text } : { kind: 'new', type, text }
       );
     };
     try {
@@ -181,18 +182,23 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
         scrollToFresh.current = true;
         setFreshId(null);
         setTimeout(() => setFreshId(mode.id), 0);
+        feel('saved');
         return;
       }
       // The authoritative gate (the tiles are only UX on top of it).
       if ((await blockingDebtDays()) > 0) {
         showProblem({ message: t('journal.writingLocked') });
+        keepDraft(null, type, text);
         await actions.refreshStats();
         return;
       }
       const entry = await actions.createGratitude({ content: text, date: today, type });
       scrollToFresh.current = count + 1 !== JOURNAL_DAILY_GOAL;
       setFreshId(entry.id);
-      onAdded(count + 1);
+      // The day's third entry has the sunrise, the 4th, 8th and 13th their window.
+      const place = count + 1;
+      if (place !== JOURNAL_DAILY_GOAL && journalMilestoneXp(place) === 0) feel('saved');
+      onAdded(place);
     } catch (error) {
       console.error('Journal entry not saved:', error);
       reopen(t('common.errors.gratitude.failedToSave'));

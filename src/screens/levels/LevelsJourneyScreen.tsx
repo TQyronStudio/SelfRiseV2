@@ -28,7 +28,7 @@ import { fixed, fonts, radius, space, tier as tierTokens, TierId } from '@/src/d
 import { getXPProgress, getXPRequiredForLevel } from '@/src/services/levelCalculation';
 import { CORE_ACHIEVEMENTS } from '@/src/constants/achievementCatalog';
 import { contentColumn } from '@/src/utils/layout';
-import { AppText, Divider, LevelCrystal, PageTopBar, PressableScale, Surface, typeStyle } from '@/src/components/ui';
+import { AppText, Divider, LevelCrystal, PageTopBar, PageTopSpace, PressableScale, Surface, typeStyle } from '@/src/components/ui';
 import { useShownXp } from '@/src/components/xp/XpDisplay';
 import {
   buildJourney,
@@ -110,7 +110,7 @@ export function LevelsJourneyScreen() {
 
   const header = (
     <View style={{ paddingTop: insets.top }}>
-      <PageTopBar onClose={() => router.back()} label={t('common.close')} />
+      <PageTopSpace />
       <AppText variant="display" style={styles.title}>
         {t('gamification.levels.journey.title')}
       </AppText>
@@ -192,6 +192,7 @@ export function LevelsJourneyScreen() {
       />
       {/* The list glides to the user's level: a strip keeps the clock readable. */}
       <View pointerEvents="none" style={[styles.statusStrip, { height: insets.top, backgroundColor: c.canvas }]} />
+      <PageTopBar onClose={() => router.back()} label={t('common.close')} topInset={insets.top} />
     </View>
   );
 }
@@ -304,7 +305,7 @@ const LevelRow = React.memo(function LevelRow({
         )}
       </View>
       {item.state === 'ahead' && (
-        <AppText variant="caption" tone="faint" style={styles.levelXp}>
+        <AppText variant="caption" tone="muted" style={styles.levelXp}>
           {xp}
         </AppText>
       )}

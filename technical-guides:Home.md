@@ -111,7 +111,9 @@ hotovo“ by jinak svítilo nad nehotovým dnem. Oslava dne je tím vyčerpaná.
 u hotového dne nevolají. Kdo volá, sám ručí za to, že den dokončila akce na jeho obrazovce: Home
 a Návyky přes `finishedHere`, Deník přes `completedTheDay`. Oslava je jednou za den a druh (paměť +
 `day_done_celebrated`), takže odškrtnutí zpět a znovu už nic nepřehraje; místní rozzáření oblouku
-zůstává. Okno z fronty nebo nově otevřený sheet má přednost (slunce do 180 ms zmizí), v úvodu appky
+zůstává. Zvuk zazní **s prvním nakresleným obrázkem**, ne dřív; nerozjede-li se plátno, zvuk se nepřehraje. Okno téže akce
+(milník série v Deníku) na slunce čeká přes `afterSunrise()` a jeho XP s ním (`sunriseWait.ts`, test;
+`technical-guides:Gamification-UI.md`, pravidlo 4). Jiné okno z fronty nebo nově otevřený sheet má přednost (slunce do 180 ms zmizí), v úvodu appky
 nehraje vůbec. Omezený pohyb = nehybný obraz, který se jen prolne. Pravidla a časy: `dayDoneLogic.ts` (test).
 **Hodiny východu pouští až nakreslený obrázek** (`Ready`, poslední prvek uvnitř `<Canvas>`). Plátno Skia dostává obsah
 na vlákně JS a to má po posledním odškrtnutí nejvíc práce: hodiny puštěné zvenku utekly napřed a nápis stál na stránce
@@ -275,7 +277,8 @@ není – v jednu ráno je člověk pořád vzhůru. **Barva nebe** se dál ří
   věty toho dne** (`sentencesOf` + `TextProbe`: jeden řádek, nebo dva), aby její změna nezměnila výšku hrdiny (P79).
   Nová věta se rozsvítí, **až když je na místě**; časovač na vytíženém telefonu znovu rozsvítil tu starou.
 - Den bez plánu: oblouk bez značek, bez „0/0“ a bez nápovědy oblouku; krystal svítí napůl, štítek je celý
-  („+N XP dnes“); v kompaktním titulku jen pozdrav.
+  („+N XP dnes“); při 0 XP se štítek neukáže nikde (`XpTodayChip`), první XP dne ho rozsvítí a počet se plynule
+  odsune; v kompaktním titulku jen pozdrav.
 
 ### Kompaktní titulek (E31e, Petr 2026-12-16: „rozhodně to zúžit“)
 Horní řádek (odznak vlevo, tlačítka vpravo) je pevný jako na všech záložkách. Kompaktní titulek
@@ -344,7 +347,8 @@ Od 11.6b **jeden nízký pruh** ikon s popiskem, bez kroužků: hlavní řada na
 - **Rok = kalendář odstínů** na jednom plátně Skia; počítá se až po přepnutí (365 dní × návyky), jen
   dostupná data a nejvýš posledních 365 dní (`yearWindow`).
 - **Počty dne beze změny proti starým grafům** (`countDay`, Smart Bonus Conversion). Míra = všechna
-  splnění vč. bonusů / plán. Dnešní sloupec se pohne hned po odškrtnutí.
+  splnění vč. bonusů / plán. **Z dneška se do míry počítá jen to, co je splněné** (`daySoFar`, test): nedokončené ráno
+  jinak srazilo 92 % na 83 %. Výjimka je úplně první den, a nejlepší den týdne z rozdělaného dneška nevzejde. Dnešní sloupec se pohne hned po odškrtnutí.
 - **Největší písmo (E27):** nadpis a přepínač období na jednom řádku, dokud se vejdou; jinak přepínač
   pod nadpisem (`fitsSideBySide`). Tři čísla pod grafem ve sloupcích, dokud se každý popisek a hodnota
   vejde na řádek třetiny; jinak seznam „popisek vlevo, hodnota vpravo“ (`fitsColumns`). Pravidla:

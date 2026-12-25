@@ -7,8 +7,8 @@
  *   Android back or a pull down — never by a pull when it holds a text field.
  * - ConfirmSheet: the one way to confirm something destructive (delete, start
  *   fresh) — never an Alert (O-14).
- * - PageTopBar: the top row of a card screen — the level badge stays pinned on
- *   the left, the close button on the right (P10).
+ * - PageTopBar: the close button of a card screen, pinned on the right (P10) while
+ *   the page scrolls under it; PageTopSpace keeps its room at the top of the content.
  *
  * All are views in the screen's own tree — never an RN <Modal> (kap. 6.0).
  */
@@ -57,24 +57,36 @@ type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 // The top row of a card screen
 // ---------------------------------------------------------------------------
 
-/** Top bar of a card screen: the level badge stays pinned on the left, close on the right. */
+/** The room of the pinned close button, first in the scrolled content (below the status bar). */
+export function PageTopSpace() {
+  return <View style={styles.topSpace} />;
+}
+
+/**
+ * The close button of a card screen. It lies OVER the scrolled content, after it in the
+ * tree: scrolled away with the page, it left a long page without a way out.
+ */
 export function PageTopBar({
   onClose,
   label,
+  topInset,
   raised = false,
 }: {
   onClose: () => void;
   /** What a screen reader says for the close button. */
   label: string;
-  /** On a surface (inside a DetailFrame): the button takes the raised tone to stand out. */
+  /** The status bar's height (0 where the page already starts below it). */
+  topInset: number;
+  /** On a surface (inside a DetailFrame): the button takes the raised tone to stand out.
+   *  The frame plays its own tap as it closes. */
   raised?: boolean;
 }) {
   const { c } = useDesign();
   return (
-    <View style={styles.topBar}>
+    <View pointerEvents="box-none" style={[contentColumn, styles.topBar, { top: topInset }]}>
       <PressableScale
         onPress={onClose}
-        feel={null}
+        feel={raised ? null : 'tap'}
         pressScale={0.9}
         accessibilityLabel={label}
         style={[
@@ -82,6 +94,7 @@ export function PageTopBar({
           {
             backgroundColor: raised ? c.surfaceRaised : c.surface,
             borderColor: c.border,
+            boxShadow: c.shadow,
           },
         ]}
       >
@@ -343,9 +356,16 @@ export function ConfirmSheet({
 }
 
 const styles = StyleSheet.create({
-  topBar: {
+  topSpace: {
     height: TOP_ROW_HEIGHT,
     marginTop: TOP_ROW_OFFSET,
+  },
+  // No left / right: with them the column is not centered on a wide screen (Yoga).
+  topBar: {
+    position: 'absolute',
+    height: TOP_ROW_HEIGHT,
+    marginTop: TOP_ROW_OFFSET,
+    paddingHorizontal: space.xl,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',

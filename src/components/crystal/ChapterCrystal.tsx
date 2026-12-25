@@ -16,7 +16,8 @@ const FROM = 98;
 const HEIGHT = 160;
 /** The window springs in first; the crystal is grown when the last shard is out, and pulses once. */
 const GROW_AFTER_MS = 180;
-const PULSE_AFTER_MS = 1450;
+/** The window's sound and touch land here, too (MomentWindows). */
+export const CHAPTER_PULSE_MS = 1450;
 
 export function ChapterCrystal({ level }: { level: number }) {
   const [width, setWidth] = useState(0);
@@ -27,7 +28,7 @@ export function ChapterCrystal({ level }: { level: number }) {
     const grow = setTimeout(() => {
       entrance.value = 1;
     }, GROW_AFTER_MS);
-    const beat = setTimeout(() => setPulse(1), PULSE_AFTER_MS);
+    const beat = setTimeout(() => setPulse(1), CHAPTER_PULSE_MS);
     return () => {
       clearTimeout(grow);
       clearTimeout(beat);

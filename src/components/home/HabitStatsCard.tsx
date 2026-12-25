@@ -39,6 +39,7 @@ import {
   compareRates,
   comparable,
   countDay,
+  daySoFar,
   DayStat,
   heatLevel,
   lastDays,
@@ -119,7 +120,12 @@ export function HabitStatsCard() {
 
   const days =
     period === 'year' ? year : recent.slice(-LENGTH[period]);
-  const totals = totalsOf(days);
+  // The day is still running: what is left of today's plan is not missed yet. (The very
+  // first day has nothing else to stand on and shows its whole plan.)
+  const counted = days.some(d => d.date !== today && d.scheduled > 0)
+    ? days.map(d => (d.date === today ? daySoFar(d) : d))
+    : days;
+  const totals = totalsOf(counted);
   // Against the period before — only when that one lies wholly in the data.
   const previous =
     period === 'year'
@@ -129,7 +135,8 @@ export function HabitStatsCard() {
     period === 'year' || !comparable(previous[0]?.date, range[0])
       ? null
       : compareRates(totals.rate, totalsOf(previous).rate);
-  const best = bestWeekday(days);
+  // A day still running is no candidate: one check of four would read as 100 %.
+  const best = bestWeekday(days.filter(d => d.date !== today || d.done >= d.scheduled));
   const weekdayName = (weekday: number, form: 'long' | 'short' | 'narrow') =>
     // 2024-01-01 was a Monday.
     new Date(2024, 0, 1 + weekday).toLocaleDateString(locale, {
@@ -284,7 +291,7 @@ export function HabitStatsCard() {
       ) : (
         <View style={styles.legend}>
           <Key color={colors.done} label={t('home.stats.completed')} />
-          <Key color={colors.bonus} label={t('habits.bonus')} />
+          {totals.bonus > 0 && <Key color={colors.bonus} label={t('habits.bonus')} />}
           <Key color={c.track} label={t('habits.dayStatus.planned')} />
         </View>
       )}

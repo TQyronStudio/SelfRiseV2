@@ -88,6 +88,8 @@ export const fixed = {
   gold: ['#FFD36B', '#F4A93F'] as const,
   /** The white-hot core of an XP spark. */
   sparkCore: '#FFF6D6',
+  /** The streak's warm-up button: white text on it passes AA in both modes. */
+  iceButton: ['#1D62A6', '#2874BA'] as const,
   /** Behind the big trophy window — darker than any mode's canvas. */
   stage: '#05060C',
   /** Behind the rewarded-ad stand-in (journal warm-up: paying a frozen day). */

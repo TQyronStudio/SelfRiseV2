@@ -58,8 +58,6 @@ type MarketingDemoContent = {
     title: string;
     description: string;
     habitRequirement: string;
-    journalRequirement: string;
-    goalRequirement: string;
     bonusConditions: string[];
     tags: string[];
   };
@@ -71,6 +69,8 @@ const demoLevel = 16;
 const demoLevelProgressXP = 1180;
 
 const legacyGamificationKeys = {
+  // The star level the demo challenge has: a 4-star challenge beside \"1 star\" made no sense.
+  STAR_RATINGS: 'user_star_ratings',
   TOTAL_XP: 'gamification_total_xp',
   XP_TRANSACTIONS: 'gamification_xp_transactions',
   XP_BY_SOURCE: 'gamification_xp_by_source',
@@ -291,8 +291,6 @@ const demoContent: Record<MarketingDemoLocale, MarketingDemoContent> = {
       title: 'Balanced Momentum',
       description: 'Complete habits, journal entries, and goal updates in one strong month.',
       habitRequirement: 'Complete 75 habits this month',
-      journalRequirement: 'Write 90 gratitude entries',
-      goalRequirement: 'Log 12 goal progress updates',
       bonusConditions: ['Perfect balance bonus', 'Weekly consistency bonus'],
       tags: ['marketing', 'balance', 'make-up-ready'],
     },
@@ -370,8 +368,6 @@ const demoContent: Record<MarketingDemoLocale, MarketingDemoContent> = {
       title: 'Ausgewogener Schwung',
       description: 'Erledige Gewohnheiten, Journaleinträge und Zielfortschritte in einem starken Monat.',
       habitRequirement: 'Schließe diesen Monat 75 Gewohnheiten ab',
-      journalRequirement: 'Schreibe 90 Dankbarkeitseinträge',
-      goalRequirement: 'Protokolliere 12 Zielfortschritte',
       bonusConditions: ['Bonus für perfekte Balance', 'Bonus für wöchentliche Konstanz'],
       tags: ['marketing', 'balance', 'make-up-bereit'],
     },
@@ -451,8 +447,6 @@ const demoContent: Record<MarketingDemoLocale, MarketingDemoContent> = {
       title: 'Impulso equilibrado',
       description: 'Completa hábitos, entradas del diario y avances de objetivos en un mes fuerte.',
       habitRequirement: 'Completa 75 hábitos este mes',
-      journalRequirement: 'Escribe 90 entradas de gratitud',
-      goalRequirement: 'Registra 12 avances de objetivos',
       bonusConditions: ['Bonus por equilibrio perfecto', 'Bonus por constancia semanal'],
       tags: ['marketing', 'equilibrio', 'make-up-listo'],
     },
@@ -1063,6 +1057,19 @@ async function seedLegacyGamificationData(content: MarketingDemoContent): Promis
     [legacyGamificationKeys.XP_BY_SOURCE, JSON.stringify(xpBySource)],
     [legacyGamificationKeys.DAILY_XP_TRACKING, JSON.stringify(dailyXPData)],
     [legacyGamificationKeys.LAST_ACTIVITY, today()],
+    [
+      legacyGamificationKeys.STAR_RATINGS,
+      JSON.stringify({
+        habits: 4,
+        journal: 3,
+        goals: 2,
+        consistency: 3,
+        mastery: 1,
+        special: 1,
+        history: [],
+        lastUpdated: new Date(),
+      }),
+    ],
     [legacyGamificationKeys.XP_MULTIPLIER, JSON.stringify(null)],
     [legacyGamificationKeys.LEVEL_UP_HISTORY, JSON.stringify(levelUpHistory)],
     [
@@ -1148,36 +1155,24 @@ async function seedMonthlyChallenge(content: MarketingDemoContent): Promise<void
   const month = currentMonth();
   const startDate = monthStart();
   const dates = getDateRange(18);
+  // The app counts the challenge from the habits themselves: a made-up number finished it at once.
+  const row = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM habit_completions WHERE completed = 1 AND is_bonus = 0 AND date >= ?',
+    [startDate]
+  );
+  const current = row?.n ?? 0;
+  const target = Math.max(20, Math.round(current / 0.77));
+  const percent = Math.round((current / target) * 100);
   const requirements = [
     {
       id: `${challengeId}-habits`,
       type: 'habits',
       description: content.challenge.habitRequirement,
-      trackingKey: 'habit_completions',
-      target: 75,
-      current: 58,
-      weeklyTarget: 19,
-      dailyTarget: 3,
-    },
-    {
-      id: `${challengeId}-journal`,
-      type: 'journal',
-      description: content.challenge.journalRequirement,
-      trackingKey: 'journal_entries',
-      target: 90,
-      current: 71,
-      weeklyTarget: 23,
-      dailyTarget: 3,
-    },
-    {
-      id: `${challengeId}-goals`,
-      type: 'goals',
-      description: content.challenge.goalRequirement,
-      trackingKey: 'goal_progress_updates',
-      target: 12,
-      current: 8,
-      weeklyTarget: 3,
-      dailyTarget: 1,
+      trackingKey: 'scheduled_habit_completions',
+      target,
+      current,
+      weeklyTarget: Math.ceil(target / 4),
+      dailyTarget: Math.ceil(target / 30),
     },
   ];
 
@@ -1191,13 +1186,15 @@ async function seedMonthlyChallenge(content: MarketingDemoContent): Promise<void
     [
       challengeId,
       month,
-      AchievementCategory.CONSISTENCY,
-      'marketing-balanced-month',
+      AchievementCategory.HABITS,
+      // A real template (its title and texts come from the locales): the made-up one had
+      // three requirements, which no user ever meets, and its numbers did not add up.
+      'habits_consistency_master',
       content.challenge.title,
       content.challenge.description,
       4,
       1688,
-      74,
+      percent,
       asTimestamp(startDate, 8, 0),
       now,
       JSON.stringify({ dataQuality: 'complete', totalActiveDays: 74, locale: content.locale }),
@@ -1225,7 +1222,7 @@ async function seedMonthlyChallenge(content: MarketingDemoContent): Promise<void
         requirement.weeklyTarget,
         requirement.dailyTarget,
         JSON.stringify([0.25, 0.5, 0.75]),
-        JSON.stringify([true, true, false]),
+        JSON.stringify([percent >= 25, percent >= 50, percent >= 75]),
         now,
       ]
     );
@@ -1252,9 +1249,7 @@ async function seedMonthlyChallenge(content: MarketingDemoContent): Promise<void
         0.78 + (index % 5) * 0.03,
         asTimestamp(dateString, 23, 0),
         JSON.stringify({
-          habit_completions: habitsCompleted,
-          journal_entries: journalEntries,
-          goal_progress_updates: goalUpdates,
+          scheduled_habit_completions: habitsCompleted,
         }),
       ]
     );
@@ -1278,9 +1273,7 @@ async function seedMonthlyChallenge(content: MarketingDemoContent): Promise<void
         week < 4 ? 1 : 0,
         week < 4 ? 7 : 4,
         JSON.stringify({
-          habit_completions: [19, 21, 18, 10][week - 1],
-          journal_entries: [24, 26, 21, 12][week - 1],
-          goal_progress_updates: [3, 2, 2, 1][week - 1],
+          scheduled_habit_completions: [17, 16, 15, 10][week - 1],
         }),
         now,
       ]

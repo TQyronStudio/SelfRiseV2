@@ -8,7 +8,7 @@
  * while the spark flew.
  */
 import React, { memo, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { fonts } from '@/src/design/tokens';
@@ -58,6 +58,9 @@ export const XpTodayChip = memo(function XpTodayChip({ of, delay, short }: XpTod
     // `today`: over midnight the chip kept saying what yesterday had earned.
   }, [of, today]);
 
+  // Nothing earned yet: nothing to show off ("+0 XP" read as a poor result).
+  if (xp <= 0) return null;
+
   const full = t('home.hero.xpToday', { xp });
   const chip = (
     <Chip icon="sparkles" tone="reward">
@@ -69,11 +72,13 @@ export const XpTodayChip = memo(function XpTodayChip({ of, delay, short }: XpTod
       />
     </Chip>
   );
-  return short ? (
-    <View accessible accessibilityLabel={full}>
+  // Fades in with the first XP of the day instead of popping up.
+  return (
+    <Animated.View
+      entering={FadeIn.duration(260)}
+      {...(short ? { accessible: true, accessibilityLabel: full } : null)}
+    >
       {chip}
-    </View>
-  ) : (
-    chip
+    </Animated.View>
   );
 });

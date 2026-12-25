@@ -49,6 +49,7 @@ import { feel } from '@/src/services/feelService';
 import { today } from '@/src/utils/date';
 import { AppText, useOverlayCovered } from '@/src/components/ui';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
+import { afterSunrise as whenMelted, setSunriseUp } from './sunriseWait';
 import {
   DayDoneKind,
   DayDoneRecord,
@@ -92,6 +93,12 @@ export function celebrateDay(kind: DayDoneKind): Promise<boolean> {
   return loadRecord().then(() => host?.play(kind) ?? false);
 }
 
+/** Longer than any sunrise: a window that waits for it comes even if the scene got stuck. */
+const MELTED_WITHIN_MS = SUNRISE_MS + STARTS_WITHIN_MS + 500;
+
+/** Resolves once no sunrise is up: for a window of the same action (sunriseWait). */
+export const afterSunrise = () => whenMelted(MELTED_WITHIN_MS);
+
 /** The day is not finished any more (a check taken back): a sunrise still up melts away. */
 export function dayTakenBack(kind: DayDoneKind): void {
   host?.takeBack(kind);
@@ -124,11 +131,18 @@ export function DayDoneSunriseLayer() {
       record = { ...record, [kind]: day };
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(record)).catch(() => {});
       if (verdict !== 'play') return false;
-      feel('dayDone');
       setYielding(false);
       return new Promise(resolve => {
         const started = () => resolve(true);
-        setPlaying({ id: nextId.current++, kind, started });
+        setPlaying({
+          id: nextId.current++,
+          kind,
+          started: () => {
+            // With the first picture, not before it: the sound led a busy canvas.
+            feel('dayDone');
+            started();
+          },
+        });
         setTimeout(started, STARTS_WITHIN_MS);
       });
     };
@@ -152,6 +166,10 @@ export function DayDoneSunriseLayer() {
     wasCovered.current = covered;
     if (playing && (windowOpen || opened)) setYielding(true);
   }, [playing, windowOpen, covered]);
+
+  // Whatever waited for the sun to melt away may go on.
+  const onScreen = playing !== null;
+  useEffect(() => setSunriseUp(onScreen), [onScreen]);
 
   const gone = useCallback(
     (id: number) => setPlaying(prev => (prev?.id === id ? null : prev)),

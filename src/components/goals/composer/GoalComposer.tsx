@@ -521,7 +521,7 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                     setError(null);
                   }}
                   maxLength={GOAL_UNIT_MAX}
-                  placeholder={t('goals.units.kg')}
+                  placeholder={t(measure ? 'goals.units.kg' : 'goals.units.books')}
                   placeholderTextColor={c.textFaint}
                   accessibilityLabel={t('goals.form.unit')}
                   style={[typeStyle('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
@@ -557,7 +557,7 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
           {/* Category — gives the goal its icon and colour */}
           <Animated.View entering={FadeInDown.delay(250).duration(260)}>
             <Label text={t('goals.form.category')} />
-            <View style={styles.chips}>
+            <View style={[styles.chips, styles.underLabel]}>
               {CATEGORIES.map(key => {
                 const on = key === category;
                 const keyLook = goalLook(key);
@@ -592,7 +592,7 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
           {/* Deadline */}
           <Animated.View entering={FadeInDown.delay(290).duration(260)}>
             <Label text={t('goals.composer.deadline')} />
-            <View style={styles.chips}>
+            <View style={[styles.chips, styles.underLabel]}>
               {DEADLINE_PRESETS.map(key => {
                 const on = key === preset;
                 return (
@@ -926,6 +926,8 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
+  /** The label above brings its own gap. */
+  underLabel: { marginTop: 0 },
   unitChip: { paddingHorizontal: space.md, paddingVertical: 5, borderRadius: radius.pill },
   category: {
     flexDirection: 'row',

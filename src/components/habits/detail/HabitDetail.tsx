@@ -62,6 +62,7 @@ import {
   HelpLink,
   IconBadge,
   PageTopBar,
+  PageTopSpace,
   PressableScale,
   RollingNumber,
   Surface,
@@ -107,6 +108,7 @@ export function HabitDetail({
       origin={origin}
       size={size}
       originRadius={20}
+      ground="canvas"
       onClosed={onClosed}
     >
       {(close, p) => (
@@ -118,13 +120,13 @@ export function HabitDetail({
             contentContainerStyle={[
               styles.content,
               {
-                paddingTop: insets.top, // PageTopBar brings its own offset
+                paddingTop: insets.top, // PageTopSpace brings its own offset
                 paddingBottom: bottomInset + space.xxl,
               },
             ]}
             showsVerticalScrollIndicator={false}
           >
-            <PageTopBar onClose={close} label={t('common.close')} raised />
+            <PageTopSpace />
             <HabitDetailBody
               habit={habit}
               width={size.width}
@@ -136,9 +138,10 @@ export function HabitDetail({
             pointerEvents="none"
             style={[
               styles.statusStrip,
-              { height: insets.top, backgroundColor: c.surface },
+              { height: insets.top, backgroundColor: c.canvas },
             ]}
           />
+          <PageTopBar onClose={close} label={t('common.close')} topInset={insets.top} raised />
         </HelpHost>
       )}
     </DetailFrame>
@@ -266,6 +269,12 @@ function HabitDetailBody({
           </AppText>
         </View>
       </View>
+      {/* The user's own note from the form (its only place besides the form until 2026-12-25). */}
+      {!!habit.description?.trim() && (
+        <AppText variant="body" tone="muted" style={styles.description}>
+          {habit.description.trim()}
+        </AppText>
+      )}
 
       {/* Stats */}
       <View style={styles.statsRow}>
@@ -786,5 +795,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   visible: { overflow: 'visible' },
+  description: { marginTop: space.md },
   statusStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
 });

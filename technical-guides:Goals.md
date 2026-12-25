@@ -186,6 +186,8 @@ nová jednotka v překladech ho tam musí dostat (hlídá test). Vlastní slovo 
 ✅ CORRECT: `useGoalActions.log` – stav cíle **před** zápisem z úložiště → `addProgress` (XP, denní strop,
 milníky, dokončení – vše úložiště) → stav **po** z úložiště → dokončil-li zápis cíl, okno `goal_completion`
 přes frontu + značka `goal_completion_celebrations_shown`.
+Zápis, který cíl nedokončí, je cítit (`feel('saved')`); dokončení má okno s jednou z pěti gratulací podle cíle
+(`goalMessage.ts`, test). Historie u cíle s pevnou hodnotou píše „Nastaveno na 8 knih“, ne „= 8 books“.
 ❌ WRONG: porovnat se stavem z objektu karty – dvě rychlá ťuknutí by jedno dokončení oslavila dvakrát.
 **Proč:** cíl dokončený jedním ťuknutím se jinak nikdy neoslaví (bod 5 E14) a karta drží starý objekt.
 

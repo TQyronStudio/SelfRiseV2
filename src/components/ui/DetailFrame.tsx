@@ -15,8 +15,9 @@
  *   <DetailFrame origin={cardRect} size={pageSize} onClosed={…}>
  *     {(close, p) => (
  *       <DetailScroll p={p} close={close} …>
- *         <PageTopBar onClose={close} label={closeLabel} raised /> …
+ *         <PageTopSpace /> …
  *       </DetailScroll>
+ *       <PageTopBar onClose={close} label={closeLabel} topInset={top} raised />
  *     )}
  *   </DetailFrame>
  */
@@ -25,6 +26,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
+  interpolateColor,
   SharedValue,
   useAnimatedStyle,
   useSharedValue,
@@ -61,6 +63,8 @@ interface DetailFrameProps {
   size: { width: number; height: number };
   /** The corner radius of the card it grows from (a habit row is 20, cards 24). */
   originRadius?: number;
+  /** What the open detail stands on: `canvas` for a page of white cards, else `surface`. */
+  ground?: 'surface' | 'canvas';
   onClosed: () => void;
   /** The content, laid out at full size; `close` shrinks it back into the card. */
   children: (close: () => void, p: SharedValue<number>) => ReactNode;
@@ -70,6 +74,7 @@ export function DetailFrame({
   origin,
   size,
   originRadius = radius.lg,
+  ground = 'surface',
   onClosed,
   children,
 }: DetailFrameProps) {
@@ -105,6 +110,8 @@ export function DetailFrame({
     width: interpolate(p.value, [0, 1], [origin.width, size.width]),
     height: interpolate(p.value, [0, 1], [origin.height, size.height]),
     borderRadius: interpolate(p.value, [0, 1], [originRadius, 0]),
+    // It leaves the card in the card's own colour.
+    backgroundColor: interpolateColor(p.value, [0, 1], [c.surface, c[ground]]),
   }));
   const contentStyle = useAnimatedStyle(() => ({
     opacity: interpolate(p.value, [0.3, 0.85], [0, 1], 'clamp'),
@@ -129,7 +136,7 @@ export function DetailFrame({
       <Animated.View
         style={[
           styles.frame,
-          { backgroundColor: c.surface, borderColor: c.border },
+          { borderColor: c.border },
           frameStyle,
         ]}
       >

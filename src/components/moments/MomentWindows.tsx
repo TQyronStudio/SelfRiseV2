@@ -21,6 +21,7 @@ import Animated, {
   Easing,
   SharedValue,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withSpring,
@@ -46,7 +47,8 @@ import { Achievement } from '@/src/types/gamification';
 import { Goal } from '@/src/types/goal';
 import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import { daysBetween, formatDateToString } from '@/src/utils/date';
-import { ChapterCrystal } from '@/src/components/crystal/ChapterCrystal';
+import { CHAPTER_PULSE_MS, ChapterCrystal } from '@/src/components/crystal/ChapterCrystal';
+import { goalMessageNumber } from './goalMessage';
 import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { goalCompletionBlock } from '@/src/services/gamification/goalCompletionGuard';
@@ -65,17 +67,21 @@ const LEAVE_MS = 240;
  * point the held XP of `hold` leaves from, plays the exit and reports closed —
  * also if the animation is cut short (the queue must move on).
  */
-export function useMomentWindow(onClose: () => void, announcement: string, moment: FeelMoment, hold?: HoldKind) {
+export function useMomentWindow(onClose: () => void, announcement: string, moment: FeelMoment, hold?: HoldKind, feelAfterMs = 0) {
   const p = useSharedValue(0);
   const leaving = useRef(false);
   const closed = useRef(false);
   const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const landing = useRef<ReturnType<typeof setTimeout> | null>(null);
   const buttonRef = useRef<View>(null);
   useEffect(() => {
     p.value = withSpring(1, { damping: 16, stiffness: 170, mass: 0.9 });
     AccessibilityInfo.announceForAccessibility(announcement);
-    feel(moment);
+    // The feel lands with the picture: a window that grows something first says when.
+    if (feelAfterMs > 0) landing.current = setTimeout(() => feel(moment), feelAfterMs);
+    else feel(moment);
     return () => {
+      if (landing.current) clearTimeout(landing.current);
       if (fallback.current) clearTimeout(fallback.current);
     };
     // Once, when the window opens.
@@ -84,6 +90,9 @@ export function useMomentWindow(onClose: () => void, announcement: string, momen
   const close = useCallback(() => {
     if (leaving.current) return;
     leaving.current = true;
+    // Closed before it landed: no fanfare over a window that is leaving.
+    if (landing.current) clearTimeout(landing.current);
+    feel('tap');
     const finish = () => {
       if (closed.current) return;
       closed.current = true;
@@ -223,6 +232,7 @@ export function ChapterWindow({
   const range = tierOf(level);
   const name = t(`gamification.levels.overview.rarity.${tierId}`);
   const levelLine = `${t('onboarding.done.statLevel', { level })} · ${rankTitle(level, t)}`;
+  const reducedMotion = useReducedMotion();
   const { close, buttonRef, scrimStyle, cardStyle } = useMomentWindow(
     onClose,
     `${t('gamification.chapter.overline')}. ${name}. ${levelLine}${
@@ -231,7 +241,8 @@ export function ChapterWindow({
         : ''
     }`,
     'chapter',
-    also.length ? 'trophy' : undefined
+    also.length ? 'trophy' : undefined,
+    reducedMotion ? 0 : CHAPTER_PULSE_MS
   );
   return (
     <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
@@ -373,7 +384,7 @@ export function GoalDoneWindow({ goal, xp, onClose }: { goal: Goal; xp: number; 
   const look = goalLook(goal.category);
   const color = c.habit[look.color];
   const days = Math.max(1, daysBetween(goal.startDate, goal.completedDate ?? formatDateToString(new Date())));
-  const message = useMemo(() => t(`goals.completion.message${1 + (goal.id.length % 5)}`), [t, goal.id]);
+  const message = useMemo(() => t(`goals.completion.message${goalMessageNumber(goal.id)}`), [t, goal.id]);
   const { close, buttonRef, scrimStyle, cardStyle } = useMomentWindow(
     onClose,
     `${t('goals.completion.title')}. ${goal.title}`,

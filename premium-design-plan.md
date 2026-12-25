@@ -1571,6 +1571,63 @@ odškrtnutí a odsun. Skutečný Android ani iPad ne.
 - [ ] Nový vývojový build pro iPhone (část opravy sekání je nativní) a ověření na telefonu.
 - [ ] Android: ověřit obdobu nativní části opravy.
 
+### 11.11 Prohlídka celé appky proti krystalu (2026-12-25): 8,3 / 10
+
+*Zdroj: 52 snímků (iPhone 17 Pro Max, světle i tmavě), pět nezávislých kritiků, hlavní nálezy ověřené v kódu.
+Pohyb, zvuk a vibrace jen z kódu; Android, malé telefony, DE a ES tentokrát ne.*
+
+**Zásada:** celá appka nemá zářit jako krystal, jinak zanikne. Pracovní obrazovky zůstávají klidné, krystalu se mají
+vyrovnat **velké okamžiky**.
+
+| Oblast | Body | | Oblast | Body |
+|---|---|---|---|---|
+| Krystal, pás návyků, východ slunce | 9–9,5 | | Návyky | 7 |
+| Okno nové trofeje | 8,5 | | Deník | 6,5 |
+| Nastavení, Nápověda | 8 | | Místnost trofejí | 6,5 |
+| Cíle | 7,5 | | Stránka úrovní, psaní do deníku | 5,5 |
+| Úvod | 7,5 | | Dokončená měsíční výzva | 5 |
+
+**Nechat být:** Domů nahoře, detail cíle, kalendáře, Nastavení, Nápověda, tiché běžné akce.
+
+**A. Chyby (Petr 2026-12-25: „zapiš plán a pust se do chyb“)**
+
+Vážnější:
+- [x] A1 Ťuknutí vedle psacího okna v Deníku smaže rozepsaný text.
+- [x] A2 Popis návyku se mimo úpravy nikde neukáže.
+- [x] A3 Splněný cíl má pět gratulací, ukáže se vždy ta samá.
+- [x] A4 Uložení zápisu nezavibruje, zápis pokroku u cíle slabě nebo vůbec.
+- [x] A5 Okno milníku série utne východ slunce; zvuk slunce může předběhnout obraz.
+- [x] A6 Procento návyků na Domů počítá nedokončený dnešek.
+- [x] A7 Tlačítko „Warm up“ je špatně čitelné.
+
+Drobnosti:
+- [x] A8 Domů: štítek „+0 XP“, legenda „Bonus“ bez bonusu, příliš bledé malé texty (i Úrovně a Trofeje).
+- [x] A9 Deník: zamrzlá karta píše „chybí 3 zápisy“, limit 200 × 500 znaků, čísla v různé výšce, šev v pásu kalendáře, uříznutá záře plamene.
+- [x] A10 Návyky: osmá barva a ikony v neúplných řadách, pozadí detailu.
+- [x] A11 Cíle a výzva: kruh ukáže 100 % předčasně, „kg“ u knih, mezery ve formuláři, částka dvakrát, „= 8 books“, ukázková data výzvy.
+- [x] A12 Křížek pro zavření odjíždí při posunu (detail návyku, historie, statistiky, úrovně, trofeje).
+- [x] A13 Úvod: tmavý kruh za S, hvězdy přes text, barvy prstenů trofejí v závěru.
+- [x] A14 Trofeje: dvě písma v jednom čísle, uříznutá cesta věrnosti, medaile letí k tlačítku, které na jiné záložce není.
+- [x] A15 Pohyb a zvuk: zvuk kapitoly před obrazem, úroveň bez vibrace a pohyb u cílů při omezeném pohybu, zvuk po přeskočení trofeje.
+- [x] A16 Výkon: slunce na oblouku kreslí naplno i v klidu, plamen běží i mimo obrazovku, Domů se hýbe i pod otevřeným oknem.
+
+*Hotovo 2026-12-25, zatím bez commitu. Dva nezávislí kontroloři našli v opravách tři vážnější chyby (křížek na tabletu mimo
+střed, XP milníku série před oknem, neuložená úprava zápisu) a drobnosti, všechno opravené. Celá sada testů prošla.
+Obrazovky ověřené na simulátoru světle i tmavě; zvuky, vibrace a souběh oken zkusí Petr na telefonu.*
+
+Vědomě ponechané: krystal na Domů pod otevřeným oknem běží dál (zastavení by bylo vidět, jde o vteřiny); zvuk úrovně může
+přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého krystalu a úvod končí na Návycích (řeší B1).
+
+**B. Zvednutí (čeká na Petrovo slovo)**
+- [ ] B1 Krystal tam, kam patří: zrodí se na konci úvodu a čeká na Domů (dnes úvod končí na Návycích); rozzáří se a roztočí při nové
+  úrovni; stránka úrovní otevře na živém krystalu a budoucí kapitoly nebudou šedá mlha.
+- [ ] B2 Měsíční výzva: hvězdy vletí do vlastního krystalu místo plochého zlatého kruhu (nejdřív ukázat návrh). Rozhodnout, zda
+  smí být zlatý, zlatá dnes znamená hotový den. S tím i cíl: nejdřív se doplní pruh, pak přijde okno.
+- [ ] B3 Psaní do deníku jako čistá stránka, uložená slova letí do plamene (nejdřív ukázat návrh).
+- [ ] B4 Trofej se naklání pod prstem a leskne se, styl zůstává.
+- Další nápady kritiků, zatím bez pořadí: jeden list na den v Deníku, vzpomínka „před měsícem“, zamčené vzácné trofeje jako
+  nerozsvícený krystal, památka na každý dokončený měsíc.
+
 ---
 
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)

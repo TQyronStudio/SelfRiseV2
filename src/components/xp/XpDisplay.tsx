@@ -83,6 +83,7 @@ import { ModalPriority, useModalQueue } from '@/src/contexts/ModalQueueContext';
 import { useTutorial } from '@/src/contexts/TutorialContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fixed, fonts, radius, rarity, shadows, space, withAlpha } from '@/src/design/tokens';
+import { sunriseHoldsWindow } from '@/src/components/moments/sunriseWait';
 import { feel } from '@/src/services/feelService';
 import { GamificationService } from '@/src/services/gamificationService';
 import { getXPProgress } from '@/src/services/levelCalculation';
@@ -354,7 +355,11 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       ring.value = withTiming(ringOf(shown), { duration, easing: Easing.inOut(Easing.cubic) });
       const after = levelOf(shown);
       setLevel(after);
-      if (after > before && ready.current) setLevelUpKey(k => k + 1);
+      if (after > before && ready.current) {
+        setLevelUpKey(k => k + 1);
+        // Not under a sheet or the first day's screens, where nobody sees the badge.
+        if (badgeVisible.current) feel('levelUp');
+      }
       if (bump) pulse.value = withSequence(withTiming(1, { duration: 60 }), withSpring(0));
     },
     [ring, pulse]
@@ -702,7 +707,9 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const tick = setInterval(() => {
       if (ledger.current.held.length === 0) return;
-      const next = expireHeld(ledger.current, Date.now(), pendingRef.current);
+      // The streak's window waits for the day's sunrise: its XP waits with it.
+      const kinds = sunriseHoldsWindow() ? new Set([...pendingRef.current, 'streak' as const]) : pendingRef.current;
+      const next = expireHeld(ledger.current, Date.now(), kinds);
       if (next !== ledger.current) {
         ledger.current = next;
         pump();

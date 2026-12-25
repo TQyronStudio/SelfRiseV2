@@ -279,6 +279,7 @@ dávku platí jedním `addXP`. **`AchievementContext` sbírá události jednoho 
 
 `TrophyWindow` (`src/components/achievements/TrophyWindow.tsx`) je `View` ve vrstvě oken, ne RN `<Modal>` –
 nepere se s nativním dialogem a jiskry XP létají nad ním. Po „Continue“ vyletí přidržené XP do odznaku.
+Medaile letí k tlačítku trofejí **jen na Domů**, kde tlačítko je; jinde se v okně usadí.
 
 ### Síň trofejí (E19)
 

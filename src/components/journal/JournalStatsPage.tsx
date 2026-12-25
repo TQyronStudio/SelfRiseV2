@@ -46,6 +46,7 @@ import {
   IconBadge,
   InlineIcon,
   PageTopBar,
+  PageTopSpace,
   RollingNumber,
   SignatureIcon,
   StreakFlame,
@@ -84,151 +85,154 @@ export function JournalStatsPage({
     });
 
   return (
-    <ScrollView
-      style={styles.flex}
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={[
-        contentColumn,
-        {
-          paddingTop: topInset,
-          paddingHorizontal: space.xl,
-          paddingBottom: bottomInset + space.xxl,
-        },
-      ]}
-    >
-      <PageTopBar onClose={onClose} label={t('common.close')} />
-      <AppText variant="overline" tone="muted" style={styles.overline}>
-        {t('journal.title')}
-      </AppText>
-      <AppText variant="display" style={styles.title}>
-        {t('journal.stats.title')}
-      </AppText>
-
-      {/* The streak */}
-      <Surface style={styles.hero}>
-        <StreakFlame
-          state={flame.state}
-          onWarmed={flame.onWarmed}
-          size={76}
-          label={t('journal.currentStreak')}
-        />
-        <View style={styles.heroText}>
-          <AppText variant="overline" tone="flame">
-            {t('journal.stats.currentStreak')}
-          </AppText>
-          <View style={styles.heroNumber}>
-            <RollingNumber text={`${current}`} variant="streak" />
-            <AppText variant="label" tone="muted" style={styles.unit}>
-              {t('journal.streakDaysUnit', { count: current })}
-            </AppText>
-          </View>
-          <AppText
-            variant="caption"
-            tone={note === 'personalBest' ? 'reward' : 'muted'}
-          >
-            {note === 'personalBest'
-              ? t('journal.stats.personalBest')
-              : note === 'startToday'
-                ? t('journal.stats.startToday')
-                : t('journal.stats.best', { count: longest })}
-          </AppText>
-        </View>
-      </Surface>
-
-      {/* Four numbers */}
-      <View style={styles.tiles}>
-        <StatTile
-          icon="document-text-outline"
-          color={c.primary}
-          label={t('journal.stats.totalEntries')}
-          value={number(stats?.totalGratitudes ?? 0)}
-          sub={t('journal.stats.allTime')}
-        />
-        <StatTile
-          icon="calendar-outline"
-          color={c.habit.teal}
-          label={t('journal.stats.activeDays')}
-          value={number(stats?.totalDays ?? 0)}
-          sub={t('journal.stats.daysWithEntries', {
-            count: stats?.totalDays ?? 0,
-          })}
-        />
-      </View>
-      <View style={styles.tiles}>
-        <StatTile
-          icon="analytics-outline"
-          color={c.habit.purple}
-          label={t('journal.stats.dailyAverage')}
-          value={number(stats?.averagePerDay ?? 0, 1)}
-          sub={t('journal.stats.entriesPerDay')}
-        />
-        <StatTile
-          icon="trophy-outline"
-          color={c.rewardText}
-          label={t('journal.stats.milestoneBadges')}
-          value={number(stars + flames + crowns)}
-          subLabel={`${stars} ${t('journal.iconNames.star')}, ${flames} ${t('journal.iconNames.flame')}, ${crowns} ${t('journal.iconNames.crown')}`}
-          sub={
-            <>
-              <InlineIcon name="star" /> {stars}
-              {'   '}
-              <InlineIcon name="flame" /> {flames}
-              {'   '}
-              <InlineIcon name="crown" /> {crowns}
-            </>
-          }
-        />
-      </View>
-
-      <Last30 locale={locale} />
-      <TypeSplit />
-
-      {/* ⭐ 🔥 👑 */}
-      <Surface style={styles.card}>
-        <AppText variant="titleSm">
-          {t('journal.stats.milestoneBadges')}
+    <View style={styles.flex}>
+      <ScrollView
+        style={styles.flex}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          contentColumn,
+          {
+            paddingTop: topInset,
+            paddingHorizontal: space.xl,
+            paddingBottom: bottomInset + space.xxl,
+          },
+        ]}
+      >
+        <PageTopSpace />
+        <AppText variant="overline" tone="muted" style={styles.overline}>
+          {t('journal.title')}
         </AppText>
-        <View style={styles.medals}>
-          {(
-            [
-              ['star', stars, 'journal.stats.milestoneStar'],
-              ['flame', flames, 'journal.stats.milestoneFlame'],
-              ['crown', crowns, 'journal.stats.milestoneCrown'],
-            ] as [JournalMilestone, number, string][]
-          ).map(([kind, n, meaning]) => (
-            <View key={kind} style={styles.medal}>
-              <View
-                style={[styles.medalDisc, { backgroundColor: c.rewardSoft }]}
-              >
-                <SignatureIcon name={kind} size={28} />
-              </View>
-              <RollingNumber
-                text={`${n}`}
-                variant="numberSm"
-                style={styles.medalCount}
-              />
-              <AppText variant="caption" tone="muted" style={styles.centerText}>
-                {t(meaning)}
+        <AppText variant="display" style={styles.title}>
+          {t('journal.stats.title')}
+        </AppText>
+
+        {/* The streak */}
+        <Surface style={styles.hero}>
+          <StreakFlame
+            state={flame.state}
+            onWarmed={flame.onWarmed}
+            size={76}
+            label={t('journal.currentStreak')}
+          />
+          <View style={styles.heroText}>
+            <AppText variant="overline" tone="flame">
+              {t('journal.stats.currentStreak')}
+            </AppText>
+            <View style={styles.heroNumber}>
+              <RollingNumber text={`${current}`} variant="streak" />
+              <AppText variant="label" tone="muted" style={styles.unit}>
+                {t('journal.streakDaysUnit', { count: current })}
               </AppText>
             </View>
-          ))}
-        </View>
-      </Surface>
+            <AppText
+              variant="caption"
+              tone={note === 'personalBest' ? 'reward' : 'muted'}
+            >
+              {note === 'personalBest'
+                ? t('journal.stats.personalBest')
+                : note === 'startToday'
+                  ? t('journal.stats.startToday')
+                  : t('journal.stats.best', { count: longest })}
+            </AppText>
+          </View>
+        </Surface>
 
-      {/* Encouragement */}
-      <Surface style={styles.card}>
-        <AppText variant="overline" tone="primary">
-          {t('journal.stats.motivationTitle')}
-        </AppText>
-        <AppText variant="title" italic style={styles.motivation}>
-          {current === 0
-            ? t('journal.stats.motivationNoStreak')
-            : current === 1
-              ? t('journal.stats.motivationDay1')
-              : t('journal.stats.motivationDays', { days: current })}
-        </AppText>
-      </Surface>
-    </ScrollView>
+        {/* Four numbers */}
+        <View style={styles.tiles}>
+          <StatTile
+            icon="document-text-outline"
+            color={c.primary}
+            label={t('journal.stats.totalEntries')}
+            value={number(stats?.totalGratitudes ?? 0)}
+            sub={t('journal.stats.allTime')}
+          />
+          <StatTile
+            icon="calendar-outline"
+            color={c.habit.teal}
+            label={t('journal.stats.activeDays')}
+            value={number(stats?.totalDays ?? 0)}
+            sub={t('journal.stats.daysWithEntries', {
+              count: stats?.totalDays ?? 0,
+            })}
+          />
+        </View>
+        <View style={styles.tiles}>
+          <StatTile
+            icon="analytics-outline"
+            color={c.habit.purple}
+            label={t('journal.stats.dailyAverage')}
+            value={number(stats?.averagePerDay ?? 0, 1)}
+            sub={t('journal.stats.entriesPerDay')}
+          />
+          <StatTile
+            icon="trophy-outline"
+            color={c.rewardText}
+            label={t('journal.stats.milestoneBadges')}
+            value={number(stars + flames + crowns)}
+            subLabel={`${stars} ${t('journal.iconNames.star')}, ${flames} ${t('journal.iconNames.flame')}, ${crowns} ${t('journal.iconNames.crown')}`}
+            sub={
+              <>
+                <InlineIcon name="star" /> {stars}
+                {'   '}
+                <InlineIcon name="flame" /> {flames}
+                {'   '}
+                <InlineIcon name="crown" /> {crowns}
+              </>
+            }
+          />
+        </View>
+
+        <Last30 locale={locale} />
+        <TypeSplit />
+
+        {/* ⭐ 🔥 👑 */}
+        <Surface style={styles.card}>
+          <AppText variant="titleSm">
+            {t('journal.stats.milestoneBadges')}
+          </AppText>
+          <View style={styles.medals}>
+            {(
+              [
+                ['star', stars, 'journal.stats.milestoneStar'],
+                ['flame', flames, 'journal.stats.milestoneFlame'],
+                ['crown', crowns, 'journal.stats.milestoneCrown'],
+              ] as [JournalMilestone, number, string][]
+            ).map(([kind, n, meaning]) => (
+              <View key={kind} style={styles.medal}>
+                <View
+                  style={[styles.medalDisc, { backgroundColor: c.rewardSoft }]}
+                >
+                  <SignatureIcon name={kind} size={28} />
+                </View>
+                <RollingNumber
+                  text={`${n}`}
+                  variant="numberSm"
+                  style={styles.medalCount}
+                />
+                <AppText variant="caption" tone="muted" style={styles.centerText}>
+                  {t(meaning)}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        </Surface>
+
+        {/* Encouragement */}
+        <Surface style={styles.card}>
+          <AppText variant="overline" tone="primary">
+            {t('journal.stats.motivationTitle')}
+          </AppText>
+          <AppText variant="title" italic style={styles.motivation}>
+            {current === 0
+              ? t('journal.stats.motivationNoStreak')
+              : current === 1
+                ? t('journal.stats.motivationDay1')
+                : t('journal.stats.motivationDays', { days: current })}
+          </AppText>
+        </Surface>
+      </ScrollView>
+      <PageTopBar onClose={onClose} label={t('common.close')} topInset={topInset} />
+    </View>
   );
 }
 

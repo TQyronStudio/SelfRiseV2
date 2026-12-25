@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AdBanner } from '@/src/components/ads/AdBanner';
 import { JournalPage } from '@/src/components/journal/JournalPage';
 import { EntryType } from '@/src/components/journal/EntryCard';
+import { afterSunrise } from '@/src/components/moments/DayDoneSunrise';
 import { useTabPageInsets } from '@/src/components/ui';
 import { useMomentNotes } from '@/src/components/xp/XpDisplay';
 import { useGratitude } from '@/src/contexts/GratitudeContext';
@@ -68,6 +69,8 @@ export default function JournalScreen() {
           const streak = fresh?.currentStreak || 0;
           const size = streakMomentSize(streak);
           if (size === 'window') {
+            // The finished day first: the window would cut its sunrise off.
+            await afterSunrise();
             enqueueModal({
               type: 'celebration_streak_milestone',
               priority: ModalPriority.ACTIVITY_CELEBRATION,

@@ -296,7 +296,7 @@ export function WarmUpControls({
         style={styles.warmButton}
       >
         <LinearGradient
-          colors={done ? [c.reward, c.reward] : [c.ice, c.iceRing]}
+          colors={done ? [c.reward, c.reward] : fixed.iceButton}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[StyleSheet.absoluteFill, styles.pill]}

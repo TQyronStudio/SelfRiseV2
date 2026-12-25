@@ -13,6 +13,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { Canvas, Circle, Path, Skia } from '@shopify/react-native-skia';
+import { percentOf } from '@/src/utils/goalCalculations';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { AppText } from './primitives';
 import { RollingNumber } from './RollingNumber';
@@ -67,7 +68,7 @@ export function Ring({ fraction, color }: { fraction: number; color: string }) {
       </Canvas>
       <View style={[StyleSheet.absoluteFill, styles.center]}>
         <RollingNumber
-          text={`${Math.round(fraction * 100)}`}
+          text={`${percentOf(fraction)}`}
           variant="numberMd"
         />
         <AppText variant="caption" tone="muted" style={styles.percent}>

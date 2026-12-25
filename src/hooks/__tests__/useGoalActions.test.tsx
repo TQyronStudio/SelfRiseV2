@@ -39,6 +39,8 @@ jest.mock('../../contexts/ModalQueueContext', () => ({
   useModalQueue: () => ({ enqueue: mockEnqueue }),
   ModalPriority: { GOAL_COMPLETION: 1 },
 }));
+const mockFeel = jest.fn();
+jest.mock('../../services/feelService', () => ({ feel: (m: string) => mockFeel(m) }));
 const mockShowProblem = jest.fn();
 jest.mock('../../components/ui/ProblemNote', () => ({
   useProblemNote: () => ({ showProblem: mockShowProblem }),
@@ -65,6 +67,8 @@ it('a log that completes the goal celebrates once; the note offers Undo', async 
   await waitFor(() => expect(result.current.note).not.toBeNull());
   expect(mockEnqueue).toHaveBeenCalledTimes(1);
   expect(result.current.note!.message).toContain('goals.log.logged');
+  // The finished goal is felt in its own window, not twice.
+  expect(mockFeel).not.toHaveBeenCalled();
 
   await act(async () => {
     result.current.note!.undo();
@@ -144,6 +148,8 @@ it('a goal already completed before the log is not celebrated again', async () =
   act(() => result.current.log(goal, input, 'add'));
   await waitFor(() => expect(result.current.note).not.toBeNull());
   expect(mockEnqueue).not.toHaveBeenCalled();
+  expect(mockFeel).toHaveBeenCalledTimes(1);
+  expect(mockFeel).toHaveBeenCalledWith('saved');
   expect(result.current.note!.noXp).toBe(true);
   expect(result.current.note!.message).toContain('goals.log.noXpLeft');
 });
@@ -155,6 +161,7 @@ it('a failed log is a calm sentence and no note', async () => {
   act(() => result.current.log(goal, input, 'add'));
   await waitFor(() => expect(mockShowProblem).toHaveBeenCalledWith({ message: 'goals.errors.logFailed' }));
   expect(result.current.note).toBeNull();
+  expect(mockFeel).not.toHaveBeenCalled();
 });
 
 it('a failed completion window does not undo a saved goal edit', async () => {

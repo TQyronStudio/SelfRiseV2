@@ -35,6 +35,7 @@ import {
   ROAD_LAST,
   roadProgress,
 } from '@/src/screens/journal/journalDayLogic';
+import { feel } from '@/src/services/feelService';
 import {
   AppText,
   Divider,
@@ -49,6 +50,8 @@ import {
   StreakFlame,
   Surface,
 } from '@/src/components/ui';
+
+const HEAD_HEIGHT = 20;
 
 interface TodayCardProps {
   count: number;
@@ -89,7 +92,11 @@ export function TodayCard({
   const prev = useRef<number | null>(null);
   useEffect(() => {
     if (completedTheDay(prev.current, count) && focused) {
-      void celebrateDay('journal');
+      // No sunrise the second time in a day (an entry deleted and written again): the
+      // entry is felt like any other.
+      void celebrateDay('journal').then(played => {
+        if (!played) feel('saved');
+      });
       glow.value = withSequence(
         withTiming(1, { duration: 360, easing: Easing.out(Easing.cubic) }),
         withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.cubic) })
@@ -102,8 +109,10 @@ export function TodayCard({
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
 
   const status = dayStatusKey(count);
-  const statusText =
-    'count' in status ? t(status.key, { count: status.count }) : t(status.key);
+  const statusText = frozen
+    ? // Writing is locked: "3 more entries needed" would ask for the impossible.
+      t('journal.progress.waitsForFlame')
+    : 'count' in status ? t(status.key, { count: status.count }) : t(status.key);
 
   return (
     <Surface style={styles.card}>
@@ -319,11 +328,12 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
   },
   head: {
     flexDirection: 'row',
     alignItems: 'center',
+    height: HEAD_HEIGHT,
   },
   help: {
     marginLeft: space.md,
@@ -347,9 +357,11 @@ const styles = StyleSheet.create({
   status: {
     marginTop: 2,
   },
+  // One line with today's count: both numbers start right under the headline.
   streakBox: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginTop: HEAD_HEIGHT + 2,
   },
   streakText: {
     alignItems: 'flex-end',

@@ -249,10 +249,10 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: space.md,
   },
+  // No gap: the swatches share the width among themselves (a gap put the eighth on its own line).
   swatches: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: space.xs,
   },
   iconCell: {
     width: 44,

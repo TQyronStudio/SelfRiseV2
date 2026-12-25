@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableScale, typeStyle, useKeyboardLift } from '@/src/components/ui';
@@ -109,11 +109,16 @@ function SlotMark({
   arrive: boolean;
 }) {
   const landing = arrive && color !== null;
+  const reducedMotion = useReducedMotion();
   const pop = useRef(new RNAnimated.Value(landing ? 0.4 : 1)).current;
   useEffect(() => {
     if (!landing) return;
+    if (reducedMotion) {
+      pop.setValue(1);
+      return;
+    }
     RNAnimated.spring(pop, { toValue: 1, damping: 9, stiffness: 220, useNativeDriver: true }).start();
-  }, [landing, pop]);
+  }, [landing, pop, reducedMotion]);
   return (
     <RNAnimated.View
       style={[
