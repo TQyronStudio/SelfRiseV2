@@ -186,7 +186,7 @@ export function EntryActionsSheet({
       {dismiss => (
         <>
           <AppText variant="body" tone="muted" numberOfLines={2} italic style={styles.quote}>
-            {`“${text}”`}
+            {t('common.quoted', { text })}
           </AppText>
           {rows.map(row => (
             <PressableScale

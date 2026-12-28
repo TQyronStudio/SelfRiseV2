@@ -447,7 +447,7 @@ function QuickButton({
       withTiming(1, { duration: 120, ...fade }),
       withDelay(CHECK_MS, withTiming(0, { duration: 220, ...fade }), ReduceMotion.Never)
     );
-    pop.value = withSequence(withTiming(0.6, { duration: 0 }), withSpring(1, { damping: 9, stiffness: 320 }));
+    pop.value = withSequence(withTiming(0.6, { duration: 0 }), withSpring(1, { damping: 9, stiffness: 320, mass: 1 }));
   }, [checkKey, check, pop]);
   const labelStyle = useAnimatedStyle(() => ({ opacity: 1 - check.value }));
   const checkStyle = useAnimatedStyle(() => ({

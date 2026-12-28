@@ -95,7 +95,6 @@ export function ChallengeDetail({
   onClosed,
 }: ChallengeDetailProps) {
   const { t } = useI18n();
-  const { c } = useDesign();
   // The detail covers the whole page, the status bar too: its content starts below it.
   const insets = useSafeAreaInsets();
   return (
@@ -121,15 +120,13 @@ export function ChallengeDetail({
               bottomInset={bottomInset}
             />
           </DetailScroll>
-          {/* The content scrolls under the status bar: a strip keeps the clock readable. */}
-          <View
-            pointerEvents="none"
-            style={[
-              styles.statusStrip,
-              { height: insets.top, backgroundColor: c.surface },
-            ]}
+          <PageTopBar
+            onClose={close}
+            label={t('common.close')}
+            topInset={insets.top}
+            raised
+            ground="surface"
           />
-          <PageTopBar onClose={close} label={t('common.close')} topInset={insets.top} raised />
         </HelpHost>
       )}
     </DetailFrame>
@@ -819,12 +816,6 @@ const styles = StyleSheet.create({
     maxWidth: MAX_WIDTH,
     alignSelf: 'center',
     paddingHorizontal: space.xl,
-  },
-  statusStrip: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
   },
   levelsHead: {
     flexDirection: 'row',

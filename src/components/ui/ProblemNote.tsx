@@ -22,13 +22,14 @@ import React, {
   useState,
 } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import Animated, { FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSegments } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { radius, space } from '@/src/design/tokens';
+import { Arrive } from './Arrive';
 import { AppText, PressableScale } from './primitives';
 import { TAB_BAR_HEIGHT } from './TabBar';
 
@@ -133,54 +134,63 @@ function ProblemNoteView({
       pointerEvents="box-none"
     >
       <Animated.View
-        entering={FadeInDown.duration(260)}
         exiting={FadeOutDown.duration(200)}
         accessibilityLiveRegion="polite"
+        // The room under the note is its margin: inside this view it lay over the tab bar and
+        // took its taps.
         style={[
-          styles.note,
+          styles.place,
           {
             marginBottom:
               insets.bottom + (onTabs ? TAB_BAR_HEIGHT : 0) + BANNER_ROOM + space.xl,
-            backgroundColor: c.surface,
-            borderColor: c.border,
-            boxShadow: c.shadow,
           },
         ]}
       >
-        <Ionicons
-          name="alert-circle-outline"
-          size={20}
-          color={c.flame}
-          style={styles.icon}
-        />
-        <AppText variant="label" style={styles.text}>
-          {problem.message}
-        </AppText>
-        {problem.retry ? (
-          <PressableScale
-            onPress={() => {
-              gone.current();
-              problem.retry?.();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.tryAgain')}
-            style={[styles.action, { backgroundColor: c.primarySoft }]}
-          >
-            <AppText variant="label" tone="primary">
-              {t('common.tryAgain')}
-            </AppText>
-          </PressableScale>
-        ) : (
-          <PressableScale
-            onPress={() => gone.current()}
-            accessibilityRole="button"
-            accessibilityLabel={t('ui.dismiss')}
-            pressScale={0.9}
-            style={styles.close}
-          >
-            <Ionicons name="close" size={18} color={c.textMuted} />
-          </PressableScale>
-        )}
+        <Arrive
+          style={[
+            styles.note,
+            {
+              backgroundColor: c.surface,
+              borderColor: c.border,
+              boxShadow: c.shadow,
+            },
+          ]}
+        >
+          <Ionicons
+            name="alert-circle-outline"
+            size={20}
+            color={c.flame}
+            style={styles.icon}
+          />
+          <AppText variant="label" style={styles.text}>
+            {problem.message}
+          </AppText>
+          {problem.retry ? (
+            <PressableScale
+              onPress={() => {
+                gone.current();
+                problem.retry?.();
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={t('common.tryAgain')}
+              style={[styles.action, { backgroundColor: c.primarySoft }]}
+            >
+              <AppText variant="label" tone="primary">
+                {t('common.tryAgain')}
+              </AppText>
+            </PressableScale>
+          ) : (
+            <PressableScale
+              onPress={() => gone.current()}
+              accessibilityRole="button"
+              accessibilityLabel={t('ui.dismiss')}
+              pressScale={0.9}
+              style={styles.close}
+            >
+              <Ionicons name="close" size={18} color={c.textMuted} />
+            </PressableScale>
+          )}
+        </Arrive>
       </Animated.View>
     </View>
   );
@@ -192,9 +202,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: space.lg,
   },
-  note: {
+  place: {
     width: '100%',
     maxWidth: 560,
+  },
+  note: {
     minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',

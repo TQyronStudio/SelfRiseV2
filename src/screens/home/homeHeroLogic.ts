@@ -26,6 +26,15 @@ export type Encouragement =
   | { key: 'home.hero.encouragement.remaining'; count: number };
 
 /**
+ * Is it already known what is planned for today? After a start the habits are read a
+ * moment later than Home appears; "nothing planned" would be a lie until then, and it
+ * stood there on every start (found 2026-12-28).
+ */
+export function planKnown(habits: number, isLoading: boolean): boolean {
+  return habits > 0 || !isLoading;
+}
+
+/**
  * Nothing planned → the free-day sentence (no "all done" praise for nothing,
  * decision E11/2a); all done → praise; none yet → a fresh start; otherwise how
  * many are left.

@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ONBOARDING_CHECK_SCREEN, useTutorial } from '@/src/contexts/TutorialContext';
 import { useHabits } from '@/src/contexts/HabitsContext';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { HABIT_ICON_MAP, IoniconName } from '@/src/constants/habitIcons';
 import { FirstDayAnalytics } from '@/src/services/analytics';
+import { handover } from '@/src/components/crystal/crystalHandover';
+import { emitAppEvent } from '@/src/utils/appEvents';
 import { OnboardingAsk } from './OnboardingAsk';
 import { EndingMade, OnboardingEnding } from './OnboardingEnding';
 import type { ScreenThreeEnding } from './firstCheckCopy';
@@ -14,6 +16,7 @@ import { WelcomeStep } from './WelcomeStep';
 import { HabitStep } from './HabitStep';
 import { GoalStep } from './GoalStep';
 import { GratitudeStep } from './GratitudeStep';
+import { goHome } from './goHome';
 import { DayState } from './parts';
 import { Sky, SkyStage, skyStyles } from './sky';
 
@@ -50,6 +53,15 @@ export function OnboardingFlow() {
   const [gratitude, setGratitude] = useState<string | null>(null);
   const [ending, setEnding] = useState<ScreenThreeEnding | null>(null);
   const completedSent = useRef(false);
+  // While the intro lies over Home, its crystal rests. Step 4 leaves the app open: whoever
+  // goes to look at Home meanwhile has to find the crystal alive.
+  const onHome = usePathname() === '/';
+  const asking = screen === ONBOARDING_CHECK_SCREEN && ending === null;
+  const covers = showOnboardingWelcome || (screen !== null && !(asking && onHome));
+  useEffect(() => {
+    handover.set(covers ? 'covered' : 'free');
+    return () => handover.set('free');
+  }, [covers]);
 
   useEffect(() => setNudged(false), [screen, showOnboardingWelcome]);
 
@@ -68,7 +80,6 @@ export function OnboardingFlow() {
     habit: habitLook,
     goal: goal ? { icon: goal.icon, color: goal.color } : null,
     gratitude: gratitude !== null,
-    checked: ending === 'done' && habit !== null,
   };
 
   // Step 4 knows whether there is a habit to tick only once the remembered id is
@@ -122,13 +133,15 @@ export function OnboardingFlow() {
             goal,
             gratitude,
           }}
-          day={day}
           onFinish={actions.finishOnboarding}
           onLearnMore={() => {
             // Reading the overview comes after onboarding: it ends here (the
-            // reminders question is not asked), then the page opens.
+            // reminders question is not asked), then the page opens, with Home behind it.
             void FirstDayAnalytics.learnMoreOpened();
+            // What the ending has shown does not fly into the badge again (useFarewell).
+            emitAppEvent('introLeaving', undefined);
             void actions.finishOnboarding(null);
+            goHome();
             router.push('/how-it-works' as never);
           }}
         />

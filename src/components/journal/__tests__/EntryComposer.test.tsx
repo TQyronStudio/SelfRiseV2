@@ -39,6 +39,7 @@ jest.mock('@/src/components/ui', () => {
         {children}
       </Pressable>
     ),
+    fieldColors: () => ({}),
     typeStyle: () => ({}),
     // The real sheet: closes, tells the host, then runs the action.
     BottomSheet: ({ children, onClosed }: any) => {

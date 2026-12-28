@@ -7,8 +7,9 @@
  *   Android back or a pull down — never by a pull when it holds a text field.
  * - ConfirmSheet: the one way to confirm something destructive (delete, start
  *   fresh) — never an Alert (O-14).
- * - PageTopBar: the close button of a card screen, pinned on the right (P10) while
- *   the page scrolls under it; PageTopSpace keeps its room at the top of the content.
+ * - PageTopBar: the close button of a card screen, pinned on the right (P10), and the strip
+ *   under the clock, while the page scrolls under both; PageTopSpace keeps their room at the
+ *   top of the content.
  *
  * All are views in the screen's own tree — never an RN <Modal> (kap. 6.0).
  */
@@ -20,7 +21,6 @@ import React, {
 } from 'react';
 import {
   Keyboard,
-  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -45,7 +45,9 @@ import {
 import { feel } from '@/src/services/feelService';
 import { contentColumn } from '@/src/utils/layout';
 import { useDragToClose } from './dragToClose';
+import { DOWN_SLOWER, followKeyboard, measureOnScreen } from './keyboardPlace';
 import { useOverlayBack, useOverlayCover } from './overlayRegistry';
+import { EdgeMelt } from './PageEdge';
 import { AppText, PressableScale } from './primitives';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from './TopRow';
 import { TOUCH_TRAVEL } from './touchTravel';
@@ -63,14 +65,19 @@ export function PageTopSpace() {
 }
 
 /**
- * The close button of a card screen. It lies OVER the scrolled content, after it in the
- * tree: scrolled away with the page, it left a long page without a way out.
+ * The top of a card screen: the close button and the strip that keeps the clock readable, with
+ * the page's words melting under it. Both lie OVER the scrolled content, after it in the tree:
+ * scrolled away with the page, the button left a long page without a way out.
+ *
+ * The page's own sheets come after it: a strip drawn over the whole page (by its route) stayed
+ * bright above their scrim.
  */
 export function PageTopBar({
   onClose,
   label,
   topInset,
   raised = false,
+  ground = 'canvas',
 }: {
   onClose: () => void;
   /** What a screen reader says for the close button. */
@@ -80,27 +87,36 @@ export function PageTopBar({
   /** On a surface (inside a DetailFrame): the button takes the raised tone to stand out.
    *  The frame plays its own tap as it closes. */
   raised?: boolean;
+  /** What the page stands on. */
+  ground?: 'canvas' | 'surface';
 }) {
   const { c } = useDesign();
   return (
-    <View pointerEvents="box-none" style={[contentColumn, styles.topBar, { top: topInset }]}>
-      <PressableScale
-        onPress={onClose}
-        feel={raised ? null : 'tap'}
-        pressScale={0.9}
-        accessibilityLabel={label}
-        style={[
-          styles.roundButton,
-          {
-            backgroundColor: raised ? c.surfaceRaised : c.surface,
-            borderColor: c.border,
-            boxShadow: c.shadow,
-          },
-        ]}
-      >
-        <Ionicons name="close" size={20} color={c.text} />
-      </PressableScale>
-    </View>
+    <>
+      <View pointerEvents="none" style={styles.topStrip}>
+        <View style={{ height: topInset, backgroundColor: c[ground] }} />
+        <EdgeMelt ground={c[ground]} />
+      </View>
+      <View pointerEvents="box-none" style={[contentColumn, styles.topBar, { top: topInset }]}>
+        <PressableScale
+          onPress={onClose}
+          feel={raised ? null : 'tap'}
+          pressScale={0.9}
+          hitSlop={4}
+          accessibilityLabel={label}
+          style={[
+            styles.roundButton,
+            {
+              backgroundColor: raised ? c.surfaceRaised : c.surface,
+              borderColor: c.border,
+              boxShadow: c.shadow,
+            },
+          ]}
+        >
+          <Ionicons name="close" size={20} color={c.text} />
+        </PressableScale>
+      </View>
+    </>
   );
 }
 
@@ -114,8 +130,7 @@ const SHEET_TRAVEL = 520;
  * How far something docked at the bottom of a page must rise so it sits on top of
  * the keyboard: the keyboard's REAL overlap with the page (measured), minus the
  * room already kept for the banner + tab bar. Correct whether the window resizes
- * for the keyboard (Android) or not (iOS). `keyboardTop` = the keyboard's top edge
- * in window coordinates while it is up (for scrolling a focused field into view).
+ * for the keyboard (Android) or not (iOS). Fields on that page: useFieldReveal.ts.
  */
 export function useKeyboardLift(
   rootRef: React.RefObject<View | null>,
@@ -123,39 +138,27 @@ export function useKeyboardLift(
   enabled = true
 ) {
   const lift = useSharedValue(0);
-  const keyboardTop = useRef<number | null>(null);
   useEffect(() => {
     if (!enabled) return undefined;
-    const ios = Platform.OS === 'ios';
-    const show = Keyboard.addListener(
-      ios ? 'keyboardWillShow' : 'keyboardDidShow',
-      e => {
-        keyboardTop.current = e.endCoordinates.screenY;
-        rootRef.current?.measureInWindow((_x, y, _w, h) => {
-          const overlap = Math.max(0, y + h - e.endCoordinates.screenY);
+    return followKeyboard(
+      (screenY, duration) =>
+        measureOnScreen(rootRef.current, (top, height) => {
+          const overlap = Math.max(0, top + height - screenY);
           lift.value = withTiming(Math.max(0, overlap - bottomInset), {
-            duration: e.duration || 240,
+            duration: duration || 240,
             easing: Easing.out(Easing.cubic),
           });
-        });
-      }
-    );
-    const hide = Keyboard.addListener(
-      ios ? 'keyboardWillHide' : 'keyboardDidHide',
-      e => {
-        keyboardTop.current = null;
+        }),
+      duration => {
         lift.value = withTiming(0, {
-          duration: e.duration || 220,
+          // Android tells of it once the keyboard is gone: nothing to stay above.
+          duration: duration ? duration * DOWN_SLOWER : 220,
           easing: Easing.out(Easing.cubic),
         });
       }
     );
-    return () => {
-      show.remove();
-      hide.remove();
-    };
   }, [enabled, bottomInset, lift, rootRef]);
-  return { lift, keyboardTop };
+  return { lift };
 }
 
 /** Closes the sheet, then runs `after` (e.g. the confirmed action). */
@@ -192,9 +195,16 @@ export function BottomSheet({
     p.value = withSpring(1, {
       damping: 22,
       stiffness: 260,
+      mass: 1,
       overshootClamping: true,
     });
   }, [p]);
+
+  // Opened from what a search has found, the sheet came up behind the keyboard: the page went
+  // dark and nothing more seemed to happen.
+  useEffect(() => {
+    if (!keyboardAware) Keyboard.dismiss();
+  }, [keyboardAware]);
 
   // The action to run once closed (a confirmed delete). Kept until the sheet is
   // really closed: a second dismiss (back, scrim, a drag) while the first is
@@ -360,6 +370,7 @@ const styles = StyleSheet.create({
     height: TOP_ROW_HEIGHT,
     marginTop: TOP_ROW_OFFSET,
   },
+  topStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
   // No left / right: with them the column is not centered on a wide screen (Yoga).
   topBar: {
     position: 'absolute',

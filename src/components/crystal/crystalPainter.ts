@@ -60,6 +60,7 @@ import {
   shapeUniforms,
   starsNow,
   UNIFORM_PX,
+  unlitMatrix,
 } from './crystalUniforms';
 
 /** The small surfaces of the glow, in pixels: a half, a quarter and an eighth of the stage. */
@@ -143,14 +144,18 @@ export interface CrystalPainter {
   tight: Layer;
   wide: Layer;
   shapePaint: SkPaint;
+  emitPaint: SkPaint;
   composePaint: SkPaint;
   downPaint: SkPaint;
   tightPaint: SkPaint;
   widePaint: SkPaint;
-  veilPaint: SkPaint;
+  /** The cloud of light on a light card: behind the blue crystal, behind the golden one. */
+  veils: readonly [SkPaint, SkPaint];
   sparkPaint: SkPaint;
   glowPaints: SkPaint[];
   glowKey: string;
+  /** How much of the colour the filter takes away now, and for which ground. */
+  unlitKey: number;
   clear: Float32Array;
   shape: number[];
   compose: number[];
@@ -239,24 +244,39 @@ export function createPainter(
   const wide = makeLayer(WIDE_W, WIDE_H, true);
   if (!scene || !emit || !down || !tight || !wide) return null;
   const un = [kit.unpremultiplied ? 1 : 0];
-  const veilPaint = Skia.Paint();
-  veilPaint.setShader(
-    Skia.Shader.MakeRadialGradient(
-      { x: 0, y: 0 },
-      1,
-      // The blue cloud behind a new chapter on a light card (the demo's veil).
-      [
-        Float32Array.of(24 / 255, 92 / 255, 232 / 255, 0.86),
-        Float32Array.of(34 / 255, 108 / 255, 240 / 255, 0.66),
-        Float32Array.of(52 / 255, 126 / 255, 246 / 255, 0.36),
-        Float32Array.of(70 / 255, 142 / 255, 250 / 255, 0.11),
-        Float32Array.of(90 / 255, 160 / 255, 1, 0),
-      ],
-      [0, 0.3, 0.55, 0.78, 1],
-      TileMode.Clamp
-    )
-  );
+  // The cloud behind a new chapter or a new level on a light card (the demo's veil).
+  const veil = (steps: readonly (readonly [number, number, number, number])[]): SkPaint => {
+    'worklet';
+    const paint = Skia.Paint();
+    paint.setShader(
+      Skia.Shader.MakeRadialGradient(
+        { x: 0, y: 0 },
+        1,
+        steps.map(([red, green, blue, a]) =>
+          Float32Array.of(red / 255, green / 255, blue / 255, a)
+        ),
+        [0, 0.3, 0.55, 0.78, 1],
+        TileMode.Clamp
+      )
+    );
+    return paint;
+  };
+  const blueVeil = veil([
+    [24, 92, 232, 0.86],
+    [34, 108, 240, 0.66],
+    [52, 126, 246, 0.36],
+    [70, 142, 250, 0.11],
+    [90, 160, 255, 0],
+  ]);
+  const goldVeil = veil([
+    [255, 158, 24, 0.86],
+    [255, 172, 44, 0.66],
+    [255, 188, 78, 0.36],
+    [255, 202, 112, 0.11],
+    [255, 214, 140, 0],
+  ]);
   const shapePaint = Skia.Paint();
+  const emitPaint = Skia.Paint();
   const composePaint = Skia.Paint();
   const sparkPaint = Skia.Paint();
   sparkPaint.setAntiAlias(true);
@@ -274,14 +294,16 @@ export function createPainter(
     tight,
     wide,
     shapePaint,
+    emitPaint,
     composePaint,
     downPaint: paintOf(kit.effects.down.makeShaderWithChildren(un, [emit.shader])),
     tightPaint: paintOf(kit.effects.tight.makeShaderWithChildren(un, [down.shader])),
     widePaint: paintOf(kit.effects.wide.makeShaderWithChildren(un, [down.shader])),
-    veilPaint,
+    veils: [blueVeil, goldVeil],
     sparkPaint,
     glowPaints: [],
     glowKey: '',
+    unlitKey: 0,
     clear: new Float32Array(4),
     shape,
     compose,
@@ -373,6 +395,17 @@ export function paintCrystal(
     painter.coloursOf = palette;
   }
 
+  // A chapter still ahead has little colour (unlitMatrix). On paper that is the whole picture;
+  // on a dark ground only the crystal: the light around it has no alpha there, and a filter
+  // over it puts it out all at once, with the first step of what should be a slow dimming.
+  const unlitKey = pose.unlit * (light ? 1 : -1);
+  if (painter.unlitKey !== unlitKey) {
+    painter.unlitKey = unlitKey;
+    const filter = pose.unlit > 0 ? Skia.ColorFilter.MakeMatrix(unlitMatrix(light, pose.unlit)) : null;
+    painter.composePaint.setColorFilter(light ? filter : null);
+    painter.shapePaint.setColorFilter(light ? null : filter);
+  }
+
   // 1 + 2: the crystal and its light. Two crystals only while a chapter turns into the next.
   const scene = painter.scene.canvas;
   const emit = painter.emit.canvas;
@@ -413,10 +446,10 @@ export function paintCrystal(
     scene.restore();
     // One pixel of the glow's surface is two points of the stage.
     painter.shape[UNIFORM_PX] = 2 / (ch.scale * pose.size);
-    painter.shapePaint.setShader(kit.effects.emit.makeShaderWithChildren(painter.shape, [table]));
+    painter.emitPaint.setShader(kit.effects.emit.makeShaderWithChildren(painter.shape, [table]));
     emit.save();
     emit.scale(EMIT_W / STAGE_WIDTH, EMIT_H / STAGE_HEIGHT);
-    emit.drawRect(rect, painter.shapePaint);
+    emit.drawRect(rect, painter.emitPaint);
     emit.restore();
   }
   // Each step reads the texture of the one before, so that has to be sent off first. One
@@ -461,15 +494,16 @@ export function paintCrystal(
     canvas.save();
     canvas.translate(STAGE_CX, VIEW.y + VIEW.height / 2 - 12);
     canvas.scale(VIEW.width / 2, VIEW.height / 2 - 12);
-    painter.veilPaint.setAlphaf(pose.blaze * 0.55);
-    canvas.drawCircle(0, 0, 1, painter.veilPaint);
+    const veil = painter.veils[pose.goldY > 2 ? 1 : 0];
+    veil.setAlphaf(pose.blaze * 0.55);
+    canvas.drawCircle(0, 0, 1, veil);
     canvas.restore();
   }
   canvas.drawRect(Skia.XYWHRect(VIEW.x, VIEW.y, VIEW.width, VIEW.height), painter.composePaint);
 
   const only = pose.list.length === 1 ? pose.list[0] : undefined;
   const ch = only && only.grow >= 1 ? kit.chapters[only.stage] : undefined;
-  const stars = pose.glint > 0 && ch ? starsNow(ch, pose, pose.size, kit.flash) : [];
+  const stars = pose.glint > 0.5 && ch ? starsNow(ch, pose, pose.size, kit.flash) : [];
   if (dust.length > 0 || stars.length > 0) {
     glowPaints(painter, colours, pose.goldY > 2, light);
     for (const p of dust) {

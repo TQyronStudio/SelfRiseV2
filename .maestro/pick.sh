@@ -1,6 +1,6 @@
 #!/bin/bash
 # Usage: .maestro/pick.sh <device-udid-or-serial> "<row text in Settings>"
-#   e.g. .maestro/pick.sh 6C681EF1-... "Dark Mode"     (switch themes while in English)
+#   e.g. .maestro/pick.sh 6C681EF1-... "Dark"     (switch themes while in English)
 #        .maestro/pick.sh 6C681EF1-... "Deutsch"       (language names never change)
 # Taps the first row in Settings containing the text, then goes back to Home.
 # (Maestro reads a row as one label with its description – hence ".*text.*".)

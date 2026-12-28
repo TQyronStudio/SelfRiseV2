@@ -149,13 +149,23 @@ motion.spin += 1;                         // odškrtnutí roztočí krystal
 ```
 
 **Proč:** tohle si Petr určil 2026-12-24 (`premium-design-plan.md` 11.6) a hlídají to testy:
-- **Otáčení je stálé (12 °/s)**, odškrtnutí ho nezmění. Změní ho jen prst; pak se samo vrátí.
+- **Otáčení je stálé (12 °/s)**, odškrtnutí ho nezmění. Změní ho jen prst a nová úroveň; pak se samo vrátí.
 - **Pod krystalem žádné kroužky.** Dvě magnetické záře, jedna shora, druhá od země: čím blíž, tím jasnější.
 - **Každé odškrtnutí je stejně silné:** pole krystal nejdřív stlačí na 10 pt od země a pak vyhodí vzhůru.
 - **Zlato = hotový den.** Roste od země po ploškách a s ledem se v jednom bodě nikdy nemíchá (azurová
   s jantarovou dá šedou). Přijde, **až východ slunce odplyne**; když slunce nehraje (dnes už hrálo, běží jiné
   okno), hned. `celebrateDay` proto odpoví „ano“ až ve chvíli, kdy slunce **opravdu vyjde** (zaneprázdněný
   telefon ho nakreslí později; nejdéle se čeká 1,5 s, aby zlato nikdy neuvázlo).
+- **Nová úroveň** (`levelUp`, 2026-12-27): pole krystal stlačí a rozžhaví, vyhodí ho vzhůru a on se jednou otočí. Platí to
+  i pro úplně první úroveň (0 → 1), té si nový uživatel všimne nejvíc. Dokončí-li stejné odškrtnutí i den, **úroveň počká
+  na zlato** (`goldFirst`: slunce vychází dvě vteřiny, XP jsou tu dřív) a záblesk přijde 1,1 s po něm (`AFTER_GOLD_S`),
+  na světlé kartě teplý místo modrého (`goldVeil`). Nová kapitola má záblesk v sobě, proto se `levelUp` s `changeStage`
+  nikdy nehraje naráz.
+- **Záblesk počká, až krystal doroste.** Přijde-li úroveň do krystalu, který teprve vyrůstá (okno otevřené pomalu),
+  nezahodí se ani se nepřehraje do nehotového (`step`: `grown >= 1`; `arrange` ho nechá čekat, test).
+- **Rozrostlý krystal se nikdy nepřestřihne.** Chce-li někdo další kapitolu uprostřed proměny (rychlé ťukání na stránce
+  úrovní), jen se změní cíl, dokud nový tvar ještě neroste (0,1 s při prohlížení, 0,36 s u opravdové nové kapitoly).
+  Později se další proměna naváže, až ten starý zmizí (`next`, test).
 - **Omezený pohyb prolíná jen to, co je vidět.** Odškrtnutí, po kterém krystal vypadá stejně (tep v okně nové
   kapitoly), neprolíná nic – jinak krystal bez důvodu blikne.
 - XP si čte krystal i řádek s úrovní sám (`useKnownXp`). Dokud XP není známé, krystal **není vidět** –
@@ -176,6 +186,14 @@ const image = surface.makeImageSnapshot(); image.dispose();   // dispose() na te
 - V klidu stačí **30 snímků/s** (hrana se pohne o méně než bod); 60 jen když se něco děje (`isLively`).
 - **Kreslí se, jen když se někdo dívá:** `running` (Home vpředu, stránka stojí, hrdina na obrazovce) a `paused`
   (přes Home je okno z fronty). Co se stalo mezitím, se přehraje po návratu.
+- **Pod úvodem appky odpočívá** (`crystalHandover.ts`, test): `covered` = úvod leží přes Home, `joining` = krystal úvodu
+  sem právě letí a ten na Home se neviditelně kreslí v přesně stejné podobě, `free` = všechno ostatní. Pod úvodem si
+  krystal **úroveň vezme potichu** (oslavil ji ten v úvodu) a zlato si nechá na přistání. Při letu zahodí všechno vlastní
+  (nastřádané odškrtnutí by ho vyhodilo vzhůru) a zkopíruje letícího: natočení, výšku i světlo (`twinOf` → `follow`).
+  **Home, kterou poprvé otevře až úvod, nemá vlastní nástup** (`useHomeEntrance`, test): její karta by se teprve sunula
+  na místo a krystal by přistál o 16 bodů vedle, na chvíli by byly vidět dva. **Krok 4 úvodu appku
+  nezakrývá**, takže kdo se jde mezitím podívat na Home, musí krystal najít živý. Odjetou stránku si úvod před přeletem
+  vrátí nahoru (`registerPage`). Let sám popisuje `technical-guides:Tutorial.md`, „Závěr“.
 - **První kreslení po instalaci překládá programy grafiky** (měřeno 333 ms). `crystalWarmUp.ts` je proto jednou
   nakreslí předem na vlastním vlákně; pro obrazovku pak zbývá 93 ms, dál 20 ms.
 - Telefon, který nestíhá, dostane menší plochu krystalu (`QUALITY`), nikdy trhání. Rozhoduje **podíl opožděných
@@ -243,13 +261,14 @@ odpovídá, zůstal nahoře mimo obrazovku (2026-12-24, `premium-design-plan.md`
 | Část | Soubor | Poznámka |
 |---|---|---|
 | Obrazovka (data, okna, pořadí sekcí) | `app/(tabs)/index.tsx` | horní řádek: Síň trofejí, přizpůsobení (`openHomeCustomization`) |
-| Stránka: pozdrav, hrdina, kompaktní titulek, sekce | `src/components/home/HomePage.tsx` | `IntroProvider kind="settle"`; pod oponou (první studený start dne, E23) `kind="launch"` na **hodinách opony** (`useLaunch().clock`) + jemné ťuknutí za každý hotový návyk, který stoupající slunce mine. Rozhodne se jednou, při připojení stránky |
+| Stránka: pozdrav, hrdina, kompaktní titulek, sekce | `src/components/home/HomePage.tsx` | `IntroProvider kind="settle"`; pod oponou (první studený start dne, E23) `kind="launch"` na **hodinách opony** (`useLaunch().clock`) + jemné ťuknutí za každý hotový návyk, který stoupající slunce mine. Rozhodne se jednou, při připojení stránky, a **hraje jednou**: návrat na záložku nic nepřehrává (`technical-guides:Design-System.md`, nebezpečná zóna 23) |
 | Pravidla hrdiny | `src/screens/home/homeHeroLogic.ts` | `greetingKey`, `encouragementOf`, `sentencesOf`, `arcOrder`, `finishedTheDay` (test) |
 | Hotový den na Home | `src/components/home/useDayFinish.ts` | oslava, rozzáření oblouku a zlato krystalu (pravidla 3 a 6, test) |
 | Krystal pod obloukem a řádek s úrovní | `src/components/home/HeroCrystal.tsx` | `HeroCrystal`, `LevelLine`; ťuk na oba = panel úrovně (`emitAppEvent('openLevelPanel')`) |
-| Živý krystal | `src/components/crystal/` | `FloatingCrystal` (smyčka, prst), `crystalMotion` (pohyb, test), `crystalUniforms` (čísla pro shader, test), `crystalPace` (stíhá telefon?, test), `crystalPainter` (kreslení), `crystalWarmUp`, `crystalData` (**generovaný**: `scripts/crystal-float/export_app.py`) |
+| Živý krystal | `src/components/crystal/` | `FloatingCrystal` (smyčka, prst), `crystalMotion` (pohyb, test), `crystalUniforms` (čísla pro shader, test), `crystalPace` (stíhá telefon?, test), `crystalPainter` (kreslení), `crystalWarmUp`, `crystalHandover` (předání z úvodu, test), `crystalData` (**generovaný**: `scripts/crystal-float/export_app.py`) |
 | Pás dnešních návyků | `src/components/home/HabitStrip.tsx` | dlaždice se překreslí jen při změně svého návyku; pořadí, časy a velikosti: `habitStripLogic.ts` (test) |
 | Světlo do krystalu | `src/components/home/HabitLightLayer.tsx` | přes celou stránku, dotyky nebere; dráha a seznam světel: `habitLights.ts` (test) |
+| Nebe za horní částí | `src/components/home/homeSky.ts` | `skyAt(c, y)` = jeho barva v daném místě, `skyColours` = přechod (test). **Plné barvy, nikdy záře do průhledna**: iPhone a Android míchají přechod do průhledné každý jinak (na Androidu sahala níž a svítila víc). Z téže funkce si bere barvu okraj pod horním řádkem (`PageEdge ground`), ve kterém se rozplývají odjíždějící slova |
 | Rychlé akce | `src/components/home/QuickActions.tsx` | jeden nízký pruh, čtyři v řadě; když se nejširší slovo popisku nevejde (největší písmo), 2 × 2 – změří `TextProbe`, rozhodne `quickTileColumns` (E27) |
 
 ### Pozdrav
@@ -264,11 +283,14 @@ není – v jednu ráno je člověk pořád vzhůru. **Barva nebe** se dál ří
 - Pod obloukem: řádek s úrovní („Novice V · 213 XP do úrovně 6 ›“), počet „3/4 hotové návyky“ + štítek „+N XP“
   a nápověda. Nápověda u hotového dne zmizí, její místo zůstane.
 - XP jsou vždy **celá čísla** (`wholeXp`, test): násobič 2,5× nechává v součtu půlky. Co člověk má, se zaokrouhlí dolů,
-  co mu chybí, nahoru, takže „zbývá 0“ znamená opravdu dosaženou úroveň. Stejně panel úrovně a stránka úrovní.
+  co mu chybí, nahoru, takže „zbývá 0“ znamená opravdu dosaženou úroveň. Stejně panel úrovně, stránka úrovní i „+N XP“, které vyskočí u odškrtnutí.
 - **Krystal a prst:** tah do strany ho otáčí, ťuk otevře panel úrovně. Dotyková plocha končí 28 pt před obloukem,
   aby nebrala značky. Čtečka krystal přeskočí, tlačítkem je pro ni řádek s úrovní.
-- **Nová kapitola:** krystal čeká za oknem oslavy ve staré podobě a do nové se promění, až je okno pryč.
-  S omezeným pohybem jiskry neletí a XP přibudou hned, takže se do nové podoby prolne už chvilku před oknem.
+- **Nová kapitola:** první jde její okno. Otevře se 1,6 s po odškrtnutí (`CHAPTER_WAIT_MS`, až XP doletí a odznak
+  vzplane), krystal proto drží starou podobu ještě o 0,4 s déle (`CHAPTER_HOLD_MS`). Bylo-li okno už před XP (trofej),
+  nečeká (`chapterShownLately`). Za oknem zůstane, jaký byl, a do nové podoby se promění 100 ms po jeho zavření
+  (`AFTER_WINDOW_MS`: fronta pustí okno, až když opravdu zmizí). S omezeným pohybem totéž, jen se prolne.
+  Úroveň uvnitř kapitoly okno nemá: krystal se rozzáří hned (pravidlo 6).
 - Nebe zezlátne, jak se den plní (průhlednost se mění jen při odškrtnutí). V tmavém režimu je to celé
   vlastní svítání (`skyGold.dark`: indigo → fialová → růžová, jantar jen v posledních bodech pod textem);
   zlato přes tmavě modrou dávalo hnědou. Čitelnost textu na něm hlídá `contrast.test.ts`.
@@ -276,6 +298,8 @@ není – v jednu ráno je člověk pořád vzhůru. **Barva nebe** se dál ří
   rozhodnutí E11/2a), vše → pochvala, nic → nový začátek, jinak „zbývá N“. Věta má pořád místo **nejdelší
   věty toho dne** (`sentencesOf` + `TextProbe`: jeden řádek, nebo dva), aby její změna nezměnila výšku hrdiny (P79).
   Nová věta se rozsvítí, **až když je na místě**; časovač na vytíženém telefonu znovu rozsvítil tu starou.
+  Dokud nejsou návyky po startu přečtené, neříká nic (`planKnown`): prázdný seznam tehdy neznamená volný den a věta
+  „Nothing planned today“ tam při každém startu na okamžik svítila (nalezeno 2026-12-28).
 - Den bez plánu: oblouk bez značek, bez „0/0“ a bez nápovědy oblouku; krystal svítí napůl, štítek je celý
   („+N XP dnes“); při 0 XP se štítek neukáže nikde (`XpTodayChip`), první XP dne ho rozsvítí a počet se plynule
   odsune; v kompaktním titulku jen pozdrav.
@@ -378,7 +402,8 @@ Bez doporučení karta zmizí.
 v `app/_layout.tsx` mezi odznakem a úvodem. `useProblemNote().showProblem({ message, retry? })`:
 jedna věta z locales (nikdy `error.message`), „Zkusit znovu“ jen když pomůže, sám zmizí po 6 s,
 nový pruh nahradí starý. Na záložkách sedí nad spodní lištou a místem pro reklamu, na stránkách mimo
-záložky (Historie, Statistiky deníku) jen nad místem pro reklamu (`useSegments`, stejně jako odznak úrovně). Home je první obrazovka, která
+záložky (Historie, Statistiky deníku) jen nad místem pro reklamu (`useSegments`, stejně jako odznak úrovně). To místo je
+**vnější okraj** pruhu: jako vnitřní by leželo přes spodní lištu a ta by 6 s nebrala ťuknutí (`problemNote.test.tsx`). Home je první obrazovka, která
 ho používá (chyby záchrany série); další obrazovky ho převezmou ve svých etapách (plán 7.9).
 **Od E22c (2026-12-08) je to jediná podoba chyby akce v appce:** poslední živé `ErrorModal` (stránka
 Návyků) je pryč a test `src/design/__tests__/noSystemAlerts.test.ts` hlídá, že v `src/` ani `app/` není
@@ -441,6 +466,8 @@ ignoruje – úložiště čte a pak píše, dva zápisy naráz by mohly dát XP
 24. **Posouvat transformací prvek, kterému se ve stejném kroku mění velikost** → na iOS zůstane, kde byl; testy to neuvidí.
 25. **Další `ScrollView` bez `scrollsToTop={false}`** → ťuknutí na horní okraj iPhonu přestane fungovat na celé stránce.
 26. **Čekat, že konec animace doběhne i na opuštěné záložce** → dlaždice je vidět jinde, než kde bere dotyk.
+27. **`covered`, i když úvod Home nezakrývá** → krystal tam stojí zmrzlý a na odškrtnutí neodpoví (krok 4 úvodu; revize
+    kódu i testy to 2026-12-25 minuly, ukázal to až simulátor).
 
 ---
 
@@ -450,19 +477,24 @@ ignoruje – úložiště čte a pak píše, dva zápisy naráz by mohly dát XP
 PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src/screens/habits src/components/home src/components/crystal src/locales/__tests__/homeCopy
 ```
 
+- `src/contexts/__tests__/habitsLoadingFirst.test.tsx` – „žádné návyky“ platí, až když jsou přečtené
 - `src/screens/home/__tests__/homeHeroLogic.test.ts` – pozdrav na hranicích, povzbuzení, pořadí
   značek, kdy je den dokončený.
 - `src/components/crystal/__tests__/crystalMotion.test.ts` – Petrova pravidla krystalu jedno po druhém: stálé otáčení,
-  stejně silné odškrtnutí, zlato od země, vrácení, nová kapitola, omezený pohyb.
+  stejně silné odškrtnutí, zlato od země, vrácení, nová úroveň (počká, až doroste), nová kapitola i rychlé přepínání
+  kapitol, převzetí podoby letícího krystalu, omezený pohyb.
 - `src/components/crystal/__tests__/crystalUniforms.test.ts` – každé číslo pod svým jménem v pořadí samotného
   shaderu, celý krystal uvnitř kreslené plochy, záblesky nejvýš dva a jen na něm.
 - `src/components/crystal/__tests__/crystalPace.test.ts` – menší plocha jen pro telefon, který se opožďuje většinou.
 - `src/components/crystal/__tests__/FloatingCrystal.test.tsx` – selhání kreslení = obrázek a konec smyčky; omezený
-  pohyb neblikne bez důvodu.
+  pohyb neblikne bez důvodu; nová úroveň se rozzáří jednou, i ta první, a po zlatu až potom.
+- `src/components/crystal/__tests__/crystalHandover.test.ts` – místo na Home se vezme, až krystal stojí; odjetá stránka se
+  nejdřív vrátí nahoru; nic nezdrží konec úvodu a Home nikdy nezůstane bez krystalu.
 - `src/components/home/__tests__/useDayFinish.test.tsx` – zlato až po východu slunce počítaném od jeho skutečného
   začátku, vrácený návyk ho zruší, den dokončený jinde neslaví.
 - `src/components/home/__tests__/HeroCrystal.test.tsx` – krystal za oknem drží podobu, změna se přehraje po něm;
   na odškrtnutí odpoví jednou, až světlo dorazí, a zezlátne až s posledním.
+- `src/components/home/__tests__/useHomeEntrance.test.tsx` – kdy má Home vlastní nástup a kdy stojí hned na místě (úvod, odkaz zvenčí).
 - `src/components/home/__tests__/HabitStrip.test.tsx` – kdy se dlaždice hne a kdy ne: poslední ťuknutí, prst na pásu,
   vlastní XP, hotový den, změna odjinud, omezený pohyb, čtečka.
 - `src/components/home/__tests__/habitStripLogic.test.ts` – pořadí, čekání, návrat na začátek, velikosti na všech šířkách.
@@ -488,7 +520,8 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
 - `?openDebtModal=true` dorolluje ke kartě série se záchranou (do E12).
 - Zaplacený den na Home je hned zaplacený i v Deníku (jeden stav).
 - Jiskry XP letí z odškrtnutí k odznaku.
-- Krystal se otáčí stále stejně, zlatý je jen v hotový den a při posouvání stránky stojí.
+- Krystal se otáčí stále stejně (jen s novou úrovní se jednou otočí navíc), zlatý je jen v hotový den a při posouvání
+  stránky stojí.
 - Odškrtnutí na pásu je vidět i s odpovědí krystalu bez posouvání stránky; hotový návyk jde jedním ťuknutím vrátit.
 
 ---
@@ -520,6 +553,11 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
     Sjeď dolů, ťukni na čas nahoře → stránka vyjede a krystal na další odškrtnutí odpoví.
     V Návycích přidej čtvrtý ke třem a vrať se → dlaždice jsou užší a stojí vedle sebe, žádná přes druhou.
 17. **Posuň stránku, až krystal zajede nahoru, a odškrtni** → bez světla; vrať se nahoru → krystal poskočí teď.
+18. **Nová úroveň** (chybí pár XP, odškrtni návyk) → krystal se stlačí, rozžhaví, vyletí a jednou se otočí. Dokončí-li ten
+    návyk i den → nejdřív slunce, pak krystal zezlátne a nakonec se teple rozzáří. Otevře-li novou kapitolu → nejdřív
+    její okno, po zavření Home krystal promění.
+19. **Restart úvodu a v kroku 4 přepni na Home** → krystal se točí a na odškrtnutí odpoví. **První spuštění** (Home ještě
+    nikdo neotevřel) → krystal z úvodu dosedne přesně, ani na chvíli nejsou vidět dva.
 10. **Statistiky:** přepni 7 / 30 / Rok; ťukni na sloupec; odškrtni návyk a vrať se – dnešní sloupec vyrostl.
     Nový uživatel (pár dní dat) → žádné „o X bodů lépe“, jen „X z Y“.
 

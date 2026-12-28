@@ -48,6 +48,12 @@ export const SOUND_ONSETS_MS: Record<SoundId, readonly number[]> = {
   check: [0],
 };
 
+/**
+ * How long before its picture a sound has to start, so that its last note meets the picture
+ * (the crystal flares up on it).
+ */
+export const lastNote = (sound: SoundId): number => Math.max(...SOUND_ONSETS_MS[sound]);
+
 export type FeelMoment =
   /** A toggle, a tab, a choice in a list — and PressableScale's default press. */
   | 'tap'

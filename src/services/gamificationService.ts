@@ -2242,11 +2242,12 @@ export class GamificationService {
    * XP earned today, for display only (the "+145 XP today" chip on Home and the
    * "Today" row of the level panel). Net of XP taken back, never negative. Reads
    * the same daily record the limits use — it adds no bookkeeping of its own.
+   * Half a point (a multiplier) is cut off, as in the note of the same gain ("+62 XP").
    */
   static async getTodayXP(): Promise<number> {
     try {
       const daily = await this.getDailyXPData();
-      return Math.max(0, Math.round(daily.totalXP));
+      return Math.max(0, Math.floor(daily.totalXP));
     } catch (error) {
       console.error('GamificationService.getTodayXP error:', error);
       return 0;
@@ -2265,7 +2266,7 @@ export class GamificationService {
       const habitXP = Object.entries(daily.xpBySource)
         .filter(([source]) => source.startsWith('habit_'))
         .reduce((sum, [, xp]) => sum + (xp || 0), 0);
-      return Math.max(0, Math.round(habitXP));
+      return Math.max(0, Math.floor(habitXP));
     } catch (error) {
       console.error('GamificationService.getTodayHabitXP error:', error);
       return 0;

@@ -2,7 +2,7 @@
 
 **🏃 CO TOHLE OBSAHUJE:**
 - **6 kritických pravidel** — bez nich zamrzá iOS, mizí trofeje, úvod zakryje sám sebe nebo uživatel skončí v prázdné aplikaci
-- **Průběh úvodu (E21)** — uvítání → návyk → cíl → vděčnost → odškrtnutí → závěr → připomínky
+- **Průběh úvodu (E21)** — uvítání → návyk → cíl → vděčnost → odškrtnutí → závěr → připomínky → přelet na Home
 - **Stav a úložiště** — klíče AsyncStorage a jejich sémantika, na které visí půlka aplikace
 - **Trofeje úvodu** — čekají na závěr; nabít → vytvořit → zapamatovat
 - **Kroky 1–4 a závěr** — co dělají a proč zrovna takhle
@@ -203,7 +203,7 @@ jazyka a vzhledu a spustí krok 1.
 
 Namontováno je to na **jediném místě**: `app/_layout.tsx` (`<OnboardingFlow />`),
 jako sourozenec navigátoru — **mimo obrazovku navigace**. Proto v úvodu nejde
-použít nic, co volá `useIsFocused` (např. `StreakFlame`; závěr má vlastní `Flame`).
+použít nic, co volá `useIsFocused` (např. `StreakFlame`; krystal závěru o navigaci nic neví).
 
 ---
 
@@ -252,12 +252,12 @@ Další stav v `useTutorial()`:
 
 | Krok | Soubor | Obsah |
 |---|---|---|
-| Uvítání | `WelcomeStep.tsx` | logo, slogan, slib prvního dne, „Let's go". Jazyk (z telefonu, `resolveDeviceLanguage`) a vzhled (při první instalaci bez uložené volby **Automaticky**) jsou **předvybrané** a pod tlačítkem jako dva tiché štítky — nikdo nemusí odpovídat na otázku, změna platí hned. |
+| Uvítání | `WelcomeStep.tsx` | logo, slogan, slib prvního dne, „Let’s go“. Jazyk (z telefonu, `resolveDeviceLanguage`) a vzhled (při první instalaci bez uložené volby **Automaticky**) jsou **předvybrané** a pod tlačítkem jako dva tiché štítky — nikdo nemusí odpovídat na otázku, změna platí hned. |
 | 1 návyk | `HabitStep.tsx` | 6 předvoleb + „Něco jiného"; jedno ťuknutí vyplní název, ikonu, barvu a slunce se pohne. Název editovatelný v náhledu, „Přizpůsobit" otevře barvy (`Swatch`), ikony a dny (`DayToggle`) z formuláře návyku. Validace `habitFormErrors` (stejná pravidla jako formulář, min. 2 znaky). |
-| 2 cíl | `GoalStep.tsx` | šablony cílů jako dlaždice (`useGoalTemplates`), číslo a jednotka hned vedle; vždy počet, **bez data**. Validace `goalDraft.ts` = pravidla formuláře cíle. |
-| 3 vděčnost | `GratitudeStep.tsx` | skutečné výzvy deníku a skutečné `createGratitude` (první zápis s XP a trofejí). Brána dluhu deníku (`blockingDebtDays`) platí i tady: při dluhu se krok **tiše přeskočí**. |
+| 2 cíl | `GoalStep.tsx` | **šest** šablon cílů (`IDEAS`) + „Něco jiného“; na každé dlaždici její číslo („12 knih“). Víc šablon čeká v Cílech: první volba se dělá na první pohled a karta vybraného se vejde na tutéž stránku. Číslo a jednotka hned vedle; vždy počet, **bez data**. Číslo se píše s oddělovači jazyka (`groupTyped`). Validace `goalDraft.ts` = pravidla formuláře cíle. |
+| 3 vděčnost | `GratitudeStep.tsx` | skutečné výzvy deníku a skutečné `createGratitude` (první zápis s XP a trofejí). „Jiná otázka“ stojí vpravo pod otázkou (`aside` v `TaskFrame`), pole začíná na 96 bodech (na displeji pod 830 bodů na dvou řádcích, 64) a roste s textem. Brána dluhu deníku (`blockingDebtDays`) platí i tady: při dluhu se krok **tiše přeskočí**. |
 | 4 odškrtnutí | `OnboardingAsk.tsx` | karta nad skutečnou záložkou Návyky (viz níže) |
-| Závěr | `OnboardingEnding.tsx` | vrchol + otázka na připomínky (viz níže) |
+| Závěr | `OnboardingEnding.tsx`, `EndingCrystal.tsx`, `endingRoom.ts`, `useFarewell.ts` | zrození krystalu, otázka na připomínky, přelet na Home (viz níže) |
 
 Každý krok 1–3 má nahoře „Přeskočit" (`skipOnboardingStep` — opustí **jen krok**,
 `onb_step_skip`) a řadu „Tvůj první den" (`DaySlots`), která se plní uživatelovými
@@ -277,11 +277,12 @@ vlastními věcmi (ikona a barva jeho návyku a cíle, srdce vděčnosti, fajfka
 - Karta jmenuje **návyk z kroku 1** (`askTitleNamed`, název zkrácený na 40 znaků
   `quotedHabitName` — němčina má sloveso až za názvem). Pulzuje **jen jeho**
   zaškrtávátko (`HabitsListView` → `HabitCard highlight`).
-- **Návyk musí být nad kartou** (`askArea.ts`): karta ohlásí svůj horní okraj,
+- **Návyk musí být nad kartou** (`askArea.ts`, `useAskReveal.ts`): karta ohlásí svůj horní okraj,
   `HabitsListView` jednou posune ten návyk do volného místa (`askRevealScroll`)
   a seznam dostane dole místo navíc. Bez toho při restartu (nový návyk je až za
   starými) nebo na malém telefonu ležel návyk pod kartou a ťuknutí trefilo jiný
-  (nalezeno na simulátoru, E21c).
+  (nalezeno na simulátoru, E21c). Zmizí-li karta a vrátí se (návyky se načetly znovu), posun
+  se zopakuje: s kartou zmizelo i místo na konci a seznam sjel zpátky.
 - **Karta je jen nad samotným seznamem**: schová se, když je otevřený panel
   (`useOverlayCovered` — „⋯" návyku, potvrzení smazání, složení návyku, detail)
   nebo když uživatel odejde ze záložky Návyky (`usePathname() !== '/habits'`).
@@ -296,21 +297,82 @@ vlastními věcmi (ikona a barva jeho návyku a cíle, srdce vděčnosti, fajfka
   (`onb_complete` s `no_habit`). Rozhoduje se až po `onboardingHabitResolved`
   a načtení návyků — nikdy ne závodem.
 
-### Závěr: slunce vyšlo
+### Závěr: krystal se zrodí
 
-Dvě fáze na nebi, jeden překryv (`OnboardingEnding.tsx`):
+Dvě stránky na nebi, jeden překryv (`OnboardingEnding.tsx`), pak přelet na Home.
 
-1. **Vrchol** — co uživatel **sám** vytvořil (jeho návyk, cíl a jeho slova
-   v uvozovkách), **všechny trofeje tohoto běhu najednou**, skutečné XP dnes
-   (`getTodayXP`) a úroveň, po odškrtnutí plamen a série 1 den. Tělo se ukáže až
-   po načtení faktů (žádné probliknutí „0 XP", žádná trofej naskočená pozdě; čtení,
-   které visí, závěr nedrží déle než 4 s — pak se ukáže, co je známo);
-   pak `feel('trophyWindow')` (s trofejemi) nebo `feel('dayDone')` a ohlášení
-   pro čtečku obrazovky.
-2. **Připomínky** — zvonek, `notifications.priming.*`; „Yes, remind me" →
-   `finishOnboarding(true)` (systémový prompt, pravidlo 6), „Not now" →
-   `finishOnboarding(false)`. **Kdo má připomínky už zapnuté** (restart), toho se
-   úvod neptá znovu → `finishOnboarding(null)`.
+**1. Vrchol** je malé představení s pořadím, ne stránka dvaceti textů (`EndingCrystal.tsx`, `useBirth`):
+
+| Kdy | Co přijde |
+|---|---|
+| 0 | z noci vyroste krystal, sám |
+| 0,7 s | nadpis a věta o krystalu |
+| 1,0 s | karta s tím, co uživatel **sám** vytvořil: návyk, cíl a jeho slova v uvozovkách jeho jazyka (`Quote.tsx`, `common.quoted`, nejvýš 2 řádky) |
+| 1,4 s, pak po 0,43 s | světlo z cíle, ze slov a **jako poslední z odškrtnutého návyku** |
+| 0,42 s po posledním | krystal se rozžhaví a za 0,46 s blýskne (`born`) |
+| se zábleskem | trofeje tohoto běhu, poslední věta, slunce a bílé tlačítko; zvuk začne dřív, aby záblesk potkal jeho poslední tón (`lastNote`) |
+
+- **Učí pravidlo Home**: krystal rozsvítí odškrtnutý návyk. Bez odškrtnutí zůstane na půl (`ticked`).
+- **Nic neposkočí**: místo pro všechno je tam od začátku (`StepIn when`).
+- **XP, úroveň ani série tu nejsou.** Tři čísla navíc by krystal přebila a uživatel je za chvíli uvidí na Home.
+- **Nikdo nečeká**: kdo klepne hned, tomu světla dorazí naráz a zvuk se už neozve (`hurry`). Kdo všechno přeskočil,
+  dostane krystal taky, jen bez světel. Čtení, které visí, závěr nedrží déle než 4 s; pak se ukáže, co je známo.
+- **Řada „Tvůj první den“ tu není**: úkol je splněný a pět koleček nad krystalem by mu bralo pozornost. Bílé tlačítko
+  proto po odškrtnutí říká „Continue“; „Let’s do this“ patří jen závěru bez odškrtnutí, tam se teprve začíná.
+- **Karta je jen tak široká, jak je její obsah** (nejméně 280 bodů), a stojí na jedné ose s krystalem. Přes celou šířku
+  měla krátká slova u levého kraje a půlku prázdnou; dlouhá vděčnost si ji roztáhne sama.
+- **Citát má vždy obě uvozovky** (`Quote.tsx`, `cutWords`, test): dlouhá vděčnost končí mezi dvěma slovy „…“ a zavřenou
+  uvozovkou. `numberOfLines` sám by uřízl konec i s ní. Kolik slov se vejde, říká neviditelná kopie textu
+  (`onTextLayout`), čtečka čte celou větu.
+- **Vejde se na jednu stránku** (`endingRoom.ts`, čistý výpočet s testem): nejdřív slova, z toho, co zbude, šestina
+  slunci a zbytek krystalu. Kde zbude málo (iPhone SE, nejnižší Androidy), slunce u první stránky nevyjde vůbec a
+  vděčnost má jeden řádek místo dvou. Větší písmo a úzký displej se počítají s sebou.
+- **Otázka na připomínky má slunce vždycky** (`SUN_OVER_QUESTION`): slov je tam míň, i na SE vyjde nad tlačítko.
+  Slunce se rozsvěcí průhledností (`shine`, 0,4 s), nepřipojuje se – jinak by na druhé stránce naskočilo.
+
+**2. Připomínky**: krystal zůstane, kde byl, slova se vymění a bílé tlačítko stojí dál, mění se jen nápis (`words`). Pod
+otázkou je jediná krátká věta (`notifications.priming.change`) a dva řádky se skutečnými časy z nastavení, psanými podle
+hodin telefonu (`useClock`: 16:00, nebo 4:00 PM).
+
+- „Yes, remind me" → `finishOnboarding(true)` (systémový prompt, pravidlo 6), „Not now" → `finishOnboarding(false)`.
+  **Kdo má připomínky už zapnuté** (restart), toho se úvod neptá → `finishOnboarding(null)`.
+- **Odpověď v první půlvteřině neplatí** (`ANSWER_AFTER_MS`): tlačítko stojí tam, kde bylo to první, a druhé
+  rychlé ťuknutí by otevřelo systémový prompt někomu, kdo otázku ještě neviděl.
+- Čtečka obrazovky dostane nadpis první stránky i otázku nahlas; tlačítka obou stránek mají vlastní `key`, aby poznala, že jsou jiná.
+
+**Přelet na Home** (`useFarewell.ts`, `crystalHandover.ts`) trvá 1,4 s a má jediný čas 0–1. **Slova a tlačítko odejdou
+hned po ťuknutí, na vlastních hodinách** (0,34 s, tlačítko první): Home se nejdřív musí znovu nakreslit a než se to
+stane, prst by neměl žádnou odpověď.
+
+| Část | Co se děje |
+|---|---|
+| 0,20–0,44 | zmizí noc; pod ní je závoj v barvě podkladu Home |
+| 0,54–0,76 | zmizí závoj a přijde Home |
+| 0,88 | krystal dosedne přesně do oblouku Home |
+| 0,88–0,94, pak 0,94–1 | objeví se domácí krystal, teprve potom zmizí tenhle |
+
+```typescript
+// ❌ WRONG: nejdřív zapsat konec, potom letět
+await completeTutorial(); await farewell();
+// → odznak, jiskry a okna se rozjedou přes letící krystal
+
+// ✅ CORRECT (finishOnboarding): zápis počká, až krystal dosedne
+await farewell?.(); await completeTutorial();
+```
+
+- **Pořadí odchodu**: událost `introLeaving` → `goHome()` → hledání místa. `goHome` nejdřív zavře stránky otevřené pod
+  úvodem (restart z Nastavení); bez toho by Home byla pod nimi, nebo by vznikla druhá.
+- **Noc a Home se nikdy neprolínají**, mezi nimi je chvíle čisté barvy.
+- **Převzetí až na místě**: dřív by byly vidět dva krystaly vedle sebe. Domácí při něm převezme natočení, výšku i světlo
+  letícího (`follow` v `crystalMotion.ts`) a zahodí, co si nastřádal pod úvodem.
+- **Home poprvé otevřená úvodem nemá vlastní nástup** (`useHomeEntrance`): její karta by se teprve sunula na místo,
+  krystal by se změřil o 16 bodů vedle.
+- Odjetá stránka Home se nejdřív vrátí nahoru. Když se krystal nenajde, je mimo obrazovku, nebo má člověk
+  omezený pohyb, všechno se jen rozpustí (0,6 s). **Hledání má 15 pohledů po 60 ms, ne 0,9 s na hodinách**: probouzející
+  se Home na pomalém telefonu zastaví JavaScript klidně na 0,7 s a hodiny by vypršely dřív, než se kdo podívá
+  (nalezeno 2026-12-28, přelet se tehdy úplně vynechal). Selže-li zápis konce, závěr se vrátí, jak byl (`undo`).
+- Od 0,32 (`arriving`) se krystal kreslí pro podklad Home a hodiny ztmavnou: záře nakreslená pro noc by na bílé kartě
+  byla skvrna.
 
 Každá věta závěru jde přes `onboardingEndingCopy(facts)` (`firstCheckCopy.ts`):
 
@@ -319,22 +381,22 @@ Každá věta závěru jde přes `onboardingEndingCopy(facts)` (`firstCheckCopy.
 // → oslava za nic; věta o kroku, který uživatel přeskočil
 
 // ✅ CORRECT: texty jen z faktů tohoto běhu
-onboardingEndingCopy({ ending, habitName, remindersOn, xpToday, level, trophies })
-// done jen s návykem; bez návyku noHabitBody; XP/úroveň jen > 0; série jen po odškrtnutí;
+onboardingEndingCopy({ ending, habitName, remindersOn })
+// done jen s návykem; bez návyku noHabitBody;
 // připomínku slíbí jen tomu, kdo ji opravdu dostane
 ```
 
-„How it all works →" (tichý odkaz) úvod **nejdřív ukončí** (`finishOnboarding(null)`,
-otázka na připomínky se nepoloží) a pak otevře `/how-it-works` — jinak by závěr
-visel za čtenářem. **Odpověď na „chtěl bych delší tutoriál" je tahle stránka,
+„How it all works →" (tichý odkaz) úvod **nejdřív ukončí** (`introLeaving`, `finishOnboarding(null)`,
+otázka na připomínky se nepoloží) a pak otevře `/how-it-works` **nad Home** — jinak by závěr
+visel za čtenářem. Během přeletu odkaz nereaguje. **Odpověď na „chtěl bych delší tutoriál" je tahle stránka,
 ne delší úvod** (@technical-guides:Help-Tooltips.md).
 
 Cíl a slova vděčnosti žijí jen v paměti běhu (`OnboardingFlow`): po zabití appky
 závěr ukáže návyk (uložený) a trofeje (zapamatované), cíl a citát ne. Přijatelné —
 data samotná jsou uložená normálně.
 
-XP úvodu: odznak úrovně je během úvodu schovaný, jeho jiskry počkají a rozletí se
-po zavření úvodu (`LevelBadgeLayer`, E7); okno level-upu je potlačené (pravidlo 4).
+XP úvodu: odznak úrovně je během úvodu schovaný. Po přistání ukáže rovnou výsledek: s `introLeaving` si odznak
+převezme XP i úroveň bez jisker (`XpDisplay`), oslavou byl závěr. Okno level-upu je potlačené (pravidlo 4).
 
 ---
 
@@ -343,19 +405,60 @@ po zavření úvodu (`LevelBadgeLayer`, E7); okno level-upu je potlačené (prav
 Nebe je **vlastní svět v obou vzhledech** (`sky.tsx`): barvy pevné, bílý text
 ověřený na každé fázi (nejhůř 5,2 : 1), slunce nikdy za textem — tělo končí nad
 patičkou, slunce vychází jen v pásu patičky za bílým tlačítkem, tiché odkazy stojí
-na tmavém kopci. Fáze `SkyStage`: 0 noc (uvítání) → 1–3 kroky → 3 závěr „later" /
+na tmavém kopci. V závěru stojí pod tlačítkem odkaz, kopec i slunce jsou proto výš (`ending`). Fáze `SkyStage`: 0 noc (uvítání) → 1–3 kroky → 3 závěr „later" /
 bez návyku → 4 den (závěr „done", připomínky). Ťuknutí na dlaždici slunce
 povytáhne (`nudged`).
 
 - **Stavový řádek je na nebi světlý** (`<StatusBar style="light" />` v každém
-  překryvu nebe; po odmontování se vrátí ten kořenový podle vzhledu). Bez toho
+  překryvu nebe; po odmontování se vrátí ten kořenový podle vzhledu, za přeletu na
+  světlé Home ztmavne hned). Bez toho
   byly hodiny černé na tmavém nebi (nalezeno na simulátoru, E21c).
-- Karta výzvy (krok 4) **není nebe** — je to `Surface` aplikace ve světlém/tmavém vzhledu.
-- Pohyb na native driveru; reduce-motion postaví slunce rovnou na místo, plamen
-  závěru ukáže statický snímek.
+- Karta výzvy (krok 4) **není nebe** — je to `Surface` aplikace ve světlém/tmavém vzhledu, široká přesně jako karty
+  seznamu nad ní (`space.xl` od okrajů).
+- Pohyb na native driveru; reduce-motion postaví slunce rovnou na místo a krystal závěru stojí hotový, bez světel.
 - **Klávesnice**: `TaskFrame` drží tlačítko nad klávesnicí (`useKeyboardLift`,
-  `LiftedFooter`) a pole, do kterého se píše, odroluje nad něj (`SkyInput`). Bez
-  toho na malém displeji CTA zmizí a krok je slepá ulička.
+  `LiftedFooter`) a pole, do kterého se píše, vyjede nad něj (`SkyInput` → `useFieldReveal`): jednořádkové i se
+  zbytkem své karty, víceřádkové s každým novým řádkem. S klávesnicí má obsah dole navíc výšku tlačítka;
+  bez toho nešlo to poslední vytáhnout zpod něj (nalezeno 2026-12-28 na iPhonu SE). Stejně jede nový návyk a nový cíl;
+  pravidla i rozdíly Androidu: `technical-guides:Design-System.md`, „Formulář a klávesnice“.
+- **Slunce při psaní zapadne** (`sky.tsx`): klávesnice iPhonu je průsvitná a slunce svítilo skrz klávesy. Musí být pryč
+  za 0,12 s, klávesnice má za tu dobu většinu cesty za sebou. Kurzor je na nebi jantarový, ne modrý (`CARET`
+  v `parts.tsx`), a klávesnice tmavá v obou režimech appky.
+- **Vybraná dlaždice** (`picked` v `TaskFrame`, výpočet `pageStop.ts`, test): karta se otevře pod dlaždicemi a musí být
+  vidět, ale volba kvůli ní nesmí zmizet – je to první odpověď appky na první rozhodnutí uživatele. Dokud by se schoval
+  jen vzduch pod kartou, stránka stojí. Pár bodů si vezme ze vzduchu nad otázkou, ta zůstane celá. Jinak odjede otázka
+  celá a nahoře stojí dlaždice (půl řádku pod okrajem vypadá jako chyba); vybraná neodjede posunem nikdy. Na nižším
+  displeji než 820 bodů (`compact`) je všechno o něco menší, aby posun většinou nebyl potřeba.
+- **Dlaždice ustoupí, když člověk v kartě pracuje** (`FoldContext`, `TileGrid`, od 2026-12-28): píše do pole, nebo si
+  otevřel „Make it yours“. Karta vyjede hned pod otázku, celá i s barvami a dny; po dopsání (nebo druhém ťuknutí na
+  „Make it yours“) se dlaždice vrátí a s nimi i volba. S dlaždicemi se musela stránka posunout a vybraná bílá se šedě
+  rozmazala pod okrajem (nezávislý kritik, 3. kolo).
+
+```tsx
+// ✅ CORRECT
+const folded = more || (card && typing);     // bez karty se nic neskládá: klávesnice předchozího kroku teprve odjíždí
+<ChoiceCard><CardMore>{barvy, ikony, dny}</CardMore></ChoiceCard>
+// ❌ WRONG – obsah karty bez CardMore: barvy lezou z karty, než její rám doroste, a dlaždice skrz ni prosvítají
+{more ? <View>{barvy}</View> : null}
+```
+
+  Pořadí je dané: dlaždice zmizí za 0,12 s, karta jede 0,25 s (jako klávesnice) **po stejné křivce jako tlačítko**
+  (`glide()`; s výchozí křivkou se rozjížděla pomalu a tlačítko přes ni přejelo), zpátky dolů obojí o třetinu pomaleji
+  (`DOWN_SLOWER`), vracející se dlaždice čekají 0,2 s,
+  až jim uvolní místo. Kroky 1 a 2 proto říkají `useFieldReveal`, že se s klávesnicí samy přestavují (`moves`): pole se
+  měří, až karta dojede. **Další krok nesmí ukázat odcházející dlaždice** (`LayoutAnimationConfig skipExiting`).
+- **Na nízkém displeji (pod 700 bodů) se otázka po výběru zmenší na jeden řádek a nápověda pod ní zmizí**
+  (`tight` v `TaskFrame`, test v `pickedTile.test.tsx`, od 2026-12-28), a zůstane tak i bez klávesnice. S jedním řádkem se
+  otázka, dlaždice i karta vejdou nad slunce a stránka stojí. Dřív otázka po výběru odjela, při psaní se vrátila a po
+  něm zase odjela (nezávislý kritik, 4. pohled). Dlaždice pod ní vyjedou plynule (`LinearTransition`), neskočí. Jinde
+  zůstává otázka celá. Pro kartu otevřenou přes „Make it yours“ místo není, tam otázka odjede.
+- **„Něco jiného“** se předává jako `null`: tam přijde klávesnice a pole si místo najde samo. Pole vlastní volby má
+  vlastní `key`, protože `autoFocus` platí jen při příchodu pole; bez něj klávesnice po výběru hotové dlaždice nepřišla.
+  Hotová volba klávesnici schová (`Keyboard.dismiss`), jinak by karta skončila pod ní. Druhé ťuknutí na vybranou
+  dlaždici nedělá nic, leží hned nad polem a mazalo, co člověk napsal.
+- **Vypnuté tlačítko je plné** (`ctaOff`), ne průsvitné: na malém telefonu skrz něj prosvítal text pod ním.
+- **Okraj, pod který slova zajíždějí, se rozplyne** v barvě nebe (`SkyEdge`, `skyColourAt`) — jen když za ním opravdu
+  něco je. Nad sluncem ne: jeho záře není jedna barva a závoj by v ní byl vidět.
 - **Tablety**: obsah ve sloupci `ONB_MAX_CONTENT_WIDTH = 560`.
 
 ---
@@ -461,6 +564,15 @@ jazyka už data nepřepisuje. Měna `goals.units.currency`: EN `$`, DE/ES `€`.
 13. **`await` analytiky v toku úvodu** — viz Analytika.
 14. **Karta výzvy viditelná pod panelem nebo na jiné stránce** — je nad vším,
     zakryje tlačítka panelu (i smazání). Drží ji `useOverlayCovered` + `usePathname`.
+15. **Fáze krystalu Home podle kroku, ne podle toho, co je vidět** — v kroku 4 je appka
+    otevřená; `covered` tam nechal na Home zmrzlý krystal (nalezeno 2026-12-27, `introOverHome.test.tsx`).
+16. **`completeTutorial` před přeletem** — odznak, jiskry i okna čekají na konec úvodu a rozjela by se přes něj.
+17. **Předat krystal před dosednutím, nebo dát Home vlastní nástup** — na chvíli jsou vidět dva krystaly vedle sebe.
+18. **Přidat do závěru další číslo nebo štítek** — vrcholem je krystal; co nepatří k záblesku, patří na Home.
+19. **Efekt nebo `layout` animace na kartě kroku bez zkoušky zpomaleného záznamu** — složení dlaždic má čtyři díly
+    s různým začátkem; jeden posunutý čas a přes kartu prosvitne, co má být pryč. Natoč to a projdi po snímcích.
+20. **Posunout pole časovačem po ťuknutí** — na pomalejším telefonu přijede klávesnice později a pole zůstane pod
+    tlačítkem; na Androidu se o klávesnici, která zůstala stát z minulého kroku, stránka jinak nedozví. Jen `useFieldReveal`.
 
 ---
 
@@ -481,10 +593,21 @@ jazyka už data nepřepisuje. Měna `goals.units.currency`: EN `$`, DE/ES `€`.
 ✅ firstCheck.test.ts       — isHabitCheckedOn (včetně večerního restartu) + texty výzvy
 ✅ onboardingEnding.test.ts — všechny varianty závěru v EN/DE/ES
 ✅ askArea.test.ts          — posun návyku nad kartu výzvy
+✅ endingCrystal.test.tsx   — světlo za každou skutečnou věc, zvuk se zábleskem, nikdo nečeká
+✅ endingPages.test.tsx     — co přijde se zábleskem, otázka nahlas, předčasná odpověď, slunce ustoupí slovům a u otázky vyjde
+✅ useFarewell.test.tsx     — krystal dosedne přesně do oblouku Home, nikdy neslábne, nic konec nezdrží
+✅ introOverHome.test.tsx   — kdy krystal Home pod úvodem odpočívá a kdy je živý (krok 4)
+✅ endingRoom.test.ts       — závěr se vejde na jednu stránku, slovům ustoupí nejdřív vzduch a pak slunce
 ✅ onboardingKit.test.ts    — data šablon cílů
+✅ pageStop.test.ts         — kde stránka zastaví po výběru: otázka a vybraná dlaždice zůstanou
+✅ pickedTile.test.tsx      — sjetí ke kartě, klávesnice pro vlastní volbu, druhé ťuknutí nic nesmaže, složení a návrat dlaždic
+✅ quote.test.tsx           — citát končí mezi slovy a vždy zavřenou uvozovkou
+✅ sky.test.tsx             — slunce zapadne s prvním pohybem klávesnice, v závěru zůstane, u cíle stojí níž
+✅ useAskReveal.test.tsx    — seznam návyků dojede k návyku, i když se načte později nebo znovu
+// src/components/home/__tests__/useHomeEntrance.test.tsx — Home otevřená úvodem stojí hned na místě
 
 // src/services/analytics/__tests__/firstDayEvents + firstDayAnalytics — trychtýř prvního dne
-// src/locales/__tests__/ — localeParity, onboardingCopy
+// src/locales/__tests__/ — localeParity, onboardingCopy, sentenceCase, typography
 ```
 
 `goalDraft.ts`, `checkDetection.ts`, `firstCheckCopy.ts` a výpočet v `askArea.ts`
@@ -502,7 +625,8 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npm test
 
 - Úvod vždy skončí — každý krok jde přeskočit, odškrtnutí odložit, připomínky odmítnout
 - Nikdy dvě okna přes sebe a nikdy okno přes krok úvodu
-- Závěr neříká nic, co se nestalo; trofeje jen opravdu odemčené a jen poprvé
+- Závěr neříká nic, co se nestalo; trofeje jen opravdu odemčené a jen poprvé; světlo do krystalu jen za skutečnou věc
+- Konec úvodu se zapíše vždy, ať přelet dopadne jakkoli
 - Potlačení level-up **okna** během úvodu; skrytí reklam
 - Obnovení po zabití aplikace — pokračuje na rozdělaném kroku (krok 4: výzva,
   a je-li návyk odškrtnutý, rovnou závěr)
@@ -514,25 +638,35 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npm test
 ## Device scénáře (po každé změně úvodu)
 
 1. **Čistá instalace** → ATT → souhlas → uvítání (jazyk z telefonu, vzhled
-   Automaticky) → návyk → cíl → vděčnost → odškrtnutí → závěr se třemi trofejemi,
-   XP, úrovní a plamenem → připomínky. **Nikdy okno přes krok.** Stavový řádek bílý.
+   Automaticky) → návyk → cíl → vděčnost → odškrtnutí → závěr: krystal vyroste, vletí do něj světla
+   z cíle, slov a nakonec z návyku, blýskne a s ním přijdou trofeje, slunce a bílé tlačítko → připomínky →
+   krystal sletí do oblouku na Home a zezlátne, den je hotový. **Nikdy okno přes krok.** Stavový řádek bílý.
 2. **Zabití aplikace na kroku 2 / na kroku 4** → další start pokračuje tam, bez
    uvítání; na kroku 4 výzva (a po odškrtnutí rovnou závěr).
 3. **Restart ze Settings**, když už je dnes něco odškrtnuté a je víc návyků →
    výzva jmenuje **nový** návyk, seznam ho posune nad kartu, pulzuje jen on;
    závěr bez trofejí (už vlastní); s připomínkami zapnutými se na ně neptá.
 4. **Přeskočit návyk** (i cíl) → po vděčnosti rovnou závěr „Your journey starts
-   today 🌱" s textem bez návyku, bez plamene a série.
+   today" s textem bez návyku a série; krystal vyroste bez světel.
 5. **„I'll do it later"** → závěr „later" s úkolem; **„How it all works →"** →
-   úvod skončí a otevře se stránka.
+   úvod skončí a otevře se stránka, pod ní Home.
 6. **Světlý i tmavý vzhled × EN/DE/ES** — změna jazyka i vzhledu na uvítání platí
    hned; karta výzvy ve vzhledu aplikace, nebe stejné.
-7. **Malý displej (iPhone SE)** — tlačítko nad klávesnicí, návyk nad kartou výzvy.
-8. **Tablet** — sloupec 560, dlaždice se neroztáhnou.
-9. **Android** — karta výzvy nad kartami seznamu (elevation), nebe přes lištu.
+7. **Dlaždice** — hotová → stránka sjede ke kartě; „Make it yours“ → dlaždice ustoupí a karta stojí pod otázkou;
+   znovu totéž → vrátí se i s vybranou. „Něco jiného“ → klávesnice, dlaždice pryč, pole nad tlačítkem; schovat klávesnici → zase celé.
+8. **Malý displej (iPhone SE)** — tlačítko nad klávesnicí, nic pod ním neuvízne (vlastní návyk, vlastní cíl, dlouhá
+   vděčnost), otázka po výběru na jednom řádku a pořád vidět, návyk nad kartou výzvy, závěr i otázka na jedné stránce, i s největším běžným písmem.
+9. **Tablet** — sloupec 560, dlaždice se neroztáhnou.
+10. **Krok 4 a mezitím na Home** — krystal se točí a na odškrtnutí odpoví; Home odjetý dolů a pak konec úvodu →
+    stránka je nahoře a krystal dosedne do oblouku. Omezený pohyb → všechno se jen prolne.
+11. **Android** — karta výzvy nad kartami seznamu (elevation), nebe přes lištu; vlastní cíl → vděčnost: klávesnice
+    zůstane stát a tlačítko musí být nad ní i na nové stránce.
 
 Ověřeno 2026-12-07 na iPhone 17 Pro Max (simulátor): scénáře 1, 2 (krok 4), 3, 4,
-5, 6 (EN světlý, DE tmavý). Android, iPhone SE a tablet zatím ne.
+5, 6 (EN světlý, DE tmavý). Závěr s krystalem a přelet 2026-12-27: Pro Max světlý i tmavý, omezený pohyb, scénář 10.
+Celý úvod německy na iPhonu SE i s největším běžným písmem 2026-12-28. Týž den po přestavbě tří kroků znovu: Pro Max
+anglicky (hotové dlaždice i vlastní volby), SE německy, Android 16 (emulátor Pixel 7) anglicky s vlastním návykem a
+cílem, závěrem i přeletem. Tablet zatím ne, skutečný Android čeká na nový build.
 
 ---
 

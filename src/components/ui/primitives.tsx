@@ -70,6 +70,7 @@ import {
   fonts,
   motion,
   Palette,
+  palettes,
   radius,
   space,
   type,
@@ -123,6 +124,20 @@ export function toneColor(c: Palette, tone: Tone): string {
   }
 }
 
+/**
+ * The colours of a text field, and of the keyboard under it: left to itself iOS follows the
+ * phone, not the app, and a dark keyboard stood under the light form. Android has a keyboard
+ * of its own, but would draw the caret and its handles in its teal; iOS ignores those two.
+ */
+export function fieldColors(c: Palette) {
+  return {
+    keyboardAppearance: c === palettes.dark ? ('dark' as const) : ('light' as const),
+    placeholderTextColor: c.textFaint,
+    cursorColor: c.primary,
+    selectionHandleColor: c.primary,
+  };
+}
+
 export function typeStyle(
   variant: TypeVariant,
   color: string,
@@ -141,6 +156,14 @@ export function typeStyle(
     ...(t.uppercase ? { textTransform: 'uppercase' as const } : null),
     ...(t.tabular ? { fontVariant: ['tabular-nums' as const] } : null),
   };
+}
+
+/**
+ * The type of a text field with ONE line: with a line height of its own iOS sets the words 3
+ * points too low in their box. A field of many lines takes typeStyle.
+ */
+export function fieldType(variant: TypeVariant, color: string): TextStyle {
+  return { ...typeStyle(variant, color), lineHeight: undefined };
 }
 
 interface AppTextProps {
@@ -1222,10 +1245,12 @@ export function MiniArc({
 }) {
   const { c } = useDesign();
   const width = 46;
-  const height = 27;
   const arcRadius = 17;
+  const sunRadius = 4.5;
   const cx = width / 2;
   const cy = arcRadius + 6;
+  // Down to the lower edge of a sun that stands on the horizon, or it is cut off there.
+  const height = Math.ceil(cy + sunRadius);
 
   const arc = useMemo(() => {
     const path = Skia.Path.Make();
@@ -1271,7 +1296,7 @@ export function MiniArc({
           colors={[...c.arcGradient]}
         />
       </Path>
-      <Circle cx={sunX} cy={sunY} r={4.5} color={sunColor} />
+      <Circle cx={sunX} cy={sunY} r={sunRadius} color={sunColor} />
     </Canvas>
   );
 }

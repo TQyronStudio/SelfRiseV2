@@ -19,29 +19,29 @@ appId: com.petrturek.selfrise
     timeout: 60000
 - tapOn: "Not now"              # reminders
 - extendedWaitUntil:
-    visible: "Let's go"
+    visible: "Let’s go"
     timeout: 60000
-- tapOn: "Let's go"
+- tapOn: "Let’s go"
 - extendedWaitUntil:
     visible: "Drink water"
     timeout: 60000
 - tapOn: "Drink water"
 - extendedWaitUntil:
-    visible: "Create Habit"
+    visible: "Create habit"
     timeout: 60000
-- tapOn: "Create Habit"
+- tapOn: "Create habit"
 - extendedWaitUntil:
     visible: "Continue"
     timeout: 60000
 - tapOn: "Continue"             # first trophy
 - extendedWaitUntil:
-    visible: "Read Books"
+    visible: "Read books"
     timeout: 60000
-- tapOn: "Read Books"
+- tapOn: "Read books"
 - extendedWaitUntil:
-    visible: "Create Goal"
+    visible: "Create goal"
     timeout: 60000
-- tapOn: "Create Goal"
+- tapOn: "Create goal"
 - tapOn:
     text: "Continue"
     optional: true
@@ -50,8 +50,8 @@ appId: com.petrturek.selfrise
     timeout: 60000
 - tapOn: "I'll do it later"
 - extendedWaitUntil:
-    visible: "Let's do this"
+    visible: "Let’s do this"
     timeout: 60000
-- tapOn: "Let's do this"
+- tapOn: "Let’s do this"
 - waitForAnimationToEnd
 - runFlow: demo-data.yaml

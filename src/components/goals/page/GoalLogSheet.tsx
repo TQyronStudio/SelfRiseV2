@@ -40,6 +40,8 @@ import {
   IconBadge,
   PressableScale,
   PrimaryButton,
+  fieldColors,
+  fieldType,
   typeStyle,
 } from '@/src/components/ui';
 import {
@@ -363,12 +365,12 @@ export function GoalLogSheet({
                   setError(null);
                 }}
                 placeholder={t('goals.progress.form.placeholders.date')}
-                placeholderTextColor={c.textFaint}
+                {...fieldColors(c)}
                 keyboardType="numbers-and-punctuation"
                 maxLength={10}
                 accessibilityLabel={t('goals.progress.form.date')}
                 style={[
-                  typeStyle('body', c.text),
+                  fieldType('body', c.text),
                   styles.field,
                   { backgroundColor: c.canvas, borderColor: c.border },
                 ]}
@@ -380,10 +382,10 @@ export function GoalLogSheet({
               onChangeText={setNote}
               maxLength={200}
               placeholder={t('goals.progress.form.placeholders.note')}
-              placeholderTextColor={c.textFaint}
+              {...fieldColors(c)}
               accessibilityLabel={t('goals.progress.form.note')}
               style={[
-                typeStyle('body', c.text),
+                fieldType('body', c.text),
                 styles.field,
                 { backgroundColor: c.canvas, borderColor: c.border },
               ]}

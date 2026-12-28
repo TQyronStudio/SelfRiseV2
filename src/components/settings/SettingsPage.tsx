@@ -60,6 +60,7 @@ import {
   AppText,
   ConfirmSheet,
   IntroProvider,
+  PageEdge,
   PressableScale,
   Rise,
   ScrollCard,
@@ -444,6 +445,7 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
 
               {hasDevSettings() && <DevSettings bottomInset={bottomInset} />}
             </RNAnimated.ScrollView>
+            <PageEdge />
           </ScrollFrameProvider>
         </View>
       </SheetHost>

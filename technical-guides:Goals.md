@@ -61,11 +61,15 @@ enum GoalStatus {
 `TargetDateConfirmationModal` a samostatné `GoalTemplatesModal` – všechny smazány).
 
 Shora: **živý náhled karty** (ikona a barva kategorie, název, „Kategorie · do 31. 12.“, „0 / cíl
-jednotka“ – při úpravě skutečná hodnota a vyplněný pruh, věta „To je asi N jednotek za týden“) →
+jednotka“ – při úpravě skutečná hodnota a vyplněný pruh, věta „To je asi N jednotek za týden“; co ještě nikdo
+nenapsal, v čísle chybí (`composerAmount`, test) – „— → — kg“ vypadalo jako chyba; dokud není žádné číslo, stojí tam
+bledě příklad z polí i s týdenním tempem, u měřeného cíle 85 → 75 kg, první nápad je zhubnout; řádek s tempem má místo
+pořád, s první číslicí by jinak odsunul pole pod tlačítko) →
 **název** → **„Začni z nápadu“** (jen nový cíl; `useGoalTemplates()` – vyplní název, jednotku,
 kategorii a navrženou hodnotu) → **cílová hodnota + jednotka** (běžné jednotky jako čipy) →
 **kategorie** (dává ikonu a barvu, `goalLook`) → **termín** → **popis**. Hlavní tlačítko jede nad
-klávesnicí a nad reklamou.
+klávesnicí a nad reklamou, pole, do kterého se píše, vyjede nad něj (`useFieldReveal`, stejně formulář návyku a úvod;
+pravidla: `technical-guides:Design-System.md`, sekce „Formulář a klávesnice“).
 
 **Termín:** předvolby 1 / 3 / 6 měsíců, konec roku, bez termínu, „Vybrat datum“ = měsíční kalendář
 přímo v listu (minulé dny zamčené, ‹ › po měsících, ne do minulosti). Nový cíl začíná na 3 měsících
@@ -162,7 +166,7 @@ const onProgressUpdate = async (goal: Goal, amount: number) => {
 (test `__tests__/goalsPageLogic.test.ts`). Smazány `GoalItem`, `GoalList`, `GoalListWithDragAndDrop`,
 `ProgressModal`, `ProgressEntryForm` (nápověda `goals.overview` zanikla s nimi).
 
-Shora: datum, nadpis, věta → **přehled** (aktivní / v plánu z těch s termínem / splněné) s **čárou
+Shora: datum, nadpis, věta → **přehled** (aktivní / v plánu z těch s termínem – bez termínů se neukáže, „0/0“ nic neříká / splněné) s **čárou
 termínů** (dnes vlevo, každý aktivní cíl s termínem jako tečka v barvě a ikoně své kategorie; tečky, které
 by se dotkly, jdou do další řady; termín po datu sedí na „dnes“; pod čárou nejvýš 6 značek měsíců, leden nese
 rok) → **aktivní cíle** (karty) → **splněné** (tiché řádky, ťuk = detail, „⋯“ = smazat). Bez cílů prázdný

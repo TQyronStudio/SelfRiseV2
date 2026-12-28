@@ -31,9 +31,9 @@ async function levelUp(previousLevel: number, newLevel: number) {
   await act(async () => {
     await handle({ previousLevel, newLevel, levelTitle: 'Title' });
   });
-  // The handler reads storage, then waits for the trophy batch.
+  // The handler reads storage, then waits for the trophy batch and for the sparks.
   await act(async () => {
-    await jest.advanceTimersByTimeAsync(1000);
+    await jest.advanceTimersByTimeAsync(2000);
   });
 }
 
@@ -57,6 +57,21 @@ it('opens the chapter window when a level-up enters a new tier', async () => {
   expect(mockEnqueue).toHaveBeenCalledWith(
     expect.objectContaining({ type: 'level_up', priority: 42, props: expect.objectContaining({ level: 11 }) })
   );
+  view.unmount();
+});
+
+it('lets the sparks reach the badge first (they need 1.3 to 1.6 s)', async () => {
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  const handle = listener();
+  await act(async () => {
+    await handle({ previousLevel: 10, newLevel: 11, levelTitle: 'Title' });
+    await jest.advanceTimersByTimeAsync(1500);
+  });
+  expect(mockEnqueue).not.toHaveBeenCalled();
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(200);
+  });
+  expect(mockEnqueue).toHaveBeenCalledTimes(1);
   view.unmount();
 });
 

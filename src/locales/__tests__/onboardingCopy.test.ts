@@ -28,15 +28,16 @@ const LIMITS: Record<string, number> = {
   'habit.title': 60,
   'habit.subtitle': 90,
   'goal.title': 60,
-  'goal.subtitle': 110,
+  'goal.subtitle': 60,
   'done.title': 40,
   'done.body': 130,
   'done.askTitleNamed': 60,
   'done.askBodyNamed': 90,
   'done.later': 25,
   'done.dayOneTitle': 40,
-  'done.dayOneBodyReminders': 130,
-  'done.dayOneBodyNoReminders': 130,
+  // One line each: the ending has to fit on a small phone without scrolling.
+  'done.crystalLine': 60,
+  'done.dayOneBody': 60,
   'done.laterTitle': 40,
   'done.laterBodyNamed': 110,
   'done.laterBody': 110,
@@ -59,6 +60,13 @@ describe('onboarding copy length', () => {
       }
     });
   }
+
+  it('asks about the reminders in a few words', () => {
+    for (const [name, locale] of Object.entries(locales)) {
+      const { title, message } = locale.notifications.priming;
+      expect({ name, long: title.length > 40 || message.length > 110 }).toEqual({ name, long: false });
+    }
+  });
 
   it('keeps the whole welcome screen well under the old tutorial 244-char step', () => {
     for (const [name, locale] of Object.entries(locales)) {

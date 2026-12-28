@@ -215,6 +215,7 @@ const de: Partial<TranslationKeys> = {
   // Common labels
   common: {
     locale: 'de-DE',
+    quoted: '„{{text}}“',
     ok: 'OK',
     cancel: 'Abbrechen',
     save: 'Speichern',
@@ -345,7 +346,7 @@ const de: Partial<TranslationKeys> = {
       markComplete: 'Routine als erledigt markieren',
       markIncomplete: 'Routine als nicht erledigt markieren',
     },
-    confirmDelete: 'Löschen bestätigen',
+    confirmDelete: 'Routine löschen',
     deleteMessage: 'Bist du sicher, dass du diese Routine löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.',
     delete: 'Löschen',
     form: {
@@ -484,9 +485,9 @@ const de: Partial<TranslationKeys> = {
     editPlaceholder: 'Bearbeite deinen Tagebucheintrag...',
     historyTitle: 'Tagebuch-Verlauf',
     today: 'Heute',
-    searchResults_one: '{{count}} Ergebnis gefunden für "{{term}}"',
-    searchResults_other: '{{count}} Ergebnisse gefunden für "{{term}}"',
-    noSearchResults: 'Keine Ergebnisse gefunden für "{{term}}"',
+    searchResults_one: '{{count}} Ergebnis gefunden für „{{term}}“',
+    searchResults_other: '{{count}} Ergebnisse gefunden für „{{term}}“',
+    noSearchResults: 'Keine Ergebnisse gefunden für „{{term}}“',
     emptyHistory: 'Keine Tagebucheinträge für {{date}}.',
 
     // Delete confirmation
@@ -711,7 +712,6 @@ const de: Partial<TranslationKeys> = {
       placeholders: {
         title: 'Gib deinen Zieltitel ein...',
         description: 'Beschreibe dein Ziel genauer...',
-        targetValue: '100',
       },
       errors: {
         startRequired: 'Gib deinen aktuellen Wert ein – er muss sich vom Ziel unterscheiden.',
@@ -769,19 +769,19 @@ const de: Partial<TranslationKeys> = {
 
     templates: {
 
-      loseWeight: 'Gewicht verlieren',
+      loseWeight: 'Abnehmen',
       loseWeightDescription: 'Setze ein Ziel für gesunden Gewichtsverlust mit Fortschrittsverfolgung.',
 
       saveMoney: 'Geld sparen',
       saveMoneyDescription: 'Baue deine Ersparnisse mit einem bestimmten Zielbetrag auf.',
-      payDebt: 'Schulden abbezahlen',
+      payDebt: 'Schulden tilgen',
       payDebtDescription: 'Verfolge den Fortschritt beim vollständigen Schuldenabbau.',
 
       readBooks: 'Bücher lesen',
       readBooksDescription: 'Setze dir das Ziel, eine bestimmte Anzahl von Büchern dieses Jahr zu lesen.',
       learnLanguage: 'Sprache lernen',
       learnLanguageDescription: 'Verfolge die Stunden, die du mit dem Lernen einer neuen Sprache verbringst.',
-      onlineCourse: 'Online-Kurs abschließen',
+      onlineCourse: 'Kurs beenden',
       onlineCourseDescription: 'Schließe Lektionen oder Module in einem Online-Kurs ab.',
 
       jobApplications: 'Bewerbungen',
@@ -1317,15 +1317,15 @@ const de: Partial<TranslationKeys> = {
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Levelaufstieg',
-      description: 'Erreiche Level 10 "Anfänger V" – du wirst stärker'
+      description: 'Erreiche Level 10 „Anfänger V“ – du wirst stärker'
     },
     selfrise_expert: {
       name: 'SelfRise-Experte',
-      description: 'Erreiche Level 25 "Adept V" – du hast die Grundlagen gemeistert'
+      description: 'Erreiche Level 25 „Adept V“ – du hast die Grundlagen gemeistert'
     },
     selfrise_master: {
       name: 'SelfRise-Meister',
-      description: 'Erreiche Level 50 "Spezialist V" – du bist ein wahrer Meister der Selbstverbesserung'
+      description: 'Erreiche Level 50 „Spezialist V“ – du bist ein wahrer Meister der Selbstverbesserung'
     },
     balance_master: {
       name: 'Balance-Meister',
@@ -1341,7 +1341,7 @@ const de: Partial<TranslationKeys> = {
     },
     ultimate_selfrise_legend: {
       name: 'Ultimative SelfRise-Legende',
-      description: 'Erreiche Level 100 "Mythos V" – du hast die ultimative Meisterschaft der Selbstverbesserung erreicht'
+      description: 'Erreiche Level 100 „Mythos V“ – du hast die ultimative Meisterschaft der Selbstverbesserung erreicht'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
@@ -1399,7 +1399,7 @@ const de: Partial<TranslationKeys> = {
   gamification: {
     chapter: {
       overline: 'Neues Kapitel',
-      line: 'Level {{from}}–{{to}} liegen vor dir.',
+      line: 'Dein Kristall hat eine neue Form.\nDeine kleinen Schritte haben ihn wachsen lassen.',
     },
     levelPanel: {
       close: 'Level-Details schließen',
@@ -1478,8 +1478,10 @@ const de: Partial<TranslationKeys> = {
         here: 'Du bist hier',
         milestone: 'Meilenstein · Level {{level}}',
         milestoneTrophy: 'Meilenstein · Trophäe „{{name}}“',
-        nextMilestone_one: 'Nächster Meilenstein: Level {{level}} · noch {{count}} Level',
-        nextMilestone_other: 'Nächster Meilenstein: Level {{level}} · noch {{count}} Level',
+        toGo_one: 'Noch {{count}} Level',
+        toGo_other: 'Noch {{count}} Level',
+        nextMilestone: 'Nächster Meilenstein: Level {{level}}',
+        back: 'Zurück zu {{rank}}',
         top: 'Du hast den Gipfel erreicht.',
       },
 
@@ -1777,7 +1779,7 @@ const de: Partial<TranslationKeys> = {
       title: 'Willkommen bei SelfRise',
       tagline: 'Bau dir ein besseres Leben, jeden Tag ein kleiner Schritt.',
       promise: 'In einer Minute steht dein erster Tag: eine Routine, ein Ziel und ein paar gute Worte. Ändern kannst du später alles.',
-      cta: 'Los geht\'s',
+      cta: 'Los geht’s',
     },
     progressA11y: 'Schritt {{current}} von {{total}}',
     // E21: "Your first day" — the header and its five slots.
@@ -1789,7 +1791,7 @@ const de: Partial<TranslationKeys> = {
       gratitude: 'Dank',
       check: 'Abhaken',
     },
-    customize: 'Mach es zu deinem',
+    customize: 'Anpassen',
     languageA11y: 'Sprache: {{value}}. Tippen zum Ändern.',
     themeA11y: 'Aussehen: {{value}}. Tippen zum Ändern.',
 
@@ -1798,7 +1800,7 @@ const de: Partial<TranslationKeys> = {
       subtitle: 'Wähle etwas so Kleines, dass du es heute schaffst. Du kannst es jederzeit ändern.',
       customTile: 'Etwas anderes',
       nameLabel: 'Name der Routine',
-      namePlaceholder: 'z.B. Spazieren gehen',
+      namePlaceholder: 'z.\u00A0B. Spazieren gehen',
       daysLabel: 'An welchen Tagen?',
       colorLabel: 'Farbe wählen',
       iconLabel: 'Symbol wählen',
@@ -1816,10 +1818,10 @@ const de: Partial<TranslationKeys> = {
 
     goal: {
       title: 'Was möchtest du erreichen?',
-      subtitle: 'Wähle ein Ziel. Die Zahl ist nur ein Vorschlag — ändere sie frei.',
+      subtitle: 'Wähle ein Ziel. Die Zahl ist nur ein Vorschlag.',
       customTile: 'Etwas anderes',
       nameLabel: 'Zielname',
-      namePlaceholder: 'z.B. Einen Halbmarathon laufen',
+      namePlaceholder: 'z.\u00A0B. Einen Halbmarathon laufen',
       targetLabel: 'Zielwert',
       unitLabel: 'Einheit',
       cta: 'Ziel erstellen',
@@ -1836,19 +1838,15 @@ const de: Partial<TranslationKeys> = {
       askBodyNamed: 'Tippe auf den Kreis daneben, sobald du es heute erledigt hast.',
       later: 'Mache ich später',
       dayOneTitle: 'Tag 1 geschafft',
-      dayOneBodyReminders: 'So ist SelfRise: jeden Tag ein kleiner Schritt. Komm morgen wieder, wir erinnern dich am Nachmittag.',
-      dayOneBodyNoReminders: 'So ist SelfRise: jeden Tag ein kleiner Schritt. Komm morgen wieder und lass deine Serie wachsen.',
-      laterTitle: 'Heute beginnt deine Reise 🌱',
+      dayOneBody: 'Kleine Schritte lassen ihn leuchten. Bis\u00A0morgen.',
+      laterTitle: 'Heute beginnt deine Reise',
       laterBodyNamed: 'Hake „{{habit}}“ ab, sobald du es heute erledigt hast. Das ist dein Tag 1.',
       laterBody: 'Hake deine Routine ab, sobald du sie heute erledigt hast. Das ist dein Tag 1.',
       laterReminder: 'Wir erinnern dich daran.',
-      statXp: '+{{xp}} XP heute',
       statLevel: 'Level {{level}}',
-      statStreak: 'Serie: 1 Tag',
-      trophiesEarned_one: '1 Trophäe verdient',
-      trophiesEarned_other: '{{count}} Trophäen verdient',
+      crystalLine: 'Das ist dein Kristall. Er\u00A0wächst\u00A0mit\u00A0dir.',
       noHabitBody: 'Lege deine erste Routine an, wenn du bereit bist. Das ist dein Tag 1.',
-      cta: "Packen wir's an",
+      cta: "Packen wir’s an",
       learnMore: 'Wie alles funktioniert →',
     },
   },
@@ -1856,8 +1854,11 @@ const de: Partial<TranslationKeys> = {
   // Notifications
   notifications: {
     priming: {
-      title: 'Bleib am Ball 🔔',
-      message: 'Wir schicken dir zwei sanfte Erinnerungen am Tag – einen Anstoß am Nachmittag und einen Check-in am Abend –, damit du deine Routinen und dein Tagebuch nie vergisst. Die Zeiten kannst du jederzeit in den Einstellungen ändern oder die Erinnerungen ausschalten.',
+      title: 'Sollen wir dich erinnern?',
+      message: 'Einmal am Nachmittag, einmal am Abend. In den Einstellungen jederzeit änderbar.',
+      change: 'In den Einstellungen jederzeit änderbar.',
+      afternoon: 'Nachmittag',
+      evening: 'Abend',
       allow: 'Ja, erinnere mich',
       later: 'Jetzt nicht',
     },
@@ -1897,8 +1898,8 @@ const de: Partial<TranslationKeys> = {
       evening: {
         incomplete_habits: {
           title: 'Du hast noch Routinen zu erledigen! 🏃‍♂️',
-          body_one: 'Du hast noch 1 Routine zu erledigen. Los geht\'s!',
-          body_other: 'Du hast noch {{count}} Routinen zu erledigen. Los geht\'s!',
+          body_one: 'Du hast noch 1 Routine zu erledigen. Los geht’s!',
+          body_other: 'Du hast noch {{count}} Routinen zu erledigen. Los geht’s!',
         },
         missing_journal: {
           title: 'Abendreflexionszeit 📝',

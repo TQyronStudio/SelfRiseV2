@@ -15,7 +15,7 @@
  * A window whose XP was held (goal, streak, bonus entry, trophies) registers its
  * button as the point the XP leaves from as it closes (registerMomentOrigin).
  */
-import React, { ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, BackHandler, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
@@ -40,14 +40,15 @@ import { getHabitIonicon } from '@/src/constants/habitIcons';
 import { goalLook } from '@/src/constants/goalLook';
 import { registerMomentOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { HoldKind } from '@/src/services/xpDisplay/xpLedger';
-import { LEVEL_TIERS, tierFill, tierOf } from '@/src/services/levels/levelsJourney';
+import { LEVEL_TIERS } from '@/src/services/levels/levelsJourney';
 import { rankTitle } from '@/src/services/levels/rankTitle';
 import { getJournalStreakMilestoneTexts, getJournalStreakReward } from '@/src/utils/journalStreakMilestones';
 import { Achievement } from '@/src/types/gamification';
 import { Goal } from '@/src/types/goal';
 import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import { daysBetween, formatDateToString } from '@/src/utils/date';
-import { CHAPTER_PULSE_MS, ChapterCrystal } from '@/src/components/crystal/ChapterCrystal';
+import { CHAPTER_FEEL_MS, CHAPTER_FLASH_MS, ChapterCrystal } from '@/src/components/crystal/ChapterCrystal';
+import { RoadPart } from '@/src/components/crystal/RoadPart';
 import { goalMessageNumber } from './goalMessage';
 import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
@@ -57,6 +58,8 @@ type AnimatedViewStyle = React.ComponentProps<typeof Animated.View>['style'];
 
 const [GOLD, GOLD_DEEP] = fixed.gold;
 const LEAVE_MS = 240;
+/** The six small crystals of the road in the new chapter's window. */
+const ROAD_GEM = 28;
 
 // ---------------------------------------------------------------------------
 // The shared frame
@@ -229,20 +232,26 @@ export function ChapterWindow({
   const { c, mode } = useDesign();
   const { t } = useI18n();
   const look = tierTokens[tierId];
-  const range = tierOf(level);
   const name = t(`gamification.levels.overview.rarity.${tierId}`);
   const levelLine = `${t('onboarding.done.statLevel', { level })} · ${rankTitle(level, t)}`;
   const reducedMotion = useReducedMotion();
+  // On the road the new chapter lights up with the flash of the large crystal.
+  const [flashed, setFlashed] = useState(reducedMotion);
+  useEffect(() => {
+    if (reducedMotion) return undefined;
+    const id = setTimeout(() => setFlashed(true), CHAPTER_FLASH_MS);
+    return () => clearTimeout(id);
+  }, [reducedMotion]);
   const { close, buttonRef, scrimStyle, cardStyle } = useMomentWindow(
     onClose,
-    `${t('gamification.chapter.overline')}. ${name}. ${levelLine}${
+    `${t('gamification.chapter.overline')}. ${name}. ${levelLine}. ${t('gamification.chapter.line')}${
       also.length
         ? `. ${t('achievements.celebration.alsoUnlocked')}: ${also.map(a => t(a.nameKey)).join(', ')}. ${t('achievements.card.xpReward', { xp })}`
         : ''
     }`,
     'chapter',
     also.length ? 'trophy' : undefined,
-    reducedMotion ? 0 : CHAPTER_PULSE_MS
+    reducedMotion ? 0 : CHAPTER_FEEL_MS
   );
   return (
     <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
@@ -257,25 +266,22 @@ export function ChapterWindow({
       <AppText variant="body" tone="muted" style={[styles.centered, styles.gapXs]}>
         {levelLine}
       </AppText>
-      <View style={styles.strip}>
+      <AppText variant="body" style={[styles.centered, styles.gapMd]}>
+        {t('gamification.chapter.line')}
+      </AppText>
+      {/* The levels page's own road; with trophies inside, the way alone (a small phone). */}
+      <View style={styles.road}>
         {LEVEL_TIERS.map(part => (
-          <View key={part.id} style={[styles.stripPart, { flex: part.to - part.from + 1, backgroundColor: c.track }]}>
-            <LinearGradient
-              colors={tierTokens[part.id].fill}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{
-                // The first level of a tier would be a sliver: show it.
-                width: `${Math.max(part.id === tierId ? 0.12 : 0, tierFill(part, level)) * 100}%`,
-                height: '100%',
-              }}
+          <View key={part.id} style={styles.roadPart}>
+            <RoadPart
+              part={part}
+              level={level}
+              size={also.length > 0 ? 0 : ROAD_GEM}
+              asleep={part.id === tierId && !flashed}
             />
           </View>
         ))}
       </View>
-      <AppText variant="label" tone="muted" style={[styles.centered, styles.gapMd]}>
-        {t('gamification.chapter.line', { from: range.from, to: range.to })}
-      </AppText>
       {also.length > 0 && (
         <View style={[styles.also, { borderColor: c.border }]}>
           <AppText variant="caption" tone="muted">
@@ -520,8 +526,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   pill: { borderRadius: radius.pill },
-  strip: { flexDirection: 'row', gap: 3, marginTop: space.xl },
-  stripPart: { height: 8, borderRadius: radius.pill, overflow: 'hidden' },
+  road: { flexDirection: 'row', gap: 6, marginTop: space.lg },
+  roadPart: { flex: 1 },
   flame: { alignItems: 'center', marginBottom: space.md },
   reward: {
     flexDirection: 'row',

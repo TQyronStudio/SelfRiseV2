@@ -8,7 +8,7 @@
  * Validation is the composer's (habitFormRules) — one set of rules for a habit.
  */
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableScale, typeStyle } from '@/src/components/ui';
 import { radius, space } from '@/src/design/tokens';
@@ -26,8 +26,19 @@ import { parseDate, today as todayString } from '@/src/utils/date';
 import { armOnboardingTrophy } from '@/src/utils/tutorialAchievementGate';
 import { FirstDayAnalytics } from '@/src/services/analytics';
 import { createWithTrophyGate } from './createWithTrophyGate';
-import { DayState, partStyles, SkyInput, SkyLabel, TaskFrame, Tile } from './parts';
-import { NIGHT_INK, StepIn, WHITE_MUTED } from './sky';
+import {
+  CARD_PADDING,
+  CardMore,
+  ChoiceCard,
+  DayState,
+  partStyles,
+  SkyInput,
+  SkyLabel,
+  TaskFrame,
+  Tile,
+  TileGrid,
+} from './parts';
+import { NIGHT_INK, WHITE_MUTED } from './sky';
 
 const CUSTOM = 'custom';
 const ICONS = Object.keys(HABIT_ICON_MAP) as HabitIcon[];
@@ -67,10 +78,15 @@ export function HabitStep({
     Object.keys(habitFormErrors({ name, scheduledDays: days })).length === 0 && !submitting;
 
   const pick = (id: string) => {
+    // The tile stands right above the field: a second tap must not erase what they wrote.
+    if (id === selected) return;
     onPick();
     setSelected(id);
+    setOpen(false);
     const preset = HABIT_PRESETS.find(p => p.id === id);
     if (preset) {
+      // A ready one needs no typing, and the keyboard would hide its card.
+      Keyboard.dismiss();
       setName(t(preset.nameKey));
       setColor(preset.color);
       setIcon(preset.icon);
@@ -78,7 +94,6 @@ export function HabitStep({
       setName('');
       setColor(CUSTOM_HABIT_DEFAULTS.color);
       setIcon(CUSTOM_HABIT_DEFAULTS.icon);
-      setOpen(false);
     }
   };
 
@@ -121,9 +136,13 @@ export function HabitStep({
       ctaEnabled={canCreate}
       onSkip={onSkip}
       onCta={create}
+      // "Something else" brings the keyboard, and the field finds its place itself.
+      picked={selected === CUSTOM ? null : selected}
+      card={selected !== null}
+      more={open}
       problem={problem}
     >
-      <View style={partStyles.grid}>
+      <TileGrid>
         {HABIT_PRESETS.map(preset => (
           <Tile
             key={preset.id}
@@ -141,118 +160,115 @@ export function HabitStep({
           selected={selected === CUSTOM}
           onPress={() => pick(CUSTOM)}
         />
-      </View>
+      </TileGrid>
 
       {selected !== null && (
-        <StepIn>
-          <View style={partStyles.preview}>
-            <View style={styles.previewRow}>
-              <View style={[styles.previewIcon, { backgroundColor: c.habit[color] }]}>
-                <Ionicons name={HABIT_ICON_MAP[icon]} size={22} color="#FFFFFF" />
-              </View>
-              <SkyInput
-                value={name}
-                onChangeText={setName}
-                placeholder={t('onboarding.habit.namePlaceholder')}
-                accessibilityLabel={t('onboarding.habit.nameLabel')}
-                autoFocus={selected === CUSTOM}
-                maxLength={HABIT_NAME_MAX}
-                style={styles.previewInput}
-              />
+        <ChoiceCard>
+          <View style={partStyles.previewRow}>
+            <View style={[partStyles.previewIcon, { backgroundColor: c.habit[color] }]}>
+              <Ionicons name={HABIT_ICON_MAP[icon]} size={22} color="#FFFFFF" />
             </View>
-            <PressableScale
-              onPress={() => setOpen(v => !v)}
-              accessibilityLabel={t('onboarding.customize')}
-              accessibilityState={{ selected: open }}
-              style={partStyles.quietAction}
-            >
-              <Ionicons name={open ? 'chevron-up' : 'color-wand-outline'} size={15} color={WHITE_MUTED} />
-              <Text maxFontSizeMultiplier={1.3} style={[typeStyle('label', WHITE_MUTED), { marginLeft: 6 }]}>
-                {t('onboarding.customize')}
-              </Text>
-            </PressableScale>
-            {open && (
-              <StepIn>
-                <SkyLabel text={t('onboarding.habit.colorLabel')} />
-                <View style={styles.swatches}>
-                  {COMPOSER_COLORS.map(key => (
-                    <Swatch
-                      key={key}
-                      color={c.habit[key]}
-                      label={t(`habits.colors.${key}`)}
-                      selected={color === key}
-                      onPress={() => setColor(key)}
-                    />
-                  ))}
-                </View>
-                <SkyLabel text={t('onboarding.habit.iconLabel')} />
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled"
-                  contentContainerStyle={{ gap: space.sm }}
-                >
-                  {ICONS.map(key => (
-                    <PressableScale
-                      key={key}
-                      onPress={() => setIcon(key)}
-                      pressScale={0.9}
-                      accessibilityLabel={key}
-                      accessibilityState={{ selected: icon === key }}
-                      style={[styles.iconCell, icon === key && styles.iconCellOn]}
-                    >
-                      <Ionicons
-                        name={HABIT_ICON_MAP[key]}
-                        size={20}
-                        color={icon === key ? NIGHT_INK : '#FFFFFF'}
-                      />
-                    </PressableScale>
-                  ))}
-                </ScrollView>
-                <SkyLabel text={t('onboarding.habit.daysLabel')} />
-                <View style={styles.days}>
-                  {ALL_DAYS.map((d, i) => (
-                    <DayToggle
-                      key={d}
-                      letter={parseDate(week[i]!).toLocaleDateString(locale, { weekday: 'narrow' })}
-                      label={parseDate(week[i]!).toLocaleDateString(locale, { weekday: 'long' })}
-                      on={days.includes(d)}
-                      color={c.habit[color]}
-                      onPress={() =>
-                        setDays(prev => (prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]))
-                      }
-                    />
-                  ))}
-                </View>
-              </StepIn>
-            )}
+            <SkyInput
+              // A field of its own: the keyboard comes even when the card already stands here.
+              key={selected === CUSTOM ? CUSTOM : 'preset'}
+              value={name}
+              onChangeText={setName}
+              placeholder={t('onboarding.habit.namePlaceholder')}
+              accessibilityLabel={t('onboarding.habit.nameLabel')}
+              autoFocus={selected === CUSTOM}
+              maxLength={HABIT_NAME_MAX}
+              style={partStyles.previewInput}
+            />
           </View>
-        </StepIn>
+          <PressableScale
+            onPress={() => {
+              // Colours and days are not typed; the keyboard would lie over them.
+              Keyboard.dismiss();
+              setOpen(v => !v);
+            }}
+            accessibilityLabel={t('onboarding.customize')}
+            accessibilityState={{ selected: open }}
+            style={partStyles.quietAction}
+          >
+            <Ionicons name={open ? 'chevron-up' : 'color-wand-outline'} size={15} color={WHITE_MUTED} />
+            <Text maxFontSizeMultiplier={1.3} style={[typeStyle('label', WHITE_MUTED), { marginLeft: 6 }]}>
+              {t('onboarding.customize')}
+            </Text>
+          </PressableScale>
+          {open && (
+            <CardMore>
+              <SkyLabel first text={t('onboarding.habit.colorLabel')} />
+              <View style={styles.swatches}>
+                {COMPOSER_COLORS.map(key => (
+                  <Swatch
+                    key={key}
+                    color={c.habit[key]}
+                    label={t(`habits.colors.${key}`)}
+                    selected={color === key}
+                    onPress={() => setColor(key)}
+                  />
+                ))}
+              </View>
+              <SkyLabel text={t('onboarding.habit.iconLabel')} />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                style={styles.icons}
+                contentContainerStyle={styles.iconsRow}
+              >
+                {ICONS.map(key => (
+                  <PressableScale
+                    key={key}
+                    onPress={() => setIcon(key)}
+                    pressScale={0.9}
+                    accessibilityLabel={key}
+                    accessibilityState={{ selected: icon === key }}
+                    style={[styles.iconCell, icon === key && styles.iconCellOn]}
+                  >
+                    <Ionicons
+                      name={HABIT_ICON_MAP[key]}
+                      size={20}
+                      color={icon === key ? NIGHT_INK : '#FFFFFF'}
+                    />
+                  </PressableScale>
+                ))}
+              </ScrollView>
+              <SkyLabel text={t('onboarding.habit.daysLabel')} />
+              <View style={styles.days}>
+                {ALL_DAYS.map((d, i) => (
+                  <DayToggle
+                    key={d}
+                    letter={parseDate(week[i]!).toLocaleDateString(locale, { weekday: 'narrow' })}
+                    label={parseDate(week[i]!).toLocaleDateString(locale, { weekday: 'long' })}
+                    on={days.includes(d)}
+                    color={c.habit[color]}
+                    onPress={() =>
+                      setDays(prev => (prev.includes(d) ? prev.filter(x => x !== d) : [...prev, d]))
+                    }
+                  />
+                ))}
+              </View>
+            </CardMore>
+          )}
+        </ChoiceCard>
       )}
     </TaskFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  previewRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  previewIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewInput: {
-    flex: 1,
-    marginLeft: space.md,
-  },
   // No gap: the swatches share the width among themselves (a gap put the eighth on its own line).
   swatches: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+  },
+  icons: {
+    marginHorizontal: -CARD_PADDING,
+  },
+  iconsRow: {
+    gap: space.sm,
+    paddingHorizontal: CARD_PADDING,
   },
   iconCell: {
     width: 44,

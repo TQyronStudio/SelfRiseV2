@@ -34,7 +34,7 @@
  * - the first cold start of a day (E23): Home mounts under the launch curtain
  *   and runs on the curtain's own clock (`launch` timeline) — the day assembles
  *   as the night lifts, and the rising sun gives one soft tick for every habit
- *   already done. Any other entrance: the calm `settle` timeline.
+ *   already done. Any other entrance: the calm `settle` timeline (useHomeEntrance.ts).
  */
 import React, {
   ReactNode,
@@ -53,6 +53,7 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useIsFocused } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
   LinearTransition,
@@ -90,6 +91,7 @@ import {
   arcOrder,
   encouragementOf,
   greetingKey,
+  planKnown,
   sentencesOf,
   type Encouragement as Sentence,
 } from '@/src/screens/home/homeHeroLogic';
@@ -101,6 +103,7 @@ import {
   Divider,
   IntroProvider,
   MiniArc,
+  PageEdge,
   Rise,
   RollingNumber,
   ScrollCard,
@@ -115,14 +118,16 @@ import {
   useScrollToTopOnReselect,
   useScrollRest,
 } from '@/src/components/ui';
+import { handover as introHandover } from '@/src/components/crystal/crystalHandover';
 import { crystalMiddle } from '@/src/components/crystal/crystalMotion';
 import { XpTodayChip } from '@/src/components/xp/XpTodayChip';
 import { useDayFinish } from './useDayFinish';
-import { useLaunch } from '@/src/components/ui/launchCurtain';
-import { TOP_ROW_HEIGHT } from '@/src/components/ui/TopRow';
+import { useHomeEntrance } from './useHomeEntrance';
+import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 import { ForYouCard } from './ForYouCard';
 import { HabitLightLayer } from './HabitLightLayer';
 import { createHabitLights, type Point } from './habitLights';
+import { SKY_HEIGHT, skyAt, skyColours } from './homeSky';
 import { HabitStatsCard } from './HabitStatsCard';
 import { HabitStrip, PAGE_PADDING, type TodayHabit } from './HabitStrip';
 import { HeroCrystal, LevelLine } from './HeroCrystal';
@@ -145,8 +150,6 @@ const HERO_GAP = space.xxl;
 const CRYSTAL_MARGIN = 24;
 /** The arc grows with the screen up to here: the crystal inside needs the room (11.6). */
 const ARC_MAX = 360;
-/** The morning light behind the top of the screen. */
-const GLOW_HEIGHT = 380;
 /** Ids the page draws itself; every other section comes from `renderSection`. */
 const OWN_SECTIONS = new Set([
   'quickActions',
@@ -178,14 +181,9 @@ interface HomePageProps {
 }
 
 export function HomePage(props: HomePageProps) {
-  // Tabs stay mounted (R-32): the entrance plays once, when Home first mounts.
-  // Under a curtain still to play, on its clock; decided once, at mount (a Home
-  // first opened later — after a deep link — must not read a finished clock).
-  const launch = useLaunch();
-  const [underCurtain] = useState(() => launch.curtainUp);
-  const clock = underCurtain ? launch.clock ?? undefined : undefined;
+  const { kind, clock } = useHomeEntrance();
   return (
-    <IntroProvider kind={clock ? 'launch' : 'settle'} playKey={0} clock={clock}>
+    <IntroProvider kind={kind} playKey={0} clock={clock}>
       <HomeContent {...props} />
     </IntroProvider>
   );
@@ -207,8 +205,9 @@ function HomeContent({
   const { t } = useI18n();
   const { timeline, t: introT } = useIntro();
   const { width: windowWidth } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const focused = useIsFocused();
-  const { habits, completions } = useHabitsData();
+  const { habits, completions, isLoading } = useHabitsData();
   const locale = t('common.locale');
   const today = useToday();
 
@@ -295,7 +294,10 @@ function HomeContent({
   );
   const sentence = (e: Sentence) =>
     'count' in e ? t(e.key, { count: e.count }) : t(e.key);
-  const encouragementText = sentence(encouragementOf(total, doneCount));
+  // Empty until the habits are read: the right sentence then lights up in its place.
+  const encouragementText = planKnown(habits.length, isLoading)
+    ? sentence(encouragementOf(total, doneCount))
+    : '';
   const longestSentence = sentencesOf(total)
     .map(sentence)
     .reduce((a, b) => (b.length > a.length ? b : a));
@@ -324,6 +326,17 @@ function HomeContent({
     focusedRef.current = focused;
     updateAmbient();
   }, [focused, updateAmbient]);
+  // The intro ends by sending its crystal to this one: it has to be on the screen.
+  useEffect(() => {
+    introHandover.registerPage(() => {
+      const stop = frame.subscribe(() => {
+        stop();
+        updateAmbient();
+      });
+      scrollRef.current?.scrollTo({ y: 0, animated: false });
+    });
+    return () => introHandover.registerPage(null);
+  }, [frame, updateAmbient]);
   const setMoving = (patch: Partial<{ dragging: boolean; gliding: boolean }>) => {
     Object.assign(moving.current, patch);
     updateAmbient();
@@ -431,7 +444,7 @@ function HomeContent({
     timeline.hero;
   const glow = (
     <LinearGradient
-      colors={[c.canvasGlow, 'transparent']}
+      colors={skyColours(c)}
       style={styles.glow}
       pointerEvents="none"
     />
@@ -668,6 +681,7 @@ function HomeContent({
               </ScrollCard>
             ))}
           </RNAnimated.ScrollView>
+          <PageEdge ground={skyAt(c, insets.top + TOP_ROW_OFFSET + TOP_ROW_HEIGHT)} />
         </ScrollFrameProvider>
         <HabitLightLayer lights={lights} />
       </View>
@@ -773,7 +787,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: GLOW_HEIGHT,
+    height: SKY_HEIGHT,
   },
   greetingRow: {
     flexDirection: 'row',

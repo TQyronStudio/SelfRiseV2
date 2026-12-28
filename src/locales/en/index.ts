@@ -89,7 +89,7 @@ const en: TranslationKeys = {
       afternoon: 'Good afternoon',
       evening: 'Good evening',
     },
-    journalStreak: 'My Journal Streak',
+    journalStreak: 'My journal streak',
     streakActive: 'Streak active',
     startToday: 'Start today',
     today: 'Today',
@@ -126,12 +126,12 @@ const en: TranslationKeys = {
         },
         levelUp: {
           title: 'Level up',
-          description: 'You\'re crushing {{habitName}} at {{completionRate}}%! Ready for a new challenge?',
+          description: 'You’re crushing {{habitName}} at {{completionRate}}%! Ready for a new challenge?',
           action: 'Add a challenge',
         },
         addNewHabit: {
           title: 'Add a new habit',
-          description: 'You\'re doing great with existing habits! {{successfulDays}} are your strongest days.',
+          description: 'You’re doing great with existing habits! {{successfulDays}} are your strongest days.',
           action: 'Create habit',
         },
       },
@@ -204,6 +204,7 @@ const en: TranslationKeys = {
   // Common labels
   common: {
     locale: 'en-US',
+    quoted: '“{{text}}”',
     ok: 'OK',
     cancel: 'Cancel',
     save: 'Save',
@@ -326,8 +327,8 @@ const en: TranslationKeys = {
       pink: 'Pink',
       teal: 'Teal',
     },
-    addHabit: 'Add Habit',
-    addNewHabit: 'Add New Habit',
+    addHabit: 'Add habit',
+    addNewHabit: 'Add new habit',
     done: 'Done',
     reorder: 'Reorder',
     bonus: 'Bonus',
@@ -335,15 +336,15 @@ const en: TranslationKeys = {
       markComplete: 'Mark habit as complete',
       markIncomplete: 'Mark habit as incomplete',
     },
-    confirmDelete: 'Confirm Delete',
+    confirmDelete: 'Delete habit',
     deleteMessage: 'Are you sure you want to delete this habit? This action cannot be undone.',
     delete: 'Delete',
     form: {
-      name: 'Habit Name',
-      color: 'Select Color',
-      icon: 'Select Icon',
-      scheduledDays: 'Scheduled Days',
-      description: 'Description (Optional)',
+      name: 'Habit name',
+      color: 'Select color',
+      icon: 'Select icon',
+      scheduledDays: 'Scheduled days',
+      description: 'Description (optional)',
       descriptionPlaceholder: 'Add a description for your habit...',
       errors: {
         nameRequired: 'Habit name is required',
@@ -447,27 +448,27 @@ const en: TranslationKeys = {
     },
     // --- BONUS MILESTONE SYSTEM ---
     // Bonus count milestones: 1st, 5th, 10th bonus entries
-    bonusMilestone1_title: 'First Bonus Entry!',
-    bonusMilestone1_text: 'Amazing! You\'ve written your first bonus entry today! Keep going!',
-    bonusMilestone5_title: 'Fifth Bonus Entry!',
-    bonusMilestone5_text: 'Incredible! You\'ve written 5 bonus entries today. You\'re on fire!',
-    bonusMilestone10_title: 'Tenth Bonus Entry!',
-    bonusMilestone10_text: 'Legendary! You\'ve written 10 bonus entries today. You are a journaling champion!',
+    bonusMilestone1_title: 'First bonus entry!',
+    bonusMilestone1_text: 'Amazing! You’ve written your first bonus entry today! Keep going!',
+    bonusMilestone5_title: 'Fifth bonus entry!',
+    bonusMilestone5_text: 'Incredible! You’ve written 5 bonus entries today. You’re on fire!',
+    bonusMilestone10_title: 'Tenth bonus entry!',
+    bonusMilestone10_text: 'Legendary! You’ve written 10 bonus entries today. You are a journaling champion!',
     // Pro hlavní 'SelfRise Streak'
-    streakMilestone_generic_title: 'Another Milestone!',
+    streakMilestone_generic_title: 'Another milestone!',
     streakMilestone_generic_text: 'Congratulations on reaching {{days}} days in a row!',
-    streakMilestone7_title: 'One Week Strong!',
-    streakMilestone7_text: '7 days in a row! You\'re building momentum and forming a powerful habit. Keep it going!',
-    streakMilestone14_title: 'Two Weeks Strong!',
-    streakMilestone14_text: '14 days of dedication! You\'re proving to yourself that consistency is possible. Keep the momentum going!',
-    streakMilestone21_title: 'A Habit is Forming!',
-    streakMilestone21_text: '21 days in a row! You\'re building a strong habit of positive self-reflection. Keep going!',
-    streakMilestone30_title: 'One Month Strong!',
+    streakMilestone7_title: 'One week strong!',
+    streakMilestone7_text: '7 days in a row! You’re building momentum and forming a powerful habit. Keep it going!',
+    streakMilestone14_title: 'Two weeks strong!',
+    streakMilestone14_text: '14 days of dedication! You’re proving to yourself that consistency is possible. Keep the momentum going!',
+    streakMilestone21_title: 'A habit is forming!',
+    streakMilestone21_text: '21 days in a row! You’re building a strong habit of positive self-reflection. Keep going!',
+    streakMilestone30_title: 'One month strong!',
     streakMilestone30_text: '30 days in a row! A whole month of noticing the good in your life. That is real commitment.',
     streakMilestone100_title: 'Welcome to the 100 Club!',
     streakMilestone100_text: 'One hundred days of consistency. This is a lifestyle now. You are a huge inspiration!',
-    streakMilestone365_title: 'One Year of Self-Growth!',
-    streakMilestone365_text: 'Incredible. A whole year of discipline and positive thinking. Look back at the huge journey you\'ve traveled.',
+    streakMilestone365_title: 'One year of self-growth!',
+    streakMilestone365_text: 'Incredible. A whole year of discipline and positive thinking. Look back at the huge journey you’ve traveled.',
     streakMilestone1000_title: 'LEGENDARY!',
     streakMilestone1000_text: '1000 days. You have reached a goal that proves incredible willpower. You are a SelfRise legend.',
 
@@ -481,9 +482,9 @@ const en: TranslationKeys = {
     editPlaceholder: 'Edit your journal entry...',
     historyTitle: 'Journal history',
     today: 'Today',
-    searchResults_one: 'Found {{count}} result for "{{term}}"',
-    searchResults_other: 'Found {{count}} results for "{{term}}"',
-    noSearchResults: 'No results found for "{{term}}"',
+    searchResults_one: 'Found {{count}} result for “{{term}}”',
+    searchResults_other: 'Found {{count}} results for “{{term}}”',
+    noSearchResults: 'No results found for “{{term}}”',
     emptyHistory: 'No journal entries for {{date}}.',
 
     // Delete confirmation
@@ -522,7 +523,7 @@ const en: TranslationKeys = {
       motivationTitle: 'Keep going!',
       motivationNoStreak: "Every journey begins with a single step. Start your journaling streak today!",
       motivationDay1: "Great start! One day down, many more to go. Keep up the momentum!",
-      motivationDays: "Amazing {{days}}-day streak! You're building a powerful habit.",
+      motivationDays: "Amazing {{days}}-day streak! You’re building a powerful habit.",
       entryTypes: 'Entry types',
     },
 
@@ -702,7 +703,7 @@ const en: TranslationKeys = {
     },
     
     form: {
-      title: 'Goal Title',
+      title: 'Goal title',
       description: 'Description (optional)',
       unit: 'Unit',
       targetValue: 'Target value',
@@ -710,7 +711,6 @@ const en: TranslationKeys = {
       placeholders: {
         title: 'Enter your goal title...',
         description: 'Describe your goal in more detail...',
-        targetValue: '100',
       },
       errors: {
         startRequired: 'Enter where you are now — it has to differ from the target.',
@@ -734,7 +734,7 @@ const en: TranslationKeys = {
       confirmDelete: 'Delete progress entry',
       deleteMessage: 'Are you sure you want to delete this progress entry? This action cannot be undone.',
       form: {
-        note: 'Note (Optional)',
+        note: 'Note (optional)',
         date: 'Date',
         submit: 'Add progress',
         placeholders: {
@@ -771,37 +771,37 @@ const en: TranslationKeys = {
     templates: {
       
       // Health Templates
-      loseWeight: 'Lose Weight',
+      loseWeight: 'Lose weight',
       loseWeightDescription: 'Set a target weight loss goal with healthy progress tracking.',
       
       // Financial Templates
-      saveMoney: 'Save Money',
+      saveMoney: 'Save money',
       saveMoneyDescription: 'Build your savings with a specific target amount.',
-      payDebt: 'Pay Off Debt',
+      payDebt: 'Pay off debt',
       payDebtDescription: 'Track progress toward eliminating debt completely.',
       
       // Learning Templates
-      readBooks: 'Read Books',
+      readBooks: 'Read books',
       readBooksDescription: 'Set a goal to read a specific number of books this year.',
-      learnLanguage: 'Learn Language',
+      learnLanguage: 'Learn a language',
       learnLanguageDescription: 'Track hours spent learning a new language.',
-      onlineCourse: 'Complete Online Course',
+      onlineCourse: 'Finish a course',
       onlineCourseDescription: 'Finish lessons or modules in an online course.',
       
       // Career Templates
-      jobApplications: 'Job Applications',
+      jobApplications: 'Job applications',
       jobApplicationsDescription: 'Track the number of job applications submitted.',
-      networking: 'Professional Networking',
+      networking: 'Professional networking',
       networkingDescription: 'Build your professional network with new connections.',
       
       // Personal Templates
-      meditation: 'Daily Meditation',
+      meditation: 'Daily meditation',
       meditationDescription: 'Track minutes spent in daily meditation practice.',
       
       // Other Templates
-      artProjects: 'Art Projects',
+      artProjects: 'Art projects',
       artProjectsDescription: 'Complete creative art projects throughout the year.',
-      cookingRecipes: 'Try New Recipes',
+      cookingRecipes: 'Try new recipes',
       cookingRecipesDescription: 'Expand your cooking skills by trying new recipes.',
     },
 
@@ -858,12 +858,12 @@ const en: TranslationKeys = {
       noBonusYoung: 'The completion bonus comes once a goal is a week old. Your progress XP stays yours.',
       noBonusLimit: 'Three completion bonuses a day are the most. This goal counts all the same.',
       continue: 'Continue',
-      title: 'Goal Completed!',
+      title: 'Goal completed!',
       statusComplete: 'Complete',
       statusCompleted: 'Completed',
-      message1: 'Congratulations! You\'ve achieved your goal!',
+      message1: 'Congratulations! You’ve achieved your goal!',
       message2: 'Amazing work! Goal completed successfully!',
-      message3: 'Fantastic! You\'ve reached your target!',
+      message3: 'Fantastic! You’ve reached your target!',
       message4: 'Well done! Your dedication paid off!',
       message5: 'Excellent! Another goal conquered!',
     },
@@ -872,7 +872,7 @@ const en: TranslationKeys = {
   // Monthly Challenge
   monthlyChallenge: {
     // Section title
-    title: 'Monthly Challenge',
+    title: 'Monthly challenge',
 
     // The Home card (E17, new look) — the card's states before its challenge (L-7)
     card: {
@@ -1053,7 +1053,7 @@ const en: TranslationKeys = {
       a11yLocked: '{{name}}, locked',
       a11yUnlocked: '{{name}}, unlocked',
       a11ySecret: 'Secret trophy, locked',
-      loadError: 'Your trophies didn\'t load.',
+      loadError: 'Your trophies didn’t load.',
       retry: 'Try again',
     },
     title: 'Trophy Room',
@@ -1135,7 +1135,7 @@ const en: TranslationKeys = {
       trophiesUnlocked_one: '{{count}} trophy unlocked',
       trophiesUnlocked_other: '{{count}} trophies unlocked',
       opensTrophyRoom: 'Opens the Trophy Room',
-      xp_earned: 'XP Earned',
+      xp_earned: 'XP earned',
     },
 
 
@@ -1280,15 +1280,15 @@ const en: TranslationKeys = {
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Level Up',
-      description: 'Reach level 10 "Beginner V" — you are growing stronger'
+      description: 'Reach level 10 “Beginner V” — you are growing stronger'
     },
     selfrise_expert: {
       name: 'SelfRise Expert',
-      description: 'Reach level 25 "Adept V" — you have mastered the fundamentals'
+      description: 'Reach level 25 “Adept V” — you have mastered the fundamentals'
     },
     selfrise_master: {
       name: 'SelfRise Master',
-      description: 'Reach level 50 "Specialist V" — you are a true master of self-improvement'
+      description: 'Reach level 50 “Specialist V” — you are a true master of self-improvement'
     },
     balance_master: {
       name: 'Balance Master',
@@ -1304,7 +1304,7 @@ const en: TranslationKeys = {
     },
     ultimate_selfrise_legend: {
       name: 'Ultimate SelfRise Legend',
-      description: 'Reach level 100 "Mythic V" — you have achieved the ultimate mastery of self-improvement'
+      description: 'Reach level 100 “Mythic V” — you have achieved the ultimate mastery of self-improvement'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
@@ -1365,9 +1365,9 @@ const en: TranslationKeys = {
 
     // Appearance
     appearance: 'Appearance',
-    lightMode: 'Light Mode',
-    darkMode: 'Dark Mode',
-    systemAuto: 'System Auto',
+    lightMode: 'Light',
+    darkMode: 'Dark',
+    systemAuto: 'Automatic',
 
     // Language
     language: 'Language',
@@ -1377,7 +1377,7 @@ const en: TranslationKeys = {
 
     // Feedback (haptics, sound, etc.)
     feedback: 'Feedback',
-    hapticFeedback: 'Haptic Feedback',
+    hapticFeedback: 'Haptic feedback',
     hapticFeedbackDescription: 'Vibration when tapping habits, completing challenges and other interactions',
     sounds: 'Sounds',
     soundsDescription: 'A soft sound at the big moments: a finished day, a new level, a trophy. Silent mode always wins.',
@@ -1388,21 +1388,21 @@ const en: TranslationKeys = {
     notifications: 'Notifications',
     reminders: {
       changeTime: 'Change the time',
-      loadFailed: 'Reminder settings didn\'t load.',
+      loadFailed: 'Reminder settings didn’t load.',
       permissionTitle: 'Allow reminders in your settings',
-      permissionMessage: 'Your phone is blocking notifications from SelfRise, so reminders can\'t reach you. You can allow them in your phone\'s settings.',
+      permissionMessage: 'Your phone is blocking notifications from SelfRise, so reminders can’t reach you. You can allow them in your phone’s settings.',
       openSettings: 'Open Settings',
       notNow: 'Not now',
-      askFailed: 'Couldn\'t ask for permission to send notifications. Your reminders stay as they were.',
-      openSettingsFailed: 'Your phone\'s settings didn\'t open. You\'ll find SelfRise there under Notifications.',
-      afternoonFailed: 'The afternoon reminder didn\'t change. It stays as it was.',
-      eveningFailed: 'The evening reminder didn\'t change. It stays as it was.',
-      timeFailed: 'The time didn\'t save. The reminder stays at {{time}}.',
+      askFailed: 'Couldn’t ask for permission to send notifications. Your reminders stay as they were.',
+      openSettingsFailed: 'Your phone’s settings didn’t open. You’ll find SelfRise there under Notifications.',
+      afternoonFailed: 'The afternoon reminder didn’t change. It stays as it was.',
+      eveningFailed: 'The evening reminder didn’t change. It stays as it was.',
+      timeFailed: 'The time didn’t save. The reminder stays at {{time}}.',
     },
 
     // About
     version: 'Version',
-    privacyPolicy: 'Privacy Policy',
+    privacyPolicy: 'Privacy policy',
 
     // Privacy
     privacy: 'Privacy',
@@ -1412,13 +1412,13 @@ const en: TranslationKeys = {
 
     // Tutorial & Onboarding
     tutorial: 'Tutorial',
-    tutorialReset: 'Restart Tutorial',
+    tutorialReset: 'Restart tutorial',
     tutorialResetDescription: 'Restart the tutorial from the beginning',
-    howItWorks: 'How SelfRise Works',
+    howItWorks: 'How SelfRise works',
     howItWorksDescription: 'The things that are not obvious at a glance',
-    tutorialResetConfirmTitle: 'Restart Tutorial?',
+    tutorialResetConfirmTitle: 'Restart tutorial?',
     tutorialResetConfirmMessage: 'You’ll go through the introduction once more. Nothing is deleted: your habits, journal, goals and trophies stay as they are.',
-    tutorialResetFailed: 'The tutorial didn\'t restart. Your habits and entries are untouched.',
+    tutorialResetFailed: 'The tutorial didn’t restart. Your habits and entries are untouched.',
 
     // Common
     reset: 'Restart',
@@ -1429,7 +1429,7 @@ const en: TranslationKeys = {
   gamification: {
     chapter: {
       overline: 'New chapter',
-      line: 'Levels {{from}}–{{to}} lie ahead of you.',
+      line: 'Your crystal has a new shape.\nYour small steps grew it.',
     },
     levelPanel: {
       close: 'Close level details',
@@ -1512,8 +1512,10 @@ const en: TranslationKeys = {
         here: 'You are here',
         milestone: 'Milestone · Level {{level}}',
         milestoneTrophy: 'Milestone · trophy “{{name}}”',
-        nextMilestone_one: 'Next milestone: Level {{level}} · {{count}} level to go',
-        nextMilestone_other: 'Next milestone: Level {{level}} · {{count}} levels to go',
+        toGo_one: '{{count}} level to go',
+        toGo_other: '{{count}} levels to go',
+        nextMilestone: 'Next milestone: Level {{level}}',
+        back: 'Back to {{rank}}',
         top: 'You have reached the top.',
       },
 
@@ -1542,11 +1544,11 @@ const en: TranslationKeys = {
       boostLine_other: '{{factor}}× XP for the next {{count}} hours',
       factorTag: '{{factor}}× XP',
       continue: 'Continue',
-      harmonyActivated: 'Harmony Streak Activated!',
-      achievementUnlocked: '🎯 Achievement Unlocked!',
-      harmonyStreakLabel: 'Day Harmony Streak',
+      harmonyActivated: 'Harmony streak activated!',
+      achievementUnlocked: '🎯 Achievement unlocked!',
+      harmonyStreakLabel: 'Day harmony streak',
       bonusXP: 'Bonus XP',
-      duration: 'Multiplier Duration',
+      duration: 'Multiplier duration',
       activated: '🚀 MULTIPLIER ACTIVATED!',
 
       // XP Multiplier Indicator
@@ -1555,7 +1557,7 @@ const en: TranslationKeys = {
       multiplierActivatedMessage: 'Multiplier activated! {{multiplier}}x XP for {{hours}} hours',
 
       // Modal Content
-      achievementDescription: 'You\'ve used all three features (Habits, Journal, Goals) daily for {{days}} consecutive days! Enjoy double XP rewards for the next 24 hours.',
+      achievementDescription: 'You’ve used all three features (Habits, Journal, Goals) daily for {{days}} consecutive days! Enjoy double XP rewards for the next 24 hours.',
       shareButton: '🎉 Share',
       shareAccessibility: 'Share your achievement',
 
@@ -1572,20 +1574,20 @@ const en: TranslationKeys = {
         challengeCooldownActive: 'Challenge multiplier on cooldown, try again later',
       },
       descriptions: {
-        harmonyStreak: 'Harmony Streak: {{multiplier}}x XP ({{hours}}h remaining)',
-        challengeReward: 'Challenge Reward: {{multiplier}}x XP ({{hours}}h remaining)',
-        achievementBonus: 'Achievement Bonus: {{multiplier}}x XP ({{hours}}h remaining)',
-        specialEvent: 'Special Event: {{multiplier}}x XP ({{hours}}h remaining)',
-        welcomeBack: 'Welcome Back! {{multiplier}}x XP ({{hours}}h remaining)',
-        default: '{{multiplier}}x XP Multiplier ({{hours}}h remaining)',
+        harmonyStreak: 'Harmony streak: {{multiplier}}x XP ({{hours}}h remaining)',
+        challengeReward: 'Challenge reward: {{multiplier}}x XP ({{hours}}h remaining)',
+        achievementBonus: 'Achievement bonus: {{multiplier}}x XP ({{hours}}h remaining)',
+        specialEvent: 'Special event: {{multiplier}}x XP ({{hours}}h remaining)',
+        welcomeBack: 'Welcome back! {{multiplier}}x XP ({{hours}}h remaining)',
+        default: '{{multiplier}}x XP multiplier ({{hours}}h remaining)',
         welcomeBackBoost: 'Welcome back! 2x XP for {{hours}} hours',
         xpFor: '2x XP for {{hours}} hours',
         comebackBonus: 'Comeback bonus: {{days}} days away',
-        achievementCombo: 'Achievement Combo: {{multiplier}}x XP ({{hours}}h remaining)',
+        achievementCombo: 'Achievement combo: {{multiplier}}x XP ({{hours}}h remaining)',
       },
       notifications: {
-        oneMoreDay: 'One more day of balanced activity to unlock 2x XP Multiplier!',
-        moreDays: '{{days}} more days of balanced activity to unlock 2x XP Multiplier!',
+        oneMoreDay: 'One more day of balanced activity to unlock 2x XP multiplier!',
+        moreDays: '{{days}} more days of balanced activity to unlock 2x XP multiplier!',
       },
     },
 
@@ -1826,7 +1828,7 @@ const en: TranslationKeys = {
       // marketing videos use, so a new user lands on what they were promised.
       tagline: 'Build a better life, one small step a day.',
       promise: 'In a minute your first day is set: a habit, a goal and a few good words. You can change anything later.',
-      cta: 'Let\'s go',
+      cta: 'Let’s go',
     },
     progressA11y: 'Step {{current}} of {{total}}',
     // E21: "Your first day" — the header and its five slots.
@@ -1836,7 +1838,7 @@ const en: TranslationKeys = {
       habit: 'Habit',
       goal: 'Goal',
       gratitude: 'Gratitude',
-      check: 'First tick',
+      check: 'Check off',
     },
     customize: 'Make it yours',
     languageA11y: 'Language: {{value}}. Tap to change.',
@@ -1846,12 +1848,12 @@ const en: TranslationKeys = {
       title: 'What do you want to do regularly?',
       subtitle: 'Pick something small enough to do today. You can change it anytime.',
       customTile: 'Something else',
-      nameLabel: 'Habit Name',
+      nameLabel: 'Habit name',
       namePlaceholder: 'e.g., Go for a walk',
-      daysLabel: 'Which Days?',
-      colorLabel: 'Select Color',
-      iconLabel: 'Select Icon',
-      cta: 'Create Habit',
+      daysLabel: 'Which days?',
+      colorLabel: 'Select color',
+      iconLabel: 'Select icon',
+      cta: 'Create habit',
     },
 
     habitPresets: {
@@ -1865,13 +1867,13 @@ const en: TranslationKeys = {
 
     goal: {
       title: 'What do you want to achieve?',
-      subtitle: 'Pick a goal. The number is only a suggestion — change it freely.',
+      subtitle: 'Pick a goal. The number is just a suggestion.',
       customTile: 'Something else',
-      nameLabel: 'Goal Name',
+      nameLabel: 'Goal name',
       namePlaceholder: 'e.g., Run a half marathon',
       targetLabel: 'Target',
       unitLabel: 'Unit',
-      cta: 'Create Goal',
+      cta: 'Create goal',
     },
 
     // Screen 3: the ask card (names the habit from screen 1; title/body are the
@@ -1883,24 +1885,20 @@ const en: TranslationKeys = {
 
     done: {
       title: 'One last step',
-      body: 'Tick off your habit and watch your XP grow.',
-      askTitleNamed: 'Last step: tick off “{{habit}}”',
-      askBodyNamed: "Tap the circle next to it once you've done it today.",
-      later: "I'll do it later",
+      body: 'Check off your habit and watch your XP grow.',
+      askTitleNamed: 'Last step: check off “{{habit}}”',
+      askBodyNamed: "Tap the circle next to it once you’ve done it today.",
+      later: "I’ll do it later",
       dayOneTitle: 'Day 1 done',
-      dayOneBodyReminders: "That's SelfRise: one small step a day. Come back tomorrow, we'll remind you in the afternoon.",
-      dayOneBodyNoReminders: "That's SelfRise: one small step a day. Come back tomorrow and keep your streak growing.",
-      laterTitle: 'Your journey starts today 🌱',
-      laterBodyNamed: "Tick off “{{habit}}” once you've done it today. That's your Day 1.",
-      laterBody: "Tick off your habit once you've done it today. That's your Day 1.",
-      laterReminder: "We'll remind you.",
-      statXp: '+{{xp}} XP today',
+      dayOneBody: 'Every small step lights it up. See\u00A0you\u00A0tomorrow.',
+      laterTitle: 'Your journey starts today',
+      laterBodyNamed: "Check off “{{habit}}” once you’ve done it today. That’s your Day 1.",
+      laterBody: "Check off your habit once you’ve done it today. That’s your Day 1.",
+      laterReminder: "We’ll remind you.",
       statLevel: 'Level {{level}}',
-      statStreak: '1-day streak',
-      trophiesEarned_one: '1 trophy earned',
-      trophiesEarned_other: '{{count}} trophies earned',
-      noHabitBody: 'Add your first habit whenever you\'re ready. That\'s your Day 1.',
-      cta: "Let's do this",
+      crystalLine: 'This is your crystal. It\u00A0grows\u00A0with\u00A0you.',
+      noHabitBody: 'Add your first habit whenever you’re ready. That’s your Day 1.',
+      cta: "Let’s do this",
       learnMore: 'How it all works →',
     },
   },
@@ -1908,22 +1906,25 @@ const en: TranslationKeys = {
   // Notifications
   notifications: {
     priming: {
-      title: 'Stay on Track 🔔',
-      message: "We'll send you two gentle daily reminders — an afternoon nudge and an evening check-in — so your habits and journal never slip your mind. You can change the times or turn them off anytime in Settings.",
+      title: 'Shall we remind you?',
+      message: 'Once in the afternoon, once in the evening. Change or stop it anytime in Settings.',
+      change: 'Change or stop it anytime in Settings.',
+      afternoon: 'Afternoon',
+      evening: 'Evening',
       allow: 'Yes, remind me',
       later: 'Not now',
     },
-    disabled: 'Notifications Disabled',
+    disabled: 'Notifications disabled',
     enablePrompt: 'Enable notifications to receive reminders.',
     settingsPrompt: 'Open system settings to enable notifications.',
-    afternoonReminder: 'Afternoon Reminder',
+    afternoonReminder: 'Afternoon reminder',
     afternoonDescription: 'Motivational check-in',
-    eveningReminder: 'Evening Reminder',
+    eveningReminder: 'Evening reminder',
     eveningDescription: 'Smart task reminder',
     // Android notification channels
     channels: {
       reminders: {
-        name: 'Daily Reminders',
+        name: 'Daily reminders',
         description: 'Notifications to help you stay on track with your habits and goals',
       },
     },
@@ -1931,32 +1932,32 @@ const en: TranslationKeys = {
     reminders: {
       afternoon: {
         variant1: {
-          title: 'SelfRise Check-in ☀️',
-          body: "How's your day going? Don't forget your goals and habits! 🚀",
+          title: 'SelfRise check-in ☀️',
+          body: "How’s your day going? Don’t forget your goals and habits! 🚀",
         },
         variant2: {
-          title: 'Afternoon Motivation 💪',
+          title: 'Afternoon motivation 💪',
           body: 'You still have time! Check your habits and goals 💪',
         },
         variant3: {
-          title: 'Progress Time 🎯',
+          title: 'Progress time 🎯',
           body: 'Afternoon check-in: How are you doing with your goals? 🎯',
         },
         variant4: {
-          title: 'Micro-win Moment ✨',
+          title: 'Micro-win moment ✨',
           body: 'Time for a micro-win! Can you complete one more habit? 🏃‍♂️',
         },
       },
       evening: {
         incomplete_habits: {
           title: 'You still have habits to complete! 🏃‍♂️',
-          body_one: 'You have 1 habit left to complete. Let\'s do this!',
-          body_other: 'You have {{count}} habits left to complete. Let\'s do this!',
+          body_one: 'You have 1 habit left to complete. Let’s do this!',
+          body_other: 'You have {{count}} habits left to complete. Let’s do this!',
         },
         missing_journal: {
           title: 'Evening reflection time 📝',
-          body_one: 'Don\'t forget to write 1 more journal entry!',
-          body_other: 'Don\'t forget to write {{count}} more journal entries!',
+          body_one: 'Don’t forget to write 1 more journal entry!',
+          body_other: 'Don’t forget to write {{count}} more journal entries!',
         },
         bonus_opportunity: {
           title: 'Bonus opportunity! ⭐',
@@ -1964,7 +1965,7 @@ const en: TranslationKeys = {
         },
         goal_progress: {
           title: 'Your goals are waiting 🎯',
-          body: "You haven't added progress to any goal today. Take one small step!",
+          body: "You haven’t added progress to any goal today. Take one small step!",
         },
         fallback: {
           title: 'Evening check-in 🌙',
@@ -1973,19 +1974,19 @@ const en: TranslationKeys = {
         // Generic messages for future days (no specific numbers - always truthful)
         generic: {
           variant1: {
-            title: 'Evening Check-in 🌙',
+            title: 'Evening check-in 🌙',
             body: 'How did your day go? Check your habits and journal! 📝',
           },
           variant2: {
-            title: 'Time for Reflection ✨',
-            body: "Don't forget to review your habits and add a journal entry!",
+            title: 'Time for reflection ✨',
+            body: "Don’t forget to review your habits and add a journal entry!",
           },
           variant3: {
-            title: 'Daily Progress 🎯',
+            title: 'Daily progress 🎯',
             body: 'Have you completed your habits today? Take a moment to reflect.',
           },
           variant4: {
-            title: 'Evening Reminder 💫',
+            title: 'Evening reminder 💫',
             body: 'Your habits and journal are waiting! End the day strong.',
           },
         },
@@ -2050,7 +2051,7 @@ const en: TranslationKeys = {
       journalTarget: '📝 Target: {{target}} journal entries this month (about {{daily}} per day)',
       journalTip: '💡 Tip: Even short entries count - focus on the habit of daily writing',
       goalsTarget: '🎯 Target: {{target}} days of goal progress this month',
-      goalsTip: "💡 Tip: Make progress daily, even if it's just updating your goals",
+      goalsTip: "💡 Tip: Make progress daily, even if it’s just updating your goals",
       consistencyTarget: '⭐ Target: {{target}} consistent activity days this month',
       consistencyTip: '💡 Tip: Try to use multiple features each day for maximum consistency',
       checkProgress: '📊 Check your progress weekly to stay on track',
@@ -2072,7 +2073,7 @@ const en: TranslationKeys = {
   // Accessibility labels
   accessibility: {
     continueWithMultiplier: 'Continue using the app with multiplier active',
-    multiplierCelebration: 'XP Multiplier activation celebration',
+    multiplierCelebration: 'XP multiplier activation celebration',
   },
 
 

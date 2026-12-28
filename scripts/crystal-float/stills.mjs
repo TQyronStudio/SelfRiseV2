@@ -4,10 +4,12 @@
  *
  *   node scripts/crystal-float/stills.mjs                    -> assets/crystal/stage-1..6.png
  *   node scripts/crystal-float/stills.mjs OUT_DIR dark 1 2   another place or look, only some chapters
+ *   node scripts/crystal-float/stills.mjs assets/crystal unlit 2 3 4 5 6
+ *       -> stage-N-unlit-dark.png, stage-N-unlit-light.png: a chapter still ahead, for each mode (half the size)
  *
  * Drawn by the app's own code (crystalData.ts, crystalUniforms.ts) with canvaskit-wasm from
  * node_modules, so they are the same crystal as the live one. Needs Node 24 (reads TypeScript).
- * No graphics card: about 20 seconds a picture.
+ * No graphics card: about 20 seconds a picture (the unlit ones 5).
  */
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs';
@@ -24,7 +26,7 @@ registerHooks({
 });
 const app = name => import(path.join(ROOT, 'src/components/crystal', name));
 const { CRYSTAL_CHAPTERS, CRYSTAL_PALETTE, CRYSTAL_SKSL, CRYSTAL_TABLE_CELLS } = await app('crystalData.ts');
-const { SHAPE_UNIFORMS, dayColours, shapeUniforms } = await app('crystalUniforms.ts');
+const { SHAPE_UNIFORMS, dayColours, shapeUniforms, unlitMatrix } = await app('crystalUniforms.ts');
 const { createMotion, step, STAGE_HEIGHT, STAGE_WIDTH } = await app('crystalMotion.ts');
 
 /** The side each crystal looks best from (radians), and the light inside. */
@@ -33,15 +35,19 @@ const DAY = 0.62;
 /** The picture in pixels: 128 pt tall at three pixels a point, as wide as the widest crystal. */
 const TALL = 384;
 const WIDE = 512;
+/** Without its light: the app's own colour matrix, so the small ones match the large live one. */
+const UNLIT = { dark: unlitMatrix(false, 1), light: unlitMatrix(true, 1) };
 
 const bin = path.join(ROOT, 'node_modules/canvaskit-wasm/bin/full');
 const CK = await createRequire(import.meta.url)(path.join(bin, 'canvaskit.js'))({ locateFile: f => path.join(bin, f) });
 const effect = CK.RuntimeEffect.Make(CRYSTAL_SKSL.main, e => console.error(e));
 
-function draw(stage, mode) {
+/** The pictures of one chapter: as it is, or through each of the colour matrices. */
+function draw(stage, mode, tall, matrices = { '': null }) {
+  const wide = (WIDE * tall) / TALL;
   const ch = CRYSTAL_CHAPTERS[stage];
   const light = mode === 'light';
-  const scale = TALL / ((ch.top - ch.bot) * ch.scale) * 0.985;
+  const scale = (tall / ((ch.top - ch.bot) * ch.scale)) * 0.985;
   const motion = createMotion({ stage, size: 1, day: DAY, gold: false, still: true, grown: 1 });
   motion.angle = ANGLES[stage];
   const pose = { ...step(motion, 0), glint: 1 };
@@ -77,18 +83,25 @@ function draw(stage, mode) {
       if (px[(y * w + x) * 4 + 3] > 8) {
         l = Math.min(l, x); r = Math.max(r, x + 1); t = Math.min(t, y); b = Math.max(b, y + 1);
       }
-  const out = CK.MakeSurface(WIDE, TALL);
-  out.getCanvas().clear(CK.TRANSPARENT);
-  out.getCanvas().drawImage(all, Math.round((WIDE - l - r) / 2), Math.round((TALL - t - b) / 2));
-  out.flush();
-  const png = Buffer.from(out.makeImageSnapshot().encodeToBytes(CK.ImageFormat.PNG, 100));
-  return { png, width: r - l, height: b - t };
+  const pictures = Object.entries(matrices).map(([name, matrix]) => {
+    const out = CK.MakeSurface(wide, tall);
+    out.getCanvas().clear(CK.TRANSPARENT);
+    const how = new CK.Paint();
+    if (matrix) how.setColorFilter(CK.ColorFilter.MakeMatrix(matrix));
+    out.getCanvas().drawImage(all, Math.round((wide - l - r) / 2), Math.round((tall - t - b) / 2), how);
+    out.flush();
+    return { name, png: Buffer.from(out.makeImageSnapshot().encodeToBytes(CK.ImageFormat.PNG, 100)) };
+  });
+  return { pictures, width: r - l, height: b - t };
 }
 
 const [dir = path.join(ROOT, 'assets/crystal'), mode = 'dark', ...only] = process.argv.slice(2);
 fs.mkdirSync(dir, { recursive: true });
 for (const n of only.length ? only.map(Number) : CRYSTAL_CHAPTERS.map((_, i) => i + 1)) {
-  const { png, width, height } = draw(n - 1, mode);
-  fs.writeFileSync(path.join(dir, `stage-${n}.png`), png);
-  console.log(`chapter ${n}: ${width} x ${height} px, ${Math.round(png.length / 1024)} kB`);
+  const { pictures, width, height } =
+    mode === 'unlit' ? draw(n - 1, 'dark', TALL / 2, UNLIT) : draw(n - 1, mode, TALL);
+  for (const { name, png } of pictures) {
+    fs.writeFileSync(path.join(dir, `stage-${n}${name && `-unlit-${name}`}.png`), png);
+    console.log(`chapter ${n} ${name}: ${width} x ${height} px, ${Math.round(png.length / 1024)} kB`);
+  }
 }

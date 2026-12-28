@@ -13,7 +13,7 @@
  */
 import React, { useMemo, useRef, useState } from 'react';
 import { Animated as RNAnimated, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
@@ -27,8 +27,10 @@ import { parseDate } from '@/src/utils/date';
 import { contentColumn } from '@/src/utils/layout';
 import {
   AppText,
+  Arrive,
   IconBadge,
   IntroProvider,
+  PageEdge,
   PressableScale,
   Rise,
   RollingNumber,
@@ -181,13 +183,18 @@ function GoalsContent({
                       <View style={styles.overview}>
                         <Stat value={overview.active} label={t('goals.dashboard.activeGoals')} />
                         <View style={[styles.statDivider, { backgroundColor: c.border }]} />
-                        <Stat
-                          value={overview.onPace}
-                          suffix={`/${overview.withDeadline}`}
-                          label={t('goals.dashboard.onTrack')}
-                          tone="primary"
-                        />
-                        <View style={[styles.statDivider, { backgroundColor: c.border }]} />
+                        {/* Without a deadline there is no pace: "0/0" said nothing. */}
+                        {overview.withDeadline > 0 && (
+                          <>
+                            <Stat
+                              value={overview.onPace}
+                              suffix={`/${overview.withDeadline}`}
+                              label={t('goals.dashboard.onTrack')}
+                              tone="primary"
+                            />
+                            <View style={[styles.statDivider, { backgroundColor: c.border }]} />
+                          </>
+                        )}
                         <Stat value={overview.completed} label={t('goals.dashboard.completedGoals')} />
                       </View>
                       <DeadlineLine goals={active} today={today} />
@@ -208,18 +215,19 @@ function GoalsContent({
                       {active.map(goal => (
                         <Animated.View
                           key={goal.id}
-                          {...(freshId === goal.id ? { entering: FadeInDown.duration(300) } : null)}
                           // A card that grows a note line pushes the ones below smoothly.
                           layout={LinearTransition.duration(220)}
                           style={styles.cardGap}
                         >
-                          <GoalCard
-                            goal={goal}
-                            today={today}
-                            fresh={freshId === goal.id}
-                            actions={cardActions}
-                            note={note?.goalId === goal.id ? note : null}
-                          />
+                          <Arrive duration={300} still={freshId !== goal.id}>
+                            <GoalCard
+                              goal={goal}
+                              today={today}
+                              fresh={freshId === goal.id}
+                              actions={cardActions}
+                              note={note?.goalId === goal.id ? note : null}
+                            />
+                          </Arrive>
                         </Animated.View>
                       ))}
                     </Rise>
@@ -245,6 +253,7 @@ function GoalsContent({
               </>
             )}
           </RNAnimated.ScrollView>
+          <PageEdge />
         </ScrollFrameProvider>
       </View>
 

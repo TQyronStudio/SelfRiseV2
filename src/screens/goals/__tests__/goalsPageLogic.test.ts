@@ -3,6 +3,7 @@ import de from '@/src/locales/de';
 import es from '@/src/locales/es';
 import { Goal, GoalCategory, GoalStatus } from '@/src/types/goal';
 import {
+  composerAmount,
   deadlineLayout,
   formatGoalAmount,
   formatGoalNumber,
@@ -225,5 +226,34 @@ describe('the note after a reading (E16)', () => {
   it('"no XP today" only when XP was due: a closer reading over the cap, never a reading further away', () => {
     expect(logNoteParts('set', { xpAwarded: 0 }, true).noXp).toBe(true);
     expect(logNoteParts('set', { xpAwarded: 0 }, false).noXp).toBe(false);
+  });
+});
+
+describe('composerAmount', () => {
+  const goal = { measure: false, start: 0, target: NaN, current: 0, unit: '' };
+  const amount = (more: Partial<typeof goal>, locale = 'en-US') =>
+    composerAmount({ ...goal, ...more }, locale);
+
+  it('leaves out what nobody has typed yet', () => {
+    expect(amount({})).toBeNull();
+    expect(amount({ unit: 'books' })).toBeNull();
+    const measure = { measure: true, start: NaN, current: NaN, unit: 'kg' };
+    expect(amount(measure)).toBeNull();
+    expect(amount({ ...measure, target: 75 })).toBe('→ 75 kg');
+    expect(amount({ ...measure, start: 85 })).toBe('85 kg');
+  });
+
+  it('writes the numbers as the card of the goal will', () => {
+    expect(amount({ target: 1, unit: 'books' })).toBe('0 / 1 book');
+    expect(amount({ target: 5000, unit: '$' })).toBe('0 / $5,000');
+    expect(amount({ target: 5000, unit: '$' }, 'de-DE')).toBe('0 / 5.000 $');
+    expect(
+      amount({ measure: true, start: 85, current: 85, target: 75, unit: 'kg' })
+    ).toBe('85 → 75 kg');
+  });
+
+  it('knows a target of nothing only for something measured', () => {
+    expect(amount({ target: 0 })).toBeNull();
+    expect(amount({ measure: true, start: 8, target: 0 })).toBe('8 → 0');
   });
 });

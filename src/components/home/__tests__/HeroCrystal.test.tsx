@@ -8,6 +8,12 @@ import React from 'react';
 import { act, render } from '@testing-library/react-native';
 import { getXPRequiredForLevel } from '@/src/services/levelCalculation';
 import { MAX_LEVEL } from '@/src/services/levels/levelsJourney';
+import {
+  CHAPTER_WAIT_MS,
+  claimChapter,
+  resetChapterClaims,
+} from '@/src/services/moments/chapterShown';
+import { handover } from '@/src/components/crystal/crystalHandover';
 import { createHabitLights, FLIGHT_MS, type HabitLights } from '../habitLights';
 import { HeroCrystal, LevelLine } from '../HeroCrystal';
 
@@ -24,6 +30,13 @@ jest.mock('@/src/hooks/useI18n', () => ({
 jest.mock('@/src/services/feelService', () => ({ feel: jest.fn() }));
 jest.mock('@/src/utils/appEvents', () => ({ emitAppEvent: jest.fn() }));
 jest.mock('@/src/components/ui', () => ({ AppText: 'AppText', PressableScale: 'PressableScale' }));
+
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: 'AnimatedView' },
+  makeMutable: (value: unknown) => ({ value }),
+  useAnimatedStyle: (style: () => unknown) => style(),
+}));
 
 let mockXp: number | null = 0;
 let mockWindowUp = false;
@@ -61,6 +74,8 @@ beforeEach(() => {
   mockXp = getXPRequiredForLevel(10);
   mockWindowUp = false;
   lights = createHabitLights();
+  handover.set('free');
+  resetChapterClaims();
 });
 afterEach(() => jest.useRealTimers());
 
@@ -75,16 +90,108 @@ it('keeps its look behind a window and shows what changed when the window is gon
   view.rerender(hero({ doneIds: ['a', 'b', 'c'] }));
   view.rerender(hero({ doneIds: ['a', 'b', 'c', 'd'], gold: true }));
   expect(mockCrystal).toHaveBeenCalled();
+  // It is read for a few seconds.
+  act(() => jest.advanceTimersByTime(3000));
   for (const [props] of mockCrystal.mock.calls) {
     expect(props).toMatchObject({ stage: 0, day: 0.5, done: 2, gold: false, paused: true });
   }
 
   mockWindowUp = false;
   view.rerender(hero({ doneIds: ['a', 'b', 'c', 'd'], gold: true }));
-  act(() => jest.advanceTimersByTime(400));
+  act(() => jest.advanceTimersByTime(80));
   expect(drawn()).toMatchObject({ stage: 0, gold: false, paused: true });
   act(() => jest.advanceTimersByTime(40));
   expect(drawn()).toMatchObject({ stage: 1, day: 1, done: 4, gold: true, paused: false });
+});
+
+it('lets the window of a new chapter go first, even when its XP land a moment before it opens', () => {
+  const view = render(hero());
+  mockXp = getXPRequiredForLevel(11);
+  view.rerender(hero());
+  act(() => jest.advanceTimersByTime(300));
+  expect(drawn()).toMatchObject({ stage: 0, level: 10 });
+  mockWindowUp = true;
+  view.rerender(hero());
+  act(() => jest.advanceTimersByTime(4000));
+  expect(drawn()).toMatchObject({ stage: 0, level: 10, paused: true });
+  mockWindowUp = false;
+  view.rerender(hero());
+  act(() => jest.advanceTimersByTime(120));
+  expect(drawn()).toMatchObject({ stage: 1, level: 11, paused: false });
+});
+
+it('turns into the new chapter by itself when no window comes, but not before one could', () => {
+  const view = render(hero());
+  mockXp = getXPRequiredForLevel(11);
+  view.rerender(hero());
+  // Without sparks (reduced motion) the XP are here at once: the window needs its whole wait.
+  act(() => jest.advanceTimersByTime(CHAPTER_WAIT_MS + 300));
+  expect(drawn()).toMatchObject({ stage: 0, level: 10 });
+  act(() => jest.advanceTimersByTime(100));
+  expect(drawn()).toMatchObject({ stage: 1, level: 11 });
+});
+
+it('does not wait again when the chapter came with trophies: its window has been there already', () => {
+  const view = render(hero());
+  claimChapter(11);
+  mockWindowUp = true;
+  view.rerender(hero());
+  act(() => jest.advanceTimersByTime(4000));
+  mockWindowUp = false;
+  view.rerender(hero());
+  act(() => jest.advanceTimersByTime(1000));
+  // The trophies' XP leave from the window's button and land only now.
+  mockXp = getXPRequiredForLevel(11);
+  view.rerender(hero());
+  expect(drawn()).toMatchObject({ stage: 1, level: 11, paused: false });
+});
+
+it('shows a new level of the same chapter at once', () => {
+  mockXp = getXPRequiredForLevel(4);
+  const view = render(hero());
+  mockXp = getXPRequiredForLevel(5);
+  view.rerender(hero());
+  expect(drawn()).toMatchObject({ stage: 0, level: 5 });
+});
+
+it('lets the gold go first when the last check of the day also brings a new level', () => {
+  mockXp = getXPRequiredForLevel(5) - 20;
+  const all = ['a', 'b', 'c', 'd'];
+  const view = render(hero({ doneIds: ['a', 'b', 'c'] }));
+  view.rerender(hero({ doneIds: all }));
+  // The XP land while the sunrise is still up; the gold comes only as it melts away.
+  mockXp = getXPRequiredForLevel(5);
+  view.rerender(hero({ doneIds: all }));
+  expect(drawn()).toMatchObject({ day: 1, level: 4, gold: false });
+  // Both at once: then the crystal itself lets the flare wait for the gold.
+  view.rerender(hero({ doneIds: all, gold: true }));
+  expect(drawn()).toMatchObject({ level: 5, gold: true });
+});
+
+it('rests under the intro, follows its crystal in, and lets only the gold play after the landing', () => {
+  mockXp = getXPRequiredForLevel(1);
+  act(() => handover.set('covered'));
+  const view = render(hero());
+  mockCrystal.mockClear();
+  mockXp = getXPRequiredForLevel(2);
+  view.rerender(hero({ doneIds: ['a', 'b', 'c', 'd'], gold: true }));
+  // The intro's crystal has celebrated the level already: no level is known here, so none can flare up.
+  expect(drawn()).toMatchObject({ day: 1, done: 4, level: null, gold: false, paused: true, twin: undefined });
+  act(() => handover.set('joining'));
+  expect(drawn()).toMatchObject({ day: 1, done: 4, level: null, gold: false, paused: false, twin: 'follows' });
+  act(() => handover.set('free'));
+  expect(drawn()).toMatchObject({ day: 1, done: 4, level: 2, gold: true, paused: false, twin: undefined });
+});
+
+it('lets go of its gold under the intro, so it can climb again after the landing', () => {
+  const golden = { doneIds: ['a', 'b', 'c', 'd'], gold: true };
+  const view = render(hero(golden));
+  expect(drawn()).toMatchObject({ gold: true });
+  act(() => handover.set('covered'));
+  view.rerender(hero(golden));
+  expect(drawn()).toMatchObject({ gold: false, paused: true });
+  act(() => handover.set('free'));
+  expect(drawn()).toMatchObject({ gold: true, paused: false });
 });
 
 it('answers a check once, when its light arrives', () => {

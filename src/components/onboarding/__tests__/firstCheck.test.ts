@@ -47,23 +47,20 @@ describe('screen 3 copy — what the ask and the ending say', () => {
     });
   });
 
-  it('"Day 1 done" and rewards only after a real check', () => {
+  it('"Day 1 done" only after a real check', () => {
     for (const reminders of [true, false]) {
       for (const known of [true, false]) {
         const later = endingCopyKeys('later', reminders, known);
         expect(later.titleKey).toBe('onboarding.done.laterTitle');
-        expect(later.showRewards).toBe(false);
 
         const done = endingCopyKeys('done', reminders, known);
         expect(done.titleKey).toBe('onboarding.done.dayOneTitle');
-        expect(done.showRewards).toBe(true);
+        expect(done.bodyKey).toBe('onboarding.done.dayOneBody');
       }
     }
   });
 
   it('promises a reminder only to users who will get one', () => {
-    expect(endingCopyKeys('done', true, true).bodyKey).toBe('onboarding.done.dayOneBodyReminders');
-    expect(endingCopyKeys('done', false, true).bodyKey).toBe('onboarding.done.dayOneBodyNoReminders');
     expect(endingCopyKeys('later', true, true).reminderLineKey).toBe('onboarding.done.laterReminder');
     expect(endingCopyKeys('later', false, true).reminderLineKey).toBeNull();
     expect(endingCopyKeys('done', true, true).reminderLineKey).toBeNull();

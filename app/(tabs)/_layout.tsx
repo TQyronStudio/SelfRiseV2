@@ -21,7 +21,9 @@ import { useI18n } from '@/src/hooks/useI18n';
  * renders it once more on leaving, so useIsFocused turns false). Measured: a habit
  * check in Habits re-rendered the hidden Home for 45–137 ms, twice — on every action
  * in any tab. A "before / after" effect in a tab therefore sees changes made
- * elsewhere only on coming back: never celebrate those (Home: finishedHere).
+ * elsewhere only on coming back: never celebrate those (Home: finishedHere). And React
+ * runs its layout effects once more on every return: what is to happen once has to
+ * remember that it did (introTimeline.tsx).
  */
 function TabLayoutContent() {
   const { t } = useI18n();

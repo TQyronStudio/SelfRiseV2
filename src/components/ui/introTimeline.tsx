@@ -12,6 +12,8 @@
  *   tap on the curtain skips both at once.
  * - `settle`: every other entrance — content settles in under a second.
  *
+ * It plays once (R-32): a page that slept behind another tab is simply there again.
+ *
  * Reduce motion: `withTiming` follows the system setting (ReduceMotion.System), so
  * `t` jumps straight to 1 and the screen is simply there.
  */
@@ -22,6 +24,7 @@ import React, {
   useContext,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -121,11 +124,16 @@ export function IntroProvider({
   const t = clock?.t ?? ownT;
   const [ownDone, setDone] = useState(false);
   const external = clock != null;
+  /** The run this page has already had: one per `kind` and `playKey`. */
+  const played = useRef<string | null>(null);
 
   // Layout effect: the clock restarts before the new page paints, so it never
-  // flashes in its finished state for a frame.
+  // flashes in its finished state for a frame. A tab left for another one is frozen, and React
+  // runs its layout effects AGAIN when it wakes up: that is no new entrance.
   useLayoutEffect(() => {
-    if (external) return;
+    const run = `${kind}/${playKey}`;
+    if (external || played.current === run) return;
+    played.current = run;
     setDone(false);
     t.value = 0;
     t.value = withTiming(

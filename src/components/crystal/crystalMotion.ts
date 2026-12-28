@@ -3,7 +3,8 @@
  * once per drawn frame (tested in __tests__/crystalMotion.test.ts).
  *
  * The owner's rules (premium-design-plan.md 11.6):
- * - the turn is constant; a tick never changes it, only a finger can, then it eases back;
+ * - the turn is constant; a tick never changes it. Only a finger can, and a new level: it flares
+ *   the crystal up and turns it once around; then the turn eases back;
  * - it hovers between two poles that push each other away: the closer, the brighter;
  * - a tick first presses the crystal down to the same gap, then the field throws it up,
  *   so every tick is equally strong;
@@ -38,10 +39,60 @@ const MAX_SPIN = 7;
 const PRESS_S = 0.085;
 const GOLD_RISE_S = 0.72;
 const GOLD_FALL_S = 0.38;
-/** A new chapter: the old crystal heats up and sinks for this long, then the field throws the new one up. */
-const CHARGE_S = 0.46;
-const MORPH_S = 1.9;
+/** A new chapter or level: the crystal heats up and sinks for this long, then the field throws it up. */
+export const CHARGE_S = 0.46;
+/** How one chapter's crystal turns into another's, in seconds from the start. */
+interface Change {
+  charge: number;
+  /** The old one starts to go, and is gone; from there the next change can follow. */
+  leave: number;
+  gone: number;
+  /** The new one starts to grow (until then the change can still go elsewhere), for this long. */
+  sprout: number;
+  grow: number;
+  end: number;
+  /** How much it glows. */
+  blaze: number;
+  /** Thrown up with a cloud of dust; otherwise a small jump. A flag, not a comparison of the
+   *  two constants: every worklet has its own copy of them. */
+  big: boolean;
+}
+/** Five times in an account's life. */
+const MOMENT: Change = {
+  charge: CHARGE_S,
+  leave: 0.14,
+  gone: 0.66,
+  sprout: 0.36,
+  grow: 1.15,
+  end: 1.9,
+  blaze: 1,
+  big: true,
+};
+/** The new one is thrown up this long after the tap: the words change with it. */
+export const BROWSE_THROW_S = 0.15;
+/** Going through the chapters on the levels page: quick, and no celebration. */
+const BROWSE: Change = {
+  charge: BROWSE_THROW_S,
+  leave: 0,
+  gone: 0.27,
+  sprout: 0.1,
+  grow: 0.45,
+  end: 0.7,
+  blaze: 0.3,
+  big: false,
+};
+/** The glow dies away at one pace, whatever lit it. */
+const GLOW_FADE_S = 0.42;
+/** How fast a chapter still ahead loses its light, and a reached one has it back (per second). */
+const UNLIT_EASE = 9;
 const LIFT_MAX = 11;
+/** How fast the turn eases back to its own speed (per second). */
+const SPIN_EASE = 1.1;
+/** A new level: the throw gives it this much speed more, which eases away in one whole turn. */
+export const LEVEL_SPIN = 2 * Math.PI * SPIN_EASE;
+/** A new level flares less than a new chapter. */
+const LEVEL_BLAZE = 0.72;
+const LEVEL_S = 1.9;
 /** The angle starts again here: 20 turns, because the shards that circle around turn 0.55 times as fast. */
 const ANGLE_WRAP = 40 * Math.PI;
 /** Where the edge between ice and gold rests, in points above the ground. */
@@ -75,6 +126,9 @@ export interface CrystalMotion {
   goal: number;
   gold: boolean;
   front: number;
+  /** A chapter still ahead has no light of its own: 0 = lit, 1 = not lit. Eased. */
+  unlit: number;
+  unlitGoal: number;
   stage: number;
   /** Size inside the chapter (crystalGrowth), eased. */
   size: number;
@@ -84,7 +138,22 @@ export interface CrystalMotion {
   press: { t: number; from: number; finish: boolean } | null;
   hits: { t: number; big: boolean }[];
   wave: number;
-  morph: { t: number; from: number; to: number; lift: number; thrown: boolean } | null;
+  /** How much it glows right now: whatever comes next takes it from here. */
+  glow: number;
+  /** `grow`: how large the old crystal was when this began. */
+  morph: {
+    t: number;
+    from: number;
+    to: number;
+    lift: number;
+    thrown: boolean;
+    grow: number;
+    how: Change;
+  } | null;
+  /** The chapter asked for while the crystal was already changing: it follows. */
+  next: { stage: number; how: Change } | null;
+  /** A new level: `t` below 0 = it lets something else finish first. */
+  raise: { t: number; lift: number; thrown: boolean; blaze: number } | null;
   dust: Mote[];
 }
 
@@ -109,6 +178,8 @@ export interface CrystalPose {
   blaze: number;
   goldY: number;
   goldAmount: number;
+  /** 0 = lit, 1 = a chapter still ahead. */
+  unlit: number;
   sway: number;
   glint: number;
   phase: number;
@@ -144,6 +215,7 @@ export function createMotion(start: {
   gold: boolean;
   still: boolean;
   grown: number;
+  unlit?: boolean;
 }): CrystalMotion {
   'worklet';
   return {
@@ -159,6 +231,8 @@ export function createMotion(start: {
     goal: start.day,
     gold: start.gold,
     front: start.gold ? 1 : 0,
+    unlit: start.unlit ? 1 : 0,
+    unlitGoal: start.unlit ? 1 : 0,
     stage: start.stage,
     size: start.size,
     sizeGoal: start.size,
@@ -166,7 +240,10 @@ export function createMotion(start: {
     press: null,
     hits: [],
     wave: -1,
+    glow: 0,
     morph: null,
+    next: null,
+    raise: null,
     dust: [],
   };
 }
@@ -207,6 +284,14 @@ function release(m: CrystalMotion, big: boolean): void {
   if (!big) m.wave = 0;
 }
 
+/** Another chapter on the levels page: a small jump, nothing flies. */
+function hop(m: CrystalMotion): void {
+  'worklet';
+  m.liftSpeed = 50;
+  m.lift = GAP_PRESSED - restingGap(m);
+  if (m.unlitGoal < 1) m.hits.push({ t: 0, big: false });
+}
+
 /** The light the crystal should hold now: the share of the day that is done. */
 export function setDay(m: CrystalMotion, day: number): void {
   'worklet';
@@ -223,6 +308,12 @@ export function tick(m: CrystalMotion, finish: boolean): void {
   m.press = { t: 0, from: m.lift, finish: finish || (m.press !== null && m.press.finish) };
 }
 
+/** Gold without a word: back at the user's own crystal after looking at another chapter. */
+export function gild(m: CrystalMotion): void {
+  'worklet';
+  m.gold = true;
+}
+
 /** A finished day was opened again: the gold sinks back into the ground. */
 export function unfinish(m: CrystalMotion): void {
   'worklet';
@@ -230,40 +321,86 @@ export function unfinish(m: CrystalMotion): void {
   m.gold = false;
 }
 
-/** The user reached a new chapter: the old crystal grows into the next one. */
-export function changeStage(m: CrystalMotion, to: number, size: number): void {
+/** A chapter still ahead, or one that is reached: the light goes, or comes back. */
+export function setUnlit(m: CrystalMotion, unlit: boolean): void {
+  'worklet';
+  m.unlitGoal = unlit ? 1 : 0;
+}
+
+/**
+ * The user reached a new chapter: the old crystal grows into the next one. `browse` = they
+ * only look at another chapter on the levels page.
+ */
+export function changeStage(m: CrystalMotion, to: number, size: number, browse = false): void {
   'worklet';
   m.sizeGoal = size;
-  const now = m.morph ? m.morph.to : m.stage;
+  const how = browse ? BROWSE : MOMENT;
+  const now = m.next ? m.next.stage : m.morph ? m.morph.to : m.stage;
   if (to === now) return;
-  if (m.still || m.morph) {
-    m.morph = null;
+  // The larger moment takes the smaller one in.
+  m.raise = null;
+  if (m.still) {
     m.stage = to;
     m.size = size;
     return;
   }
-  m.morph = { t: 0, from: m.stage, to, lift: m.lift, thrown: false };
+  if (m.morph) {
+    // Going through the chapters faster than one can grow.
+    m.next = null;
+    if (m.morph.t < m.morph.how.sprout) m.morph.to = to;
+    else if (to !== m.morph.to) m.next = { stage: to, how };
+    return;
+  }
+  m.morph = { t: 0, from: m.stage, to, lift: m.lift, thrown: false, grow: 1, how };
+}
+
+/**
+ * A new level inside the chapter: the field presses the crystal down, it heats up, and is
+ * thrown up with one whole turn. `wait` = seconds something else gets first (the gold of the
+ * day this very check finished). `grand` = the crystal of a whole new chapter, just born.
+ */
+export function levelUp(m: CrystalMotion, wait: number, grand = false): void {
+  'worklet';
+  // Several levels at once, or a chapter on its way: one moment.
+  if (m.still || m.morph || (m.raise && !m.raise.thrown)) return;
+  m.raise = {
+    t: -Math.max(0, wait),
+    lift: m.lift,
+    thrown: false,
+    blaze: grand ? 1 : LEVEL_BLAZE,
+  };
 }
 
 /**
  * The page is still being put together (the habits and the XP arrive a moment after the
  * screen): the crystal is simply so, nothing "happened". Once it has started to grow, the
- * light and the gold go there on their own, only without a tick.
+ * light and the gold go there on their own, only without a tick. A flare it was asked for
+ * meanwhile (levelUp) stays: it comes when the crystal has grown.
  */
 export function arrange(
   m: CrystalMotion,
-  now: { stage: number; size: number; day: number; gold: boolean }
+  now: { stage: number; size: number; day: number; gold: boolean; unlit?: boolean }
 ): void {
   'worklet';
   m.goal = clamp01(now.day);
   m.gold = now.gold;
+  m.unlitGoal = now.unlit ? 1 : 0;
   m.sizeGoal = now.size;
   m.press = null;
   m.morph = null;
+  m.next = null;
+  if (m.stage !== now.stage) m.raise = null;
+  if (!m.still && m.grown > 0 && m.stage !== now.stage) {
+    // Half grown, and another chapter was tapped: this half goes while the other one comes.
+    m.morph = { t: 0, from: m.stage, to: now.stage, lift: m.lift, thrown: false, grow: m.grown, how: BROWSE };
+    m.grown = 1;
+    return;
+  }
   m.stage = now.stage;
   if (m.grown <= 0 || m.still) {
     m.day = m.goal;
     m.front = now.gold ? 1 : 0;
+    m.unlit = m.unlitGoal;
     m.size = now.size;
   }
 }
@@ -271,19 +408,53 @@ export function arrange(
 /** No motion: everything jumps to where it was going (the component dissolves over it). */
 export function settle(m: CrystalMotion): void {
   'worklet';
-  if (m.morph) m.stage = m.morph.to;
+  if (m.morph) m.stage = m.next ? m.next.stage : m.morph.to;
+  m.next = null;
   if (m.press && m.press.finish) m.gold = true;
   m.morph = null;
+  m.raise = null;
   m.press = null;
   m.hits = [];
   m.dust = [];
   m.wave = -1;
+  m.glow = 0;
   m.lift = 0;
   m.liftSpeed = 0;
   m.day = m.goal;
+  m.unlit = m.unlitGoal;
   m.size = m.sizeGoal;
   m.front = m.gold ? 1 : 0;
   m.grown = 1;
+}
+
+/** What a crystal passes on to its twin, so the change from one to the other cannot be seen. */
+export interface Twin {
+  angle: number;
+  spin: number;
+  phase: number;
+  lift: number;
+  liftSpeed: number;
+  day: number;
+}
+
+export function twinOf(m: CrystalMotion): Twin {
+  'worklet';
+  return { angle: m.angle, spin: m.spin, phase: m.phase, lift: m.lift, liftSpeed: m.liftSpeed, day: m.day };
+}
+
+/**
+ * Becomes its twin. Whatever it was about to play on its own is over: it may have rested
+ * behind something for a while, and a tick saved up from then would now lift it off.
+ */
+export function follow(m: CrystalMotion, twin: Twin): void {
+  'worklet';
+  settle(m);
+  m.angle = twin.angle;
+  m.spin = twin.spin;
+  m.phase = twin.phase;
+  m.lift = twin.lift;
+  m.liftSpeed = twin.liftSpeed;
+  m.day = twin.day;
 }
 
 export function setStill(m: CrystalMotion, still: boolean): void {
@@ -320,6 +491,7 @@ export function isLively(m: CrystalMotion): boolean {
   return (
     m.press !== null ||
     m.morph !== null ||
+    m.raise !== null ||
     m.hits.length > 0 ||
     m.dust.length > 0 ||
     m.wave >= 0 ||
@@ -328,6 +500,7 @@ export function isLively(m: CrystalMotion): boolean {
     Math.abs(m.spin - (m.still ? 0 : SPIN)) > 0.25 ||
     Math.abs(m.liftSpeed) > 1.5 ||
     Math.abs(m.goal - m.day) > 0.01 ||
+    Math.abs(m.unlitGoal - m.unlit) > 0.01 ||
     (m.front > 0 && m.front < 1)
   );
 }
@@ -340,11 +513,21 @@ export function step(m: CrystalMotion, dt: number): CrystalPose {
   m.day += (m.goal - m.day) * Math.min(1, dt * 3.2);
   if (Math.abs(m.goal - m.day) < 0.0005) m.day = m.goal;
   m.size += (m.sizeGoal - m.size) * Math.min(1, dt * 2.4);
+  m.unlit += (m.unlitGoal - m.unlit) * Math.min(1, dt * UNLIT_EASE);
+  if (Math.abs(m.unlitGoal - m.unlit) < 0.005) m.unlit = m.unlitGoal;
 
   const morph = m.morph;
-  if (morph && !morph.thrown) {
-    const e = smooth(0, CHARGE_S, morph.t);
-    m.lift = morph.lift * (1 - e) + (GAP_PRESSED - restingGap(m)) * e;
+  const raise = m.raise;
+  if (raise) {
+    // The crystal grows first (a window that opened slowly must not lose its flare), and a tick
+    // already on its way down goes first; the charge starts from where that left it.
+    if (m.grown >= 1 && (raise.t < 0 || !m.press || raise.t > 0)) raise.t += dt;
+    if (raise.t <= 0) raise.lift = m.lift;
+  }
+  const charge = morph && !morph.thrown ? morph : raise && !raise.thrown && raise.t > 0 ? raise : null;
+  if (charge) {
+    const e = smooth(0, morph && charge === morph ? morph.how.charge : CHARGE_S, charge.t);
+    m.lift = charge.lift * (1 - e) + (GAP_PRESSED - restingGap(m)) * e;
     m.liftSpeed = 0;
   } else if (m.press) {
     m.press.t += dt;
@@ -368,7 +551,7 @@ export function step(m: CrystalMotion, dt: number): CrystalPose {
   // The turn: only a finger can change it, then it eases back.
   if (!m.held) {
     const target = m.still ? 0 : SPIN;
-    m.spin += (target - m.spin) * Math.min(1, dt * 1.1);
+    m.spin += (target - m.spin) * Math.min(1, dt * SPIN_EASE);
     m.angle = (m.angle + m.spin * dt) % ANGLE_WRAP;
   }
 
@@ -414,23 +597,58 @@ export function step(m: CrystalMotion, dt: number): CrystalPose {
   let blaze = 0;
   if (morph) {
     morph.t += dt;
-    const t = morph.t;
-    const oldOne = { stage: morph.from, grow: 1 - smooth(0.14, 0.66, t) };
-    const newOne = { stage: morph.to, grow: clamp01((t - 0.36) / 1.15) };
+    const { t, how } = morph;
+    const oldOne = { stage: morph.from, grow: morph.grow * (1 - smooth(how.leave, how.gone, t)) };
+    const newOne = { stage: morph.to, grow: clamp01((t - how.sprout) / how.grow) };
     // The larger of the two stands in front.
     list = newOne.grow > oldOne.grow ? [oldOne, newOne] : [newOne, oldOne];
-    blaze = t < CHARGE_S ? Math.pow(t / CHARGE_S, 2) : Math.exp(-(t - CHARGE_S) / 0.42);
-    if (t > CHARGE_S && !morph.thrown) {
+    blaze = how.blaze * (t < how.charge ? Math.pow(t / how.charge, 2) : Math.exp(-(t - how.charge) / GLOW_FADE_S));
+    if (t > how.charge && !morph.thrown) {
       morph.thrown = true;
       m.stage = morph.to;
       m.size = m.sizeGoal;
       const finish = m.press !== null && m.press.finish;
       m.press = null;
-      release(m, true);
+      if (how.big || finish) release(m, true);
+      else hop(m);
       if (finish) m.gold = true;
     }
-    if (t > MORPH_S) m.morph = null;
+    if (m.next && t > how.gone) {
+      m.morph = {
+        t: 0,
+        from: morph.to,
+        to: m.next.stage,
+        lift: m.lift,
+        thrown: false,
+        grow: newOne.grow,
+        how: m.next.how,
+      };
+      m.next = null;
+    } else if (t > how.end) m.morph = null;
   }
+
+  if (raise && raise.t > 0) {
+    const t = raise.t;
+    blaze = Math.max(
+      blaze,
+      raise.blaze * (t < CHARGE_S ? Math.pow(t / CHARGE_S, 2) : Math.exp(-(t - CHARGE_S) / GLOW_FADE_S))
+    );
+    if (t > CHARGE_S && !raise.thrown) {
+      raise.thrown = true;
+      const finish = m.press !== null && m.press.finish;
+      m.press = null;
+      release(m, true);
+      m.wave = 0;
+      if (finish) m.gold = true;
+      if (!m.held) m.spin = SPIN + LEVEL_SPIN;
+    }
+    if (t > LEVEL_S) m.raise = null;
+  }
+
+  // The next level or chapter may begin while the last one still glows.
+  m.glow = Math.max(blaze, m.glow * Math.exp(-dt / GLOW_FADE_S));
+  const lit = 1 - m.unlit;
+  blaze = m.glow * lit;
 
   if (m.dust.length > 0) {
     for (const p of m.dust) p.t += dt;
@@ -452,8 +670,9 @@ export function step(m: CrystalMotion, dt: number): CrystalPose {
     blaze,
     goldY,
     goldAmount,
+    unlit: m.unlit,
     sway: m.still ? 0 : Math.sin((m.time * 2 * Math.PI) / 8.3) * 0.016,
-    glint: m.still ? 0 : 1,
+    glint: m.still ? 0 : lit,
     phase: m.phase,
     angle: m.angle,
     day: clamp01(m.day),

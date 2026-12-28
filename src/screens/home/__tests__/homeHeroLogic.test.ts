@@ -5,6 +5,7 @@ import {
   finishedHere,
   HOME_ACT_WINDOW_MS,
   greetingKey,
+  planKnown,
   sentencesOf,
 } from '../homeHeroLogic';
 
@@ -29,6 +30,20 @@ describe('sentencesOf (the room the hero keeps, P79)', () => {
     for (let done = 0; done <= planned; done++) {
       expect(all).toContainEqual(encouragementOf(planned, done));
     }
+  });
+});
+
+describe('planKnown (the first moments after a start)', () => {
+  it('says nothing about the day until the habits are read', () => {
+    expect(planKnown(0, true)).toBe(false);
+  });
+
+  it('knows a day really without habits once they are read', () => {
+    expect(planKnown(0, false)).toBe(true);
+  });
+
+  it('keeps the sentence while something is being saved', () => {
+    expect(planKnown(3, true)).toBe(true);
   });
 });
 

@@ -160,11 +160,6 @@ export function HowItWorksScreen() {
           {t('help.page.footer')}
         </AppText>
       </ScrollView>
-      {/* Content scrolls under the status bar on the canvas, never behind the clock. */}
-      <View
-        pointerEvents="none"
-        style={[styles.statusStrip, { height: insets.top, backgroundColor: c.canvas }]}
-      />
       <PageTopBar onClose={() => router.back()} label={t('common.close')} topInset={insets.top} />
     </View>
   );
@@ -183,5 +178,4 @@ const styles = StyleSheet.create({
   ruleText: { marginTop: space.xs },
   picture: { marginTop: space.md },
   footer: { textAlign: 'center', marginTop: space.xl },
-  statusStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
 });

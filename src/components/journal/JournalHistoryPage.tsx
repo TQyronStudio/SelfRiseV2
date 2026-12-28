@@ -15,12 +15,13 @@
  *   (FlatList, audit N9).
  * - A failed edit or delete is a calm note (7.9), never a system alert.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useGratitude } from '@/src/contexts/GratitudeContext';
+import { useClock } from '@/src/hooks/useClock';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fixed, fonts, radius, space } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
@@ -48,13 +49,16 @@ import {
 } from '@/src/screens/journal/journalHistoryLogic';
 import {
   AppText,
+  Arrive,
   Chip,
   ConfirmSheet,
+  FieldBox,
   PageTopBar,
   PageTopSpace,
   PressableScale,
   Surface,
-  typeStyle,
+  fieldColors,
+  fieldType,
   useProblemNote,
 } from '@/src/components/ui';
 import { EntryActionsSheet, EntryCard } from './EntryCard';
@@ -78,6 +82,7 @@ export function JournalHistoryPage({
 }) {
   const { c } = useDesign();
   const { t } = useI18n();
+  const { clock } = useClock();
   const { state, actions } = useGratitude();
   const { showProblem } = useProblemNote();
   const locale = t('common.locale');
@@ -85,6 +90,7 @@ export function JournalHistoryPage({
   const entries = state.gratitudes;
 
   const [term, setTerm] = useState('');
+  const searchRef = useRef<TextInput>(null);
   const [selected, setSelected] = useState<DateString>(today);
   const [offset, setOffset] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
@@ -171,16 +177,20 @@ export function JournalHistoryPage({
       </AppText>
 
       {/* Search */}
-      <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.border }]}>
+      <FieldBox
+        fieldRef={searchRef}
+        style={[styles.search, { backgroundColor: c.surface, borderColor: c.border }]}
+      >
         <Ionicons name="search" size={18} color={c.textMuted} />
         <TextInput
+          ref={searchRef}
           value={term}
           onChangeText={setTerm}
           placeholder={t('journal.searchPlaceholder')}
-          placeholderTextColor={c.textFaint}
+          {...fieldColors(c)}
           returnKeyType="search"
           accessibilityLabel={t('journal.searchPlaceholder')}
-          style={[typeStyle('body', c.text), styles.searchInput]}
+          style={[fieldType('body', c.text), styles.searchInput]}
         />
         {term.length > 0 && (
           <PressableScale
@@ -193,7 +203,7 @@ export function JournalHistoryPage({
             <Ionicons name="close-circle" size={18} color={c.textFaint} />
           </PressableScale>
         )}
-      </View>
+      </FieldBox>
 
       {searching ? (
         <AppText variant="label" tone="muted" italic style={styles.resultsLine}>
@@ -222,10 +232,7 @@ export function JournalHistoryPage({
                 </View>
               ))}
             </View>
-            <Animated.View
-              key={offset}
-              entering={(dir > 0 ? FadeInRight : FadeInLeft).duration(260)}
-            >
+            <Arrive key={offset} from={dir > 0 ? 'right' : 'left'}>
               <MonthGrid
                 offset={offset}
                 today={today}
@@ -235,7 +242,7 @@ export function JournalHistoryPage({
                 locale={locale}
                 onSelect={select}
               />
-            </Animated.View>
+            </Arrive>
             <Legend />
           </Surface>
 
@@ -284,6 +291,8 @@ export function JournalHistoryPage({
         keyExtractor={e => e.id}
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
+        // The last ones found would stay under the keys.
+        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           contentColumn,
@@ -299,10 +308,7 @@ export function JournalHistoryPage({
               id={item.id}
               type={item.type === 'self-praise' ? 'self-praise' : 'gratitude'}
               text={item.content}
-              time={new Date(item.createdAt).toLocaleTimeString(locale, {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+              time={clock(new Date(item.createdAt))}
               position={searching ? positionInDay(item, entries) : index + 1}
               fresh={false}
               {...(searching ? { dateLabel: dayLabel(item.date), term } : null)}
@@ -393,7 +399,8 @@ function MonthHeader({
         onPress={onPrev}
       />
       <View style={styles.monthTitle}>
-        <AppText variant="title" style={styles.capitalize}>
+        {/* One line: beside "Today" the longer months took two, and the calendar jumped. */}
+        <AppText variant="title" fit style={styles.capitalize}>
           {title}
         </AppText>
       </View>

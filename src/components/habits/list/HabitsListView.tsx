@@ -29,14 +29,12 @@ import {
   Animated as RNAnimated,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { ONBOARDING_CHECK_SCREEN, useTutorial } from '@/src/contexts/TutorialContext';
-import { askRevealScroll, useOnboardingAskTop } from '@/src/components/onboarding/askArea';
+import { useAskReveal } from '@/src/components/onboarding/useAskReveal';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
 import { space } from '@/src/design/tokens';
@@ -51,6 +49,7 @@ import {
   AppText,
   DetailRect,
   IntroProvider,
+  PageEdge,
   ProgressBar,
   Rise,
   RollingNumber,
@@ -268,50 +267,16 @@ function HabitsListContent({
   // --- Scroll (native-driven, scrollChoreography) ------------------------------------
   const { frame, onScroll, onLayout } = usePageScrollFrame(bottomInset, true);
 
-  // Onboarding step 4: the ask card stands over this list. The habit to tick is
-  // scrolled above it once (askArea — a restart appends the new habit after the
-  // old ones; a small phone has little room), and the list gets room at its end
-  // to make that possible.
-  const askTop = useOnboardingAskTop();
-  const { height: windowHeight } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTopOnReselect(scrollRef);
-  const revealedFor = useRef<string | null>(null);
-  const askRoom = asking && askTop !== null ? Math.max(0, windowHeight - askTop) : 0;
-  useEffect(() => {
-    if (!asking) revealedFor.current = null;
-    if (!asking || askTop === null || !onboardingHabitExists || onboardingHabitId === null) return;
-    if (revealedFor.current === onboardingHabitId) return;
-    const id = onboardingHabitId;
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    let cancelled = false;
-    // After the tab's entrance and the room above have been laid out; a row not
-    // measured yet is tried again (a few times), never silently given up on at once.
-    const attempt = (left: number) => {
-      timer = setTimeout(() => {
-        const card = cardRefs.current.get(id);
-        const retry = () => {
-          if (!cancelled && left > 1) attempt(left - 1);
-        };
-        if (!card) return retry();
-        card.measureInWindow((_x, y, _w, height) => {
-          if (cancelled) return;
-          if (height <= 0) return retry();
-          revealedFor.current = id;
-          const delta = askRevealScroll(y, height, askTop, insets.top);
-          if (delta !== 0) {
-            scrollRef.current?.scrollTo({ y: Math.max(0, frame.getScrollY() + delta), animated: true });
-          }
-        });
-      }, 450);
-    };
-    attempt(4);
-    return () => {
-      cancelled = true;
-      if (timer) clearTimeout(timer);
-    };
-  }, [asking, askTop, onboardingHabitExists, onboardingHabitId, insets.top, frame]);
+  // Onboarding step 4: the ask card stands over this list, the habit to tick above it.
+  const askRoom = useAskReveal({
+    asking,
+    habitId: onboardingHabitExists ? onboardingHabitId : null,
+    cards: cardRefs,
+    list: scrollRef,
+    frame,
+  });
 
   const dateLine = parseDate(today).toLocaleDateString(locale, {
     weekday: 'long',
@@ -400,144 +365,147 @@ function HabitsListContent({
 
   return (
     <ScrollFrameProvider value={frame}>
-      <RNAnimated.ScrollView
-        ref={scrollRef}
-        style={styles.flex}
-        onLayout={onLayout}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          contentColumn,
-          {
-            paddingHorizontal: SCREEN_PADDING,
-            paddingTop: space.sm, // air under the level badge
-            paddingBottom: bottomInset + space.xxl + askRoom,
-          },
-        ]}
-      >
-        <Rise window={timeline.header}>
-          <AppText variant="overline" tone="muted">
-            {dateLine}
-          </AppText>
-          <AppText variant="display" style={styles.title}>
-            {t('tabs.habits')}
-          </AppText>
-          <AppText variant="body" tone="muted" italic style={styles.subline}>
-            {t('habits.list.subline')}
-          </AppText>
-        </Rise>
-
-        {/* The week */}
-        <ScrollCard variant="hero">
-          <Rise window={timeline.hero} scaleFrom={0.97}>
-            <Surface style={styles.weekCard}>
-              <AppText
-                variant="overline"
-                tone="primary"
-                style={styles.weekLabel}
-              >
-                {t('habits.list.week')}
-              </AppText>
-              <WeekStrip days={weekDays} />
-            </Surface>
+      <View style={styles.flex}>
+        <RNAnimated.ScrollView
+          ref={scrollRef}
+          style={styles.flex}
+          onLayout={onLayout}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[
+            contentColumn,
+            {
+              paddingHorizontal: SCREEN_PADDING,
+              paddingTop: space.sm, // air under the level badge
+              paddingBottom: bottomInset + space.xxl + askRoom,
+            },
+          ]}
+        >
+          <Rise window={timeline.header}>
+            <AppText variant="overline" tone="muted">
+              {dateLine}
+            </AppText>
+            <AppText variant="display" style={styles.title}>
+              {t('tabs.habits')}
+            </AppText>
+            <AppText variant="body" tone="muted" italic style={styles.subline}>
+              {t('habits.list.subline')}
+            </AppText>
           </Rise>
-        </ScrollCard>
 
-        {/* Today */}
-        <ScrollCard>
-          <Rise window={sectionWindow(0)}>
-            <Surface style={styles.todayCard}>
-              <View style={styles.todayRow}>
-                <View style={styles.todayCount}>
-                  <RollingNumber text={`${plannedDone}`} variant="number" />
-                  <AppText variant="title" tone="faint" style={styles.todayOf}>
-                    /{planned.length}
-                  </AppText>
+          {/* The week */}
+          <ScrollCard variant="hero">
+            <Rise window={timeline.hero} scaleFrom={0.97}>
+              <Surface style={styles.weekCard}>
+                <AppText
+                  variant="overline"
+                  tone="primary"
+                  style={styles.weekLabel}
+                >
+                  {t('habits.list.week')}
+                </AppText>
+                <WeekStrip days={weekDays} />
+              </Surface>
+            </Rise>
+          </ScrollCard>
+
+          {/* Today */}
+          <ScrollCard>
+            <Rise window={sectionWindow(0)}>
+              <Surface style={styles.todayCard}>
+                <View style={styles.todayRow}>
+                  <View style={styles.todayCount}>
+                    <RollingNumber text={`${plannedDone}`} variant="number" />
+                    <AppText variant="title" tone="faint" style={styles.todayOf}>
+                      /{planned.length}
+                    </AppText>
+                  </View>
+                  <View style={styles.todayText}>
+                    <AppText variant="overline" tone="primary">
+                      {t('common.dates.today')}
+                    </AppText>
+                    <AppText
+                      variant="label"
+                      tone="muted"
+                      style={styles.todayDone}
+                    >
+                      {t('habits.list.doneOf', {
+                        count: plannedDone,
+                        total: planned.length,
+                      })}
+                    </AppText>
+                  </View>
+                  <XpTodayChip of="habits" />
                 </View>
-                <View style={styles.todayText}>
-                  <AppText variant="overline" tone="primary">
-                    {t('common.dates.today')}
-                  </AppText>
-                  <AppText
-                    variant="label"
-                    tone="muted"
-                    style={styles.todayDone}
-                  >
-                    {t('habits.list.doneOf', {
-                      count: plannedDone,
-                      total: planned.length,
+                {planned.length > 0 && (
+                  <View style={styles.segments}>
+                    {/* Done habits first, so the bar fills from the left and each
+                        piece keeps its habit's colour (design review 2026-12-13). */}
+                    {doneFirst(planned, habit => doneToday(habit.id, completions, today)).map(habit => (
+                      <ProgressBar
+                        key={habit.id}
+                        progress={doneToday(habit.id, completions, today) ? 1 : 0}
+                        colors={[c.habit[habit.color], c.habit[habit.color]]}
+                        height={8}
+                        style={styles.flex}
+                      />
+                    ))}
+                  </View>
+                )}
+              </Surface>
+            </Rise>
+          </ScrollCard>
+
+          {/* Today's habits */}
+          {planned.length > 0 && (
+            <ScrollCard>
+              <Rise window={sectionWindow(1)}>
+                <SectionTitle title={t('common.dates.today')} />
+                {planned.map(habit => renderCard(habit, 'planned'))}
+              </Rise>
+            </ScrollCard>
+          )}
+
+          {/* Bonus */}
+          {bonus.length > 0 && (
+            <ScrollCard>
+              <Rise window={sectionWindow(2)}>
+                <SectionTitle title={t('habits.list.bonusSection')} gold />
+                <AppText variant="caption" tone="muted" style={styles.bonusHint}>
+                  {t('habits.list.bonusHint')}
+                </AppText>
+                {bonus.map(habit => renderCard(habit, 'bonus'))}
+              </Rise>
+            </ScrollCard>
+          )}
+
+          {/* Paused */}
+          {paused.length > 0 && (
+            <ScrollCard>
+              <Rise window={sectionWindow(3)}>
+                <SectionTitle title={t('habits.calendar.legendPaused')} />
+                {paused.map(habit => (
+                  <PausedHabitCard
+                    key={habit.id}
+                    id={habit.id}
+                    name={habit.name}
+                    icon={habit.icon}
+                    pausedText={t('habits.list.pausedFor', {
+                      count: pausedDays(habit, today),
                     })}
-                  </AppText>
-                </View>
-                <XpTodayChip of="habits" />
-              </View>
-              {planned.length > 0 && (
-                <View style={styles.segments}>
-                  {/* Done habits first, so the bar fills from the left and each
-                      piece keeps its habit's colour (design review 2026-12-13). */}
-                  {doneFirst(planned, habit => doneToday(habit.id, completions, today)).map(habit => (
-                    <ProgressBar
-                      key={habit.id}
-                      progress={doneToday(habit.id, completions, today) ? 1 : 0}
-                      colors={[c.habit[habit.color], c.habit[habit.color]]}
-                      height={8}
-                      style={styles.flex}
-                    />
-                  ))}
-                </View>
-              )}
-            </Surface>
-          </Rise>
-        </ScrollCard>
-
-        {/* Today's habits */}
-        {planned.length > 0 && (
-          <ScrollCard>
-            <Rise window={sectionWindow(1)}>
-              <SectionTitle title={t('common.dates.today')} />
-              {planned.map(habit => renderCard(habit, 'planned'))}
-            </Rise>
-          </ScrollCard>
-        )}
-
-        {/* Bonus */}
-        {bonus.length > 0 && (
-          <ScrollCard>
-            <Rise window={sectionWindow(2)}>
-              <SectionTitle title={t('habits.list.bonusSection')} gold />
-              <AppText variant="caption" tone="muted" style={styles.bonusHint}>
-                {t('habits.list.bonusHint')}
-              </AppText>
-              {bonus.map(habit => renderCard(habit, 'bonus'))}
-            </Rise>
-          </ScrollCard>
-        )}
-
-        {/* Paused */}
-        {paused.length > 0 && (
-          <ScrollCard>
-            <Rise window={sectionWindow(3)}>
-              <SectionTitle title={t('habits.calendar.legendPaused')} />
-              {paused.map(habit => (
-                <PausedHabitCard
-                  key={habit.id}
-                  id={habit.id}
-                  name={habit.name}
-                  icon={habit.icon}
-                  pausedText={t('habits.list.pausedFor', {
-                    count: pausedDays(habit, today),
-                  })}
-                  resumeLabel={t('habits.list.resume')}
-                  moreLabel={t('habits.list.more')}
-                  onResume={resume}
-                  onMore={more}
-                />
-              ))}
-            </Rise>
-          </ScrollCard>
-        )}
-      </RNAnimated.ScrollView>
+                    resumeLabel={t('habits.list.resume')}
+                    moreLabel={t('habits.list.more')}
+                    onResume={resume}
+                    onMore={more}
+                  />
+                ))}
+              </Rise>
+            </ScrollCard>
+          )}
+        </RNAnimated.ScrollView>
+        <PageEdge />
+      </View>
 
       {sheetHabit && (
         <HabitActionsSheet

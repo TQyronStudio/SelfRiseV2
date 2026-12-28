@@ -41,22 +41,28 @@ import {
   crystalMiddle,
   CrystalMotion,
   drag,
+  follow,
+  gild,
   grab,
   isLively,
   letGo,
+  levelUp,
   setDay,
   setStill,
   settle,
+  setUnlit,
   STAGE_ARC_RADIUS,
   STAGE_ARC_Y,
   STAGE_CX,
   step,
   tick,
+  twinOf,
   unfinish,
   VIEW,
 } from './crystalMotion';
 import { fallsBehind, newPaceWatch, type PaceWatch } from './crystalPace';
 import { createPainter, CrystalPainter, makeKit, paintCrystal } from './crystalPainter';
+import { twinNow } from './crystalHandover';
 import { warmUpCrystal } from './crystalWarmUp';
 
 /** Pixels of the crystal's own surface per point of the stage: the sharpest first. */
@@ -70,6 +76,8 @@ const GROW_S = 1.15;
 /** The dissolve of reduced motion: the old picture leaves first (blue over amber is grey). */
 const FADE_OUT = 110;
 const FADE_IN = 150;
+/** The check that finished the day also brought a new level: the gold climbs first. */
+const AFTER_GOLD_S = 1.1;
 
 interface Runtime {
   motion: CrystalMotion;
@@ -97,12 +105,24 @@ export interface FloatingCrystalProps {
   day: number;
   /** Counts what was done: a higher number sends a wave of light through the crystal. */
   done: number;
+  /** The user's level: a higher number (in the same chapter) flares the crystal up and turns it once. null = not known (yet). */
+  level?: number | null;
+  /** That flare is for a crystal just born (a new chapter's window, the end of the intro). */
+  grand?: boolean;
   /** The day is finished: the ice turns to gold from the ground up. */
   gold: boolean;
+  /** A chapter still ahead: whole, only without its light. */
+  unlit?: boolean;
+  /** Another chapter is only looked at (the levels page): a quick change, no celebration. */
+  browse?: boolean;
   /** 1 = alive, 0 = the page moves or nobody is looking. */
   running: SharedValue<number>;
   /** 0 = wait, above 0 = grow out of the ground (the page's entrance). */
   entrance: SharedValue<number>;
+  /** The ground it hovers over, when it is not the mode's own (the intro's night sky). */
+  ground?: 'light' | 'dark' | undefined;
+  /** Two crystals that are one (crystalHandover.ts): this one leads the turn, or follows it. */
+  twin?: 'leads' | 'follows' | undefined;
   /** Something covers it: hold still (a window has a crystal of its own). */
   paused?: boolean;
   /** A tap on the crystal. */
@@ -117,7 +137,13 @@ export const FloatingCrystal = memo(function FloatingCrystal({
   size,
   day,
   done,
+  level = null,
+  grand = false,
   gold,
+  unlit = false,
+  browse = false,
+  ground,
+  twin,
   running,
   entrance,
   paused = false,
@@ -125,7 +151,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
 }: FloatingCrystalProps) {
   const { mode } = useDesign();
   const still = useReducedMotion();
-  const light = mode === 'light';
+  const light = (ground ?? mode) === 'light';
   const k = arcRadius / STAGE_ARC_RADIUS;
   const density = PixelRatio.get();
   const kit = useMemo(() => makeKit(Platform.OS === 'android'), []);
@@ -135,7 +161,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
   const picture = useSharedValue<SkPicture>(useMemo(() => createPicture(() => {}), []));
   const lightNow = useSharedValue(light ? 1 : 0);
   const fade = useSharedValue(1);
-  const first = useRef({ stage, size, day, gold, still }).current;
+  const first = useRef({ stage, size, day, gold, unlit, still }).current;
 
   const runtime = useCallback((): Runtime => {
     'worklet';
@@ -186,14 +212,21 @@ export const FloatingCrystal = memo(function FloatingCrystal({
         r.waited = 0;
         r.dirty = false;
         if (m.grown < 1) m.grown = Math.min(1, m.grown + passed / GROW_S);
+        if (twin === 'follows') {
+          // Standing still there is nothing to take over: it is simply what it should be. A
+          // light borrowed from the other one would stay in it, no motion would change it.
+          if (m.still) settle(m);
+          else follow(m, twinNow.value);
+        }
         const pose = step(m, m.still ? 0 : passed);
+        if (twin === 'leads') twinNow.value = twinOf(m);
         picture.value = paintCrystal(r.painter, kit, pose, m.dust, lightNow.value > 0.5);
       } catch {
         r.broken = true;
         scheduleOnRN(setFailed, true);
       }
     },
-    [kit, runtime, entrance, k, density, picture, lightNow]
+    [kit, runtime, entrance, k, density, picture, lightNow, twin]
   );
   const loop = useFrameCallback(onFrame, false);
   // Drawn once beforehand on another thread, so the first frame does not stop the screen.
@@ -289,33 +322,50 @@ export const FloatingCrystal = memo(function FloatingCrystal({
     });
   }, [still, runtime]);
 
-  const last = useRef({ day, done, gold, stage, size });
+  const last = useRef({ day, done, gold, unlit, stage, size, level });
   useEffect(() => {
     const was = last.current;
-    last.current = { day, done, gold, stage, size };
-    const same = was.day === day && was.gold === gold && was.stage === stage && was.size === size;
+    last.current = { day, done, gold, unlit, stage, size, level };
+    const same =
+      was.day === day &&
+      was.gold === gold &&
+      was.unlit === unlit &&
+      was.stage === stage &&
+      was.size === size;
     // `done` alone sends a wave of light. With reduced motion there is none, and dissolving
     // into the very same picture would only blink.
-    if (same && (still || was.done === done)) return;
+    // The same goes for the flare of a new level.
+    // From 0, too: a new user's first level is the one they notice most.
+    const raised = level !== null && was.level !== null && level > was.level && was.stage === stage;
+    if (same && (still || (was.done === done && !raised))) return;
     const finished = gold && !was.gold;
     const opened = !gold && was.gold;
     const more = done > was.done;
+    const looking = browse && was.stage !== stage;
     scheduleOnUI(() => {
       'worklet';
       const { motion } = runtime();
+      const flare = (m: CrystalMotion) => {
+        'worklet';
+        if (raised) levelUp(m, finished ? AFTER_GOLD_S : 0, grand);
+      };
       if (motion.grown < 1) {
-        arrange(motion, { stage, size, day, gold });
+        arrange(motion, { stage, size, day, gold, unlit });
+        flare(motion);
         return;
       }
       show(m => {
         'worklet';
         setDay(m, day);
         if (opened) unfinish(m);
-        if (more || finished) tick(m, finished);
-        changeStage(m, stage, size);
+        setUnlit(m, unlit);
+        if (looking && finished) gild(m);
+        else if (more || finished) tick(m, finished);
+        changeStage(m, stage, size, browse);
+        flare(m);
       });
     });
-  }, [day, done, gold, stage, size, still, show, runtime]);
+  }, [day, done, gold, unlit, stage, size, level, grand, browse, still, show, runtime]);
 
   // --- The finger --------------------------------------------------------------------
   const gesture = useMemo(() => {

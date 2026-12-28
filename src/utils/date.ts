@@ -273,6 +273,22 @@ export const parseTime = (timeString: string): { hours: number; minutes: number 
   };
 };
 
+/**
+ * A time of the day as the user's clock writes it (`useClock`): 16:00, or 4:00 PM.
+ * @param at a moment, or a stored "HH:MM"
+ */
+export const clockTime = (at: Date | string, is24Hour: boolean, locale: string): string => {
+  let moment = at;
+  if (typeof moment === 'string') {
+    const time = parseTime(moment);
+    if (!time) return moment;
+    moment = new Date(2026, 0, 1, time.hours, time.minutes);
+  }
+  return is24Hour
+    ? formatTime(moment.getHours(), moment.getMinutes())
+    : moment.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: true });
+};
+
 export const isValidTimeString = (timeString: string): boolean => {
   return parseTime(timeString) !== null;
 };

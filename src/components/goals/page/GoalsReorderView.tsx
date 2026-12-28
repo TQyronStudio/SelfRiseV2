@@ -8,7 +8,7 @@
  */
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, useAnimatedRef } from 'react-native-reanimated';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
@@ -18,7 +18,7 @@ import { ReorderableList, ReorderHandle } from '@/src/components/common/Reordera
 import { Goal } from '@/src/types/goal';
 import { insetWithoutBanner } from '@/src/components/ads/bannerGate';
 import { contentColumn } from '@/src/utils/layout';
-import { AppText, IconBadge, RollingNumber, Surface } from '@/src/components/ui';
+import { AppText, Arrive, IconBadge, RollingNumber, Surface } from '@/src/components/ui';
 import { deadlineText } from './GoalCard';
 
 interface GoalsReorderViewProps {
@@ -40,12 +40,12 @@ export function GoalsReorderView({ goals, bottomInset, onReorder }: GoalsReorder
       contentContainerStyle={[contentColumn, styles.content, { paddingBottom: bottomInset + space.xxl }]}
       showsVerticalScrollIndicator={false}
     >
-      <Animated.View entering={FadeInDown.duration(260)}>
+      <Arrive>
         <AppText variant="display">{t('goals.actions.reorder')}</AppText>
         <AppText variant="body" tone="muted" italic style={styles.hint}>
           {t('habits.reorderMode.hint')}
         </AppText>
-      </Animated.View>
+      </Arrive>
 
       <ReorderableList
         data={ordered}
@@ -65,7 +65,7 @@ function ReorderRow({ goal, index }: { goal: Goal; index: number }) {
   const look = goalLook(goal.category);
   // Rows enter one after another when the mode opens (first mount only).
   return (
-    <Animated.View entering={FadeInDown.delay(60 + index * 40).duration(280)}>
+    <Arrive delay={60 + index * 40} duration={280}>
       <Surface style={styles.row}>
         <View style={[styles.number, { backgroundColor: c.surfaceRaised }]} accessibilityLabel={`${index + 1}`}>
           <RollingNumber text={`${index + 1}`} variant="caption" style={{ fontFamily: fonts.bold }} />
@@ -85,7 +85,7 @@ function ReorderRow({ goal, index }: { goal: Goal; index: number }) {
           </View>
         </ReorderHandle>
       </Surface>
-    </Animated.View>
+    </Arrive>
   );
 }
 

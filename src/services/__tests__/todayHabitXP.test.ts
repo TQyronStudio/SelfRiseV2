@@ -31,6 +31,12 @@ describe('GamificationService.getTodayHabitXP()', () => {
     await expect(GamificationService.getTodayHabitXP()).resolves.toBe(65);
   });
 
+  it('cuts half a point off, as the note at the check does (1.5× of a bonus check)', async () => {
+    spyDaily().mockResolvedValue(daily({ [XPSourceType.HABIT_COMPLETION]: 62.5 }));
+    await expect(GamificationService.getTodayHabitXP()).resolves.toBe(62);
+    await expect(GamificationService.getTodayXP()).resolves.toBe(62);
+  });
+
   it('never shows a negative number after XP was taken back', async () => {
     spyDaily().mockResolvedValue(daily({ [XPSourceType.HABIT_COMPLETION]: -25 }));
     await expect(GamificationService.getTodayHabitXP()).resolves.toBe(0);

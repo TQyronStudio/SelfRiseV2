@@ -46,6 +46,7 @@ import {
   BottomSheet,
   InlineIcon,
   PressableScale,
+  fieldColors,
   typeStyle,
 } from '@/src/components/ui';
 import { EntryType, typeLook } from './EntryCard';
@@ -278,9 +279,10 @@ export function EntryComposer({
                 multiline
                 maxLength={MAX_LENGTH}
                 placeholder={isNew ? '' : t('journal.editPlaceholder')}
-                placeholderTextColor={c.textFaint}
+                {...fieldColors(c)}
                 selectionColor={look.fill}
                 cursorColor={look.fill}
+                selectionHandleColor={look.fill}
                 accessibilityLabel={isNew ? prompt : t('gratitude.edit.title')}
                 style={[
                   typeStyle('entry', c.text),

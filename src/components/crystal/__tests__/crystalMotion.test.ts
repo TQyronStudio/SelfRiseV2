@@ -11,20 +11,25 @@ import {
   CrystalMotion,
   CrystalPose,
   drag,
+  follow,
   GAP_FAR,
   GAP_NEAR,
   GAP_PRESSED,
+  gild,
   GOLD_HIGH,
   GOLD_LOW,
   grab,
   isLively,
   letGo,
+  levelUp,
   moteAt,
   setDay,
   setStill,
+  setUnlit,
   SPIN,
   step,
   tick,
+  twinOf,
   unfinish,
 } from '../crystalMotion';
 
@@ -215,11 +220,271 @@ describe('a new chapter', () => {
     expect(m.gold).toBe(true);
   });
 
+  it.each([0.1, 0.3, 0.5, 0.6, 1, 1.5])(
+    'another chapter asked for after %s s follows without a cut, and only the last one stays',
+    after => {
+      const m = crystal();
+      changeStage(m, 2, 1);
+      let was = play(m, after).at(-1)!;
+      changeStage(m, 5, 1);
+      changeStage(m, 4, 1);
+      const grows = (p: CrystalPose, stage: number) =>
+        Math.max(0, ...p.list.filter(one => one.stage === stage).map(one => one.grow));
+      for (const p of play(m, 5)) {
+        for (const stage of [1, 2, 3, 4]) expect(Math.abs(grows(p, stage) - grows(was, stage))).toBeLessThan(0.12);
+        expect(grows(p, 5)).toBe(0);
+        expect(was.blaze - p.blaze).toBeLessThan(0.12);
+        was = p;
+      }
+      expect(was.list).toEqual([{ stage: 4, grow: 1 }]);
+      expect(m.morph).toBeNull();
+      expect(m.next).toBeNull();
+    }
+  );
+
   it('a level inside the same chapter only grows it', () => {
     const m = crystal({ stage: 1, size: 0.9 });
     changeStage(m, 1, 0.95);
     expect(m.morph).toBeNull();
     expect(last(play(m, 4)).size).toBeCloseTo(0.95, 3);
+  });
+});
+
+describe('a new level', () => {
+  /** How far it turned in `seconds`, wrap or not. */
+  const turned = (m: CrystalMotion, seconds: number) => {
+    let sum = 0;
+    let at = m.angle;
+    for (let i = 0; i < Math.round(seconds / FRAME); i++) {
+      step(m, FRAME);
+      sum += m.angle >= at ? m.angle - at : m.angle - at + 40 * Math.PI;
+      at = m.angle;
+    }
+    return sum;
+  };
+
+  it('turns the crystal once more than it would turn anyway', () => {
+    const calm = turned(crystal(), 8);
+    const m = crystal();
+    levelUp(m, 0);
+    expect(Math.abs(turned(m, 8) - calm - 2 * Math.PI)).toBeLessThan(0.15);
+    expect(m.spin).toBeCloseTo(SPIN, 2);
+    expect(m.raise).toBeNull();
+  });
+
+  it('presses it down, heats it up and throws it, without a jump', () => {
+    const m = crystal();
+    play(m, 1);
+    levelUp(m, 0);
+    const poses = play(m, 2);
+    expect(Math.min(...poses.map(p => p.gap))).toBeCloseTo(GAP_PRESSED, 0);
+    expect(Math.max(...poses.map(p => p.blaze))).toBeGreaterThan(0.6);
+    expect(Math.max(...poses.map(p => p.blaze))).toBeLessThan(1);
+    expect(m.dust.length + poses.filter(p => p.surge > 0.5).length).toBeGreaterThan(0);
+    poses.slice(1).forEach((p, i) => expect(Math.abs(p.gap - poses[i]!.gap)).toBeLessThan(2.2));
+  });
+
+  it('starts from where a check has just thrown the crystal', () => {
+    for (const after of [0.15, 0.3, 0.5, 0.7]) {
+      const m = crystal();
+      tick(m, false);
+      const before = play(m, after).at(-1)!;
+      levelUp(m, 0);
+      const poses = [before, ...play(m, 0.4)];
+      poses.slice(1).forEach((p, i) => expect(Math.abs(p.gap - poses[i]!.gap)).toBeLessThan(2.2));
+    }
+  });
+
+  it('comes after the gold of the day the same check finished', () => {
+    const m = crystal({ day: 0.5 });
+    setDay(m, 1);
+    tick(m, true);
+    levelUp(m, 1.1);
+    const poses = play(m, 0.9);
+    expect(m.gold).toBe(true);
+    expect(Math.max(...poses.map(p => p.blaze))).toBe(0);
+    expect(m.front).toBe(1);
+    expect(Math.max(...play(m, 1).map(p => p.blaze))).toBeGreaterThan(0.6);
+  });
+
+  it('several levels at once are one moment, and a new chapter takes it in', () => {
+    const m = crystal();
+    levelUp(m, 0);
+    const first = m.raise;
+    levelUp(m, 0);
+    expect(m.raise).toBe(first);
+    changeStage(m, 3, 0.9);
+    expect(m.raise).toBeNull();
+    levelUp(m, 0);
+    expect(m.raise).toBeNull();
+  });
+
+  it('a check during the charge is not lost', () => {
+    const m = crystal();
+    levelUp(m, 0);
+    play(m, 0.2);
+    tick(m, true);
+    play(m, 2);
+    expect(m.gold).toBe(true);
+    expect(m.press).toBeNull();
+  });
+
+  it('asked for while the crystal is still growing, it comes when it has grown', () => {
+    const m = crystal({ grown: 0.8 });
+    levelUp(m, 0, true);
+    arrange(m, { stage: 2, size: 1, day: 0.5, gold: false }); // the day has come, too
+    expect(Math.max(...play(m, 1).map(p => p.blaze))).toBe(0);
+    m.grown = 1;
+    expect(Math.max(...play(m, 1).map(p => p.blaze))).toBeGreaterThan(0.97);
+  });
+
+  it('leaves the turn to a finger that holds it, and nothing moves with reduced motion', () => {
+    const m = crystal();
+    grab(m);
+    levelUp(m, 0);
+    play(m, 1);
+    expect(m.angle).toBeCloseTo(0.5, 9);
+    const still = crystal({ still: true });
+    levelUp(still, 0);
+    expect(still.raise).toBeNull();
+  });
+});
+
+describe('a level flares less than the birth of a crystal', () => {
+  const brightest = (grand?: boolean) => {
+    const m = crystal();
+    levelUp(m, 0, grand);
+    return Math.max(...play(m, 2).map(p => p.blaze));
+  };
+  it('because the birth happens only a few times in an account', () => {
+    expect(brightest()).toBeCloseTo(0.72, 1);
+    expect(brightest(true)).toBeGreaterThan(0.97);
+  });
+});
+
+describe('a chapter only looked at', () => {
+  it('is there soon and without a celebration', () => {
+    const m = crystal({ day: 0.8 });
+    changeStage(m, 3, 1, true);
+    const poses = play(m, 0.75);
+    expect(last(poses).list).toEqual([{ stage: 3, grow: 1 }]);
+    expect(m.dust).toEqual([]);
+    expect(Math.max(...poses.map(p => p.blaze))).toBeLessThan(0.35);
+    expect(Math.max(...poses.map(p => p.surge))).toBeLessThan(0.9);
+    expect(poses.every(p => p.waveAmount === 0)).toBe(true);
+  });
+
+  it('flares no less when a real chapter comes', () => {
+    const m = crystal();
+    changeStage(m, 3, 1);
+    expect(Math.max(...play(m, 2).map(p => p.blaze))).toBeGreaterThan(0.97);
+    expect(m.dust.length).toBeGreaterThan(0);
+  });
+
+  it('gets its gold back without a tick, at the user\'s own crystal', () => {
+    const m = crystal({ stage: 3 });
+    changeStage(m, 2, 1, true);
+    gild(m);
+    const poses = play(m, 1);
+    expect(m).toMatchObject({ gold: true, front: 1, press: null });
+    expect(m.dust).toEqual([]);
+    // It climbs, it is not simply there.
+    expect(poses.some(p => p.goldY > 20 && p.goldY < 120)).toBe(true);
+  });
+
+  it('tapped while the crystal is only half grown, the half goes and the other one comes', () => {
+    const m = crystal({ grown: 0.5 });
+    arrange(m, { stage: 4, size: 1, day: 0, gold: false });
+    const poses = play(m, 1.2);
+    const first = poses[0]!.list.find(one => one.stage === 2)!;
+    expect(first.grow).toBeGreaterThan(0.45);
+    expect(first.grow).toBeLessThan(0.55);
+    // Never nothing on the stage, and never a jump.
+    poses.slice(1).forEach((p, i) => {
+      for (const stage of [2, 4]) {
+        const grow = (pose: CrystalPose) => pose.list.find(one => one.stage === stage)?.grow ?? 0;
+        expect(Math.abs(grow(p) - grow(poses[i]!))).toBeLessThan(0.12);
+      }
+    });
+    expect(last(poses).list).toEqual([{ stage: 4, grow: 1 }]);
+  });
+});
+
+describe('a chapter still ahead', () => {
+  it('has no light of its own: nothing glows, nothing glints, and it all comes back', () => {
+    const m = crystal({ day: 1 });
+    setUnlit(m, true);
+    levelUp(m, 0, true);
+    const dark = play(m, 1.5);
+    expect(last(dark)).toMatchObject({ unlit: 1, glint: 0, blaze: 0 });
+    // It goes, it does not go out.
+    expect(dark[0]!.unlit).toBeGreaterThan(0);
+    expect(dark[0]!.unlit).toBeLessThan(0.3);
+    setUnlit(m, false);
+    expect(last(play(m, 1.5))).toMatchObject({ unlit: 0, glint: 1 });
+  });
+
+  it('is simply so when the page opens with it, and with reduced motion', () => {
+    expect(step(crystal({ unlit: true }), FRAME).unlit).toBe(1);
+    const page = crystal({ grown: 0 });
+    arrange(page, { stage: 3, size: 1, day: 0.6, gold: false, unlit: true });
+    expect(step(page, FRAME).unlit).toBe(1);
+    const still = crystal();
+    setUnlit(still, true);
+    setStill(still, true);
+    expect(still.unlit).toBe(1);
+  });
+});
+
+it('whatever lit it, the glow never goes out at once', () => {
+  const m = crystal();
+  levelUp(m, 0);
+  let was = 0;
+  const steady = (seconds: number) => {
+    for (const { blaze } of play(m, seconds)) {
+      expect(was - blaze).toBeLessThan(0.05);
+      was = blaze;
+    }
+  };
+  steady(0.55); // at its brightest
+  changeStage(m, 3, 1, true);
+  steady(0.4);
+  changeStage(m, 4, 1);
+  steady(3);
+  expect(was).toBeLessThan(0.02);
+});
+
+describe('two crystals that are one', () => {
+  it('the second stands exactly where the first one is', () => {
+    const first = crystal({ day: 0.9 });
+    levelUp(first, 0);
+    play(first, 0.7); // turning, high up
+    const second = crystal({ day: 0 });
+    play(second, 1.3);
+    setDay(second, 1); // Home knows that the day is finished; it shows that later
+    follow(second, twinOf(first));
+    const [a, b] = [step(first, FRAME), step(second, FRAME)];
+    for (const what of ['angle', 'gap', 'phase'] as const) expect(b[what]).toBeCloseTo(a[what], 6);
+    expect(Math.abs(b.day - a.day)).toBeLessThan(0.01);
+    // And it goes on the same way by itself.
+    expect(last(play(second, 1)).angle).toBeCloseTo(last(play(first, 1)).angle, 6);
+    expect(second.lift).toBeCloseTo(first.lift, 6);
+  });
+
+  it('what the second one saved up while it rested is never played', () => {
+    const first = crystal();
+    const second = crystal({ stage: 1 });
+    tick(second, false); // the first tick, on another page
+    changeStage(second, 2, 1);
+    levelUp(second, 0);
+    for (let i = 0; i < 30; i++) {
+      step(first, FRAME);
+      follow(second, twinOf(first));
+      const pose = step(second, FRAME);
+      expect(pose).toMatchObject({ surge: 0, blaze: 0, waveAmount: 0, list: [{ stage: 2, grow: 1 }] });
+    }
+    expect(second).toMatchObject({ press: null, morph: null, raise: null, dust: [] });
+    expect(Math.abs(second.lift)).toBeLessThan(0.01);
   });
 });
 

@@ -5,6 +5,7 @@
 - **Stavební prvky** (`src/components/ui/`) — text, karta, tlačítko, pruh, čísla, oblouk dne, plamen, ikony
 - **Slovník pocitů** (`feel('<okamžik>')`) — vibrace a zvuky na jednom místě
 - **Choreografie posunu** — karty, které vyplouvají a ustupují, a smyčky, které se při posunu zastaví
+- **Formulář a klávesnice** — tlačítko na klávesnici, pole nad ním, rozdíly iPhone / Android
 - **6 kritických pravidel** a jejich hlídací testy (ráčna, kontrast, písma)
 - **Nebezpečné zóny** — jak si plynulost nebo vzhled znovu rozbít
 
@@ -12,7 +13,7 @@
 - Převádíš obrazovku z laboratoře do ostré appky (`design-migration-plan.md`, etapy E3–E23)
 - Stavíš cokoli nového v novém vzhledu
 - Saháš na `src/design/`, `src/components/ui/`, `src/constants/feel.ts` nebo `src/services/feelService.ts`
-- Řešíš „sekání při posunu“, „ikony jako otazníky“, „špatně čitelný text“ nebo „jiná vibrace na stejném místě“
+- Řešíš „sekání při posunu“, „ikony jako otazníky“, „špatně čitelný text“, „pole nebo tlačítko pod klávesnicí“ nebo „jiná vibrace na stejném místě“
 
 ---
 
@@ -91,6 +92,13 @@ nejhorší zásek JavaScriptu 4456 → 529 ms, ztracený čas obrazu 1200–2200
   návratu z Trofejí odznak úrovně). Co se mění spolu se zápisem Reactu a nic po něm nenásleduje, nech prolnout i při
   omezeném pohybu: `withTiming(x, { duration: 180, reduceMotion: ReduceMotion.Never })`. Prolnutí není pohyb.
   Podle zdrojového kódu to tak má i nejnovější verze knihovny (4.9.0). Novou animaci proto vždy zkus s omezeným pohybem.
+- **Ztratit se umí i konec krátkého prolnutí (2026-12-28).** React si hodnotu opíše, když zápis připravuje, a vrátí ji
+  pohledu, až když ho provede. Staví-li se zrovna celá stránka, je mezi tím i přes 100 ms: odznak úrovně po otevření
+  stránky úrovní dojel na nulu a opožděný zápis ho vrátil na 60 %. Zůstal tak, dokud se na stránce nic nepohnulo. Co se
+  mění **ve chvíli, kdy se otevírá stránka, a zůstává nad ní**, patří na `Animated` z React Native s nativním ovladačem
+  (`LevelBadgeLayer`): takovou průhlednost a transformaci React nepřepisuje. Uvnitř stránky to nevadí, tam za chvíli
+  přijde další zápis. Oprava u kořene je pár řádků v nativní části knihovny (po zápisu Reactu znovu poslat hodnoty,
+  které mezitím prošly zkratkou) – čeká na příští nativní build, `premium-design-plan.md` 11.11.
 - Android má obdobu (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`); zapnout až po ověření na Androidu.
 
 ```tsx
@@ -188,27 +196,135 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `TextProbe` (+ `wordFitLogic.ts`) | neviditelná jednořádková kopie textu, která nahlásí svou šířku – rozhodnutí o rozložení dřív, než se slovo rozláme (E27) |
 | `Surface` | karta (povrch, okraj, stín, volitelný přechod) |
 | `PressableScale` | každé ťuknutí: stisk na nativním ovladači + okamžik `feel` (`'tap'` výchozí = jemné ťuknutí z laboratoře, `'press'` pevnější, `null` když si ho volá sám). `hitSlop` = dotyková plocha kolem malé kresby, aby každý cíl měl aspoň 44 pt (ikona 32 pt → `hitSlop={6}`, 36 pt → `4`); mezi sousedy nejvýš polovina mezery, jinak jeden čip krade ťuknutí druhému |
-| `Rise` | nájezd ve svém okně společné časové osy (`IntroProvider`, `useIntroWindow`) |
+| `Rise` | nájezd ve svém okně společné časové osy (`IntroProvider`, `useIntroWindow`). **Hraje jednou** (R-32): stránka, která spala za jinou záložkou, je po návratu prostě zpátky (nebezpečná zóna 23) |
+| `Arrive` (`Arrive.tsx`) | něco přijede: zdola (části formuláře, nový zápis), ze strany (další měsíc), z ničeho (odznáček, kroužek „zpět“). **Jediný způsob, jak smí věc při objevení měnit místo nebo velikost** – viz „Příjezd bez `entering`“ |
 | `LaunchProvider`, `LaunchCurtainLayer`, `useLaunch` (`launchCurtain.tsx`) | opona při spuštění (E23): hodiny spuštění v kořeni appky, Domov je čte přes `IntroProvider clock`; okna fronty čekají, dokud je opona nahoře. Import přímo ze souboru (ne z `index`). Pravidla startu: `technical-guides:Startup-Orchestrator.md`, „Výjimka: opona“ |
 | `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree). `RollingNumber`: na `Text` jde **základní** `lineHeight` (systém ho zvětší sám), na `View` (okno sloupce, krok pásu) výška už zvětšená – dvojí zvětšení posadilo číslice pod řádek (E27) |
 | `ProgressBar` | pruh, výplň se posouvá (`translateX`), konce se nemačkají |
 | `DayArc`, `MiniArc` | oblouk dne se sluncem; smyčky jen když `ambient` = 1. Slunce se v klidu kreslí 30× za sekundu (`SPIN_FRAMES`): hodnoty běží dál, plátno dostane jen každý nový dílek otáčky. `children` = co se uvnitř vznáší (krystal na Home), leží mezi dotykovou vrstvou značek a bublinou se jménem. Kde má oblouk střed a poloměr, říká `dayArcGeometry(width)` – nikdy to nepočítej podruhé |
-| `LevelCrystal`, `CrystalStill`, `CrystalRing` (`Crystal.tsx`) | krystal úrovně jako obrázek a prsten vzácných trofejí. Živý krystal je `src/components/crystal/FloatingCrystal.tsx` (`technical-guides:Home.md`, pravidla 6 a 7); jeho barvy jsou data kresby v `crystalData.ts`, ne tokeny |
+| `LevelCrystal`, `CrystalStill`, `CrystalRing` (`Crystal.tsx`) | krystal úrovně jako obrázek a prsten vzácných trofejí. `unlit` = kapitola, která teprve čeká: týž krystal bez světla, ve tmě ztlumený, na bílé z čirého ledu (tmavý by tam přebil i ty dosažené); podobu určuje jediná matice `unlitMatrix` (`crystalUniforms.ts`) pro obrázky i živý krystal. Živý krystal je `src/components/crystal/FloatingCrystal.tsx` (`technical-guides:Home.md`, pravidla 6 a 7); jeho barvy jsou data kresby v `crystalData.ts`, ne tokeny |
 | `CheckButton` | odškrtnutí (`feel('check')` / `feel('uncheck')`) |
 | `Chip`, `IconBadge`, `Divider` | drobnosti |
 | `Ring`, `Stars` | kruh s procenty (jen přes `percentOf`: 100 % až po dosažení cíle); pět hvězd |
 | `StreakFlame` | plamen série deníku; stav zvenku, hraje jen na zaměřené obrazovce (`useIsFocused` – musí být uvnitř obrazovky navigace); konec zahřátí hlásí `onWarmed`, při sníženém pohybu hned. Animace (`assets/animations/fire-effect`, `ice-effect`, `ice-to-fire-transition`) jsou živá verze ikony plamene a mění je **jen** `scripts/build-streak-flame.py` (E31b): poslední snímek zahřátí = snímek 0 ohně (výměna bez skoku), celá záře leží uvnitř obrázku 200 × 200 (jinak je dole rovně uříznutá), plamen vyšlehne až na konci (vibrace `ignite` při `onAnimationFinish` na něj padne); jen tvary a přechody, žádné rozmazání ani masky |
 | `SignatureIcon`, `InlineIcon` | podpisové ikony ⭐ 🔥 👑 🏆 a záložky z písma `SelfRiseIcons` |
 | `ScrollCard`, `usePageScrollFrame`, `useCardSeen`, `useCardInView`, `useScrollRest` | choreografie posunu a klid při posunu. `useCardInView` = karta je právě na obrazovce (plamen mimo ni stojí). Karta odjíždějící nahoru se zmenšuje ke **svému spodnímu okraji, který stojí** (`recedeEnd` v `scrollChoreographyLogic.ts`, test) – nikdy nezajede pod další sekci; dřív se posouvala o 22–35 % výšky a text hrdiny prosvítal mezi dlaždicemi rychlých akcí a pod nadpisy sekcí (E31d). Varianta `row` (pás přes okraje obrazovky) jen najede, nezmenšuje se: zmenšená by ukázala uříznuté kraje |
+| `PageEdge`, `EdgeMelt` (`PageEdge.tsx`) | slova, která odjíždějí pod horní řádek, se rozplynou v barvě podkladu, místo aby je okraj uřízl v půlce písmen. `PageEdge` = konec posuvníku záložky (sourozenec za ním, uvnitř `ScrollFrameProvider`), ukáže se až s prvními body posunu. `EdgeMelt` = samotný přechod, stojí pořád; jen tam, kde stránka začíná aspoň 16 body vzduchu (pod hodinami v `PageTopBar`, pod nadpisem obou formulářů); s `up` stojí obráceně na spodní liště s tlačítkem (oba formuláře) – vlasová linka tam řezala písmena. Home předává `ground`: za jejím horním řádkem je nebe, jeho barvu v tom místě říká `homeSky.ts` (`technical-guides:Home.md`) |
 | `TabBar` (+ `tabBarLogic.ts`, `glass.ts`) | spodní lišta (E3): vlastní ikony, klouzavá pilulka (visí s ikonou od horního okraje lišty, `PILL_TOP`, takže sedí i s větším písmem); `tabPress` vždy, přepnutí jen nezaměřené záložky; ikona pro každou trasu `app/(tabs)` (test). Pluje **nad** stránkou – sekce „Spodní lišta nad obsahem“ |
 | `useTabPageInsets`, `useTabReselect`, `useScrollToTopOnReselect` (`tabPage.ts`) | místo pro lištu a banner na stránkách záložek; ťuknutí na už otevřenou záložku: vyjede nahoru, otevřený panel úrovně jen zavře (`openPanel` v `overlayRegistry.ts`) |
 | `TopRow`, `RoundButton` | horní řádek záložky (E3): `insets.top` + `TOP_ROW_OFFSET` (8) + `TOP_ROW_HEIGHT` (48); vrstva odznaku, panel úrovně i přílet trofeje berou **tytéž konstanty** (jinak odznak nesedí s tlačítky); vlevo místo pro odznak (E7), tlačítka vpravo; kulaté tlačítko 44 pt |
-| `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `PageTopBar` (`sheets.tsx`) | spodní okno (dokud je otevřené, reklamní banner se nekreslí a okno sjede k dolnímu okraji – `bannerGate`, `technical-guides:AdMob.md`; nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), horní řádek karty s křížkem (E4) – od 2026-12-25 **stojí nad posouvaným obsahem** (`topInset`; `raised` = uvnitř `DetailFrame`, kde se zavření ozve samo), obsah začíná dílem `PageTopSpace`; bez `left`/`right`, ty na tabletu posunou sloupec mimo střed. Lišta s vrácením (`UndoToast`) smazána 2026-12-11 – potvrzení zápisu je v kartě cíle (`technical-guides:Goals.md`) |
+| `BottomSheet`, `useKeyboardLift`, `ConfirmSheet`, `PageTopBar` (`sheets.tsx`) | spodní okno (dokud je otevřené, reklamní banner se nekreslí a okno sjede k dolnímu okraji – `bannerGate`, `technical-guides:AdMob.md`; nad klávesnicí, zavírá závoj / zpět / tažení – ne s textovým polem), potvrzení smazání (místo `Alert`, O-14; tlačítko `onDanger`; `tone="primary"` = klidná cesta dál bez ztráty, např. „Otevřít nastavení“, E20), horní řádek karty s křížkem (E4) – od 2026-12-25 **stojí nad posouvaným obsahem** (`topInset`; `raised` = uvnitř `DetailFrame`, kde se zavření ozve samo), obsah začíná dílem `PageTopSpace`; bez `left`/`right`, ty na tabletu posunou sloupec mimo střed. Od 2026-12-28 kreslí i **pruh pod hodinami** s rozplynutím pod ním (`ground` = barva stránky); routa ani detail si vlastní nedělají (nebezpečná zóna 25). Lišta s vrácením (`UndoToast`) smazána 2026-12-11 – potvrzení zápisu je v kartě cíle (`technical-guides:Goals.md`) |
 | `DetailFrame` | detail rostoucí z karty a zpět do ní – jeden díl pro deník, návyk i výzvu; obsah přes `children(close, p)` (E4); `ground` = barva pozadí po otevření (`canvas` u stránky s kartami), cestou se přelije z barvy karty |
 | `useDragToClose`, `DetailScroll` (+ `dragToCloseLogic.ts`) | zavírání tažením: po puštění zavřít, nebo vrátit celé (E4) |
 | `useOverlayCover`, `useOverlayCovered`, `useOverlayBack` (`overlayRegistry.ts`) | „něco je otevřeno“ pro panel úrovně; Android zpět jen na zaměřené obrazovce (E4) |
 | `DayDoneSunriseLayer`, `celebrateDay()` (`src/components/moments/DayDoneSunrise.tsx`) | východ slunce hotového dne; barvy `sunrise` v tokenech, pravidla `technical-guides:Home.md`, pravidlo 3 |
 | `useWindowMotion`, `PrimaryButton`, `windowStyles` (`windowFrame.tsx`) | rám oken oslav: příjezd, oznámení čtečce, odchod vždy ohlášený (E4; okna E8, E10, E18) |
+
+## Příjezd bez `entering` (2026-12-28)
+
+```tsx
+// ✅ CORRECT
+<Arrive delay={80}>{část formuláře}</Arrive>
+<Arrive key={měsíc} from={dopředu ? 'right' : 'left'}>…</Arrive>
+<Animated.View exiting={FadeOut} layout={LinearTransition}><Arrive>…</Arrive></Animated.View>
+
+// ❌ WRONG – posun nebo zvětšení přes `entering`
+<Animated.View entering={FadeInDown.delay(80).duration(260)}>
+<Animated.View entering={ZoomIn}>
+```
+
+**Proč:** Reanimated na Androidu při zaneprázdněném telefonu ztratí poslední snímky příjezdu a dodatečně vrátí jen
+průhlednost (`LayoutAnimationsProxyCommon.cpp`, sami tomu říkají „flaky“). Celý formulář cíle zůstal o 25 bodů níž a
+pole, do kterého se psalo, pod tlačítkem (změřeno na emulátoru; jindy 3 body nebo 0,4). `FadeIn` a `FadeOut` smí zůstat,
+hýbat se nesmí nic. Hlídá `arrive.test.tsx` v celé appce.
+
+- Co má i odchod (`exiting`) nebo mění místo (`layout`), potřebuje **vlastní obal** kolem `Arrive`.
+- `still` = věc je na místě od začátku (seznam cílů, kde přijíždí jen ten nový).
+
+## Formulář a klávesnice (2026-12-28)
+
+Stránka s poli a tlačítkem, které jede na klávesnici: nový návyk, nový cíl, kroky úvodu. Okna (`BottomSheet
+keyboardAware`) jedou na klávesnici celá.
+
+```tsx
+// ✅ CORRECT
+const { lift } = useKeyboardLift(rootRef, bottomInset);              // tlačítko stojí na klávesnici
+const { reveal, grown, covered } = useFieldReveal({ rootRef, scrollRef, scrollY, bar });
+<ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: … + covered }}>
+  <TextInput
+    onFocus={() => reveal(ref.current)}
+    onContentSizeChange={() => grown(ref.current)}                   // jen víceřádkové pole: roste nad tlačítko
+    {...fieldColors(c)}
+  />
+
+// ❌ WRONG – jeden pokus 320 ms po ťuknutí: klávesnice přijela později a pole zůstalo pod tlačítkem (iPhone SE)
+onFocus={() => setTimeout(posunK, 320)}
+// ❌ WRONG – React Native posuvník použije znovu pro další stránku a místo pro klávesy v něm nechá
+<ScrollView automaticallyAdjustKeyboardInsets>
+// ❌ WRONG – na Androidu počítá od spodku stavového řádku, klávesnice od horního okraje obrazovky
+view.measureInWindow((x, y) => setLift(y + height - e.endCoordinates.screenY));
+```
+
+**Proč:** pole jde změřit, až když má kurzor **a** ví se, kde klávesnice bude, a nikdo neví, co přijde druhé.
+`useFieldReveal` proto čeká na obojí a platí poslední pohled.
+
+**Místo pro klávesy si stránka dělá sama, na obou systémech stejně** (`covered` = o kolik musí být obsah delší, jinak
+poslední pole nemá kam vyjet; `air` = navíc místo pro tlačítko, když ho stránka sama nemá). Systémové
+`automaticallyAdjustKeyboardInsets` je **zakázané** (test `noKeyboardInsets.test.ts`): formulář zavřený s otevřenou
+klávesnicí předal svůj posuvník i s 900 prázdnými body další stránce. Ta šla odsunout hluboko do prázdna a v Síni
+trofejí iPhone kvůli tomu odvezl hledání za hodiny (nalezeno 2026-12-28 na simulátoru, testy to vidět nemohly).
+- Na iPhonu jede stránka nahoru **spolu s klávesnicí**, jedním pohybem.
+- Při zavření klávesnice nejdřív plynule sjede do svých mezí a teprve potom se zkrátí, jinak by skočila.
+
+Android se od iPhonu liší dvakrát a pokaždé skončilo tlačítko nebo pole pod klávesami:
+- `measureInWindow` je tam proti klávesnici o stavový řádek jinde → jen `measureOnScreen` (`keyboardPlace.ts`);
+- o klávesnici, která **zůstala stát** z předchozí stránky, se nová stránka nedozví → `followKeyboard` se zeptá sám
+  (`Keyboard.metrics()`).
+
+**Dolů pomaleji než nahoru** (`DOWN_SLOWER` v `keyboardPlace.ts`, jen iPhone): stejná křivka, která nahoru běží těsně před
+klávesnicí, dolů spadla za ni a tlačítko na chvíli zapadlo pod klávesy (natočeno po snímcích). Co jede spolu s tlačítkem
+(karta v úvodu), má **stejnou křivku i dobu**, jinak do sebe narazí.
+
+**Formulář se pod prsty nehýbe.** Řádek, který by přibyl s prvním znakem, stojí od začátku (náhled cíle: bledý příklad),
+pole s názvem je vysoké i na emoji.
+
+Další čtyři věci, na které to narazilo:
+- **Stránka, která se s klávesnicí sama přestavuje** (kroky úvodu: dlaždice ustoupí) → `moves`: pole se měří, až
+  všechno stojí, a cestu zpátky si stránka řídí sama.
+- **Stránku někam poslal kód, když klávesnice už stála** → `lookAgain()`: podívá se, až stránka dojede.
+- **iPad se skutečnou klávesnicí** ohlásí prázdnou klávesnici (výška 0) u horního okraje obrazovky – platí za
+  „klávesnice není“ (`followKeyboard`). Bez toho vyjelo tlačítko ke stropu.
+- **Android neřekne, že stojící klávesnice změnila výšku** (číselník → písmena s nabídkou slov, otočení tabletu).
+  Tlačítko je pak o ten kousek vedle, dokud se klávesnice nezavře. Z JavaScriptu to zjistit nejde, chce to
+  nativní odsazení (příští build, `premium-design-plan.md` 11.11). Nehledej na to časovač.
+
+**Vzhled pole** (test `textFields.test.tsx` hlídá celou appku):
+- `fieldColors(c)` na **každém** poli. Dává kurzor a jeho úchyty (Android by je nakreslil do vlastní tyrkysové) a světlou
+  nebo tmavou klávesnici podle appky (`keyboardAppearance`; iPhone by se řídil telefonem a pod světlým formulářem stála
+  tmavá). Úvod je noční v obou režimech → `keyboardAppearance="dark"`.
+- **Jednořádkové pole má `fieldType(…)`, ne `typeStyle(…)`**: s vlastní výškou řádku posadí iPhone slova o 3 body níž,
+  než je střed políčka. Víceřádkové pole zůstává na `typeStyle`.
+
+**Okno otevřené z výsledků hledání** (`BottomSheet` bez `keyboardAware`) klávesnici schová samo. Dřív vyjelo za ní:
+stránka ztmavla a jako by se nic nestalo. Seznam s hledáním má `keyboardDismissMode="on-drag"`, jinak poslední nálezy
+zůstanou pod klávesami.
+
+**Políčko, ve kterém je vedle textu ještě něco (lupa, počítadlo znaků, křížek), je `FieldBox`** (`FieldBox.tsx`,
+test `fieldBox.test.tsx` hlídá celou appku). Pole samo je vysoké jen jako řádek textu, takže ťuknutí na okraj
+políčka, na lupu nebo na počítadlo by neudělalo nic.
+
+```tsx
+// ✅ CORRECT
+<FieldBox fieldRef={ref} style={styles.search}>
+  <Ionicons name="search" … />
+  <TextInput ref={ref} style={{ flex: 1 }} {...fieldColors(c)} />
+</FieldBox>
+// ❌ WRONG – píše se jen po ťuknutí přesně na řádek textu
+<View style={styles.search}><Ionicons … /><TextInput style={{ flex: 1 }} /></View>
+```
+
+Pole, které je v políčku samo, `FieldBox` nepotřebuje: okraj i pozadí nese ono. Tlačítko Zpět na Androidu schová
+klávesnici, ale kurzor v poli nechá; `focus()` by pak neudělal nic, `FieldBox` ho proto nejdřív vezme (`blur`).
 
 ## Spodní lišta nad obsahem (premium 11.8)
 
@@ -328,6 +444,24 @@ vlastního textu se s ním zužuje a není co měřit).
     záporným okrajem (`collectionsScroll` v Síni trofejí).
 21. **Procenta ručně (`` `${n} %` ``)** → angličtina píše „75%“, DE/ES „75 %“. Číslo dělá `formatPercent`
     (`src/utils/percent.ts`), věty mají správný tvar v překladech (test `percent.test.ts`).
+22. **Pružina bez `mass`** → Reanimated 4 si k zadané tuhosti a tlumení doplní hmotnost 4 (verze 3 měla 1): pohyb je
+    dvakrát pomalejší a kmitá. Štítek „LEVEL UP“ kvůli tomu blikal. Piš `mass: 1`; hlídá test `springs.test.ts`.
+23. **„Jednou při připojení“ v efektu na záložce** → zmrazená záložka spustí po návratu svoje `useLayoutEffect` znovu.
+    Nástup stránky se proto od 2026-12-05 do 2026-12-28 přehrál při každém přepnutí záložky (stránka zmizela a znovu
+    se poskládala). Co má proběhnout jednou, si to musí pamatovat v `useRef` (`introTimeline.tsx`, test).
+24. **Čas dne napsaný ručně nebo podle jazyka** → `useClock()` (`src/hooks/useClock.ts`): 16:00, nebo 4:00 PM, podle
+    přepínače v telefonu. Anglicky se čte obojí.
+25. **Pruh pod hodinami nakreslený přes celou stránku** (v routě) → zůstane světlý nad ztmavením okna, které stránka
+    otevře (detail cíle, 2026-12-28). Kreslí ho `PageTopBar`, pod okny stránky.
+26. **Anglický Popisek Psaný Takhle** → jen první písmeno velké („Create habit“); velké uprostřed patří jménům.
+    Hlídá `src/locales/__tests__/sentenceCase.test.ts`, nové jméno patří do jeho seznamu.
+27. **Uvozovky a apostrofy z klávesnice** (`'` `"`) → v textech jen tištěné: anglicky ’ “ ”, německy ’ „ “, španělsky
+    « ». Nadpis písmem Fraunces s rovným apostrofem vypadá jako překlep. Hlídá `src/locales/__tests__/typography.test.ts`.
+    Texty jsou i v `.maestro/*` – tam piš `Let’s go`, nebo tečku za znak.
+28. **Obsah, který uvolní místo a vrátí se** (dlaždice úvodu) → rozplynout rychle (120 ms), výšku složit
+    `LinearTransition` (250 ms) na kartě s `overflow: 'hidden'`, a teprve pak nový obsah (zpoždění 150 ms). Najednou
+    přes sebe prosvítají dva obsahy a barvy lezou z karty. Vzor: `TileGrid`, `ChoiceCard`, `CardMore`
+    (`onboarding/parts.tsx`, `technical-guides:Tutorial.md`).
 
 ## Testování
 
@@ -346,6 +480,17 @@ vlastního textu se s ním zužuje a není co měřit).
 | `src/constants/__tests__/feel.test.ts` | zvuk jen u velkých okamžiků, klepnutí na tónech, tiknutí jen na přání, krátké vzory, vypínače |
 | `src/services/__tests__/feelService.test.ts` | přehrávač: vzor v čase, jeden přehrávač na zvuk, příprava předem, tiknutí, vypínače, chyba zvuku |
 | `src/components/ui/__tests__/rollingNumberLogic.test.ts` | sloupce číslic a okraje celého čísla |
+| `src/design/__tests__/springs.test.ts` | každá pružina říká svou hmotnost |
+| `src/components/ui/__tests__/introTimeline.test.tsx` | nástup stránky hraje jednou, návrat na záložku nic nepřehraje |
+| `src/components/ui/__tests__/pageEdge.test.tsx`, `pageTopBar.test.tsx` | slova se pod horním okrajem rozplynou; pruh pod hodinami patří stránce, žádná routa si ho nekreslí |
+| `src/components/ui/__tests__/keyboardLift.test.tsx`, `useFieldReveal.test.tsx` | tlačítko na klávesnici a pole nad ním, na obou systémech, ať přijde klávesnice kdykoli; rostoucí popis; prázdná klávesnice iPadu |
+| `src/components/xp/__tests__/levelBadgeLayer.test.tsx` | odznak úrovně mizí a vrací se na nativním ovladači |
+| `src/locales/__tests__/sentenceCase.test.ts` | anglické texty jen s velkým prvním písmenem |
+| `src/design/__tests__/noKeyboardInsets.test.ts` | žádný posuvník nenechává místo pro klávesy na iOS |
+| `src/components/ui/__tests__/arrive.test.tsx` | co přijíždí, dojede přesně na místo; v celé appce se nic nehýbe přes `entering` |
+| `src/components/ui/__tests__/fieldBox.test.tsx` | psaní začne po ťuknutí kamkoli do políčka; pole, které políčko s něčím sdílí, stojí ve `FieldBox` (celá appka) |
+| `src/components/ui/__tests__/textFields.test.tsx` | klávesnice světlá nebo tmavá podle appky, jednořádkový text uprostřed políčka, nálezy hledání nezůstanou pod klávesnicí (celá appka) |
+| `src/locales/__tests__/typography.test.ts` | tištěné uvozovky a apostrofy ve všech třech jazycích |
 | `src/components/ui/__tests__/wordFitLogic.test.ts` | nejdelší slovo, bod zlomu za spojovníkem, zmenšení s rezervou a na celý pixel, 4 / 2 dlaždice, vedle sebe / pod sebou, sloupce (E27) |
 
 ```bash
@@ -363,6 +508,7 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/design src/compo
 - Světlý i tmavý režim, němčina (nejdelší texty), největší systémové písmo, snížený pohyb.
 - Malý telefon s největším písmem (emulátor: `wm size 720x1280`, `wm density 320`, `font_scale 2.0`): žádné slovo rozlomené mezi písmeny.
 - Rychlý posun stránky s kartami hned po odškrtnutí (měřilo se v laboratoři, kap. 7.4 plánu).
+- Formulář s klávesnicí: první i poslední pole (popis, i když má pět řádků) a tlačítko nad klávesami, iPhone i Android.
 - Tichý režim telefonu: velké okno nehraje zvuk, vibruje.
 - Snímky před/po: `.maestro/capture.sh` (`.maestro/README.md`).
 

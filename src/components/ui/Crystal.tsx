@@ -19,7 +19,30 @@ const STILLS = [
   require('../../../assets/crystal/stage-5.png'),
   require('../../../assets/crystal/stage-6.png'),
 ] as const;
-/** One picture, and the crystal in the middle of it (stills.mjs prints the numbers). */
+/**
+ * Still ahead: the same crystals without their light, dim on the dark ground, clear ice on the
+ * light one (there a dark crystal would outweigh those already reached). The first chapter
+ * never is.
+ */
+const UNLIT_STILLS = {
+  dark: [
+    STILLS[0],
+    require('../../../assets/crystal/stage-2-unlit-dark.png'),
+    require('../../../assets/crystal/stage-3-unlit-dark.png'),
+    require('../../../assets/crystal/stage-4-unlit-dark.png'),
+    require('../../../assets/crystal/stage-5-unlit-dark.png'),
+    require('../../../assets/crystal/stage-6-unlit-dark.png'),
+  ],
+  light: [
+    STILLS[0],
+    require('../../../assets/crystal/stage-2-unlit-light.png'),
+    require('../../../assets/crystal/stage-3-unlit-light.png'),
+    require('../../../assets/crystal/stage-4-unlit-light.png'),
+    require('../../../assets/crystal/stage-5-unlit-light.png'),
+    require('../../../assets/crystal/stage-6-unlit-light.png'),
+  ],
+} as const;
+/** One picture (the unlit ones are half of it), and the crystal in the middle (stills.mjs prints the numbers). */
 const PICTURE = { width: 512, height: 384 };
 const CRYSTAL_HEIGHT = 377;
 /** Of the last chapter without the small shards that circle around it. */
@@ -34,25 +57,38 @@ const RING_WIDTH = 0.77;
 const RING_MIDDLE = 0.52;
 
 /** One chapter's crystal in the middle of a square box, as large as fits. */
-export function CrystalStill({ stage, size, grown = 1 }: { stage: CrystalStage; size: number; grown?: number }) {
+export function CrystalStill({
+  stage,
+  size,
+  grown = 1,
+  unlit = false,
+}: {
+  stage: CrystalStage;
+  size: number;
+  grown?: number;
+  /** Without its light: a chapter still ahead. */
+  unlit?: boolean;
+}) {
   const { c, mode } = useDesign();
   const scale = Math.min(size / CRYSTAL_HEIGHT, size / CRYSTAL_WIDTH[stage]) * grown;
   const width = PICTURE.width * scale;
   const height = PICTURE.height * scale;
   return (
     <>
-      <View
-        style={[
-          styles.glow,
-          {
-            left: size / 2 - 1,
-            top: size / 2 - 1,
-            boxShadow: `0px 0px ${size * 0.42}px ${size * 0.17}px ${withAlpha(c.primary, mode === 'dark' ? 0.34 : 0.2)}`,
-          },
-        ]}
-      />
+      {!unlit && (
+        <View
+          style={[
+            styles.glow,
+            {
+              left: size / 2 - 1,
+              top: size / 2 - 1,
+              boxShadow: `0px 0px ${size * 0.42}px ${size * 0.17}px ${withAlpha(c.primary, mode === 'dark' ? 0.34 : 0.2)}`,
+            },
+          ]}
+        />
+      )}
       <Image
-        source={STILLS[stage]}
+        source={(unlit ? UNLIT_STILLS[mode] : STILLS)[stage]}
         fadeDuration={0}
         accessible={false}
         accessibilityIgnoresInvertColors
@@ -62,11 +98,14 @@ export function CrystalStill({ stage, size, grown = 1 }: { stage: CrystalStage; 
   );
 }
 
-/** The crystal of a level: its chapter, and how far it has grown inside it. */
-export function LevelCrystal({ level, size, dimmed = false }: { level: number; size: number; dimmed?: boolean }) {
+/**
+ * The crystal of a level: its chapter, and how far it has grown inside it. `unlit` = still
+ * ahead: the whole crystal, only its light is missing.
+ */
+export function LevelCrystal({ level, size, unlit = false }: { level: number; size: number; unlit?: boolean }) {
   return (
-    <View pointerEvents="none" accessible={false} style={[{ width: size, height: size }, dimmed && styles.dimmed]}>
-      <CrystalStill stage={crystalStage(level)} size={size} grown={crystalGrowth(level)} />
+    <View pointerEvents="none" accessible={false} style={{ width: size, height: size }}>
+      <CrystalStill stage={crystalStage(level)} size={size} grown={crystalGrowth(level)} unlit={unlit} />
     </View>
   );
 }
@@ -91,6 +130,5 @@ export function CrystalRing({ rarity, size }: { rarity: 'epic' | 'legendary'; si
 }
 
 const styles = StyleSheet.create({
-  dimmed: { opacity: 0.4 },
   glow: { position: 'absolute', width: 2, height: 2, borderRadius: radius.pill },
 });

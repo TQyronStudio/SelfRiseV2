@@ -814,7 +814,7 @@ interface HabitsContextType {
   state: {
     habits: Habit[];
     completions: HabitCompletion[];
-    isLoading: boolean;
+    isLoading: boolean; // true už od prvního vykreslení: prázdný seznam před prvním čtením neznamená „žádné návyky“
     error: string | null;
   };
   actions: {

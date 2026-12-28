@@ -19,7 +19,10 @@
  * - HONEST ALWAYS: when nothing is in the air or held, the shown amount is
  *   compared with the stored total and snapped to it (XP credited without an
  *   event, e.g. trophies of the batch check, never leaves the badge behind).
- * - At start and back from the background: shown = real, nothing in the air.
+ * - At start, back from the background and after the intro's ending (it has shown
+ *   the first day's level itself): shown = real, nothing in the air.
+ * - A level that opens a new chapter has a window of its own: the badge only bursts,
+ *   the LEVEL UP tag and its sound stay out of it (R-29: one action, one moment).
  * - One Skia canvas for all sparks, mounted only while something flies; the ring
  *   reacts on the UI thread in the frame of the hit (P14).
  */
@@ -47,7 +50,6 @@ import {
 } from 'react-native';
 import Animated, {
   Easing,
-  ReduceMotion,
   SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -58,7 +60,6 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
-  ZoomIn,
   ZoomOut,
 } from 'react-native-reanimated';
 import {
@@ -87,6 +88,8 @@ import { sunriseHoldsWindow } from '@/src/components/moments/sunriseWait';
 import { feel } from '@/src/services/feelService';
 import { GamificationService } from '@/src/services/gamificationService';
 import { getXPProgress } from '@/src/services/levelCalculation';
+import { wholeXp } from '@/src/services/levels/levelsJourney';
+import { tierEntered } from '@/src/services/moments/momentRules';
 import { addAppEventListener } from '@/src/utils/appEvents';
 import { contentColumn } from '@/src/utils/layout';
 import {
@@ -105,7 +108,7 @@ import { takeMomentOrigin, takeXpOrigin, XpOriginPoint } from '@/src/services/xp
 import { pendingHoldKinds, releasedKind } from '@/src/services/xpDisplay/heldMoments';
 import { popPlacement } from '@/src/services/xpDisplay/popPlacement';
 import { listenTrophyNotes } from '@/src/services/moments/noteBus';
-import { HelpSheet, PressableScale, typeStyle, useOverlayCovered, RollingNumber } from '@/src/components/ui';
+import { Arrive, HelpSheet, PressableScale, typeStyle, useOverlayCovered, RollingNumber } from '@/src/components/ui';
 import { TAB_BAR_HEIGHT } from '@/src/components/ui/TabBar';
 import { LEVEL_BADGE_OPEN_DROP, LEVEL_BADGE_OPEN_SCALE, LevelPanel, useLevelPanel } from './LevelPanel';
 
@@ -182,7 +185,8 @@ interface Point {
 interface SparkHit {
   value: number;
   ringTo: number;
-  levelUp: boolean;
+  /** The level this spark brings; null = it stays inside one. */
+  newLevel: number | null;
 }
 interface Wave {
   id: number;
@@ -221,6 +225,8 @@ interface XpDisplay {
   ghost: SharedValue<number>;
   ghostOpacity: SharedValue<number>;
   levelUpKey: number;
+  /** The LEVEL UP tag; not for a level that opens a new chapter (its window tells). */
+  tagKey: number;
   /** The badge hands over a way to measure itself (null = it is gone). */
   registerBadge: (measure: ((done: (center: Point) => void) => void) | null) => void;
   /** The badge layer says whether the badge can be seen. */
@@ -312,9 +318,12 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   /** XP the ring will show once every launched spark has landed. */
   const ringXp = useRef(0);
   const [level, setLevel] = useState(1);
+  /** The same, readable at once: two sparks may each bring a level before React renders. */
+  const levelNow = useRef(1);
   /** The XP the badge shows (for the level panel): moves when sparks land. */
   const [shownXp, setShownXp] = useState<number | null>(null);
   const [levelUpKey, setLevelUpKey] = useState(0);
+  const [tagKey, setTagKey] = useState(0);
   const [waves, setWaves] = useState<Wave[]>([]);
   const [pops, setPops] = useState<Pop[]>([]);
   const ring = useSharedValue(0);
@@ -344,25 +353,31 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   const bodyY = useSharedValue(0);
   const bodyScale = useSharedValue(1);
 
+  /** The badge shows another level; a higher one is celebrated. */
+  const reachLevel = useCallback((next: number, celebrate: boolean) => {
+    const before = levelNow.current;
+    levelNow.current = next;
+    setLevel(next);
+    if (!celebrate || next <= before) return;
+    setLevelUpKey(k => k + 1);
+    if (tierEntered(before, next)) return;
+    setTagKey(k => k + 1);
+    // Not under a sheet or the first day's screens, where nobody sees the badge.
+    if (badgeVisible.current) feel('levelUp');
+  }, []);
+
   /** Shows the ledger's displayed amount at once (no flight). */
   const showDirect = useCallback(
     (bump: boolean, duration = 320) => {
       const shown = displayedXP(ledger.current);
-      const before = levelOf(ringXp.current);
       ringXp.current = shown;
       // Before the first sync the books start from zero: not a number to show yet.
       setShownXp(prev => (prev === null ? null : shown));
       ring.value = withTiming(ringOf(shown), { duration, easing: Easing.inOut(Easing.cubic) });
-      const after = levelOf(shown);
-      setLevel(after);
-      if (after > before && ready.current) {
-        setLevelUpKey(k => k + 1);
-        // Not under a sheet or the first day's screens, where nobody sees the badge.
-        if (badgeVisible.current) feel('levelUp');
-      }
+      reachLevel(levelOf(shown), ready.current);
       if (bump) pulse.value = withSequence(withTiming(1, { duration: 60 }), withSpring(0));
     },
-    [ring, pulse]
+    [ring, pulse, reachLevel]
   );
 
   // --- Losses: XP taken back (an undone check, an Undo, a deleted entry) ---------------
@@ -381,7 +396,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       ghostOpacity.value = withDelay(520, withTiming(0, { duration: 520 }));
       bodyScale.value = withSequence(
         withTiming(0.92, { duration: 140, easing: Easing.out(Easing.quad) }),
-        withSpring(1, { damping: 12, stiffness: 220 })
+        withSpring(1, { damping: 12, stiffness: 220, mass: 1 })
       );
     }
     showDirect(false, reducedMotion ? 0 : 600);
@@ -440,10 +455,10 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
     setPops([]);
     ringXp.current = real;
     ring.value = ringOf(real);
-    setLevel(levelOf(real));
+    reachLevel(levelOf(real), false);
     setShownXp(real);
     ready.current = true;
-  }, [ring]);
+  }, [ring, reachLevel]);
   useEffect(() => {
     void sync();
     const sub = AppState.addEventListener('change', state => {
@@ -454,23 +469,29 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
     // twice (Level 26 on the badge, 16 in the panel; design review 2026-12-13).
     const loaded = addAppEventListener('marketing_demo_data_loaded', () => void sync());
     const cleared = addAppEventListener('marketing_demo_data_cleared', () => void sync());
+    // The intro's ending showed the level and lit the crystal with what the first day
+    // brought. Sparks for it on Home would tell it again, over the crystal turning to gold.
+    const intro = addAppEventListener('introLeaving', () => void sync());
     return () => {
       sub.remove();
       loaded.remove();
       cleared.remove();
+      intro.remove();
     };
   }, [sync]);
 
   // --- Landing -----------------------------------------------------------------------
   /** A spark that closes the ring: the new level is React state (JS), the rest of the hit is not. */
-  const creditLevelUp = useCallback(() => {
-    setLevel(l => l + 1);
-    setLevelUpKey(k => k + 1);
-    feel('levelUp');
-  }, []);
+  const creditLevelUp = useCallback(
+    (next: number) => {
+      // Late, after the books have been settled: they already showed it.
+      if (next > levelNow.current) reachLevel(next, true);
+    },
+    [reachLevel]
+  );
 
   const onHit = useCallback(
-    (angle: number, ringTo: number, levelUp: boolean) => {
+    (angle: number, ringTo: number, newLevel: number | null) => {
       'worklet';
       // The whole hit runs on the UI thread, in the spark's own frame: knock away
       // from the impact, a bounce, the flash and the ring. Only a level-up reaches JS.
@@ -480,22 +501,22 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       bodyY.value = knock(-Math.sin(angle) * 3);
       bodyScale.value = withSequence(
         withTiming(1.18, { duration: 50 }),
-        withSpring(1, { damping: 11, stiffness: 260 })
+        withSpring(1, { damping: 11, stiffness: 260, mass: 1 })
       );
       impactAngle.value = angle;
       impactFlash.value = withSequence(
         withTiming(1, { duration: 30 }),
         withTiming(0, { duration: 230, easing: Easing.out(Easing.quad) })
       );
-      pulse.value = withSequence(withTiming(1, { duration: 50 }), withSpring(0, { damping: 11, stiffness: 260 }));
-      ring.value = levelUp
+      pulse.value = withSequence(withTiming(1, { duration: 50 }), withSpring(0, { damping: 11, stiffness: 260, mass: 1 }));
+      ring.value = newLevel !== null
         ? withSequence(
             withTiming(1, { duration: 150, easing: Easing.out(Easing.quad) }),
             withTiming(0, { duration: 0 }),
             withDelay(240, withTiming(ringTo, { duration: 380, easing: Easing.out(Easing.cubic) }))
           )
         : withTiming(ringTo, { duration: 180, easing: Easing.out(Easing.cubic) });
-      if (levelUp) scheduleOnRN(creditLevelUp);
+      if (newLevel !== null) scheduleOnRN(creditLevelUp, newLevel);
     },
     [impactAngle, impactFlash, pulse, ring, bodyX, bodyY, bodyScale, creditLevelUp]
   );
@@ -510,7 +531,8 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
         const value = i === count - 1 ? flight.amount - share * (count - 1) : share;
         const before = levelOf(ringXp.current);
         ringXp.current += value;
-        hits.push({ value, ringTo: ringOf(ringXp.current), levelUp: levelOf(ringXp.current) > before });
+        const after = levelOf(ringXp.current);
+        hits.push({ value, ringTo: ringOf(ringXp.current), newLevel: after > before ? after : null });
       }
       const id = nextId.current++;
       setWaves(prev => [...prev, { id, flightId: flight.id, from, to, hits, seed: id * 7.31, delay }]);
@@ -755,10 +777,11 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       ghost,
       ghostOpacity,
       levelUpKey,
+      tagKey,
       registerBadge,
       setBadgeVisible,
     }),
-    [level, ring, pulse, bodyX, bodyY, bodyScale, impactAngle, impactFlash, ghost, ghostOpacity, levelUpKey, registerBadge, setBadgeVisible]
+    [level, ring, pulse, bodyX, bodyY, bodyScale, impactAngle, impactFlash, ghost, ghostOpacity, levelUpKey, tagKey, registerBadge, setBadgeVisible]
   );
 
   return (
@@ -795,7 +818,7 @@ function rand(seed: number) {
   return x - Math.floor(x);
 }
 
-type HitFn = (angle: number, ringTo: number, levelUp: boolean) => void;
+type HitFn = (angle: number, ringTo: number, newLevel: number | null) => void;
 
 /** The four brushes of a spark, made once; a spark is drawn around 0,0. */
 function sparkPaints() {
@@ -829,7 +852,7 @@ interface SparkPath {
   delay: number;
   size: number;
   ringTo: number;
-  levelUp: boolean;
+  newLevel: number | null;
 }
 
 /** Where a spark is at `q` (0–1) of its way: a burst out of the note, then the arc. */
@@ -892,7 +915,7 @@ function SparkWave({ wave, onHit }: { wave: Wave; onHit: HitFn }) {
           delay: i * SPARK_STAGGER,
           size: 0.8 + rand(wave.seed + i * 9.1) * 0.5,
           ringTo: hit.ringTo,
-          levelUp: hit.levelUp,
+          newLevel: hit.newLevel,
         };
       }),
     [wave]
@@ -908,7 +931,7 @@ function SparkWave({ wave, onHit }: { wave: Wave; onHit: HitFn }) {
     (landed, before) => {
       for (let i = before ?? 0; i < landed; i++) {
         const p = paths[i];
-        if (p) onHit(p.incoming, p.ringTo, p.levelUp);
+        if (p) onHit(p.incoming, p.ringTo, p.newLevel);
       }
     }
   );
@@ -964,13 +987,15 @@ export function LevelBadgeLayer() {
   useEffect(() => {
     setBadgeVisible(visible);
   }, [visible, setBadgeVisible]);
-  const fade = useSharedValue(visible ? 1 : 0);
+  // On the native driver: on iOS React's writes leave such an opacity alone, on Android the
+  // fade ends right through them. Through Reanimated the page that opened was still being
+  // built when the fade ended, its write brought an older value back, and the badge stayed
+  // over the levels page half faded (2026-12-28; before that it stayed away after the
+  // trophies). With reduced motion too: a dissolve moves nothing.
+  const fade = useRef(new RNAnimated.Value(visible ? 1 : 0)).current;
   useEffect(() => {
-    // ReduceMotion.Never: a dissolve moves nothing, and a value set in a single step can get
-    // lost under React's write of the same moment – the badge stayed away after the trophies.
-    fade.value = withTiming(visible ? 1 : 0, { duration: 180, reduceMotion: ReduceMotion.Never });
+    RNAnimated.timing(fade, { toValue: visible ? 1 : 0, duration: 180, useNativeDriver: true }).start();
   }, [visible, fade]);
-  const style = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   // E9: the level panel grows out of the badge (tabs only, nothing open, no moment).
   const moment: 'quiet' | 'big' | null = windowUp ? 'big' : note ? 'quiet' : null;
@@ -1084,15 +1109,15 @@ export function LevelBadgeLayer() {
           onActivate={activateHarmony}
         />
       )}
-      <Animated.View
+      <RNAnimated.View
         pointerEvents={visible ? 'box-none' : 'none'}
-        style={[styles.layer, { paddingTop: insets.top + TOP_ROW_OFFSET }, style]}
+        style={[styles.layer, { paddingTop: insets.top + TOP_ROW_OFFSET, opacity: fade }]}
       >
         <View style={[contentColumn, styles.layerRow]} pointerEvents="box-none">
           <LevelBadge mark={mark} onPress={panel.onBadgePress} openness={panel.progress} open={panel.shown} />
           {visible && !panel.shown && <NoteHost />}
         </View>
-      </Animated.View>
+      </RNAnimated.View>
       {help && <HelpSheet topic="multiplier" bottomInset={bottomChrome} onClosed={() => setHelp(false)} />}
     </>
   );
@@ -1135,6 +1160,7 @@ export const LevelBadge = memo(function LevelBadge({
     ghost,
     ghostOpacity,
     levelUpKey,
+    tagKey,
     registerBadge,
   } = useXpDisplay();
   const ref = useRef<View>(null);
@@ -1282,21 +1308,26 @@ export const LevelBadge = memo(function LevelBadge({
           <RNAnimated.View pointerEvents="none" style={[styles.markPin, markFade]}>
             <Animated.View
               key={mark.kind}
-              entering={ZoomIn.springify().damping(14)}
               exiting={ZoomOut.duration(160)}
-              style={[mark.kind === 'tag' ? styles.markTag : styles.markDot, { borderColor: c.canvas }]}
+              style={mark.kind === 'tag' ? styles.markTagPlace : styles.markDotPlace}
             >
-              {mark.kind === 'tag' && (
-                <Text maxFontSizeMultiplier={1} style={styles.markTagText}>
-                  {mark.factor}
-                </Text>
-              )}
+              <Arrive
+                from="nothing"
+                springy
+                style={[mark.kind === 'tag' ? styles.markTag : styles.markDot, { borderColor: c.canvas }]}
+              >
+                {mark.kind === 'tag' && (
+                  <Text maxFontSizeMultiplier={1} style={styles.markTagText}>
+                    {mark.factor}
+                  </Text>
+                )}
+              </Arrive>
             </Animated.View>
           </RNAnimated.View>
         )}
         </RNAnimated.View>
       </View>
-      <LevelUpTag levelUpKey={levelUpKey} level={level} onPress={onPress} hidden={open} />
+      <LevelUpTag tagKey={tagKey} level={level} onPress={onPress} hidden={open} />
     </View>
   );
 });
@@ -1306,12 +1337,12 @@ const TAG_OUT_MS = 300 + 700 + 1700;
 
 /** "LEVEL UP · 17" slides out of the badge for a moment after a level up. */
 function LevelUpTag({
-  levelUpKey,
+  tagKey,
   level,
   onPress,
   hidden = false,
 }: {
-  levelUpKey: number;
+  tagKey: number;
   level: number;
   onPress?: (() => void) | undefined;
   /** The panel is out: the tag gives way at once. */
@@ -1327,9 +1358,9 @@ function LevelUpTag({
     setLive(false);
   }, [hidden, p]);
   useEffect(() => {
-    if (levelUpKey === 0) return undefined;
+    if (tagKey === 0) return undefined;
     p.value = withSequence(
-      withDelay(TAG_IN_MS, withSpring(1, { damping: 14, stiffness: 200 })),
+      withDelay(TAG_IN_MS, withSpring(1, { damping: 14, stiffness: 200, mass: 1 })),
       withDelay(1700, withTiming(0, { duration: 260 }))
     );
     const on = setTimeout(() => setLive(true), TAG_IN_MS);
@@ -1338,7 +1369,7 @@ function LevelUpTag({
       clearTimeout(on);
       clearTimeout(off);
     };
-  }, [levelUpKey, p]);
+  }, [tagKey, p]);
   const style = useAnimatedStyle(() => ({
     opacity: Math.min(1, p.value),
     transform: [{ translateX: (1 - p.value) * -16 }, { scale: 0.9 + 0.1 * p.value }],
@@ -1378,6 +1409,8 @@ function XpPop({ amount }: { amount: number }) {
   const { t } = useI18n();
   const p = useSharedValue(0);
   const positive = amount > 0;
+  // 25 XP times 2.5 is a half: shown whole, like everywhere else.
+  const xp = wholeXp(Math.abs(amount), 0).have;
   useEffect(() => {
     p.value = positive
       ? withSequence(
@@ -1419,8 +1452,8 @@ function XpPop({ amount }: { amount: number }) {
         style={[typeStyle('caption', positive ? c.rewardText : c.textMuted), { fontFamily: fonts.bold }]}
       >
         {positive
-          ? t('achievements.card.xpReward', { xp: amount })
-          : t('gamification.xp.amountLost', { xp: Math.abs(amount) })}
+          ? t('achievements.card.xpReward', { xp })
+          : t('gamification.xp.amountLost', { xp })}
       </Text>
     </Animated.View>
   );
@@ -1489,7 +1522,7 @@ function PlainNoteView({ note, onDone }: { note: PlainNoteData; onDone: (point: 
   useEffect(() => {
     feel('note');
     AccessibilityInfo.announceForAccessibility(`${note.overline}. ${note.title}.${xpText ? ` ${xpText}.` : ''}`);
-    p.value = withSpring(1, { damping: 14, stiffness: 200 });
+    p.value = withSpring(1, { damping: 14, stiffness: 200, mass: 1 });
     const id = setTimeout(() => leaveRef.current(false), note.action ? ACTION_HOLD_MS : PLAIN_HOLD_MS);
     return () => clearTimeout(id);
     // One note = one entrance.
@@ -1626,7 +1659,7 @@ function TrophyNoteView({
         )
         .join(' ')
     );
-    p.value = withSpring(1, { damping: 14, stiffness: 200 });
+    p.value = withSpring(1, { damping: 14, stiffness: 200, mass: 1 });
     const id = setTimeout(() => leaveRef.current(false), NOTE_HOLD_MS[rare ? 'rare' : 'common']);
     return () => clearTimeout(id);
     // One note = one entrance.
@@ -1704,10 +1737,8 @@ const styles = StyleSheet.create({
   },
   badgeNumber: { alignItems: 'center', justifyContent: 'center' },
   markPin: { position: 'absolute', top: 0, left: 0, width: BADGE, height: BADGE },
+  markTagPlace: { position: 'absolute', right: -9, bottom: -3 },
   markTag: {
-    position: 'absolute',
-    right: -9,
-    bottom: -3,
     minWidth: 26,
     height: 19,
     paddingHorizontal: 5,
@@ -1718,10 +1749,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   markTagText: { ...typeStyle('micro', fixed.goldInk), fontFamily: fonts.bold },
+  markDotPlace: { position: 'absolute', right: 1, top: 1 },
   markDot: {
-    position: 'absolute',
-    right: 1,
-    top: 1,
     width: 12,
     height: 12,
     borderRadius: radius.pill,

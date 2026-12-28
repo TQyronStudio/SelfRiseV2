@@ -17,7 +17,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  FadeInDown,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -39,10 +38,16 @@ import { parseDate, today as todayString } from '@/src/utils/date';
 import { contentColumn } from '@/src/utils/layout';
 import {
   AppText,
+  Arrive,
   IconBadge,
   PressableScale,
   Surface,
+  EdgeMelt,
+  FieldBox,
+  fieldColors,
+  fieldType,
   typeStyle,
+  useFieldReveal,
   useKeyboardLift,
   useOverlayBack,
   useOverlayCover,
@@ -109,7 +114,7 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
   // --- Sheet in / out ------------------------------------------------------------
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withSpring(1, { damping: 24, stiffness: 230, overshootClamping: true });
+    p.value = withSpring(1, { damping: 24, stiffness: 230, mass: 1, overshootClamping: true });
   }, [p]);
   const closing = useRef(false);
   const dismiss = () => {
@@ -131,7 +136,7 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
   const badgePop = useSharedValue(1);
   const badgeStyle = useAnimatedStyle(() => ({ transform: [{ scale: badgePop.value }] }));
   const pop = () => {
-    badgePop.value = withSequence(withSpring(1.12, { damping: 9, stiffness: 420 }), withSpring(1));
+    badgePop.value = withSequence(withSpring(1.12, { damping: 9, stiffness: 420, mass: 1 }), withSpring(1));
   };
   const ready = useSharedValue(valid ? 1 : 0);
   useEffect(() => {
@@ -146,20 +151,14 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
   const barHeight = useRef(0);
   const nameRef = useRef<TextInput>(null);
   const descriptionRef = useRef<TextInput>(null);
-  const { lift, keyboardTop } = useKeyboardLift(rootRef, bottomInset);
+  const { lift } = useKeyboardLift(rootRef, bottomInset);
   const barStyle = useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: -lift.value }] }));
-  const reveal = (node: TextInput | null) => {
-    setTimeout(() => {
-      const top = keyboardTop.current;
-      if (top === null || !node) return;
-      node.measureInWindow((_x, y, _w, h) => {
-        const limit = top - (barHeight.current - bottomInset) - space.md;
-        if (y + h > limit) {
-          scrollRef.current?.scrollTo({ y: scrollYRef.current + (y + h - limit), animated: true });
-        }
-      });
-    }, 320);
-  };
+  const { reveal, grown, covered } = useFieldReveal({
+    rootRef,
+    scrollRef,
+    scrollY: scrollYRef,
+    bar: () => barHeight.current - bottomInset,
+  });
 
   const fail = (field: 'name' | 'days' | 'submit', text: string) => {
     setError({ field, text });
@@ -239,20 +238,20 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
             <Ionicons name="close" size={20} color={c.text} />
           </PressableScale>
         </View>
+        <EdgeMelt ground={c.canvas} style={styles.titleEdge} />
 
         <ScrollView
           ref={scrollRef}
           keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}
           onScroll={e => {
             scrollYRef.current = e.nativeEvent.contentOffset.y;
           }}
-          contentContainerStyle={[contentColumn, styles.body, { paddingBottom: bottomInset + 100 }]}
+          contentContainerStyle={[contentColumn, styles.body, { paddingBottom: bottomInset + 100 + covered }]}
         >
           {/* Live preview */}
-          <Animated.View entering={FadeInDown.delay(80).duration(260)}>
+          <Arrive delay={80}>
             <Surface style={styles.preview}>
               <Animated.View style={badgeStyle}>
                 <IconBadge icon={getHabitIonicon(icon)} color={color6} size={48} />
@@ -285,12 +284,13 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
               </View>
               <View style={[styles.previewCheck, { borderColor: c.textFaint }]} />
             </Surface>
-          </Animated.View>
+          </Arrive>
 
           {/* Name — the shake sits on an inner view (entering + transform on one view fight). */}
-          <Animated.View entering={FadeInDown.delay(130).duration(260)}>
+          <Arrive delay={130}>
             <Animated.View style={error?.field === 'name' ? shakeStyle : undefined}>
-              <View
+              <FieldBox
+                fieldRef={nameRef}
                 style={[
                   styles.nameBox,
                   { backgroundColor: c.surface, borderColor: error?.field === 'name' ? c.missed : c.border },
@@ -305,30 +305,36 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
                     setError(null);
                   }}
                   placeholder={t('habits.composer.placeholder')}
-                  placeholderTextColor={c.textFaint}
+                  {...fieldColors(c)}
                   maxLength={HABIT_NAME_MAX}
                   returnKeyType="done"
                   maxFontSizeMultiplier={1.4}
                   accessibilityLabel={t('habits.form.name')}
-                  style={[typeStyle('title', c.text), styles.nameInput]}
+                  style={[fieldType('title', c.text), styles.nameInput]}
                 />
                 <Text style={typeStyle('caption', c.textFaint)} maxFontSizeMultiplier={1.3}>
                   {`${trimmed.length}/${HABIT_NAME_MAX}`}
                 </Text>
-              </View>
+              </FieldBox>
               {error && error.field !== 'days' && (
                 <Text accessibilityLiveRegion="polite" style={[typeStyle('caption', c.missed), styles.error]}>
                   {error.text}
                 </Text>
               )}
             </Animated.View>
-          </Animated.View>
+          </Arrive>
 
           {/* Ideas — only for a new habit */}
           {!editing && (
-            <Animated.View entering={FadeInDown.delay(180).duration(260)}>
+            <Arrive delay={180}>
               <Label text={t('habits.composer.ideas')} />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ideas}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                style={styles.ideasRow}
+                contentContainerStyle={styles.ideas}
+              >
                 {HABIT_PRESETS.map(preset => (
                   <PressableScale
                     key={preset.id}
@@ -350,11 +356,11 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
                   </PressableScale>
                 ))}
               </ScrollView>
-            </Animated.View>
+            </Arrive>
           )}
 
           {/* Colour */}
-          <Animated.View entering={FadeInDown.delay(230).duration(260)}>
+          <Arrive delay={230}>
             <Label text={t('habits.form.color')} />
             <View style={styles.swatches}>
               {COMPOSER_COLORS.map(key => (
@@ -370,10 +376,10 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
                 />
               ))}
             </View>
-          </Animated.View>
+          </Arrive>
 
           {/* Icon */}
-          <Animated.View entering={FadeInDown.delay(280).duration(260)}>
+          <Arrive delay={280}>
             <Label text={t('habits.form.icon')} />
             <View style={styles.icons}>
               {ICONS.map(key => {
@@ -398,10 +404,10 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
                 );
               })}
             </View>
-          </Animated.View>
+          </Arrive>
 
           {/* Days */}
-          <Animated.View entering={FadeInDown.delay(330).duration(260)}>
+          <Arrive delay={330}>
             <Label text={t('habits.form.scheduledDays')} />
             <Animated.View style={[styles.days, error?.field === 'days' ? shakeStyle : undefined]}>
               {ALL_DAYS.map((d, i) => (
@@ -429,25 +435,26 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
               <QuickChip label={t('habits.schedule.weekdays')} onPress={() => setQuick([...WEEKDAYS])} />
               <QuickChip label={t('habits.schedule.weekends')} onPress={() => setQuick([...WEEKEND])} />
             </View>
-          </Animated.View>
+          </Arrive>
 
           {/* Description */}
-          <Animated.View entering={FadeInDown.delay(380).duration(260)}>
+          <Arrive delay={380}>
             <Label text={t('habits.form.description')} />
             <TextInput
               ref={descriptionRef}
               onFocus={() => reveal(descriptionRef.current)}
+              onContentSizeChange={() => grown(descriptionRef.current)}
               value={description}
               onChangeText={setDescription}
               placeholder={t('habits.form.descriptionPlaceholder')}
-              placeholderTextColor={c.textFaint}
+              {...fieldColors(c)}
               multiline
               maxLength={HABIT_DESCRIPTION_MAX}
               maxFontSizeMultiplier={1.5}
               accessibilityLabel={t('habits.form.description')}
               style={[typeStyle('body', c.text), styles.description, { backgroundColor: c.surface, borderColor: c.border }]}
             />
-          </Animated.View>
+          </Arrive>
         </ScrollView>
 
         {/* The main button — above the banner, and on top of the keyboard when it is up. */}
@@ -457,10 +464,11 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
           }}
           style={[
             styles.createBar,
-            { paddingBottom: bottomInset + space.sm, backgroundColor: c.canvas, borderTopColor: c.border },
+            { paddingBottom: bottomInset + space.sm, backgroundColor: c.canvas },
             barStyle,
           ]}
         >
+          <EdgeMelt ground={c.canvas} up />
           <Animated.View style={[contentColumn, createStyle]}>
             <PressableScale
               onPress={save}
@@ -513,7 +521,7 @@ export function Swatch({
   const narrow = useWindowDimensions().width < SWATCHES_IN_LINE_FROM;
   const s = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
-    s.value = withSpring(selected ? 1 : 0, { damping: 14, stiffness: 320 });
+    s.value = withSpring(selected ? 1 : 0, { damping: 14, stiffness: 320, mass: 1 });
   }, [selected, s]);
   const ringStyle = useAnimatedStyle(() => ({ opacity: s.value, transform: [{ scale: 0.8 + 0.2 * s.value }] }));
   const dotStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 - 0.18 * s.value }] }));
@@ -549,7 +557,7 @@ export function DayToggle({
   const { c } = useDesign();
   const s = useSharedValue(on ? 1 : 0);
   useEffect(() => {
-    s.value = withSpring(on ? 1 : 0, { damping: 13, stiffness: 300 });
+    s.value = withSpring(on ? 1 : 0, { damping: 13, stiffness: 300, mass: 1 });
   }, [on, s]);
   const fillStyle = useAnimatedStyle(() => ({ opacity: s.value, transform: [{ scale: 0.6 + 0.4 * s.value }] }));
   return (
@@ -612,6 +620,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Over the page's first points, which are air: its words melt there instead of being cut.
+  titleEdge: { marginBottom: -space.lg, zIndex: 1 },
   body: { paddingHorizontal: space.xl, paddingTop: space.lg },
   preview: { flexDirection: 'row', alignItems: 'center', padding: space.lg, borderRadius: radius.md + 4 },
   previewText: { flex: 1, marginLeft: space.md },
@@ -630,10 +640,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1.5,
   },
-  nameInput: { flex: 1, padding: 0, marginRight: space.sm },
+  // Not lower than an emoji is: with the first one the form moved.
+  nameInput: { flex: 1, minHeight: 30, padding: 0, marginRight: space.sm },
   error: { marginTop: 6, marginLeft: space.xs },
   label: { marginTop: space.xxl, marginBottom: space.md },
-  ideas: { gap: space.sm },
+  /** It scrolls under the sheet's edges, not into the air beside its things. */
+  ideasRow: { marginHorizontal: -space.xl },
+  ideas: { gap: space.sm, paddingHorizontal: space.xl },
   idea: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -688,7 +701,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingTop: space.md,
     paddingHorizontal: space.xl,
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
   create: {
     flexDirection: 'row',

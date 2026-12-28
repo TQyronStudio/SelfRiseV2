@@ -8,26 +8,51 @@
  * The crystal IS the level (its chapter and size) and its light IS the day. A tap on it, or
  * on the line, opens the same panel as the level badge.
  */
-import React, { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+} from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { fonts, space } from '@/src/design/tokens';
 import { useI18n } from '@/src/hooks/useI18n';
 import { feel } from '@/src/services/feelService';
 import { getXPProgress } from '@/src/services/levelCalculation';
-import { crystalGrowth, crystalStage } from '@/src/services/levels/crystalStage';
+import {
+  crystalGrowth,
+  crystalStage,
+} from '@/src/services/levels/crystalStage';
 import { MAX_LEVEL, wholeXp } from '@/src/services/levels/levelsJourney';
 import { rankTitle } from '@/src/services/levels/rankTitle';
+import {
+  CHAPTER_WAIT_MS,
+  chapterShownLately,
+} from '@/src/services/moments/chapterShown';
 import { emitAppEvent } from '@/src/utils/appEvents';
+import { handover, homeShown } from '@/src/components/crystal/crystalHandover';
+import { crystalMiddle } from '@/src/components/crystal/crystalMotion';
 import { FloatingCrystal } from '@/src/components/crystal/FloatingCrystal';
 import { AppText, PressableScale } from '@/src/components/ui';
 import { useKnownXp, useMomentNotes } from '@/src/components/xp/XpDisplay';
 import type { HabitLights } from './habitLights';
 
-/** A window that covered Home needs this long to be gone. */
-const AFTER_WINDOW_MS = 420;
+/** The queue lets a window go only when it has left the screen: a breath, then Home goes on. */
+const AFTER_WINDOW_MS = 100;
+/**
+ * A new chapter has a window of its own, and that goes first. It opens about when the sparks
+ * have landed; with reduced motion nothing flies, the XP are here at once and the whole wait
+ * for the window is still ahead.
+ */
+const CHAPTER_HOLD_MS = CHAPTER_WAIT_MS + 400;
 /** Its light on a day with nothing planned: calm, neither low nor finished. */
 const FREE_DAY_LIGHT = 0.5;
 /** From this system text size the level line stands on two lines. */
@@ -48,6 +73,28 @@ function useInView(): boolean {
     return () => clearTimeout(id);
   }, [windowUp]);
   return clear && !windowUp;
+}
+
+/** True once `on` has held for this long. */
+function useHeldFor(on: boolean, ms: number): boolean {
+  const [passed, setPassed] = useState(false);
+  useEffect(() => {
+    if (!on) {
+      setPassed(false);
+      return undefined;
+    }
+    const id = setTimeout(() => setPassed(true), ms);
+    return () => clearTimeout(id);
+  }, [on, ms]);
+  return on && passed;
+}
+
+/** What the crystal shows. */
+interface Look {
+  level: number | null;
+  day: number;
+  done: number;
+  gold: boolean;
 }
 
 interface HeroCrystalProps {
@@ -77,43 +124,90 @@ export const HeroCrystal = memo(function HeroCrystal({
   entrance,
 }: HeroCrystalProps) {
   const xp = useKnownXp();
-  const inView = useInView();
-  const level = xp === null ? null : getXPProgress(Math.max(0, xp)).currentLevel;
-  // Behind a window the crystal keeps its look; what changed meanwhile (a new chapter, the
-  // gold) plays when the user can see it.
+  // The intro lies over Home, or its crystal is just flying here to become this one.
+  const intro = useSyncExternalStore(handover.subscribe, handover.phase);
+  const inView = useInView() && intro === 'free';
   const waiting = useSyncExternalStore(lights.subscribe, lights.waiting);
   const done = doneIds.filter(id => !waiting.has(id)).length;
-  const now = {
-    level,
+  const now: Look = {
+    level: xp === null ? null : getXPProgress(Math.max(0, xp)).currentLevel,
     day: planned > 0 ? done / planned : FREE_DAY_LIGHT,
     done,
     gold: gold && done === doneIds.length,
   };
   const seen = useRef(now);
-  if (inView || seen.current.level === null) seen.current = now;
+  const before = seen.current.level;
+  const newChapter =
+    now.level !== null &&
+    before !== null &&
+    crystalStage(now.level) > crystalStage(before);
+  const waited = useHeldFor(newChapter, CHAPTER_HOLD_MS);
+  if (intro !== 'free') {
+    // The intro's own crystal has celebrated the level: this one simply has it. The gold is
+    // left for the landing, and it is all that happens then.
+    seen.current = { ...now, gold: false };
+  } else if (inView || before === null) {
+    // The check that finished the day may bring a new level, too. The gold goes first and the
+    // flare follows it (FloatingCrystal), so the level waits for the gold: the sunrise takes
+    // two seconds, the XP are here sooner.
+    const goldFirst = planned > 0 && doneIds.length >= planned && !now.gold;
+    // Its window may have been there already: XP of a trophy land only after it.
+    const windowFirst =
+      newChapter && !waited && !chapterShownLately(now.level!);
+    const wait = goldFirst || windowFirst;
+    seen.current = wait && before !== null ? { ...now, level: before } : now;
+  }
+  // Behind a window the crystal keeps its look; what changed meanwhile (a new chapter, the
+  // gold) plays when the user can see it.
   const shown = seen.current;
   const press = useCallback(() => {
     feel('tap');
     openPanel();
   }, []);
+  const spot = useRef<View>(null);
+  const middle = crystalMiddle({ radius, cx, cy });
+  useEffect(() => {
+    handover.register(done => {
+      if (!spot.current) return done(null);
+      spot.current.measureInWindow((x, y) =>
+        done({ cx: x + cx - middle.x, cy: y + cy - middle.y, radius })
+      );
+    });
+    return () => handover.register(null);
+  }, [cx, cy, radius, middle.x, middle.y]);
+  const shownStyle = useAnimatedStyle(() => ({ opacity: homeShown.value }));
 
   // Unknown for a moment after the app starts: nothing yet, instead of level 1.
   if (shown.level === null) return null;
   return (
-    <FloatingCrystal
-      arcRadius={radius}
-      cx={cx}
-      cy={cy}
-      stage={crystalStage(shown.level)}
-      size={crystalGrowth(shown.level)}
-      day={shown.day}
-      done={shown.done}
-      gold={shown.gold}
-      running={running}
-      entrance={entrance}
-      paused={!inView}
-      onPress={press}
-    />
+    <Animated.View
+      style={[StyleSheet.absoluteFill, shownStyle]}
+      pointerEvents="box-none"
+    >
+      <View
+        ref={spot}
+        collapsable={false}
+        pointerEvents="none"
+        style={[styles.spot, { left: middle.x, top: middle.y }]}
+      />
+      <FloatingCrystal
+        arcRadius={radius}
+        cx={cx}
+        cy={cy}
+        stage={crystalStage(shown.level)}
+        size={crystalGrowth(shown.level)}
+        day={shown.day}
+        done={shown.done}
+        // Not known under the intro: coming from there is no new level.
+        level={intro === 'free' ? shown.level : null}
+        gold={shown.gold}
+        running={running}
+        entrance={entrance}
+        paused={!inView && intro !== 'joining'}
+        twin={intro === 'joining' ? 'follows' : undefined}
+        onPress={press}
+      />
+    </Animated.View>
   );
 });
 
@@ -132,16 +226,27 @@ export const LevelLine = memo(function LevelLine() {
   const next = top
     ? levelText
     : t('home.hero.toLevel', {
-        xp: new Intl.NumberFormat(t('common.locale')).format(wholeXp(total, xpToNextLevel).missing),
+        xp: new Intl.NumberFormat(t('common.locale')).format(
+          wholeXp(total, xpToNextLevel).missing
+        ),
         level: level + 1,
       });
   const stacked = fontScale > STACK_FROM;
-  const chevron = <Ionicons name="chevron-forward" size={13} color={c.textFaint} style={styles.chevron} />;
+  const chevron = (
+    <Ionicons
+      name="chevron-forward"
+      size={13}
+      color={c.textFaint}
+      style={styles.chevron}
+    />
+  );
 
   return (
     <PressableScale
       onPress={openPanel}
-      accessibilityLabel={top ? `${levelText}. ${rank}` : `${levelText}. ${rank}. ${next}`}
+      accessibilityLabel={
+        top ? `${levelText}. ${rank}` : `${levelText}. ${rank}. ${next}`
+      }
       hitSlop={LINE_SLOP}
       // Its room is there from the start, so nothing moves when the XP is known.
       style={[styles.line, xp === null && styles.unknown]}
@@ -157,7 +262,9 @@ export const LevelLine = memo(function LevelLine() {
         </View>
       ) : (
         <AppText variant="label" tone="muted" fit style={styles.oneLine}>
-          <Text style={{ color: c.text, fontFamily: fonts.semibold }}>{rank}</Text>
+          <Text style={{ color: c.text, fontFamily: fonts.semibold }}>
+            {rank}
+          </Text>
           {`  ·  ${next}`}
         </AppText>
       )}
@@ -167,9 +274,19 @@ export const LevelLine = memo(function LevelLine() {
 });
 
 /** 18 pt of text + this = a 44 pt target; most of it upwards, to the crystal, which does the same. */
-const LINE_SLOP = { top: 16, bottom: 10, left: space.lg, right: space.lg } as const;
+const LINE_SLOP = {
+  top: 16,
+  bottom: 10,
+  left: space.lg,
+  right: space.lg,
+} as const;
 
 const styles = StyleSheet.create({
+  spot: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+  },
   line: {
     flexDirection: 'row',
     alignItems: 'center',

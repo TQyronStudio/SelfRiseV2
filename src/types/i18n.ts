@@ -558,7 +558,6 @@ export interface TranslationKeys {
       placeholders: {
         title: string;
         description: string;
-        targetValue: string;
       };
       errors: {
         startRequired: string;
@@ -958,6 +957,8 @@ export interface TranslationKeys {
   // Common
   common: {
     locale?: string;
+    /** The user's own words in the quotation marks of the language. */
+    quoted: string;
     save: string;
     cancel: string;
     delete: string;
@@ -1067,18 +1068,13 @@ export interface TranslationKeys {
       askBodyNamed: string;
       later: string;
       dayOneTitle: string;
-      dayOneBodyReminders: string;
-      dayOneBodyNoReminders: string;
+      dayOneBody: string;
       laterTitle: string;
       laterBodyNamed: string;
       laterBody: string;
       laterReminder: string;
-      statXp: string;
       statLevel: string;
-      statStreak: string;
-      /** The ending's trophy line — i18next plural (_one / _other). */
-      trophiesEarned_one: string;
-      trophiesEarned_other: string;
+      crystalLine: string;
       /** The ending when the habit step was skipped: nothing to tick yet. */
       noHabitBody: string;
       cta: string;
@@ -1093,6 +1089,10 @@ export interface TranslationKeys {
     priming: {
       title: string;
       message: string;
+      /** Instead of the message when the two times are shown under it. */
+      change: string;
+      afternoon: string;
+      evening: string;
       allow: string;
       later: string;
     };
@@ -1228,8 +1228,10 @@ export interface TranslationKeys {
         here: string;
         milestone: string;
         milestoneTrophy: string;
-        nextMilestone_one: string;
-        nextMilestone_other: string;
+        toGo_one: string;
+        toGo_other: string;
+        nextMilestone: string;
+        back: string;
         top: string;
       };
       overview: {

@@ -336,7 +336,7 @@ v Nastavení mu bude i později fungovat. Tohle je standard u špičkových apli
 #### Flow
 
 ```
-úvod: … → závěr („Let's do this") → 🔔 krok připomínek (nebe, žádný RN <Modal>)
+úvod: … → závěr („Continue", bez odškrtnutí „Let's do this") → 🔔 krok připomínek (nebe, žádný RN <Modal>)
                                         │
                         ┌───────────────┴───────────────┐
                   [Yes, remind me]                  [Not now]
@@ -348,7 +348,9 @@ v Nastavení mu bude i později fungovat. Tohle je standard u špičkových apli
                        + naplánovat                     │
                         └───────────────┬───────────────┘
                                         ▼
-                          COMPLETED → aplikace (Návyky)
+                 krystal závěru přeletí na své místo na Home
+                                        ▼
+                             COMPLETED → aplikace (Home)
 ```
 
 **Kritické pořadí** (`TutorialContext.finishOnboarding`): `await
@@ -394,6 +396,8 @@ nepotká s ATT ani UMP souhlasem. Viz @technical-guides:Startup-Orchestrator.md
 
 `src/components/settings/NotificationSettings.tsx` (nový vzhled podle `SettingsConcept`): pruh
 „oznámení vypnutá“ nad řádky, pak odpolední a večerní připomínka – přepínač a pod ním čas, dokud je zapnutá.
+Časy (tady i v otázce na konci úvodu) píše `useClock()` **podle hodin telefonu**, 16:00 nebo 4:00 PM; výběr času na
+Androidu dostává totéž (`is24Hour`). Rozhoduje přepínač v systému, ne jazyk appky.
 
 #### 🚨 Pravidlo: změna připomínky platí celá, nebo vůbec
 

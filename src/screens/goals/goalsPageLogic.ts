@@ -65,6 +65,23 @@ export function formatGoalAmount(value: number, unit: string, locale: string): s
   return withGoalUnit(number, unitFor(number, unit), locale);
 }
 
+/**
+ * The numbers in the composer's preview, as the goal's card will write them. What nobody has
+ * typed yet is left out: "— → — kg" read as a fault. Null = no number is there yet.
+ */
+export function composerAmount(
+  goal: { measure: boolean; start: number; target: number; current: number; unit: string },
+  locale: string
+): string | null {
+  const { measure, start, target, current, unit } = goal;
+  const known = Number.isFinite(target) && (measure ? target >= 0 : target > 0);
+  const to = known ? formatGoalAmount(target, unit, locale) : null;
+  if (!measure) return to && `${formatGoalNumber(current, locale)} / ${to}`;
+  if (!Number.isFinite(start)) return to && `→ ${to}`;
+  if (to === null) return formatGoalAmount(start, unit, locale);
+  return `${formatGoalNumber(start, locale)} → ${to}`;
+}
+
 /** An already formatted number with the unit on the right side of it. */
 export function withGoalUnit(number: string, unit: string, locale: string): string {
   const u = unit.trim();

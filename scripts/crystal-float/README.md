@@ -1,18 +1,24 @@
 # Hovering crystal
 
-The live 3D crystal under Home's sun arc and in the new-chapter window. **This folder is its source:** the shapes, the
-shaders and the colours. The app contains only what is exported from here. How it behaves in the app:
-`technical-guides:Home.md`, rules 6 and 7. Decisions: `premium-design-plan.md` 11.6.
+The live 3D crystal under Home's sun arc, in the new-chapter window, on the levels page and at the end of the intro.
+**This folder is its source:** the shapes, the shaders and the colours. The app contains only what is exported from
+here. How it behaves in the app: `technical-guides:Home.md`, rules 6 and 7. Decisions: `premium-design-plan.md` 11.6.
 
 ```bash
 python3 scripts/crystal-float/export_app.py              # → src/components/crystal/crystalData.ts
 node scripts/crystal-float/stills.mjs                    # → assets/crystal/stage-1..6.png, the pictures for lists (~20 s each)
+node scripts/crystal-float/stills.mjs assets/crystal unlit 2 3 4 5 6   # → stage-N-unlit-dark/-light.png, chapters still ahead
 python3 scripts/crystal-float/build.py out.html          # the demo as one page, opens in any browser
 python3 scripts/crystal-float/skia_proof.py OUT_DIR      # demo and Skia side by side
 ```
 
 After a change here: export, run `npx jest src/components/crystal`, draw the pictures again. `stills.mjs OUT_DIR dark 1 2`
 draws only some chapters elsewhere, so several can run at once.
+
+The look of a chapter still ahead is one matrix of the app (`unlitMatrix` in `crystalUniforms.ts`); `stills.mjs` reads it
+from there, so the pictures and the live crystal on the levels page cannot drift apart.
+On a light ground it lies over the whole picture, on a dark one over the crystal alone: the light around has no alpha
+there, and the matrix would put it out at the first step of a slow dimming.
 
 | File | What it does |
 | --- | --- |
@@ -46,7 +52,7 @@ draws only some chapters elsewhere, so several can run at once.
 
 ## Rules the owner fixed on 2026-12-24
 
-- The turn is constant (12°/s). A tick never changes it; only a finger can, then it eases back.
+- The turn is constant (12°/s). A tick never changes it; only a finger can, and a new level (2026-12-25); then it eases back.
 - No rings under the crystal. One glow comes down from the crystal, one up from the ground; the closer they are, the brighter.
 
 ## Rules that came out of the review

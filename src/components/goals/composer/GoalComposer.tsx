@@ -21,7 +21,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, {
   FadeIn,
-  FadeInDown,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -44,17 +43,23 @@ import { fractionOf, goalDate } from '@/src/utils/goalCalculations';
 import { contentColumn } from '@/src/utils/layout';
 import {
   AppText,
+  Arrive,
   IconBadge,
   PressableScale,
   Surface,
+  EdgeMelt,
+  FieldBox,
+  fieldColors,
+  fieldType,
   typeStyle,
+  useFieldReveal,
   useKeyboardLift,
   useOverlayBack,
   useOverlayCover,
 } from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { monthRows } from '@/src/screens/journal/journalHistoryLogic';
-import { formatGoalAmount, formatGoalNumber, GOAL_MILESTONES, unitFor } from '@/src/screens/goals/goalsPageLogic';
+import { composerAmount, formatGoalAmount, GOAL_MILESTONES } from '@/src/screens/goals/goalsPageLogic';
 import {
   DEADLINE_PRESETS,
   DeadlinePreset,
@@ -80,6 +85,9 @@ const CATEGORIES: GoalCategory[] = [
   GoalCategory.OTHER,
 ];
 const UNIT_KEYS = ['books', 'hours', 'kg', 'currency', 'minutes', 'lessons'];
+
+/** What the empty fields suggest. The first idea is to lose weight: the target is the lower one. */
+const EXAMPLE = { start: 85, measured: 75, sum: 100 } as const;
 
 export interface GoalComposerProps {
   /** The goal to edit; undefined = a new one. */
@@ -138,7 +146,7 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
   // --- Sheet in / out ------------------------------------------------------------
   const p = useSharedValue(0);
   useEffect(() => {
-    p.value = withSpring(1, { damping: 24, stiffness: 230, overshootClamping: true });
+    p.value = withSpring(1, { damping: 24, stiffness: 230, mass: 1, overshootClamping: true });
   }, [p]);
   const closing = useRef(false);
   const dismiss = () => {
@@ -160,7 +168,7 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
   const badgePop = useSharedValue(1);
   const badgeStyle = useAnimatedStyle(() => ({ transform: [{ scale: badgePop.value }] }));
   const pop = () => {
-    badgePop.value = withSequence(withSpring(1.12, { damping: 9, stiffness: 420 }), withSpring(1));
+    badgePop.value = withSequence(withSpring(1.12, { damping: 9, stiffness: 420, mass: 1 }), withSpring(1));
   };
   const ready = useSharedValue(valid ? 1 : 0);
   useEffect(() => {
@@ -178,20 +186,14 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
   const startRef = useRef<TextInput>(null);
   const unitRef = useRef<TextInput>(null);
   const descriptionRef = useRef<TextInput>(null);
-  const { lift, keyboardTop } = useKeyboardLift(rootRef, bottomInset);
+  const { lift } = useKeyboardLift(rootRef, bottomInset);
   const barStyle = useAnimatedStyle(() => ({ ...TOUCH_TRAVEL, transform: [{ translateY: -lift.value }] }));
-  const reveal = (node: TextInput | null) => {
-    setTimeout(() => {
-      const top = keyboardTop.current;
-      if (top === null || !node) return;
-      node.measureInWindow((_x, y, _w, h) => {
-        const limit = top - (barHeight.current - bottomInset) - space.md;
-        if (y + h > limit) {
-          scrollRef.current?.scrollTo({ y: scrollYRef.current + (y + h - limit), animated: true });
-        }
-      });
-    }, 320);
-  };
+  const { reveal, grown, covered } = useFieldReveal({
+    rootRef,
+    scrollRef,
+    scrollY: scrollYRef,
+    bar: () => barHeight.current - bottomInset,
+  });
 
   const fail = (text: string) => {
     setError(text);
@@ -247,9 +249,24 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
               ? t('goals.card.noDeadline')
               : t('goals.composer.presetPick');
   const unitLabel = unit.trim();
-  const targetLabel =
-    Number.isFinite(target) && (measure ? target >= 0 : target > 0) ? formatGoalNumber(target, locale) : '—';
-  const startLabel = Number.isFinite(start) && startText.trim() !== '' ? formatGoalNumber(start, locale) : '—';
+  const amount = composerAmount(
+    { measure, start: startText.trim() === '' ? NaN : start, target, current, unit: unitLabel },
+    locale
+  );
+  // No number yet: the examples of the fields, as pale as they are (and as the name over them).
+  const exampleUnit = unitLabel || t(measure ? 'goals.units.kg' : 'goals.units.books');
+  const exampleTarget = measure ? EXAMPLE.measured : EXAMPLE.sum;
+  const example = composerAmount(
+    { measure, start: EXAMPLE.start, target: exampleTarget, current: 0, unit: exampleUnit },
+    locale
+  );
+  const examplePerWeek = weeklyPace(
+    Math.abs(exampleTarget - (measure ? EXAMPLE.start : 0)),
+    deadline,
+    today
+  );
+  const pace = (perWeekNow: number, paceUnit: string) =>
+    t('goals.composer.paceHint', { amount: formatGoalAmount(perWeekNow, paceUnit, locale) });
   const fraction =
     editing && Number.isFinite(target)
       ? Math.min(1, fractionOf({ ...goal!, targetValue: target, startValue: measure ? start : 0 }))
@@ -283,20 +300,20 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
             <Ionicons name="close" size={20} color={c.text} />
           </PressableScale>
         </View>
+        <EdgeMelt ground={c.canvas} style={styles.titleEdge} />
 
         <ScrollView
           ref={scrollRef}
           keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
           showsVerticalScrollIndicator={false}
           scrollEventThrottle={16}
           onScroll={e => {
             scrollYRef.current = e.nativeEvent.contentOffset.y;
           }}
-          contentContainerStyle={[contentColumn, styles.body, { paddingBottom: bottomInset + 100 }]}
+          contentContainerStyle={[contentColumn, styles.body, { paddingBottom: bottomInset + 100 + covered }]}
         >
           {/* Live preview */}
-          <Animated.View entering={FadeInDown.delay(80).duration(260)}>
+          <Arrive delay={80}>
             <Surface style={styles.preview}>
               <View style={styles.previewHead}>
                 <Animated.View style={badgeStyle}>
@@ -313,10 +330,8 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                   </AppText>
                 </View>
               </View>
-              <AppText variant="label" tone="muted" style={styles.previewValue}>
-                {measure
-                  ? `${startLabel} → ${targetLabel}${unitLabel ? ` ${unitFor(targetLabel, unitLabel)}` : ''}`
-                  : `${formatGoalNumber(current, locale)} / ${targetLabel}${unitLabel ? ` ${unitFor(targetLabel, unitLabel)}` : ''}`}
+              <AppText variant="label" tone={amount ? 'muted' : 'faint'} style={styles.previewValue}>
+                {amount ?? example}
               </AppText>
               <View style={[styles.previewTrack, { backgroundColor: c.track }]}>
                 {fraction > 0 && (
@@ -332,20 +347,33 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                   />
                 ))}
               </View>
-              {perWeek !== null && (
+              {/* Its line stands from the start: it came with the first digit and pushed the
+                  field being typed in under the button. A goal being edited may be past its
+                  deadline: no line then, and none that comes and goes with its target. */}
+              {(perWeek !== null ||
+                (deadline !== null && (!editing || (amount === null && examplePerWeek !== null)))) && (
                 <Animated.View key={`${deadline}-${targetText}`} entering={FadeIn.duration(220)}>
-                  <AppText variant="caption" style={[styles.paceHint, { color }]}>
-                    {t('goals.composer.paceHint', { amount: formatGoalAmount(perWeek, unitLabel, locale) })}
+                  <AppText
+                    variant="caption"
+                    tone="faint"
+                    style={[styles.paceHint, perWeek !== null && { color }]}
+                  >
+                    {perWeek !== null
+                      ? pace(perWeek, unitLabel)
+                      : amount === null && examplePerWeek !== null
+                        ? pace(examplePerWeek, exampleUnit)
+                        : ' '}
                   </AppText>
                 </Animated.View>
               )}
             </Surface>
-          </Animated.View>
+          </Arrive>
 
           {/* Name — the shake sits on an inner view (entering + transform on one view fight, P40). */}
-          <Animated.View entering={FadeInDown.delay(130).duration(260)}>
+          <Arrive delay={130}>
             <Animated.View style={shakeStyle}>
-              <View
+              <FieldBox
+                fieldRef={titleRef}
                 style={[
                   styles.titleBox,
                   { backgroundColor: c.surface, borderColor: error ? c.missed : c.border },
@@ -360,29 +388,35 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                     setError(null);
                   }}
                   placeholder={t('goals.form.placeholders.title')}
-                  placeholderTextColor={c.textFaint}
+                  {...fieldColors(c)}
                   maxLength={GOAL_TITLE_MAX}
                   maxFontSizeMultiplier={1.4}
                   accessibilityLabel={t('goals.form.title')}
-                  style={[typeStyle('title', c.text), styles.titleInput]}
+                  style={[fieldType('title', c.text), styles.titleInput]}
                 />
                 <Text style={typeStyle('caption', c.textFaint)} maxFontSizeMultiplier={1.3}>
                   {`${trimmed.length}/${GOAL_TITLE_MAX}`}
                 </Text>
-              </View>
+              </FieldBox>
               {error && (
                 <Text accessibilityLiveRegion="polite" style={[typeStyle('caption', c.missed), styles.error]}>
                   {error}
                 </Text>
               )}
             </Animated.View>
-          </Animated.View>
+          </Arrive>
 
           {/* Ideas — the app's templates, only for a new goal */}
           {!editing && (
-            <Animated.View entering={FadeInDown.delay(170).duration(260)}>
+            <Arrive delay={170}>
               <Label text={t('goals.composer.ideas')} />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.ideas}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+                style={styles.ideasRow}
+                contentContainerStyle={styles.ideas}
+              >
                 {templates.map(idea => (
                   <PressableScale
                     key={idea.id}
@@ -417,12 +451,12 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                   </PressableScale>
                 ))}
               </ScrollView>
-            </Animated.View>
+            </Arrive>
           )}
 
           {/* Kind — only for a new goal (fixed afterwards) */}
           {!editing && (
-            <Animated.View entering={FadeInDown.delay(190).duration(260)}>
+            <Arrive delay={190}>
               <View style={styles.kinds}>
                 {(['count', 'measure'] as GoalKind[]).map(k => {
                   const on = k === kind;
@@ -452,18 +486,18 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                       <AppText variant="bodyStrong" style={styles.kindTitle}>
                         {t(`goals.kind.${k}`)}
                       </AppText>
-                      <AppText variant="caption" tone="muted" numberOfLines={2}>
+                      <AppText variant="caption" tone="muted" numberOfLines={3}>
                         {t(`goals.kind.${k}Hint`)}
                       </AppText>
                     </PressableScale>
                   );
                 })}
               </View>
-            </Animated.View>
+            </Arrive>
           )}
 
           {/* Target and unit */}
-          <Animated.View entering={FadeInDown.delay(210).duration(260)}>
+          <Arrive delay={210}>
             <View style={styles.numbers}>
               {measure && (
                 <View style={styles.flex}>
@@ -481,10 +515,10 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                     }}
                     keyboardType="decimal-pad"
                     maxLength={18}
-                    placeholder="85"
-                    placeholderTextColor={c.textFaint}
+                    placeholder={String(EXAMPLE.start)}
+                    {...fieldColors(c)}
                     accessibilityLabel={editing ? t('goals.composer.start') : t('goals.composer.now')}
-                    style={[typeStyle('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
+                    style={[fieldType('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
                   />
                 </View>
               )}
@@ -502,10 +536,10 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                   }}
                   keyboardType="decimal-pad"
                   maxLength={18}
-                  placeholder={t('goals.form.placeholders.targetValue')}
-                  placeholderTextColor={c.textFaint}
+                  placeholder={String(exampleTarget)}
+                  {...fieldColors(c)}
                   accessibilityLabel={t('goals.form.targetValue')}
-                  style={[typeStyle('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
+                  style={[fieldType('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
                 />
               </View>
               <View style={styles.flex}>
@@ -522,9 +556,9 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                   }}
                   maxLength={GOAL_UNIT_MAX}
                   placeholder={t(measure ? 'goals.units.kg' : 'goals.units.books')}
-                  placeholderTextColor={c.textFaint}
+                  {...fieldColors(c)}
                   accessibilityLabel={t('goals.form.unit')}
-                  style={[typeStyle('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
+                  style={[fieldType('bodyStrong', c.text), styles.field, { backgroundColor: c.surface, borderColor: c.border }]}
                 />
               </View>
             </View>
@@ -552,10 +586,10 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                 );
               })}
             </View>
-          </Animated.View>
+          </Arrive>
 
           {/* Category — gives the goal its icon and colour */}
-          <Animated.View entering={FadeInDown.delay(250).duration(260)}>
+          <Arrive delay={250}>
             <Label text={t('goals.form.category')} />
             <View style={[styles.chips, styles.underLabel]}>
               {CATEGORIES.map(key => {
@@ -587,10 +621,10 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                 );
               })}
             </View>
-          </Animated.View>
+          </Arrive>
 
           {/* Deadline */}
-          <Animated.View entering={FadeInDown.delay(290).duration(260)}>
+          <Arrive delay={290}>
             <Label text={t('goals.composer.deadline')} />
             <View style={[styles.chips, styles.underLabel]}>
               {DEADLINE_PRESETS.map(key => {
@@ -629,9 +663,9 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
               })}
             </View>
             {preset === 'pick' && (
-              <Animated.View entering={FadeInDown.duration(240)}>
+              <Arrive duration={240}>
                 <DeadlineCalendar value={picked} today={today} onChange={setPicked} />
-              </Animated.View>
+              </Arrive>
             )}
             {deadline && (
               <View style={[styles.deadlineLine, { backgroundColor: c.primarySoft }]}>
@@ -650,25 +684,26 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
                 </AppText>
               </View>
             )}
-          </Animated.View>
+          </Arrive>
 
           {/* Description */}
-          <Animated.View entering={FadeInDown.delay(330).duration(260)}>
+          <Arrive delay={330}>
             <Label text={t('goals.form.description')} />
             <TextInput
               ref={descriptionRef}
               onFocus={() => reveal(descriptionRef.current)}
+              onContentSizeChange={() => grown(descriptionRef.current)}
               value={description}
               onChangeText={setDescription}
               maxLength={GOAL_DESCRIPTION_MAX}
               multiline
               maxFontSizeMultiplier={1.5}
               placeholder={t('goals.form.placeholders.description')}
-              placeholderTextColor={c.textFaint}
+              {...fieldColors(c)}
               accessibilityLabel={t('goals.form.description')}
               style={[typeStyle('body', c.text), styles.description, { backgroundColor: c.surface, borderColor: c.border }]}
             />
-          </Animated.View>
+          </Arrive>
         </ScrollView>
 
         {/* The main button — above the banner, and on top of the keyboard when it is up. */}
@@ -678,10 +713,11 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
           }}
           style={[
             styles.createBar,
-            { paddingBottom: bottomInset + space.sm, backgroundColor: c.canvas, borderTopColor: c.border },
+            { paddingBottom: bottomInset + space.sm, backgroundColor: c.canvas },
             barStyle,
           ]}
         >
+          <EdgeMelt ground={c.canvas} up />
           <Animated.View style={[contentColumn, createStyle]}>
             <PressableScale
               onPress={save}
@@ -869,6 +905,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Over the page's first points, which are air: its words melt there instead of being cut.
+  titleEdge: { marginBottom: -space.lg, zIndex: 1 },
   body: { paddingHorizontal: space.xl, paddingTop: space.lg },
   preview: { padding: space.lg, borderRadius: radius.lg },
   previewHead: { flexDirection: 'row', alignItems: 'center' },
@@ -899,10 +937,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1.5,
   },
-  titleInput: { flex: 1, padding: 0, marginRight: space.sm },
+  // Not lower than an emoji is: with the first one the form moved.
+  titleInput: { flex: 1, minHeight: 30, padding: 0, marginRight: space.sm },
   error: { marginTop: 6, marginLeft: space.xs },
   label: { marginTop: space.xxl, marginBottom: space.md },
-  ideas: { gap: space.sm },
+  /** It scrolls under the sheet's edges, not into the air beside its things. */
+  ideasRow: { marginHorizontal: -space.xl },
+  ideas: { gap: space.sm, paddingHorizontal: space.xl },
   idea: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -915,7 +956,8 @@ const styles = StyleSheet.create({
   numbers: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
   kinds: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
   kind: { flex: 1, padding: space.md, borderRadius: radius.md, borderWidth: 1 },
-  kindOn: { borderWidth: 2 },
+  // The thicker line takes its room from the air: the words must not wrap anew as it is chosen.
+  kindOn: { borderWidth: 2, padding: space.md - 1 },
   kindTitle: { marginTop: space.sm },
   fieldLabel: { marginBottom: 6 },
   field: {
@@ -992,7 +1034,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingTop: space.md,
     paddingHorizontal: space.xl,
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
   create: {
     flexDirection: 'row',

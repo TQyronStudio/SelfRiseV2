@@ -402,6 +402,21 @@ if (todayComplete) return 0; // Only obvious cases
 // Core debt calculation always runs
 ```
 
+#### 4. Dvě změny série naráz (nalezeno 2026-12-28)
+```typescript
+// ❌ FATAL: výpočet čte v několika krocích a zapisuje až na konci. Každý start spustí dva
+// (načtení deníku a karta série na Home). Po 4 vynechaných dnech první sérii ukončil, druhý
+// četl půlku před jeho zápisem a půlku po něm a vrátil „24 dní, zmrazeno, 4 reklamy“.
+async calculateAndUpdateStreak() { /* číst … číst … */ await this.updateStreak(result); }
+
+// ✅ CORRECT: každá změna série čeká, až ta před ní skončí
+calculateAndUpdateStreak() { return this.inTurn(() => this.recalculateStreak()); }
+```
+
+**Rule:** kdo mění sérii (výpočet, platba za den, Start Fresh), jde přes `inTurn`
+(`SQLiteGratitudeStorage`). **Zevnitř** se volá jen `recalculateStreak()`; veřejná metoda by čekala
+sama na sebe. Stejná příčina uměla přepsat Start Fresh a vyplatit odměnu za sérii dvakrát.
+
 ### 🧪 Mandatory Pre-Deploy Testing
 
 **These scenarios MUST pass before any deployment:**
@@ -441,6 +456,8 @@ describe('CRITICAL: Frozen Streak System', () => {
 - [ ] **Exception handlers preserve user data** (no default to 0)
 - [ ] **Test: streak 15 + miss 1 day = frozen state** (not 0)
 - [ ] **Test: Previous reset + miss day = still freezes** (not permanent 0)
+- [ ] **Test: dvě změny série naráz** (`streakDebt.test.ts`, „two changes of the streak at once“) – nová
+      metoda, která sérii mění, jde přes `inTurn` a má tam svůj případ
 
 ### 🎯 Implementation Principles
 
@@ -569,7 +586,8 @@ Statistiky – jen tam, P35) → nadpis → karta **Dnes** (`TodayCard`: počet 
 bonusová cesta ⭐ 4 · 🔥 8 · 👑 13, nejdelší série, ⭐🔥👑 → statistiky) → dvě **dlaždice zápisu** (co další
 záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešní záznamy 1..N s „⋯“ (upravit / smazat).
 - **Karta zápisu je klidná (premium 11.7, 2026-12-23):** vede text patkovým písmem (varianta `entry`, stejná
-  i v poli pro psaní), nad ním jen barevná ikona typu, čas (ve výsledcích hledání i datum) a „⋯“. Číslo pořadí,
+  i v poli pro psaní), nad ním jen barevná ikona typu, čas (ve výsledcích hledání i datum) a „⋯“. Čas píše `useClock()`
+  podle hodin telefonu (16:00 / 4:00 PM), ne podle jazyka. Číslo pořadí,
   název typu ani štítek BONUS se nekreslí – počet dne říká karta Dnes; ⭐ 🔥 👑 mají jednu malou ikonu.
   Typ, bonus a milník dál říká `accessibilityLabel`. Pravidlo 1..N v úložišti platí beze změny.
 - **Psaní i úprava = jeden sheet** nad klávesnicí (`EntryComposer`): typ, otázka, „+N XP“. **Platný text sheet
@@ -610,7 +628,8 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
   k prvnímu záznamu.
 - **Hledání** nahradí kalendář při psaní; shody jsou v textu zvýrazněné (`highlightParts.ts` – malá písmena se
   porovnávají bez změny délky textu, jinak se zvýraznění za tureckým „İ“ posunulo o znak; test). Filtruje záznamy, které drží kontext
-  (úložiště hledalo stejně v JavaScriptu) – okamžité a nemůže selhat. Výsledky dál ve `FlatList` (N9).
+  (úložiště hledalo stejně v JavaScriptu) – okamžité a nemůže selhat. Výsledky dál ve `FlatList` (N9). Posunutí
+  výsledků i „⋯“ u nálezu klávesnici schovají, jinak by poslední nálezy a okno úprav zůstaly pod ní.
 - Chyba úpravy / smazání = pruh `ProblemNote`, nikdy `Alert.alert`. `EditGratitudeModal` a `GratitudeList` smazány.
 
 ### 📊 Statistiky deníku (E13, 2026-11-25)

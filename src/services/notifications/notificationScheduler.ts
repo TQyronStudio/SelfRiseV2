@@ -52,19 +52,19 @@ const getAfternoonMessages = (): Array<{ title: string; body: string }> => {
   // Fallback to English if i18n fails
   return [
     {
-      title: 'SelfRise Check-in ☀️',
+      title: 'SelfRise check-in ☀️',
       body: "How's your day going? Don't forget your goals and habits! 🚀",
     },
     {
-      title: 'Afternoon Motivation 💪',
+      title: 'Afternoon motivation 💪',
       body: "You still have time! Check your habits and goals 💪",
     },
     {
-      title: 'Progress Time 🎯',
+      title: 'Progress time 🎯',
       body: "Afternoon check-in: How are you doing with your goals? 🎯",
     },
     {
-      title: 'Micro-win Moment ✨',
+      title: 'Micro-win moment ✨',
       body: "Time for a micro-win! Can you complete one more habit? 🏃‍♂️",
     },
   ];
@@ -473,19 +473,19 @@ class NotificationScheduler {
     if (variants.length === 0) {
       variants.push(
         {
-          title: 'Evening Check-in 🌙',
+          title: 'Evening check-in 🌙',
           body: 'How did your day go? Check your habits and journal! 📝',
         },
         {
-          title: 'Time for Reflection ✨',
+          title: 'Time for reflection ✨',
           body: 'Don\'t forget to review your habits and add a journal entry!',
         },
         {
-          title: 'Daily Progress 🎯',
+          title: 'Daily progress 🎯',
           body: 'Have you completed your habits today? Take a moment to reflect.',
         },
         {
-          title: 'Evening Reminder 💫',
+          title: 'Evening reminder 💫',
           body: 'Your habits and journal are waiting! End the day strong.',
         }
       );

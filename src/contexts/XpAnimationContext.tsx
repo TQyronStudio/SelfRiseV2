@@ -3,15 +3,12 @@ import { DeviceEventEmitter } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useModalQueue, ModalPriority } from './ModalQueueContext';
 import { tierEntered } from '../services/moments/momentRules';
-import { claimChapter } from '../services/moments/chapterShown';
+import { CHAPTER_WAIT_MS, claimChapter } from '../services/moments/chapterShown';
 
 // Tutorial storage keys — shared, dependency-free module (no circular import with
 // TutorialContext). Duplicating these literals silently broke level-up modal
 // suppression on rename → iOS dual-modal freeze (super audit N-8.1).
 import { TUTORIAL_STORAGE_KEYS } from '../constants/tutorialStorageKeys';
-
-/** The trophy batch collector (400 ms) decides first whether it shows the chapter. */
-const CHAPTER_WAIT_MS = 700;
 
 const TUTORIAL_COMPLETED_KEY = TUTORIAL_STORAGE_KEYS.COMPLETED;
 const TUTORIAL_SKIPPED_KEY = TUTORIAL_STORAGE_KEYS.SKIPPED;

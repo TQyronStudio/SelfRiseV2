@@ -22,6 +22,7 @@ import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker';
 import { useDesign } from '@/src/contexts/ThemeContext';
+import { useClock } from '@/src/hooks/useClock';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fonts, radius, space } from '@/src/design/tokens';
 import {
@@ -83,6 +84,7 @@ type Load = 'loading' | 'error' | 'ready';
 
 export function NotificationSettings({ bottomInset }: { bottomInset: number }) {
   const { t } = useI18n();
+  const { clock, is24Hour } = useClock();
   const { c, mode } = useDesign();
   const { showProblem } = useProblemNote();
   const sheet = useSheet();
@@ -196,7 +198,7 @@ export function NotificationSettings({ bottomInset }: { bottomInset: number }) {
   ) => {
     if (change.time !== undefined) {
       return t('settings.reminders.timeFailed', {
-        time: reminderOf(before, kind).time,
+        time: clock(reminderOf(before, kind).time),
       });
     }
     return kind === 'afternoon'
@@ -281,7 +283,7 @@ export function NotificationSettings({ bottomInset }: { bottomInset: number }) {
       // re-opens and resets on every re-render while the dialog is up).
       DateTimePickerAndroid.open({
         mode: 'time',
-        is24Hour: true,
+        is24Hour,
         value: timeToDate(reminderOf(current, kind).time),
         onChange: (event, date) => {
           if (event.type === 'set' && date)
@@ -407,7 +409,7 @@ export function NotificationSettings({ bottomInset }: { bottomInset: number }) {
           title={t('notifications.afternoonReminder')}
           description={t('notifications.afternoonDescription')}
           enabled={settings.afternoonReminderEnabled}
-          time={settings.afternoonReminderTime}
+          time={clock(settings.afternoonReminderTime)}
           disabled={busy}
           onToggle={on => void toggle('afternoon', on)}
           onTime={() => openTime('afternoon')}
@@ -419,7 +421,7 @@ export function NotificationSettings({ bottomInset }: { bottomInset: number }) {
           title={t('notifications.eveningReminder')}
           description={t('notifications.eveningDescription')}
           enabled={settings.eveningReminderEnabled}
-          time={settings.eveningReminderTime}
+          time={clock(settings.eveningReminderTime)}
           disabled={busy}
           onToggle={on => void toggle('evening', on)}
           onTime={() => openTime('evening')}

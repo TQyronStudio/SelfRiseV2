@@ -410,6 +410,95 @@ describe('Journal streak/debt — frozen streak protection (release blockers)', 
   });
 
   // ========================================
+  // TWO CHANGES AT ONCE (2026-12-28)
+  // ========================================
+  // Every start calculates the streak twice at the same time: the journal loads and Home's
+  // card refreshes. The calculation reads in several steps, so the second one could see half
+  // of the state before the first one's write and half after it.
+
+  describe('two changes of the streak at once', () => {
+    /** The second begins this many steps after the first: every overlap gets its turn. */
+    const OVERLAPS = Array.from({ length: 50 }, (_, i) => i * 2);
+
+    async function steps(count: number): Promise<void> {
+      for (let i = 0; i < count; i++) await Promise.resolve();
+    }
+
+    test('CRITICAL: after 4 missed days the reset stays, whenever the second calculation comes', async () => {
+      const wrong: unknown[] = [];
+      for (const overlap of OVERLAPS) {
+        await resetDb();
+        await seedStreakRun(3, 5); // D4..D1 missed: one day over the limit
+        await setStreak({ currentStreak: 24, longestStreak: 31 });
+
+        const first = storage.calculateAndUpdateStreak();
+        await steps(overlap);
+        const second = await storage.calculateAndUpdateStreak();
+        await first;
+
+        const saved = await storage.getStreak();
+        if (saved.currentStreak !== 0 || saved.isFrozen || second.currentStreak !== 0) {
+          wrong.push({ overlap, saved: saved.currentStreak, frozen: saved.frozenDays });
+        }
+        expect(saved.longestStreak).toBe(31);
+      }
+      expect(wrong).toEqual([]);
+    });
+
+    test('Start Fresh is not taken back by a calculation that was already running', async () => {
+      const wrong: unknown[] = [];
+      for (const overlap of OVERLAPS) {
+        await resetDb();
+        await seedStreakRun(3, 3); // D2+D1 missed
+        await setStreak({ currentStreak: 15, longestStreak: 15, isFrozen: true, frozenDays: 2, streakBeforeFreeze: 15 });
+
+        const running = storage.calculateAndUpdateStreak();
+        await steps(overlap);
+        await storage.resetStreak();
+        await running;
+
+        const saved = await storage.getStreak();
+        if (saved.currentStreak !== 0 || saved.isFrozen) {
+          wrong.push({ overlap, saved: saved.currentStreak, frozen: saved.frozenDays });
+        }
+      }
+      expect(wrong).toEqual([]);
+    });
+
+    test('a day paid during a calculation stays paid and the streak goes on from where it stood', async () => {
+      const wrong: unknown[] = [];
+      for (const overlap of OVERLAPS) {
+        await resetDb();
+        await seedStreakRun(3, 2); // D1 missed
+        await setStreak({ currentStreak: 15, longestStreak: 15, isFrozen: true, frozenDays: 1, streakBeforeFreeze: 15 });
+
+        const running = storage.calculateAndUpdateStreak();
+        await steps(overlap);
+        const paid = await storage.applySingleWarmUpPayment();
+        await running;
+
+        const saved = await storage.getStreak();
+        await seedEntries(T, 3);
+        const after = await storage.calculateAndUpdateStreak();
+        if (!paid.isFullyWarmed || saved.isFrozen || saved.currentStreak !== 15 || after.currentStreak !== 16) {
+          wrong.push({ overlap, saved: saved.currentStreak, frozen: saved.frozenDays, after: after.currentStreak });
+        }
+      }
+      expect(wrong).toEqual([]);
+    });
+
+    test('a change that failed does not hold up the next one', async () => {
+      await seedStreakRun(3, 0);
+      const read = jest.spyOn(storage, 'getStreak').mockRejectedValueOnce(new Error('database is locked'));
+      const failed = storage.calculateAndUpdateStreak();
+      const next = storage.calculateAndUpdateStreak();
+      await expect(failed).rejects.toThrow('database is locked');
+      expect((await next).currentStreak).toBe(3);
+      read.mockRestore();
+    });
+  });
+
+  // ========================================
   // PURE UTILITY (calculateStreakWithWarmUp)
   // ========================================
 

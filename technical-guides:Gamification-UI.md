@@ -193,10 +193,11 @@ jsou odstraněné; hlídá to `src/services/__tests__/levelMilestonePromises.tes
 
 **Okna oslav v novém vzhledu (E10, 2026-11-25)** – `src/components/moments/MomentWindows.tsx`, `View` ve vrstvě oken:
 - **Nová kapitola** (`level_up`) jen při vstupu do nového stupně (`tierEntered`: 11/21/41/61/81) – ostatní úrovně okno
-  nemají (odznak + štítek LEVEL UP). **Spojení s trofejemi (L-8):** když XP dávky trofejí otevře kapitolu
+  nemají (odznak + štítek LEVEL UP). **Úroveň, která otevře kapitolu, štítek ani jeho zvuk nemá** (`tagKey`, `tierEntered`):
+  odznak jen blýskne a řekne to okno – jedna akce, jeden moment (R-29). **Spojení s trofejemi (L-8):** když XP dávky trofejí otevře kapitolu
   (`chapterOfAction`), `AchievementContext` zařadí JEDNO okno kapitoly s trofejemi uvnitř. Kapitolu si **zabírá**
   podle její **vstupní úrovně** (`claimChapter` v `chapterShown.ts` – události `levelUp` chodí po jedné úrovni, skok
-  10 → 12 otevírá kapitolu na 11); posluchač `levelUp` v `XpAnimationContext` čeká 700 ms a pak si ji zkusí zabrat
+  10 → 12 otevírá kapitolu na 11); posluchač `levelUp` v `XpAnimationContext` čeká 1,6 s (`CHAPTER_WAIT_MS`: jiskry doletí do odznaku za 1,3–1,6 s, okno se otevře na jeho záblesk) a pak si ji zkusí zabrat
   taky. **Kdo dřív, ten ukáže, druhý ustoupí:** pozdní trofeje se ukážou běžnou cestou (oznámení / okno trofeje),
   pozdní `levelUp` neukáže nic. Zábor platí 15 s (`CHAPTER_CLAIM_MS`), pak tatáž kapitola po ztrátě XP znovu ukáže okno.
   *(Audit 7.1.0: dřív jednosměrná značka – trofeje pozdější než 700 ms = kapitola dvakrát a značka zůstala viset, takže
@@ -346,10 +347,12 @@ milníková část ⭐🔥👑 – `heldMoments.holdKindOfModal`); není-li okno
 středu. Výjimka: XP série drží, dokud její okno čeká na východ slunce (`sunriseHoldsWindow`). Nic nezůstane přidržené navždy.
 
 **5. Když odznak není vidět, nic neletí – lety počkají.** Odznak je jen na pěti záložkách, ne během úvodu a ne pod
-otevřeným sheetem nebo detailem (`useOverlayCovered`). Tím se splní i „XP z úvodu se rozletí po jeho zavření“.
+otevřeným sheetem nebo detailem (`useOverlayCovered`). **XP z úvodu už neletí** (2026-12-27): závěr úvodu je ukázal a rozsvítil
+jimi krystal, odznak si je s událostí `introLeaving` jen převezme. Jiskry by je vyprávěly podruhé přes krystal, který zlátne.
 Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne; nová úroveň se ozve i tak, je-li odznak vidět.
 
-**Zvuk okna přistane s obrazem:** nová kapitola hraje až s pulzem krystalu (`CHAPTER_PULSE_MS`), trofej s dopadem
+**Zvuk okna přistane s obrazem:** nová kapitola začne hrát dřív (`CHAPTER_FEEL_MS`), aby **poslední tón potkal záblesk** dorostlého
+krystalu (`CHAPTER_FLASH_MS`, `lastNote` ve `feel.ts`); se zábleskem se rozsvítí i její díl cesty pod krystalem. Trofej hraje s dopadem
 medaile; přeskočení ho přehraje hned, zavření před dopadem ho zruší.
 
 **6. Odebrané XP je vidět, ale tiše (2026-11-29, Petr: „abych viděl, že jsem přišel o XP a nemohu farmit“).**
@@ -392,8 +395,10 @@ předem) a jedna `useAnimatedReaction` ohlásí dopady. Nový efekt jiskry = ř�
   úrovní a krystal s řádkem úrovně na Home; jinak se plátno odznaku stavělo znovu 2–3× na každé ťuknutí.
   `useKnownXp()` vrací `null`, dokud XP po startu není načtené (`useShownXp()` v té chvíli 0).
 - XP se píše jen celé (`wholeXp` v `levelsJourney.ts`, test). Součet umí mít půlky: násobič 2,5× × 25 XP = 62,5.
-- Odznak mizí a vrací se **prolnutím i při omezeném pohybu** (`ReduceMotion.Never`). Změna jedním krokem se ztratila
-  a odznak po návratu z Trofejí chyběl – proč: `technical-guides:Design-System.md`, pravidlo 2.
+- Odznak mizí a vrací se **prolnutím na nativním ovladači** (`Animated` z React Native), i při omezeném pohybu. Přes
+  Reanimated se mu dvakrát ztratil konec: s omezeným pohybem po návratu z Trofejí chyběl (2026-12-24) a nad stránkou
+  úrovní zůstal stát napůl průhledný, protože se stránka ještě stavěla, když prolnutí končilo (2026-12-28). Proč:
+  `technical-guides:Design-System.md`, pravidlo 2. Hlídá `xp/__tests__/levelBadgeLayer.test.tsx`.
 
 **Štítek „±N XP“ (Petr 2026-11-29):** číslo se ukáže **jednou, tam kde uživatel jednal** – ale **nad prstem**, ne pod
 ním, a vždy celé na obrazovce (`src/services/xpDisplay/popPlacement.ts`, test): střed 34 b nad ovládacím prvkem,
@@ -413,11 +418,19 @@ odskok. Nová úroveň = kroužek se uzavře, záblesk, číslo se přeroluje, �
 
 **Krystal úrovně (E33, 2026-12-23; živý od 2026-12-24):** motiv loga uvnitř appky. Šest kapitol úrovní = šest krystalů,
 každá kapitola v něm nechá úlomky své barvy; uvnitř kapitoly s každou úrovní povyroste (`crystalStage.ts`, test).
-- **Živý** (`src/components/crystal/FloatingCrystal.tsx`): na Home pod obloukem a v okně nové kapitoly
-  (`ChapterCrystal`), kde vyroste úlomek po úlomku. Jak se hýbe a kreslí: `technical-guides:Home.md`, pravidla 6 a 7.
-- **Obrázek** (`LevelCrystal`, `src/components/ui/Crystal.tsx`): v panelu úrovně a na stránce úrovní – seznam musí
+- **Živý** (`src/components/crystal/FloatingCrystal.tsx`): na Home pod obloukem, v okně nové kapitoly
+  (`ChapterCrystal`), nahoře na stránce úrovní (`JourneyHero`) a na konci úvodu (`technical-guides:Tutorial.md`, „Závěr“).
+  Vyroste úlomek po úlomku, s novou úrovní se rozzáří a jednou otočí. Jak se hýbe a kreslí:
+  `technical-guides:Home.md`, pravidla 6 a 7.
+- **Obrázek** (`LevelCrystal`, `src/components/ui/Crystal.tsx`): v panelu úrovně a v řádcích stránky úrovní – seznam musí
   jet plynule, plátno na každém řádku ne. Obrázky `assets/crystal/stage-*.png` kreslí **týž kód jako živý krystal**
-  (`node scripts/crystal-float/stills.mjs`); po změně krystalu je překresli.
+  (`node scripts/crystal-float/stills.mjs`, čekající kapitoly s `unlit`); po změně krystalu překresli **obojí**.
+- **Cesta je jedna** (`src/components/crystal/RoadPart.tsx`): šest malých krystalů nad svými díly cesty stojí na stránce
+  úrovní i v okně nové kapitoly, stejnou modrou jako oblouk dne. ❌ Druhá kresba cesty jinými barvami – uživatel by ji
+  nepoznal. V okně kapitoly s trofejemi zůstane jen cesta bez krystalů, aby se vešlo na malý telefon.
+- **Okno kapitoly jednou větou řekne, co se stalo** (`gamification.chapter.line`), a neopakuje rozsah úrovní.
+- **Kapitola, která teprve čeká, je celá a jen nesvítí** (`unlit`): slib, ne mlha. Ve tmě je ztlumená, na bílé kartě
+  z čirého ledu – tmavá by tam byla nejtěžší věc na stránce a přebila by krystaly, které uživatel už má.
 - Prsteny epických a legendárních trofejí (`CrystalRing`) kreslí `scripts/render-crystal.py`.
 - Je to ozdoba bez popisku pro čtečku – úroveň říká text vedle.
 
@@ -432,11 +445,18 @@ tlačítkem / sbírá se se sedmi dílky a dnešními třemi), tiché „i“ (t
 až po zavření panelu), „All levels“ → `/levels-overview`. Ťuk na odznak během tichého oznámení = ťuk na oznámení.
 
 **Přehled úrovní (E9 bod 3, 2026-11-25):** trasa `/levels-overview` → `src/screens/levels/LevelsJourneyScreen.tsx`
-(staré `LevelsOverviewScreen` smazal E26). Cesta šesti kapitolami (`levelsJourney.ts`, test): hrdina „Level N of 100“,
-přeložená hodnost (`rankTitle`), pás šesti barev úrovní naplněný po uživatele, XP do další úrovně, další milník; vlastní
-kapitola v ohnisku (zlatý kroužek „You are here“), ostatní na ťuk. **Milník jmenuje jen skutečnou trofej z katalogu**
-(`CORE_ACHIEVEMENTS`, podmínka `level`), tajnou nikdy (75 a 100 = „Milestone · Level N“). Stránka se po příjezdu sama
-posune k uživateli (při sníženém pohybu bez animace); za stavovým řádkem drží pruh v barvě stránky.
+(staré `LevelsOverviewScreen` smazal E26). Cesta šesti kapitolami (`levelsJourney.ts`, test): hrdina
+(`JourneyHero.tsx`, 2026-12-27) s velkým živým krystalem, „Level N of 100“, přeloženou hodností (`rankTitle`), XP do další
+úrovně a dalším milníkem. Pod krystalem stojí celá cesta: šest krystalů, každý nad svým dílem naplněným po uživatele;
+ťuknutí promění velký krystal v tu kapitolu (dosažená svítí, čekající ne, slova řeknou „Zbývá N úrovní“) a ťuknutí na
+vlastní ho vrátí. **Zpátky vede i věta**: u cizí kapitoly stojí na místě milníku „← Back to Novice II“
+(`gamification.levels.journey.back`), protože že je vlastní krystal tlačítko, nikdo neuhodne. Zvolenou kapitolu a dosažení
+čte i čtečka (`gemLabel`). V seznamu níž je vlastní kapitola v ohnisku (zlatý kroužek „You are here“), ostatní na ťuk;
+kdo teprve začíná (nemá za sebou v kapitole nic), má ji rozbalenou celou a ťuk ji zavře (`startsOpen`). Jména kapitol,
+které teprve čekají, jsou tišší (`textMuted`). **Milník jmenuje jen skutečnou trofej z katalogu**
+(`CORE_ACHIEVEMENTS`, podmínka `level`), tajnou nikdy (75 a 100 = „Milestone · Level N“). Stránka se otevře nahoře na krystalu a **sama
+nikam neodjíždí** (do 2026-12-27 se posouvala k uživateli a krystal tím hned schovala); krystal odpočívá, když stránka jede
+nebo je mimo obrazovku. Za stavovým řádkem drží pruh v barvě stránky.
 
 **Oznámení násobiče (E9 2c/2d, 2026-11-24)** – vrstva odznaku (`LevelBadgeLayer`) převzala, co dělala sekce Home
 `XpMultiplierSection` (z Home i s odpočtem `MultiplierCountdownTimer` odstraněna; E26 smazal i soubory):

@@ -224,6 +224,30 @@ export function shapeUniforms(
   bounds.bottom = Math.min(300, Math.ceil(bottom));
 }
 
+/**
+ * A chapter still ahead, told by its colour and not by its light (light already means the
+ * day): a colour matrix, `amount` 0–1. On a dark ground it is darker; on a white one a dark
+ * crystal would be the heaviest thing there, heavier than those already reached, so there it
+ * is clear ice. The small pictures are made with the same one (scripts/crystal-float/stills.mjs).
+ */
+export function unlitMatrix(light: boolean, amount: number): number[] {
+  'worklet';
+  const colour = light ? 0.5 : 0.55;
+  const bright = light ? 0.42 : 0.85;
+  const lift = light ? 0.54 : 0;
+  const luma = [0.213, 0.715, 0.072];
+  const out: number[] = [];
+  for (let i = 0; i < 3; i++) {
+    for (let j = 0; j < 3; j++) {
+      const own = i === j ? 1 : 0;
+      out.push(own + (((own * colour + (1 - colour) * luma[j]!) * bright - own) * amount));
+    }
+    out.push(0, lift * amount);
+  }
+  out.push(0, 0, 0, 1, 0);
+  return out;
+}
+
 /** Fills `u` (COMPOSE_UNIFORMS numbers) for the halo, the two poles and the ground. */
 export function composeUniforms(
   u: number[],
@@ -239,6 +263,10 @@ export function composeUniforms(
   'worklet';
   const day = pose.day;
   const breath = 1 + 0.16 * Math.cos(pose.phase - 0.5);
+  // A chapter still ahead has no glow and only a hint of the field that will carry it. On a
+  // dark ground light counts for more: a third of it would still look switched on.
+  const lit = 1 - pose.unlit;
+  const field = 1 - (light ? 0.7 : 0.95) * pose.unlit;
   let k = 0;
   u[k++] = unpremultiplied ? 1 : 0;
   u[k++] = GROUND - pose.gap;
@@ -248,10 +276,10 @@ export function composeUniforms(
   u[k++] = pose.time;
   u[k++] = light ? 1 : 0;
   u[k++] = STAGE_CX;
-  u[k++] = p.haloK * (0.26 + 0.84 * day) * breath * (1 + 0.55 * pose.blaze);
-  u[k++] = p.bloomK * (1 + 1.5 * pose.blaze);
-  u[k++] = p.fieldK * (0.84 + 0.26 * day) * (1 + pose.surge * 0.35);
-  u[k++] = p.air * (0.45 + 0.75 * day);
+  u[k++] = p.haloK * (0.26 + 0.84 * day) * breath * (1 + 0.55 * pose.blaze) * lit;
+  u[k++] = p.bloomK * (1 + 1.5 * pose.blaze) * lit;
+  u[k++] = p.fieldK * (0.84 + 0.26 * day) * (1 + pose.surge * 0.35) * field;
+  u[k++] = p.air * (0.45 + 0.75 * day) * lit;
   u[k++] = 0.62;
   u[k++] = pose.hot;
   u[k++] = pose.shot;

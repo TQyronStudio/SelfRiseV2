@@ -173,6 +173,14 @@ describe('the streak calculation pays the reward', () => {
     expect(streakPayouts()).toHaveLength(1);
   });
 
+  it('pays once when two calculations meet (every start runs two)', async () => {
+    await seedStreakRun(7);
+    await Promise.all([storage.calculateAndUpdateStreak(), storage.calculateAndUpdateStreak()]);
+
+    expect(streakPayouts()).toHaveLength(1);
+    expect(await rewardRows()).toEqual([{ streak_days: 7, awarded_on: T, xp: 75 }]);
+  });
+
   it('does not pay again when the day is undone and completed again', async () => {
     await seedStreakRun(7);
     await storage.calculateAndUpdateStreak();

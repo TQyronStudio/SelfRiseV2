@@ -50,7 +50,9 @@ type HabitsAction =
 const initialState: HabitsState = {
   habits: [],
   completions: [],
-  isLoading: false,
+  // From the very first render: it comes before the first read, and until that read is
+  // done an empty list does not mean "no habits".
+  isLoading: true,
   error: null,
 };
 

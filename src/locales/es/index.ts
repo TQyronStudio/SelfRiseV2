@@ -215,6 +215,7 @@ const es: Partial<TranslationKeys> = {
   // Common labels
   common: {
     locale: 'es-ES',
+    quoted: '«{{text}}»',
     ok: 'OK',
     cancel: 'Cancelar',
     save: 'Guardar',
@@ -345,7 +346,7 @@ const es: Partial<TranslationKeys> = {
       markComplete: 'Marcar hábito como completado',
       markIncomplete: 'Marcar hábito como no completado',
     },
-    confirmDelete: 'Confirmar eliminación',
+    confirmDelete: 'Eliminar hábito',
     deleteMessage: '¿Estás seguro de que quieres eliminar este hábito? Esta acción no se puede deshacer.',
     delete: 'Eliminar',
     form: {
@@ -484,9 +485,9 @@ const es: Partial<TranslationKeys> = {
     editPlaceholder: 'Edita tu entrada del diario...',
     historyTitle: 'Historial del diario',
     today: 'Hoy',
-    searchResults_one: 'Se encontró {{count}} resultado para "{{term}}"',
-    searchResults_other: 'Se encontraron {{count}} resultados para "{{term}}"',
-    noSearchResults: 'No se encontraron resultados para "{{term}}"',
+    searchResults_one: 'Se encontró {{count}} resultado para «{{term}}»',
+    searchResults_other: 'Se encontraron {{count}} resultados para «{{term}}»',
+    noSearchResults: 'No se encontraron resultados para «{{term}}»',
     emptyHistory: 'No hay entradas del diario para {{date}}.',
 
     // Delete confirmation
@@ -711,7 +712,6 @@ const es: Partial<TranslationKeys> = {
       placeholders: {
         title: 'Introduce el título de tu meta...',
         description: 'Describe tu meta con más detalle...',
-        targetValue: '100',
       },
       errors: {
         startRequired: 'Indica dónde estás ahora: tiene que ser distinto del objetivo.',
@@ -774,14 +774,14 @@ const es: Partial<TranslationKeys> = {
 
       saveMoney: 'Ahorrar dinero',
       saveMoneyDescription: 'Construye tus ahorros con una cantidad objetivo específica.',
-      payDebt: 'Pagar deuda',
+      payDebt: 'Pagar deudas',
       payDebtDescription: 'Rastrea el progreso hacia la eliminación completa de la deuda.',
 
       readBooks: 'Leer libros',
       readBooksDescription: 'Establece una meta para leer un número específico de libros este año.',
-      learnLanguage: 'Aprender idioma',
+      learnLanguage: 'Aprender idiomas',
       learnLanguageDescription: 'Rastrea las horas dedicadas a aprender un nuevo idioma.',
-      onlineCourse: 'Completar curso online',
+      onlineCourse: 'Hacer un curso',
       onlineCourseDescription: 'Termina lecciones o módulos en un curso online.',
 
       jobApplications: 'Solicitudes de empleo',
@@ -985,9 +985,9 @@ const es: Partial<TranslationKeys> = {
 
     // Appearance
     appearance: 'Apariencia',
-    lightMode: 'Modo claro',
-    darkMode: 'Modo oscuro',
-    systemAuto: 'Sistema auto',
+    lightMode: 'Claro',
+    darkMode: 'Oscuro',
+    systemAuto: 'Automático',
 
     // Language
     language: 'Idioma',
@@ -1317,15 +1317,15 @@ const es: Partial<TranslationKeys> = {
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Subir de nivel',
-      description: 'Alcanza el nivel 10 "Principiante V" — te estás volviendo más fuerte'
+      description: 'Alcanza el nivel 10 «Principiante V» — te estás volviendo más fuerte'
     },
     selfrise_expert: {
       name: 'Experto SelfRise',
-      description: 'Alcanza el nivel 25 "Adepto V" — has dominado los fundamentos'
+      description: 'Alcanza el nivel 25 «Adepto V» — has dominado los fundamentos'
     },
     selfrise_master: {
       name: 'Maestro SelfRise',
-      description: 'Alcanza el nivel 50 "Especialista V" — eres un verdadero maestro de la superación personal'
+      description: 'Alcanza el nivel 50 «Especialista V» — eres un verdadero maestro de la superación personal'
     },
     balance_master: {
       name: 'Maestro del equilibrio',
@@ -1341,7 +1341,7 @@ const es: Partial<TranslationKeys> = {
     },
     ultimate_selfrise_legend: {
       name: 'Leyenda definitiva de SelfRise',
-      description: 'Alcanza el nivel 100 "Mítico V" — has logrado la maestría definitiva de la superación personal'
+      description: 'Alcanza el nivel 100 «Mítico V» — has logrado la maestría definitiva de la superación personal'
     },
 
     // SPECIAL ACHIEVEMENTS (14 achievements)
@@ -1399,7 +1399,7 @@ const es: Partial<TranslationKeys> = {
   gamification: {
     chapter: {
       overline: 'Nuevo capítulo',
-      line: 'Tienes por delante los niveles {{from}}–{{to}}.',
+      line: 'Tu cristal tiene una forma nueva.\nTus pequeños pasos lo han hecho crecer.',
     },
     levelPanel: {
       close: 'Cerrar detalles del nivel',
@@ -1477,8 +1477,10 @@ const es: Partial<TranslationKeys> = {
         here: 'Estás aquí',
         milestone: 'Hito · Nivel {{level}}',
         milestoneTrophy: 'Hito · trofeo “{{name}}”',
-        nextMilestone_one: 'Próximo hito: Nivel {{level}} · falta {{count}} nivel',
-        nextMilestone_other: 'Próximo hito: Nivel {{level}} · faltan {{count}} niveles',
+        toGo_one: 'Falta {{count}} nivel',
+        toGo_other: 'Faltan {{count}} niveles',
+        nextMilestone: 'Próximo hito: Nivel {{level}}',
+        back: 'Volver a {{rank}}',
         top: 'Has llegado a la cima.',
       },
 
@@ -1815,7 +1817,7 @@ const es: Partial<TranslationKeys> = {
 
     goal: {
       title: '¿Qué quieres lograr?',
-      subtitle: 'Elige una meta. El número es solo una sugerencia — cámbialo libremente.',
+      subtitle: 'Elige una meta. El número es solo una sugerencia.',
       customTile: 'Otra cosa',
       nameLabel: 'Nombre de la meta',
       namePlaceholder: 'ej., correr una media maratón',
@@ -1835,17 +1837,13 @@ const es: Partial<TranslationKeys> = {
       askBodyNamed: 'Toca el círculo de al lado cuando lo hayas hecho hoy.',
       later: 'Lo haré más tarde',
       dayOneTitle: 'Día 1 completado',
-      dayOneBodyReminders: 'Así es SelfRise: un pequeño paso cada día. Vuelve mañana, te lo recordaremos por la tarde.',
-      dayOneBodyNoReminders: 'Así es SelfRise: un pequeño paso cada día. Vuelve mañana y haz crecer tu racha.',
-      laterTitle: 'Tu viaje empieza hoy 🌱',
+      dayOneBody: 'Cada pequeño paso le da luz. Hasta\u00A0mañana.',
+      laterTitle: 'Tu viaje empieza hoy',
       laterBodyNamed: 'Marca «{{habit}}» cuando lo hayas hecho hoy. Ese será tu Día 1.',
       laterBody: 'Marca tu hábito cuando lo hayas hecho hoy. Ese será tu Día 1.',
       laterReminder: 'Te lo recordaremos.',
-      statXp: '+{{xp}} XP hoy',
       statLevel: 'Nivel {{level}}',
-      statStreak: 'Racha de 1 día',
-      trophiesEarned_one: '1 trofeo ganado',
-      trophiesEarned_other: '{{count}} trofeos ganados',
+      crystalLine: 'Este es tu cristal. Crece\u00A0contigo.',
       noHabitBody: 'Añade tu primer hábito cuando estés listo. Ese será tu Día 1.',
       cta: '¡Manos a la obra!',
       learnMore: 'Cómo funciona todo →',
@@ -1855,8 +1853,11 @@ const es: Partial<TranslationKeys> = {
   // Notifications
   notifications: {
     priming: {
-      title: 'Mantén el ritmo 🔔',
-      message: 'Te enviaremos dos recordatorios suaves al día — un empujón por la tarde y un repaso por la noche — para que nunca olvides tus hábitos ni tu diario. Puedes cambiar las horas o desactivarlos cuando quieras en Ajustes.',
+      title: '¿Te lo recordamos?',
+      message: 'Una vez por la tarde y otra por la noche. Puedes cambiarlo o quitarlo cuando quieras en Ajustes.',
+      change: 'Puedes cambiarlo o quitarlo cuando quieras en Ajustes.',
+      afternoon: 'Tarde',
+      evening: 'Noche',
       allow: 'Sí, recuérdamelo',
       later: 'Ahora no',
     },

@@ -26,7 +26,6 @@ import {
   View,
 } from 'react-native';
 import Animated, {
-  FadeInDown,
   FadeOut,
   LinearTransition,
 } from 'react-native-reanimated';
@@ -34,6 +33,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useGratitude } from '@/src/contexts/GratitudeContext';
+import { useClock } from '@/src/hooks/useClock';
 import { useI18n } from '@/src/hooks/useI18n';
 import { useJournalFlame } from '@/src/hooks/useJournalFlame';
 import { useStreakWarmUp } from '@/src/hooks/useStreakWarmUp';
@@ -47,10 +47,12 @@ import { blockingDebtDays } from '@/src/screens/journal/journalWritingGate';
 import { JOURNAL_DAILY_GOAL, journalMilestoneXp } from '@/src/utils/journalXp';
 import {
   AppText,
+  Arrive,
   ConfirmSheet,
   HelpHost,
   HelpLink,
   IntroProvider,
+  PageEdge,
   Rise,
   RollingNumber,
   RoundButton,
@@ -92,6 +94,7 @@ export function JournalPage(props: JournalPageProps) {
 function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
   const { c } = useDesign();
   const { t } = useI18n();
+  const { clock } = useClock();
   const router = useRouter();
   const { timeline } = useIntro();
   const { state, actions } = useGratitude();
@@ -226,11 +229,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
     day: 'numeric',
     month: 'long',
   });
-  const timeOf = (g: Gratitude) =>
-    new Date(g.createdAt).toLocaleTimeString(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const timeOf = (g: Gratitude) => clock(new Date(g.createdAt));
   const sectionWindow = (i: number) =>
     timeline.sections[Math.min(i, timeline.sections.length - 1)] ??
     timeline.hero;
@@ -317,7 +316,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
               <ScrollCard>
                 <Rise window={sectionWindow(0)}>
                   {locked && (
-                    <Animated.View entering={FadeInDown.duration(300)}>
+                    <Arrive duration={300}>
                       <Surface
                         style={[
                           styles.frozen,
@@ -361,7 +360,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
                           {t('journal.writingLocked')}
                         </AppText>
                       </Surface>
-                    </Animated.View>
+                    </Arrive>
                   )}
                   <View style={styles.tiles}>
                     {(['gratitude', 'self-praise'] as EntryType[]).map(type => (
@@ -407,30 +406,32 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
                           entryRefs.current.set(entry.id, node);
                         }}
                         collapsable={false}
-                        entering={FadeInDown.duration(320)}
                         exiting={FadeOut.duration(180)}
                         layout={LinearTransition.duration(260)}
                         style={styles.entryGap}
                       >
-                        <EntryCard
-                          id={entry.id}
-                          type={
-                            entry.type === 'self-praise'
-                              ? 'self-praise'
-                              : 'gratitude'
-                          }
-                          text={entry.content}
-                          time={timeOf(entry)}
-                          position={i + 1}
-                          fresh={freshId === entry.id}
-                          onMore={more}
-                        />
+                        <Arrive duration={320}>
+                          <EntryCard
+                            id={entry.id}
+                            type={
+                              entry.type === 'self-praise'
+                                ? 'self-praise'
+                                : 'gratitude'
+                            }
+                            text={entry.content}
+                            time={timeOf(entry)}
+                            position={i + 1}
+                            fresh={freshId === entry.id}
+                            onMore={more}
+                          />
+                        </Arrive>
                       </Animated.View>
                     ))
                   )}
                 </Rise>
               </ScrollCard>
             </RNAnimated.ScrollView>
+            <PageEdge />
           </ScrollFrameProvider>
         </View>
 

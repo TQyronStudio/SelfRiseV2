@@ -11,7 +11,7 @@
  * step is then passed over without a word (nothing to skip, nothing to explain).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableScale, typeStyle } from '@/src/components/ui';
 import { space } from '@/src/design/tokens';
@@ -23,11 +23,16 @@ import { today as todayString } from '@/src/utils/date';
 import { armOnboardingTrophy } from '@/src/utils/tutorialAchievementGate';
 import { FirstDayAnalytics } from '@/src/services/analytics';
 import { createWithTrophyGate } from './createWithTrophyGate';
-import { DayState, partStyles, SkyInput, TaskFrame } from './parts';
+import { DayState, SkyInput, TaskFrame } from './parts';
 import { WHITE_MUTED } from './sky';
 
 /** A new entry's limit in the Journal's composer. */
 const MAX_ENTRY = 200;
+/** Below this height the keyboard leaves room for two lines; the box grows with the words. */
+const ROOMY_DISPLAY = 830;
+
+/** The link is as low as its words; the finger gets 44 points. */
+const ANOTHER_REACH = { top: 11, bottom: 11, left: 8, right: 8 };
 
 export function GratitudeStep({
   day,
@@ -43,6 +48,7 @@ export function GratitudeStep({
   onUnavailable: () => void;
 }) {
   const { t } = useI18n();
+  const { height } = useWindowDimensions();
   const { actions } = useGratitude();
   const prompts = useMemo(() => {
     const list = t('journal.input.gratitudePlaceholders', { returnObjects: true }) as unknown;
@@ -97,6 +103,19 @@ export function GratitudeStep({
     <TaskFrame
       title={prompts[index % prompts.length] ?? ''}
       subtitle={t('onboarding.gratitude.hint')}
+      aside={
+        <PressableScale
+          onPress={() => setIndex(i => i + 1)}
+          accessibilityLabel={t('journal.composer.anotherPrompt')}
+          hitSlop={ANOTHER_REACH}
+          style={styles.another}
+        >
+          <Ionicons name="shuffle" size={15} color={WHITE_MUTED} />
+          <Text maxFontSizeMultiplier={1.3} style={[typeStyle('label', WHITE_MUTED), { marginLeft: 6 }]}>
+            {t('journal.composer.anotherPrompt')}
+          </Text>
+        </PressableScale>
+      }
       day={day}
       current={3}
       cta={t('journal.input.addGratitudeTitle')}
@@ -113,27 +132,22 @@ export function GratitudeStep({
         multiline
         autoFocus
         maxLength={MAX_ENTRY}
-        style={styles.gratitude}
+        style={[styles.gratitude, { minHeight: height < ROOMY_DISPLAY ? 64 : 96 }]}
       />
-      <PressableScale
-        onPress={() => setIndex(i => i + 1)}
-        accessibilityLabel={t('journal.composer.anotherPrompt')}
-        style={partStyles.quietAction}
-      >
-        <Ionicons name="shuffle" size={15} color={WHITE_MUTED} />
-        <Text maxFontSizeMultiplier={1.3} style={[typeStyle('label', WHITE_MUTED), { marginLeft: 6 }]}>
-          {t('journal.composer.anotherPrompt')}
-        </Text>
-      </PressableScale>
     </TaskFrame>
   );
 }
 
 const styles = StyleSheet.create({
+  another: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: space.xs,
+  },
   gratitude: {
     marginTop: space.lg,
-    minHeight: 96,
     paddingTop: space.md,
+    paddingBottom: space.sm,
     textAlignVertical: 'top',
   },
 });

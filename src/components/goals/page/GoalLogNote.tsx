@@ -20,7 +20,6 @@ import Animated, {
   ReduceMotion,
   useSharedValue,
   withTiming,
-  ZoomIn,
   ZoomOut,
 } from 'react-native-reanimated';
 import { Canvas, Circle, Path, Skia } from '@shopify/react-native-skia';
@@ -29,7 +28,7 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { space, withAlpha } from '@/src/design/tokens';
 import { GoalLogNote, NOTE_MS } from '@/src/hooks/useGoalActions';
-import { AppText, PressableScale } from '@/src/components/ui';
+import { AppText, Arrive, PressableScale } from '@/src/components/ui';
 
 const SIZE = 40;
 const STROKE = 2.5;
@@ -70,37 +69,38 @@ export function UndoRing({ note, color }: { note: GoalLogNote; color: string }) 
     <Animated.View
       ref={ref}
       collapsable={false}
-      entering={ZoomIn.duration(220)}
       exiting={ZoomOut.duration(160)}
       style={styles.ringWrap}
     >
-      <PressableScale
-        onPress={press}
-        pressScale={0.88}
-        accessibilityLabel={t('goals.log.undo')}
-        style={[styles.ring, { backgroundColor: withAlpha(color, 0.12) }]}
-      >
-        <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={SIZE / 2 - STROKE / 2 - 0.5}
-            style="stroke"
-            strokeWidth={STROKE}
-            color={withAlpha(color, 0.25)}
-          />
-          <Path
-            path={arc}
-            style="stroke"
-            strokeWidth={STROKE}
-            strokeCap="round"
-            color={color}
-            start={0}
-            end={left}
-          />
-        </Canvas>
-        <Ionicons name="arrow-undo" size={17} color={c.text} />
-      </PressableScale>
+      <Arrive from="nothing" duration={220}>
+        <PressableScale
+          onPress={press}
+          pressScale={0.88}
+          accessibilityLabel={t('goals.log.undo')}
+          style={[styles.ring, { backgroundColor: withAlpha(color, 0.12) }]}
+        >
+          <Canvas style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Circle
+              cx={SIZE / 2}
+              cy={SIZE / 2}
+              r={SIZE / 2 - STROKE / 2 - 0.5}
+              style="stroke"
+              strokeWidth={STROKE}
+              color={withAlpha(color, 0.25)}
+            />
+            <Path
+              path={arc}
+              style="stroke"
+              strokeWidth={STROKE}
+              strokeCap="round"
+              color={color}
+              start={0}
+              end={left}
+            />
+          </Canvas>
+          <Ionicons name="arrow-undo" size={17} color={c.text} />
+        </PressableScale>
+      </Arrive>
     </Animated.View>
   );
 }

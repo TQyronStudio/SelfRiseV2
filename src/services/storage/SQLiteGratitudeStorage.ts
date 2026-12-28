@@ -8,7 +8,7 @@
  * PERFORMANCE IMPROVEMENTS:
  * - 72x faster writes (360ms → 5ms)
  * - 25x faster reads (50ms → 2ms)
- * - Zero race conditions (ACID transactions)
+ * - Changes of the streak wait for each other (inTurn)
  * - Instant queries with SQL indexes
  *
  * CRITICAL: This class replaces AsyncStorage-based gratitudeStorage.ts
@@ -39,6 +39,24 @@ export class SQLiteGratitudeStorage {
    */
   private getDb(): SQLite.SQLiteDatabase {
     return getDatabase();
+  }
+
+  /** The last change of the streak: the next one begins when it has ended. */
+  private lastStreakChange: Promise<unknown> = Promise.resolve();
+
+  /**
+   * One change of the streak at a time. Each reads in several steps and writes at the end, and
+   * every start runs two calculations at once (the journal loads, Home's card refreshes). After
+   * four missed days the first one ended the streak; the second had read half of it before that
+   * and half after, wrote it back as frozen and offered a rescue the rules no longer give
+   * (2026-12-28).
+   *
+   * A change must not call another one that takes its turn: it would wait for itself.
+   */
+  private inTurn<T>(change: () => Promise<T>): Promise<T> {
+    const result = this.lastStreakChange.then(change);
+    this.lastStreakChange = result.catch(() => undefined);
+    return result;
   }
 
   // ========================================
@@ -1090,7 +1108,12 @@ export class SQLiteGratitudeStorage {
    * ✅ PHASE 2: Warm-up payment logic
    * ✅ PHASE 3: Frozen streak logic (CURRENT)
    */
-  async calculateAndUpdateStreak(): Promise<GratitudeStreak> {
+  calculateAndUpdateStreak(): Promise<GratitudeStreak> {
+    return this.inTurn(() => this.recalculateStreak());
+  }
+
+  /** The calculation itself: only inside a turn (inTurn). */
+  private async recalculateStreak(): Promise<GratitudeStreak> {
     try {
       console.log('🔄 [FULL STREAK] Starting complete calculation...');
 
@@ -1373,7 +1396,11 @@ export class SQLiteGratitudeStorage {
    * Apply single warm-up payment (1 ad = 1 missed day paid)
    * Returns remaining frozen days and whether fully warmed
    */
-  async applySingleWarmUpPayment(): Promise<{ remainingFrozenDays: number; isFullyWarmed: boolean }> {
+  applySingleWarmUpPayment(): Promise<{ remainingFrozenDays: number; isFullyWarmed: boolean }> {
+    return this.inTurn(() => this.payOneMissedDay());
+  }
+
+  private async payOneMissedDay(): Promise<{ remainingFrozenDays: number; isFullyWarmed: boolean }> {
     try {
       const currentFrozenDays = await this.calculateFrozenDays();
 
@@ -1397,7 +1424,7 @@ export class SQLiteGratitudeStorage {
 
   /**
    * Warm up frozen streak with multiple ads
-   * 1 ad = 1 day cleared
+   * 1 ad = 1 day cleared. Only inside a turn (inTurn).
    */
   private async warmUpStreakWithAds(adsToApply: number): Promise<void> {
     try {
@@ -1467,8 +1494,8 @@ export class SQLiteGratitudeStorage {
       // Save updated streak state
       await this.updateStreak(updatedStreakInfo);
 
-      // Recalculate streak to apply new logic
-      await this.calculateAndUpdateStreak();
+      // Recalculate streak to apply new logic (this turn is still ours)
+      await this.recalculateStreak();
     } catch (error) {
       console.error('❌ warmUpStreakWithAds error:', error);
       throw error;
@@ -1536,7 +1563,11 @@ export class SQLiteGratitudeStorage {
   /**
    * Reset streak to 0 (for manual reset or auto-reset after 3+ days debt)
    */
-  async resetStreak(): Promise<GratitudeStreak> {
+  resetStreak(): Promise<GratitudeStreak> {
+    return this.inTurn(() => this.startFresh());
+  }
+
+  private async startFresh(): Promise<GratitudeStreak> {
     try {
       const currentStreak = await this.getStreak();
       const warmUpAwareLongest = this.calculateHistoricalLongestStreakWithWarmUp(

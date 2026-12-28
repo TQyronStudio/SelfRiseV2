@@ -134,7 +134,8 @@ const styles = StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFillObject,
     justifyContent: 'flex-end',
-    paddingHorizontal: space.lg,
+    // As wide as the rows of the list it stands over.
+    paddingHorizontal: space.xl,
     zIndex: 9999,
     elevation: 9999,
   },

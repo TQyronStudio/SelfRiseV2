@@ -18,7 +18,7 @@
  *   keystroke and the search field would lose focus).
  * - Rarity names stay English (technical-guides.md).
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -26,6 +26,7 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fonts, radius, rarity as rarityLook, space } from '@/src/design/tokens';
 import { contentColumn } from '@/src/utils/layout';
+import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 import {
   AppText,
   BottomSheet,
@@ -35,6 +36,9 @@ import {
   ProgressBar,
   Ring,
   Surface,
+  FieldBox,
+  fieldColors,
+  fieldType,
   typeStyle,
 } from '@/src/components/ui';
 import {
@@ -57,6 +61,7 @@ import {
   whenUnlocked,
 } from '@/src/services/achievements/trophyRoom';
 import { TrophyMedal } from './TrophyMedal';
+import { useSearchOnTop } from './useSearchOnTop';
 import { useTrophyRoom } from './useTrophyRoom';
 
 const COLUMNS = 4;
@@ -118,6 +123,9 @@ export function TrophyRoomPage({
   // must show the fresh state.
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [collectionId, setCollectionId] = useState<string | null>(null);
+  const listRef = useRef<FlatList<TrophyState>>(null);
+  const searchRef = useRef<TextInput>(null);
+  const search = useSearchOnTop(listRef, TOP_ROW_OFFSET + TOP_ROW_HEIGHT + space.sm);
   const setSheet = useCallback((x: TrophyState) => setSheetId(x.id), []);
   const set = useCallback(<K extends keyof WallFilter>(key: K, value: WallFilter[K]) => {
     setFilter(f => ({ ...f, [key]: value }));
@@ -353,20 +361,26 @@ export function TrophyRoomPage({
       <Heading
         text={t(`${R}.wall`)}
         {...(isFiltered(filter) && visible.length > 0
-          ? { trailing: t(`${R}.shown`, { count: visible.length }) }
+          ? { beside: t(`${R}.shown`, { count: visible.length }) }
           : null)}
       />
-      <View style={[styles.search, { backgroundColor: c.surface, borderColor: c.border }]}>
+      <FieldBox
+        fieldRef={searchRef}
+        onLayout={search.onRowLayout}
+        style={[styles.search, { backgroundColor: c.surface, borderColor: c.border }]}
+      >
         <Ionicons name="search" size={18} color={c.textMuted} />
         <TextInput
+          ref={searchRef}
           value={filter.query}
+          onFocus={search.onFocus}
           onChangeText={q => set('query', q)}
           placeholder={t(`${R}.search`)}
-          placeholderTextColor={c.textFaint}
+          {...fieldColors(c)}
           returnKeyType="search"
           autoCorrect={false}
           accessibilityLabel={t(`${R}.search`)}
-          style={[typeStyle('body', c.text), styles.searchInput]}
+          style={[fieldType('body', c.text), styles.searchInput]}
         />
         {filter.query !== '' && (
           <PressableScale
@@ -389,7 +403,7 @@ export function TrophyRoomPage({
         >
           <Ionicons name="options-outline" size={17} color={filtersOpen ? c.primary : c.textMuted} />
         </PressableScale>
-      </View>
+      </FieldBox>
       <ScrollView
         horizontal
         scrollsToTop={false}
@@ -454,6 +468,8 @@ export function TrophyRoomPage({
   return (
     <View style={{ flex: 1 }}>
       <FlatList
+        ref={listRef}
+        onLayout={search.onListLayout}
         data={visible}
         keyExtractor={x => x.id}
         numColumns={COLUMNS}
@@ -486,12 +502,17 @@ export function TrophyRoomPage({
         maxToRenderPerBatch={16}
         windowSize={7}
         keyboardShouldPersistTaps="handled"
+        // A finger on the page puts the keyboard away: its end needs no room for the keys.
         keyboardDismissMode="on-drag"
-        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           contentColumn,
-          { paddingTop: topInset, paddingHorizontal: space.xl, paddingBottom: bottomInset + space.xxl },
+          {
+            paddingTop: topInset,
+            paddingHorizontal: space.xl,
+            paddingBottom: bottomInset + space.xxl,
+            minHeight: search.minHeight,
+          },
         ]}
       />
       {closeButton}
@@ -517,15 +538,16 @@ export function TrophyRoomPage({
   );
 }
 
-function Heading({ text, trailing }: { text: string; trailing?: string }) {
+/** `beside` = right after the text: at the end of its row the close button stands while they search. */
+function Heading({ text, beside }: { text: string; beside?: string }) {
   return (
     <View style={styles.heading} accessibilityRole="header">
-      <AppText variant="title" style={{ flex: 1 }}>
+      <AppText variant="title" style={{ flexShrink: 1 }}>
         {text}
       </AppText>
-      {trailing && (
-        <AppText variant="label" tone="muted">
-          {trailing}
+      {beside && (
+        <AppText variant="label" tone="muted" style={{ marginLeft: space.md }}>
+          {beside}
         </AppText>
       )}
     </View>
@@ -823,7 +845,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     marginTop: space.xxl,
     marginBottom: space.md,
   },

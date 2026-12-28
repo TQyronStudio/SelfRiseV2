@@ -289,6 +289,11 @@ spodní list). Pravidla: `src/services/achievements/trophyRoom.ts`, data: `useTr
 - **Datum odemčení** = první událost odemčení. Trofej odemčená dřív, než appka data ukládala, je bez data.
 - **Nadpis zdi bez počtu:** jen při hledání nebo filtru ukáže „12 shown“ (`shown`). „51 z 51“ vedle „23/51“
   odemčených se četlo jako postup.
+- **Hledání vyjede nahoru** (`useSearchOnTop.ts`, test, 2026-12-28): řádek stojí hluboko ve stránce, a tak si s kurzorem
+  stoupne pod horní řádek a nálezy jsou vidět nad klávesnicí. Android ho nechal pod klávesami, iPhone ho posadil těsně
+  nad ně a z nálezů nebylo vidět nic. Stránka se přitom nezkrátí (`minHeight`), i když se najde jediná trofej – jinak by
+  se s každým písmenem svezla zpátky. `automaticallyAdjustKeyboardInsets` sem nepatří. Počet nálezů stojí hned **vedle
+  nadpisu**: na konci jeho řádku je v tu chvíli křížek stránky. Psaní začne po ťuknutí kamkoli do políčka (`FieldBox`).
 - **„Kdy“:** dnes / včera / 2–6 dní / týdny (7–34 dní) / starší = datum (`whenUnlocked`).
 - **Blíží se** = zamčené s průběhem > 0, nikdy tajná; bez nich sekce není. Popis na **2 řádky** (jeden
   řádek usekl i krátké podmínky).

@@ -20,8 +20,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
   FadeIn,
-  FadeInLeft,
-  FadeInRight,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -55,6 +53,7 @@ import {
 import { useToday } from '@/src/hooks/useToday';
 import {
   AppText,
+  Arrive,
   DetailFrame,
   DetailRect,
   DetailScroll,
@@ -100,7 +99,6 @@ export function HabitDetail({
   onClosed,
 }: HabitDetailProps) {
   const { t } = useI18n();
-  const { c } = useDesign();
   // The detail covers the whole page, the status bar too: its content starts below it.
   const insets = useSafeAreaInsets();
   return (
@@ -133,14 +131,6 @@ export function HabitDetail({
               bottomInset={bottomInset}
             />
           </DetailScroll>
-          {/* The content scrolls under the status bar: a strip keeps the clock readable. */}
-          <View
-            pointerEvents="none"
-            style={[
-              styles.statusStrip,
-              { height: insets.top, backgroundColor: c.canvas },
-            ]}
-          />
           <PageTopBar onClose={close} label={t('common.close')} topInset={insets.top} raised />
         </HelpHost>
       )}
@@ -307,7 +297,7 @@ function HabitDetailBody({
             label={t('habits.detail.previousMonth')}
             onPress={() => changeMonth(-1)}
           />
-          <AppText variant="titleSm" style={styles.monthTitle}>
+          <AppText variant="titleSm" fit style={styles.monthTitle}>
             {monthStart.toLocaleDateString(locale, {
               month: 'long',
               year: 'numeric',
@@ -337,10 +327,7 @@ function HabitDetailBody({
           ))}
         </View>
 
-        <Animated.View
-          key={monthOffset}
-          entering={(direction === 1 ? FadeInRight : FadeInLeft).duration(260)}
-        >
+        <Arrive key={monthOffset} from={direction === 1 ? 'right' : 'left'}>
           <MonthGrid
             days={monthDays}
             lead={lead}
@@ -355,7 +342,7 @@ function HabitDetailBody({
               setSelected(prev => (prev === key ? null : key));
             }}
           />
-        </Animated.View>
+        </Arrive>
 
         {/* What happened on the tapped day */}
         <View
@@ -651,7 +638,7 @@ function DayCell({
   const look = cellLook(kind, c, habitColor);
   const s = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
-    s.value = withSpring(selected ? 1 : 0, { damping: 14, stiffness: 300 });
+    s.value = withSpring(selected ? 1 : 0, { damping: 14, stiffness: 300, mass: 1 });
   }, [selected, s]);
   const style = useAnimatedStyle(() => ({
     transform: [{ scale: 1 + 0.12 * s.value }],
@@ -796,5 +783,4 @@ const styles = StyleSheet.create({
   },
   visible: { overflow: 'visible' },
   description: { marginTop: space.md },
-  statusStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
 });

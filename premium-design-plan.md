@@ -1621,12 +1621,147 @@ přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého kryst
 **B. Zvednutí (čeká na Petrovo slovo)**
 - [ ] B1 Krystal tam, kam patří: zrodí se na konci úvodu a čeká na Domů (dnes úvod končí na Návycích); rozzáří se a roztočí při nové
   úrovni; stránka úrovní otevře na živém krystalu a budoucí kapitoly nebudou šedá mlha.
-- [ ] B2 Měsíční výzva: hvězdy vletí do vlastního krystalu místo plochého zlatého kruhu (nejdřív ukázat návrh). Rozhodnout, zda
-  smí být zlatý, zlatá dnes znamená hotový den. S tím i cíl: nejdřív se doplní pruh, pak přijde okno.
-- [ ] B3 Psaní do deníku jako čistá stránka, uložená slova letí do plamene (nejdřív ukázat návrh).
-- [ ] B4 Trofej se naklání pod prstem a leskne se, styl zůstává.
+  **Hotovo 2026-12-27, NENÍ commitnuté** (Petr 2026-12-25: „s maximálním úsilím pustit do B1“). Celá sada testů, `tsc` i lint
+  prošly, první nezávislá revize našla 9 věcí a všech 9 je opravených.
+  - [x] Závěr úvodu: krystal se zrodí, z návyku, cíle, vděčnosti a trofejí do něj vletí světla, vzplane a po posledním
+    tlačítku přeletí na své místo na Domů (`EndingCrystal`, `useFarewell`, `crystalHandover`).
+  - [x] Nová úroveň: krystal na Domů vzplane a jednou se otočí; dokončí-li tentýž návyk den, jde první zlato. Zlatý krystal
+    má teplou záři, ne modrou.
+  - [x] Stránka úrovní: nahoře velký živý krystal a řada šesti kapitol, nedosažené mají vlastní nerozsvícené obrázky.
+  - [x] Simulátor iPhone 17 Pro Max: let na Domů ve světlém režimu, nový uživatel, vše přeskočeno, „How it all works“,
+    omezený pohyb, stránka úrovní a nová kapitola v tmavém režimu, úroveň spolu s dokončeným dnem.
+  - [x] **Průvodce** (2026-12-27, půjde ve stejném commitu): Home.md, Tutorial.md, Gamification-UI.md, Design-System.md
+    a README krystalu.
+  - [x] Opravy z revize vidět na simulátoru: první úroveň nového uživatele vzplane, připomínky se dají posunout. Rychlé
+    ťukání po kapitolách hlídá test snímek po snímku (simulátor tak rychle neťukne).
+  - [x] Celý úvod od prvního spuštění až na Domů (velký iPhone světle); malý telefon německy s velkým písmem včetně
+    letu a stránky úrovní; let v tmavém režimu i při odjeté stránce Domů.
+  - [x] Zkouška nových testů schválným rozbitím; přibyly testy letu, fází krystalu pod úvodem a štítku XP. Celá sada: 3 702.
+  - [x] Nalezeno 2026-12-27 až na simulátoru a opraveno: v kroku 4 úvodu stál na Domů zmrzlý krystal; při odjeté stránce se
+    let změnil v pouhé prolnutí; bílá skvrna kolem krystalu na konci letu; modrý oblak za zlatým krystalem; na bílé kartě
+    přebíjely čekající kapitoly ty dosažené (teď z čirého ledu); u odškrtnutí „+62.5 XP“; štítek XP u prvního odškrtnutí
+    dne vteřinu říkal „+00 XP“.
+  - [x] Třetí kolo (2026-12-28): kritik nad čerstvými snímky dal 8/10 (závěr 8,5, nová úroveň 8,5, nová kapitola 8,5, stránka
+    úrovní 8,5 světle a 8 tmavě, **tři kroky úvodu 6,5**), revize kódu bez překážky, jedna důležitá chyba. Opravit:
+    - [x] Kroky úvodu: po výběru dlaždice nesmí zmizet otázka ani vybraná dlaždice. Méně místa pro slunce, nižší dlaždice,
+      cíl se šesti nápady místo jedenácti (zbytek zůstává v Cílech), karta cíle s ikonou a „5 000“ psané jako na dlaždici.
+    - [x] Neviditelný okraj tlačítka na klávesnici polyká ťuknutí na číslo cíle a „Make it yours“.
+    - [x] Slunce prosvítá klávesnicí; text v jednořádkových polích sedí nízko; karta vlastního cíle těsně nad tlačítkem.
+    - [x] Android: s klávesnicí se pole v úvodu nedá vytáhnout nad tlačítko (z kódu, před vydáním pro Android).
+    - [x] Závěr: delší vděčnost vezme slunce; tytéž skutky třikrát (řada kroužků pryč); „See you tomorrow“ nad „Let's do this“.
+    - [x] Připomínky: věta opakuje řádky pod sebou; časy podle hodin telefonu (12/24 h), i v Nastavení.
+    - [x] Let: bílé tlačítko při odchodu zešedne přes kopec; ať odejde první.
+    - [x] Stránka úrovní tmavě: čekající kapitola visí v prázdnu a záře zhasne jedním snímkem (filtr přes celý obraz).
+      Zarovnání seznamu; milník ztlumit, když se člověk dívá na jinou kapitolu.
+    - [x] Štítek „LEVEL UP“ bliká: pružiny bez zadané hmotnosti dostávají v Reanimated 4 hmotnost 4. Projít celou appku.
+    - [x] Návyky: slova pod horní řadou uříznutá v půlce (i Deník, Cíle, Nastavení).
+    - [x] Anglické texty jednotně jen s velkým prvním písmenem; kratší názvy cílů ve třech jazycích.
+    - [x] Omezený pohyb: krystal na Domů si nechá světlo úvodu; nový tvar krystalu předběhne okno kapitoly o vteřinu.
+    - [x] Čtyři zastaralé věty v průvodcích (Home 2×, Tutorial, Notifications); test na opakované najetí seznamu návyků.
+    - [x] **Nalezeno cestou na simulátorech a opraveno:**
+      - Každý návrat na záložku přehrál celý její nástup znovu (od 2026-12-05). Přepnutí je teď okamžité.
+      - Android: hlavní tlačítko stálo pod klávesnicí ve všech formulářích (úvod, návyk, cíl, deník, zápis pokroku),
+        o výšku stavového řádku; v kroku vděčnosti celé. Týkalo se nového vzhledu, tedy 7.1.0 před vydáním.
+      - Malý telefon: pole, do kterého se psalo, zůstalo pod tlačítkem, když klávesnice přijela později.
+      - Kroužek s úrovní zůstal napůl průhledný nad stránkou úrovní (React přepsal konec prolnutí starší hodnotou).
+      - Detail cíle: nad ztmavenou stránkou zůstal světlý pruh u hodin. Pruh teď patří stránce (`PageTopBar`) a slova se
+        pod ním rozplynou; totéž pod nadpisem obou formulářů, v trofejích, historii a statistikách deníku i v nápovědě.
+      - Kurzor v polích úvodu byl na nebi modrý, na Androidu v celé appce tyrkysový.
+      - **Série deníku po delší pauze:** tři nebo čtyři výpočty běžely naráz a pomalejší přepsal novější. Po čtyřech a víc
+        dnech bez zápisu tak appka někdy ukázala sérii zamrzlou a nabídla záchranu čtyřmi reklamami, kterou pravidla
+        neznají (nejvýš tři dny), a potom série zmizela. Výpočty jdou teď po jednom (`inTurn`), konec přijde hned;
+        „Start fresh“ se nedá vzít zpátky a odměna za sérii vyplatit dvakrát.
+      - Domů: slova pod horní řadou se rozplynou v barvě nebe (`homeSky.ts`), malé slunce v horní řadě je celé.
+      - Síň trofejí: hledání zůstalo na Androidu pod klávesnicí a na iPhonu nebylo vidět, co našlo. Řádek vyjede nahoru.
+      - Rovné uvozovky a apostrofy v textech všech tří jazyků (61 řádků) nahrazené tištěnými, hlídá test.
+      - **Prázdné místo na konci stránek:** formulář návyku nebo cíle zavřený s otevřenou klávesnicí předal svůj posuvník
+        (React Native je používá znovu) i s místem pro klávesy, 900 bodů, další otevřené stránce. Ta šla odsunout hluboko
+        do prázdna a v Síni trofejí iPhone odvezl hledání za hodiny. Místo pro klávesy si teď každá stránka dělá sama, na
+        obou systémech stejně (`useFieldReveal`), pole vyjede jedním pohybem spolu s klávesnicí. Hlídá test.
+      - Oba formuláře: řada nápadů končila useknutá ve vzduchu vedle okraje okna, teď odjíždí pod okraj; s otevřenou
+        klávesnicí stačí na nápad ťuknout jednou.
+      - Políčka s lupou nebo počítadlem (název návyku a cíle, hledání v trofejích a v historii deníku): psaní začalo jen po
+        ťuknutí přesně na řádek textu, okraj, lupa ani počítadlo nereagovaly. Teď patří psaní celé políčko (`FieldBox`).
+      - Malý telefon: při psaní do karty se otázka úvodu uřízla v půlce pod popisky kroků. Teď se zmenší na jeden řádek.
+      - Síň trofejí: počet nálezů ležel při hledání pod křížkem, teď stojí hned vedle nadpisu.
+  - [x] Čtvrté kolo (2026-12-28 odpoledne), nezávislý kritik vzhledu: **8,5/10, celek na úrovni TOP 5 %** (závěr úvodu 9,
+    nová úroveň 8,5, nová kapitola 8,5, stránka úrovní 9 světle a 8,5 tmavě); jen **tři kroky úvodu 8 = ještě ne**.
+    Revize kódu: bez překážky, čtyři nálezy. Všechno opravené:
+    - [x] Kroky úvodu: když člověk píše nebo si volbu upravuje, dlaždice ustoupí a karta stojí celá pod otázkou (dřív se
+      vybraná bílá dlaždice šedě rozmazala pod okrajem). Karta čtvrtého kroku je široká jako seznam.
+    - [x] Stránka úrovní: „← Back to Novice II“ u cizí kapitoly; kdo začíná, má svou kapitolu rozbalenou a šipku správně.
+    - [x] Závěr: dlouhá vděčnost končí mezi slovy „…“ a uvozovkou; slunce je i nad otázkou na malém telefonu.
+    - [x] Vlasová linka nad tlačítkem formulářů řezala písmena → slova se rozplynou i dole.
+    - [x] Android: pole za tlačítkem po složení dlaždic; popis, který roste, vyjede s každým řádkem (i v obou formulářích);
+      iPad se skutečnou klávesnicí vyhodil tlačítko ke stropu.
+  - [x] Páté a šesté kolo (2026-12-28 večer). Kritik, čtvrtý pohled: 8,7; tři kroky úvodu 8,5 = ano, **formuláře a hledání
+    7,5 = ještě ne**. Pátý pohled: **8,8, TOP 5 % ve všech šesti oblastech** (závěr 9, nová úroveň 9, kapitola 9, stránka
+    úrovní 9, kroky 8,5, formuláře 8,5). Šestý, závěrečný pohled: **9 z 10, TOP 5 % ano**,
+    ve všech šesti oblastech 9. Revize kódu: jeden skutečný nález (hláška o chybě), opravený. Opravené:
+    - [x] Klávesnice je světlá nebo tmavá podle appky (dřív podle telefonu), v úvodu vždy tmavá; slunce zajde dřív, než přijede.
+    - [x] Slova v jednořádkových polích stojí uprostřed políčka.
+    - [x] Okno trofeje otevřené z hledání vyjelo za klávesnicí; historie deníku nechala poslední nálezy pod ní.
+    - [x] Malý telefon: otázka úvodu zůstane po výběru na jednom řádku, stránka už neposkakuje; „Kurs beenden“ se vejde.
+    - [x] Karta v úvodu jede po stejné křivce jako tlačítko, dřív ji tlačítko cestou přejelo. Dolů jede obojí pomaleji:
+      tlačítko padalo rychleji než klávesnice a zapadlo za ni.
+    - [x] Nový cíl: místo „— → — kg“ stojí bledě celý příklad („0 / 100 knih, asi 7,8 týdně“; u váhy 85 → 75 kg, ne 100).
+      Řádek s týdenním tempem má místo od začátku, dřív první číslicí odsunul psané pole pod tlačítko.
+    - [x] Cíle bez termínu: přehled neukazuje „0/0 v plánu“ (viděl by to každý hned po úvodu).
+    - [x] **Android, pomalejší telefon:** obsah obou formulářů zůstal po otevření až o 25 bodů níž a psané pole pod
+      tlačítkem. Slabina Reanimatedu (`entering` s posunem); všude nahrazeno součástkou `Arrive`, hlídá test celé appky.
+    - [x] Android: po tlačítku Zpět šlo pole znovu otevřít až na druhý pokus. iPad: prázdná klávesnice.
+    - [x] Historie deníku na malém iPhonu: „November 2026“ na jednom řádku, kalendář při listování neposkočí. Popisy druhů
+      cíle se v němčině neusekávají.
+    - [x] „Jetzt nicht“ v závěru jednou v asi deseti průchodech nezareagovalo. 38 ťuknutí za sebou prošlo, chyba v kódu
+      nenalezena; stalo se to jen na simulátoru hned po startu testovacího nástroje. Příčina **neprokázaná** – všímat si na telefonu.
+    - [x] Hláška „nepodařilo se uložit“: spodní lišta pod ní 6 s nebrala ťuknutí (chyba z dnešní výměny `entering`, chytila ji
+      revize). Hlídá `problemNote.test.tsx`.
+    - [x] Úprava cíle: smazané cílové číslo už neodsune pole pod prsty.
+    - Prověřeno a neměněno: při úplně prvním otevření klávesnice po startu se tlačítko rozjede až o čtvrt vteřiny později.
+      Kritik tipoval překreslení formuláře; pokus bez něj dopadl skoro stejně, appka stojí celá, než iOS klávesnici načte.
+      Každé další otevření: opoždění asi jeden snímek. Změřeno jen na simulátoru.
+    - Nápad kritika na doladění: dlaždice v úvodu zhasínat 0,06 s místo 0,12 s (skrz sklo karty chvilku prosvítají slova).
+    - Neověřené pohledem: šířka 390–402 bodů (iPhone 17) – na další simulátor nebylo místo na disku, jen spočítané.
+  - [x] Druhá nezávislá revize: kód a kritik vzhledu nad čerstvými snímky.
+    **Jak to stálo 2026-12-27 večer:** oba kontroloři prošli (vzhled před opravami 7/10: závěr úvodu 6,5, nová úroveň
+    8,5, nová kapitola 6,5, stránka úrovní 7,5). Nálezy jsou v kódu opravené, kromě vědomě vynechaných: klouzavý let krystalu
+    z okna na Domů, světlo z odznaku do krystalu, slova u kořisti, velké součty. Ověřeno na velkém iPhonu (světlý i tmavý).
+    Zbývalo (2026-12-28 hotové, necommitnuté):
+    - [x] Malý telefon, krok 4 úvodu: karta zakryla řádek návyku. Příčina: když karta na okamžik zmizí a vrátí se, seznam
+      přijde o místo navíc, sjede zpět a znovu už neodjel. Vyvolala to moje úprava kódu za běhu; uživatel by to potkal jen
+      při novém načtení návyků po chybě úložiště. Opraveno v `HabitsListView`.
+    - [x] Malý telefon, krok vděčnosti: „Jiná otázka“ stojí vedle podtitulku, pole začíná nižší a roste s textem, s klávesnicí
+      jde všechno vytáhnout nad tlačítko a slova se pod hlavičkou rozplynou. Neviditelná ikona „Něco jiného“ opravená.
+    - [x] Německý závěr i otázka na iPhonu SE se vejdou, i s největším běžným písmem. Uvozovky podle jazyka („…“, «…»).
+    - [x] Testy závěru, letu, zrození a otevření Domů; všech 38 schválných rozbití chyceno.
+    - [x] Průvodci a README krystalu dorovnané s kódem.
+    - [x] Nalezeno cestou: po výběru dlaždice zůstala karta s číslem pod okrajem (stránka teď sama sjede), „Něco jiného“ po
+      hotové dlaždici nepřineslo klávesnici, hotová dlaždice nechala klávesnici přes kartu a druhé ťuknutí na dlaždici
+      smazalo napsaný text. 12 testů, 16 rozbití chyceno.
+    - [x] Nalezeno cestou: při každém dalším startu (bez opony) Domů na okamžik tvrdilo „Nothing planned today“, dokud se
+      návyky nepřečetly. Teď do té doby neříká nic (`planKnown`, `isLoading` platí od prvního vykreslení).
+    - [x] Celá sada testů (3 980, všechny prošly), pak znovu kritik nad čerstvými snímky.
+    - [x] Ukázat Petrovi návrhy B2 (krystal měsíce) a B3 (stránka psaní): `docs/proposals/` – poslané 2026-12-28, čekají na jeho slovo.
+  - [ ] Petrův telefon: Nastavení → Restart Tutorial, nová úroveň, stránka úrovní. Pak commit na jeho slovo.
+  - **Pro příští nativní build** (na Petrovo slovo; dělá se s kontrolou Androidu před vydáním):
+    - [ ] Reanimated: po zápisu Reactu znovu poslat hodnoty, které mezitím prošly zkratkou
+      (`IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS`). Pár řádků v `performOperations`, potřebuje záplatu knihovny
+      (`patch-package`); nemá to ani 4.9.0. Dnes ošetřené jen u odznaku úrovně, kde to bylo vidět.
+    - [ ] Android 11+: když stojící klávesnice změní výšku (číselník → písmena, otočení tabletu), systém to appce neřekne a
+      tlačítko je do zavření klávesnice o kousek vedle. Z JavaScriptu to nejde, chce to nativní odsazení (window insets).
+    - [ ] Android: jednou ze tří startů vývojového buildu hlásilo SQLite „shared object that was already released“
+      (`getAverageGratitudesPerDay`, chyba zachycená, vrátí se 0). Emulátor má starý build z 22. 11.; ověřit v novém.
+- [ ] **B2 Krystal měsíce – Petr schválil 2026-12-28** podle `docs/proposals/b2-mesicni-krystal.jpg`: místo plochého zlatého
+  kruhu vlastní fialový krystal, tvar podle hvězd výzvy, hvězdy do něj jedna po druhé vletí a rozsvítí ho. „Your months“
+  v Síni trofejí, nedokončené měsíce bez světla. Zlatá zůstává jen hotovému dni. S tím i cíl: nejdřív se doplní pruh,
+  pak přijde okno.
+- [x] ~~B3 Psaní do deníku jako čistá stránka~~ – **Petr 2026-12-28: necháme to, co máme teď.** Nestaví se.
+- [ ] **B4 Trofej se naklání pod prstem a leskne se – Petr schválil 2026-12-28**, styl zůstává. Až po B2.
+- [ ] **Červené křížky v kalendáři návyku → šedé kroužky:** rozhodne se až na konec nad ukázkou „teď a potom“. Petrova obava:
+  nebude to splývat? Ukázka na to musí odpovědět (světlý i tmavý režim, měsíc s mnoha vynechanými dny).
 - Další nápady kritiků, zatím bez pořadí: jeden list na den v Deníku, vzpomínka „před měsícem“, zamčené vzácné trofeje jako
-  nerozsvícený krystal, památka na každý dokončený měsíc.
+  nerozsvícený krystal, památka na každý dokončený měsíc; v kalendáři návyku prázdné šedé kroužky místo červených křížků
+  (27 křížků v měsíci vyčítá, appka má být klidná – rozhodne Petr).
 
 ---
 

@@ -17,6 +17,7 @@ import {
   TILT,
   turned,
   UNIFORM_PX,
+  unlitMatrix,
 } from '../crystalUniforms';
 
 const SIZE: Record<string, number> = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat3: 9 };
@@ -267,4 +268,56 @@ describe('the flashes', () => {
       expect(seen).toBeGreaterThan(5);
     }
   );
+});
+
+describe('a chapter still ahead has another colour', () => {
+  /** A colour (0–1) through the filter, as Skia does it. */
+  const through = (matrix: number[], [r, g, b, a]: [number, number, number, number]) =>
+    [0, 1, 2, 3].map(row => {
+      const [x, y, z, w, add] = matrix.slice(row * 5, row * 5 + 5) as [number, number, number, number, number];
+      return Math.min(1, Math.max(0, r * x + g * y + b * z + a * w + add));
+    });
+  const luma = ([r, g, b]: number[]) => 0.213 * r! + 0.715 * g! + 0.072 * b!;
+  const vivid = ([r, g, b]: number[]) => Math.max(r!, g!, b!) - Math.min(r!, g!, b!);
+  const ICE: [number, number, number, number] = [0.16, 0.62, 0.95, 1];
+  const SHADOW: [number, number, number, number] = [0.03, 0.16, 0.42, 1];
+
+  it.each(THEMES)('lit, it is the crystal itself ($name)', ({ light }) => {
+    const same = through(unlitMatrix(light, 0), ICE);
+    same.forEach((x, i) => expect(x).toBeCloseTo(ICE[i]!, 9));
+  });
+
+  it('by night it is duller and darker', () => {
+    const out = through(unlitMatrix(false, 1), ICE);
+    expect(vivid(out)).toBeLessThan(vivid(ICE) * 0.6);
+    expect(luma(out)).toBeLessThan(luma(ICE));
+    expect(luma(out)).toBeGreaterThan(luma(ICE) * 0.7);
+  });
+
+  it('by day it is clear ice: even its shadows are lighter than the crystals already reached', () => {
+    const matrix = unlitMatrix(true, 1);
+    expect(luma(through(matrix, SHADOW))).toBeGreaterThan(luma(ICE));
+    expect(vivid(through(matrix, ICE))).toBeLessThan(vivid(ICE) * 0.4);
+  });
+
+  it.each([
+    { ...THEMES[0], hint: 0.05 },
+    { ...THEMES[1], hint: 0.3 },
+  ])('has no glow, and only a hint of its field ($name)', ({ light, hint }) => {
+    const drawn = (unlit: number) => {
+      const u: number[] = [];
+      composeUniforms(u, pose({ unlit }), 40, look(light), dayColours(look(light), 0.5, light), light, true, 3, 2.4);
+      return byName(CRYSTAL_SKSL.compose, u);
+    };
+    const [lit, half, dark] = [drawn(0), drawn(0.5), drawn(1)];
+    for (const glow of ['uHaloK', 'uBloomK', 'uAir']) {
+      expect(half![glow]![0]).toBeCloseTo(lit![glow]![0]! / 2, 9);
+      expect(dark![glow]![0]).toBeCloseTo(0, 9);
+    }
+    expect(dark!.uFieldK![0]! / lit!.uFieldK![0]!).toBeCloseTo(hint, 9);
+  });
+
+  it.each(THEMES)('what is transparent stays transparent ($name)', ({ light }) => {
+    expect(through(unlitMatrix(light, 1), [0.5, 0.5, 0.5, 0.3])[3]).toBeCloseTo(0.3, 9);
+  });
 });

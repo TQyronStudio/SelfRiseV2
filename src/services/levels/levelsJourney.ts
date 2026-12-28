@@ -82,7 +82,7 @@ export function stateOf(level: number, current: number): StepState {
   return level === current ? 'current' : 'ahead';
 }
 
-function chapterState(tier: LevelTier, current: number): StepState {
+export function chapterState(tier: LevelTier, current: number): StepState {
   if (current > tier.to) return 'done';
   return tierOf(current).id === tier.id ? 'current' : 'ahead';
 }

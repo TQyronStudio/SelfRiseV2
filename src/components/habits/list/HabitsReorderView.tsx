@@ -13,7 +13,7 @@
  */
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown, useAnimatedRef } from 'react-native-reanimated';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
@@ -24,7 +24,7 @@ import { Habit } from '@/src/types/habit';
 import { getDayOfWeekFromDateString, parseDate, today as todayString } from '@/src/utils/date';
 import { insetWithoutBanner } from '@/src/components/ads/bannerGate';
 import { contentColumn } from '@/src/utils/layout';
-import { AppText, IconBadge, RollingNumber, Surface } from '@/src/components/ui';
+import { AppText, Arrive, IconBadge, RollingNumber, Surface } from '@/src/components/ui';
 import { weekOf } from '@/src/screens/habits/habitListLogic';
 
 interface HabitsReorderViewProps {
@@ -46,12 +46,12 @@ export function HabitsReorderView({ habits, bottomInset, onReorder }: HabitsReor
       contentContainerStyle={[contentColumn, styles.content, { paddingBottom: bottomInset + space.xxl }]}
       showsVerticalScrollIndicator={false}
     >
-      <Animated.View entering={FadeInDown.duration(260)}>
+      <Arrive>
         <AppText variant="display">{t('habits.reorder')}</AppText>
         <AppText variant="body" tone="muted" italic style={styles.hint}>
           {t('habits.reorderMode.hint')}
         </AppText>
-      </Animated.View>
+      </Arrive>
 
       <ReorderableList
         data={ordered}
@@ -81,7 +81,7 @@ function ReorderRow({ habit, index }: { habit: Habit; index: number }) {
   // Rows enter one after another when the mode opens (first mount only — a drop
   // re-renders a row, it does not remount it).
   return (
-    <Animated.View entering={FadeInDown.delay(60 + index * 40).duration(280)}>
+    <Arrive delay={60 + index * 40} duration={280}>
       <Surface style={styles.row}>
         <View
           style={[styles.number, { backgroundColor: c.surfaceRaised }]}
@@ -106,7 +106,7 @@ function ReorderRow({ habit, index }: { habit: Habit; index: number }) {
           </View>
         </ReorderHandle>
       </Surface>
-    </Animated.View>
+    </Arrive>
   );
 }
 

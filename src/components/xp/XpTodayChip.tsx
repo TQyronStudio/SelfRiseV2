@@ -7,7 +7,7 @@
  * every check (measured 2026-12-24: 210 components on Habits, 150 on Home), right
  * while the spark flew.
  */
-import React, { memo, useEffect, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useDesign } from '@/src/contexts/ThemeContext';
@@ -21,7 +21,7 @@ import { Chip, RollingNumber, chipColors } from '@/src/components/ui';
 interface XpTodayChipProps {
   /** `day` = everything earned today (Home), `habits` = habits only (the Habits tab). */
   of: 'day' | 'habits';
-  /** RollingNumber's entrance delay (Home's hero timeline). */
+  /** When the number rolls in with the page (Home's hero timeline). */
   delay?: number;
   /** "+45 XP" without "today", for a row about today; a screen reader still gets all of it. */
   short?: boolean;
@@ -32,13 +32,18 @@ export const XpTodayChip = memo(function XpTodayChip({ of, delay, short }: XpTod
   const { t } = useI18n();
   const today = useToday();
   const [xp, setXp] = useState(0);
+  // The day had no XP yet when the page came: the first one rolls at once. Waiting for the
+  // page's own turn, it said "+00 XP" for a second.
+  const late = useRef(false);
 
   useEffect(() => {
     let alive = true;
     const load = () =>
       (of === 'day' ? GamificationService.getTodayXP() : GamificationService.getTodayHabitXP()).then(
         value => {
-          if (alive) setXp(value);
+          if (!alive) return;
+          if (value <= 0) late.current = true;
+          setXp(value);
         }
       );
     void load();
@@ -67,7 +72,7 @@ export const XpTodayChip = memo(function XpTodayChip({ of, delay, short }: XpTod
       <RollingNumber
         text={of === 'day' && !short ? full : `+${xp} XP`}
         variant="caption"
-        {...(delay === undefined ? {} : { delay })}
+        delay={late.current ? 0 : (delay ?? 0)}
         style={{ color: chipColors(c, 'reward').fg, fontFamily: fonts.semibold }}
       />
     </Chip>

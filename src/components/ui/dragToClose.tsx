@@ -29,7 +29,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
 import { dragCloses, dragOpenness } from './dragToCloseLogic';
 
-const BACK_SPRING = { damping: 24, stiffness: 240, overshootClamping: true };
+const BACK_SPRING = { damping: 24, stiffness: 240, mass: 1, overshootClamping: true };
 
 interface DragToClose {
   /** 0 = closed … 1 = open — the value the thing already animates with. */

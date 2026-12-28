@@ -129,7 +129,7 @@ export interface TutorialContextType {
      * The reminders answer — the very last step. Asks the OS (only now, over the
      * onboarding alone; rule 6), then writes COMPLETED. Never strands the user.
      */
-    finishOnboarding: (wantsReminders: boolean | null) => Promise<void>;
+    finishOnboarding: (wantsReminders: boolean | null, farewell?: () => Promise<void>) => Promise<void>;
     /** Settings → run onboarding again from the top. */
     restartTutorial: () => Promise<void>;
     /** Settings → clear leftover diagnostics from the retired tour. */
@@ -328,8 +328,15 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
     await startOnboardingAt(1);
   };
 
-  /** `null` = the question was not asked (e.g. "How it all works"): nothing sent. */
-  const finishOnboarding = async (wantsReminders: boolean | null): Promise<void> => {
+  /**
+   * `null` = the question was not asked (e.g. "How it all works"): nothing sent. `farewell` =
+   * the ending leaves the screen (its crystal flies to Home) while onboarding still runs: the
+   * badge, the sparks and every window wait for it.
+   */
+  const finishOnboarding = async (
+    wantsReminders: boolean | null,
+    farewell?: () => Promise<void>
+  ): Promise<void> => {
     let remindersOn = false;
     if (wantsReminders) {
       try {
@@ -346,6 +353,7 @@ export function TutorialProvider({ children }: TutorialProviderProps) {
     if (wantsReminders !== null) {
       void FirstDayAnalytics.notificationsChosen(wantsReminders, remindersOn);
     }
+    await farewell?.().catch(() => undefined);
     // Whatever the OS said, onboarding ends — never strand the user on a question.
     await completeTutorial();
   };

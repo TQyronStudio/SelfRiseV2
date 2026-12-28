@@ -16,17 +16,17 @@ compared with the state before it (`design-migration-plan.md`, E0 step 2). Scree
 | `capture.yaml` | GENERATED – fresh demo data, then the walk through the five tabs |
 | `capture.sh` | Runs the walk, fixes the status bar (9:41, full bars – iOS and Android), moves the shots to `out/`, calls `dedupe.py` |
 | `dedupe.py` | Deletes repeated frames at the bottom of each tab (ignores the flashing scroll bar; needs Pillow) |
-| `pick.sh` | Taps a row in Settings by its text – theme (`"Dark Mode"`, in English) or language (`"Deutsch"`, `"Español"`, `"English"`) |
+| `pick.sh` | Taps a row in Settings by its text – theme (`"Dark"`, in English) or language (`"Deutsch"`, `"Español"`, `"English"`) |
 | `sheet.py` | Contact sheet: a whole run side by side in one image (for looking and comparing) |
 
 ## Run (from the repo root)
 
     .maestro/capture.sh <udid-or-serial> before iphone-se-en-light
-    .maestro/pick.sh <udid> "Dark Mode" && .maestro/capture.sh <udid> before iphone-17-pro-max-en-dark
+    .maestro/pick.sh <udid> "Dark" && .maestro/capture.sh <udid> before iphone-17-pro-max-en-dark
     python3 .maestro/sheet.py .maestro/out/before/iphone-se-en-light /tmp/sheet.png
 
 After a migration stage use the phase `after-E<n>` with the same names and compare the two sheets.
-Put the device back afterwards (`pick.sh … "Light Mode"`, `"English"`).
+Put the device back afterwards (`pick.sh … "Light"`, `"English"`).
 
 Prerequisites: Metro running (`script -q .metro.log npm start`, or `CI=1 npx expo start --dev-client >
 .metro.log`), the app installed (EAS `development-simulator` build for iOS, `development` APK for Android),
@@ -50,7 +50,7 @@ barely redraws. Then `adb reverse tcp:8081 tcp:8081`. The debug app needs ~5 min
 - Maestro does not see iOS **system** dialogs (open-in-app, tracking, notifications) and cannot tap them,
   not even by position. Never tap the Notifications row in Settings – its prompt stayed even after an app
   restart; only `xcrun simctl shutdown` + `boot` cleared it.
-- Maestro reads a Settings row as one label with its description: match `".*Dark Mode.*"`, not `"Dark Mode"`.
+- Maestro reads a Settings row as one label with its description: match `".*Dark.*"`, not `"Dark"`.
 - `-e NAME=…` variables did not get into text selectors here – `pick.sh` writes the text into the flow.
 - Tabs remember their scroll. Scroll to the top with swipes that **start at 50 %**: higher up, Goals has
   fixed buttons over its list (on the iPhone SE a swipe from 30 % never moved it).

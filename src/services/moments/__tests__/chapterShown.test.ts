@@ -2,7 +2,7 @@
  * One action, one chapter window (L-8): the trophies and the level-up event of the
  * same XP both reach the chapter — the first claims it, the other steps back.
  */
-import { CHAPTER_CLAIM_MS, claimChapter, resetChapterClaims } from '../chapterShown';
+import { CHAPTER_CLAIM_MS, chapterShownLately, claimChapter, resetChapterClaims } from '../chapterShown';
 
 beforeEach(() => resetChapterClaims());
 
@@ -17,6 +17,14 @@ it('a later level-up to the same level (after losing XP) shows its chapter again
   expect(claimChapter(21, 0)).toBe(true);
   expect(claimChapter(21, CHAPTER_CLAIM_MS - 1)).toBe(false);
   expect(claimChapter(21, CHAPTER_CLAIM_MS)).toBe(true);
+});
+
+it('knows a chapter that was just shown by any of its levels, and forgets it', () => {
+  expect(chapterShownLately(21, 0)).toBe(false);
+  claimChapter(21, 0);
+  expect(chapterShownLately(22, 5_000)).toBe(true); // the XP went a level further
+  expect(chapterShownLately(41, 5_000)).toBe(false);
+  expect(chapterShownLately(21, CHAPTER_CLAIM_MS)).toBe(false);
 });
 
 it('another chapter is not blocked', () => {
