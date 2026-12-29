@@ -11,7 +11,7 @@
  * blooms, the medal rises with a little overshoot, a ring of light closes around
  * it (flash, burst, haptic), the headline, the name word by word, the description,
  * "Also unlocked" (the rest of the action), the XP and a combo line. While open it
- * lives (rays turn, the medal floats, a sheen crosses). Continue: the XP leaves
+ * lives (rays turn, the medal floats and sways, leans under the finger). Continue: the XP leaves
  * from the button into the level badge (held until now — XpDisplay), the medal
  * flies up to the Trophy Room button and the panel settles away.
  *
@@ -19,7 +19,7 @@
  * the real texts; one entrance timeline on the UI thread; a tap during the
  * entrance skips to its end; reduce motion — everything in place, no loops.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   BackHandler,
@@ -39,7 +39,6 @@ import Animated, {
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
-  withDelay,
   withRepeat,
   withSequence,
   withTiming,
@@ -69,6 +68,7 @@ import { getModalWidth } from '@/src/utils/layout';
 import { AppText, CrystalRing, hasCrystalRing, PressableScale, RollingNumber, typeStyle } from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
+import { TiltMedal } from './TiltMedal';
 import { HEADLINE_OVER, MEDAL, trophyStage } from './trophyStage';
 
 const TOTAL = 2000;
@@ -77,6 +77,8 @@ const EXIT_MS = 520;
 const LANDS_AT_MS = 1100;
 /** The crystal ring of an epic or legendary medal lies over the plain one. */
 const GEM = MEDAL + 14;
+/** The plain ring. */
+const RIM = 8;
 const RING_R = 80;
 const CANVAS = 340;
 /** The panel's own upper edge, half under the medal. */
@@ -110,7 +112,8 @@ function buildRays(count: number, inner: number, outer: number) {
 }
 
 type RarityKey = keyof typeof rarityTokens;
-const tierOf = (r: string) => rarityTokens[(r as RarityKey) in rarityTokens ? (r as RarityKey) : 'common'];
+const tierKey = (r: string): RarityKey => ((r as RarityKey) in rarityTokens ? (r as RarityKey) : 'common');
+const tierOf = (r: string) => rarityTokens[tierKey(r)];
 
 export interface TrophyWindowProps {
   /** The rarest trophy of the action — it gets the stage. */
@@ -185,10 +188,13 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
     // The sound comes along: left on its timer it rang after the picture stood still.
     land();
   };
+  // The medal takes the finger for itself; the first touch still skips the entrance.
+  const skipRef = useRef(skip);
+  skipRef.current = skip;
+  const touchMedal = useCallback(() => skipRef.current(), []);
 
   const spin = useSharedValue(0);
   const float = useSharedValue(0);
-  const sheen = useSharedValue(0);
   useEffect(() => {
     if (reducedMotion) return;
     spin.value = withRepeat(withTiming(1, { duration: 40000, easing: Easing.linear }), -1);
@@ -199,18 +205,7 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
       ),
       -1
     );
-    sheen.value = withDelay(
-      1300,
-      withRepeat(
-        withSequence(
-          withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }),
-          withTiming(1, { duration: 2600 }),
-          withTiming(0, { duration: 0 })
-        ),
-        -1
-      )
-    );
-  }, [spin, float, sheen, reducedMotion]);
+  }, [spin, float, reducedMotion]);
 
   const close = () => {
     if (closing.current) return;
@@ -221,7 +216,6 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
     feel('tap');
     cancelAnimation(spin);
     cancelAnimation(float);
-    cancelAnimation(sheen);
     // The held XP leaves from the button (XpDisplay takes this point on release).
     ctaRef.current?.measureInWindow((x, y, w, h) =>
       registerMomentOrigin('trophy', { x: x + w / 2, y: y + h / 2 })
@@ -294,9 +288,6 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
       { translateY: (1 - rise.value) * 90 - 4 * float.value + flyY * out.value },
       { scale: (0.55 + 0.45 * rise.value) * (1 - shrinks * out.value) },
     ],
-  }));
-  const sheenStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: interpolate(sheen.value, [0, 1], [-MEDAL, MEDAL]) }, { rotate: '20deg' }],
   }));
   const headlineStyle = useAnimatedStyle(() => ({
     opacity: headlineIn.value * (1 - out.value),
@@ -479,37 +470,43 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
 
       {/* The medal — above the panel, flies to the trophy room on close */}
       <Animated.View
-        pointerEvents="none"
+        pointerEvents="box-none"
         style={[styles.medalWrap, { top: medalCy - MEDAL / 2, left: (width - MEDAL) / 2 }, medalStyle]}
       >
-        <LinearGradient colors={tier.ring} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.medalRing}>
-          <View style={[styles.medalFace, { backgroundColor: c.surface }]}>
-            <LinearGradient
-              colors={[withAlpha(tier.glow, 0.2), withAlpha(tier.glow, 0)]}
-              start={{ x: 0.5, y: 0 }}
-              end={{ x: 0.5, y: 1 }}
-              style={StyleSheet.absoluteFill}
-            />
-            <Text style={styles.medalIcon} maxFontSizeMultiplier={1}>
-              {achievement.icon}
-            </Text>
-            {!reducedMotion && (
-              <Animated.View style={[styles.sheen, sheenStyle]}>
-                <LinearGradient
-                  colors={[withAlpha(fixed.white, 0), withAlpha(fixed.white, 0.55), withAlpha(fixed.white, 0)]}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={StyleSheet.absoluteFill}
-                />
-              </Animated.View>
-            )}
-          </View>
-        </LinearGradient>
-        {hasCrystalRing(rarityName) && (
-          <View style={styles.gem}>
-            <CrystalRing rarity={rarityName} size={GEM} />
-          </View>
-        )}
+        <TiltMedal
+          rarity={tierKey(rarityName)}
+          size={MEDAL}
+          ring={hasCrystalRing(rarityName) ? GEM : MEDAL}
+          rim={RIM}
+          sway="always"
+          swayAfter={LANDS_AT_MS + 200}
+          onTouch={touchMedal}
+        >
+          {lift => (
+            <>
+              <LinearGradient colors={tier.ring} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.medalRing}>
+                <View style={[styles.medalFace, { backgroundColor: c.surface }]}>
+                  <LinearGradient
+                    colors={[withAlpha(tier.glow, 0.2), withAlpha(tier.glow, 0)]}
+                    start={{ x: 0.5, y: 0 }}
+                    end={{ x: 0.5, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <Animated.View style={lift}>
+                    <Text style={styles.medalIcon} maxFontSizeMultiplier={1}>
+                      {achievement.icon}
+                    </Text>
+                  </Animated.View>
+                </View>
+              </LinearGradient>
+              {hasCrystalRing(rarityName) && (
+                <View style={styles.gem}>
+                  <CrystalRing rarity={rarityName} size={GEM} />
+                </View>
+              )}
+            </>
+          )}
+        </TiltMedal>
       </Animated.View>
     </View>
   );
@@ -567,7 +564,8 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingVertical: 5, borderRadius: radius.pill },
   chipIcon: { marginRight: 6 },
   chipText: { letterSpacing: 1.6 },
-  nameRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: space.md },
+  // Each word is a text of its own, and the space at the end of it comes out too narrow.
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 3, marginTop: space.md },
   description: { marginTop: space.sm },
   also: {
     alignSelf: 'stretch',
@@ -598,12 +596,11 @@ const styles = StyleSheet.create({
     width: MEDAL,
     height: MEDAL,
     borderRadius: radius.pill,
-    padding: 8,
+    padding: RIM,
     boxShadow: `0px 12px 30px ${withAlpha(fixed.black, 0.35)}`,
   },
   medalFace: { flex: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   medalIcon: { fontSize: MEDAL * 0.41, lineHeight: MEDAL * 0.49 },
-  sheen: { position: 'absolute', top: -MEDAL / 2, width: 34, height: MEDAL * 2 },
   smallMedal: { width: SMALL, height: SMALL, borderRadius: radius.pill, padding: 2 },
   smallFace: { flex: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   smallIcon: { fontSize: SMALL * 0.5, lineHeight: SMALL * 0.62 },

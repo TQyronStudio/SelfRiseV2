@@ -1804,9 +1804,29 @@ přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého kryst
   - Odchylky od schváleného obrázku, říct Petrovi: 4★ má 6. a 5★ 5. tvar krystalu (4. je štíhlý a vypadal chudší než
     3★; široký vějíř 5. tvaru je nejvyšší cena), police začíná nejnovějším měsícem, pod nadpisem okna je jen název výzvy.
 - [x] ~~B3 Psaní do deníku jako čistá stránka~~ – **Petr 2026-12-28: necháme to, co máme teď.** Nestaví se.
-- [ ] **B4 Trofej se naklání pod prstem a leskne se – Petr schválil 2026-12-28**, styl zůstává. Až po B2.
+- [x] **B4 Trofej se naklání pod prstem a leskne se – Petr schválil 2026-12-28**, styl zůstává. Až po B2.
+  **Stav 2026-12-29: HOTOVO, kritik 9 / 10 = TOP 5 %, NECOMMITNUTÉ** (čeká na Petrovo slovo). Oddělené od B2: to je staged.
+  Skutečný telefon ani Android nikdo nezkoušel.
+  - [x] 1 Mapa plošek prstenu ze stejného skriptu jako prsten (`render-crystal.py`; prsteny zůstaly bajt po bajtu stejné).
+  - [x] 2 Světlo jen jako rozdíl proti klidu: v klidu je medaile přesně dnešní (`medalShine.ts`, test ho kreslí).
+  - [x] 3 Náklon prstem, zhoupnutí na uvítanou, ve velkém okně pomalé houpání místo bílého pruhu (`TiltMedal.tsx`).
+  - [x] 4 Viděno: list epické (světle), legendární (tmavě) a vzácné trofeje, velké okno světle i tmavě, omezený pohyb,
+    stažení listu za medaili.
+  - [x] 5 Průvodci: Achievements („Trofej v ruce“), Design-System („Náklon v prostoru a světlo přes obrázek“).
+  - [x] 6 Nezávislý kritik a revize kódu, plná sada testů (254 souborů, 4 045 testů).
+    - Kritik (nejdřív 8,7): na bílé záblesky vypadaly jako díry v prstenu, sklo nebylo vidět a odlesk při plném náklonu
+      zmizel → světlý režim má vlastní míru, jiskra menší střed, medaile dostala hranu.
+    - Revize kódu: žádný pád ani únik; světlo se zbytečně kreslilo už při příjezdu, výpočet jisker zrychlen, telefon bez
+      podpory shaderu nespadne, šikmé stažení listu zase zavírá.
+    - Plná sada: pružiny náklonu neměly hmotnost (knihovna doplní 4), medaile za prstem zaostávala.
+  - Nalezeno cestou: odkloněná půlka zajížděla za vlastní stín (iOS); mezi slovy názvu trofeje byla úzká mezera.
+  - Nápad na později: světlo podle náklonu telefonu (gyroskop) – potřebuje novou knihovnu a build.
 - [ ] **Červené křížky v kalendáři návyku → šedé kroužky:** rozhodne se až na konec nad ukázkou „teď a potom“. Petrova obava:
   nebude to splývat? Ukázka na to musí odpovědět (světlý i tmavý režim, měsíc s mnoha vynechanými dny).
+  - [x] Ukázka hotová 2026-12-29 (skutečné obrazovky, 18 vynechaných dnů): prázdný kroužek opravdu **splývá** s dny, které
+    teprve přijdou. Doporučení: šedý křížek na šedém poli (`c.textMuted` místo `c.missed` v `dayLook.ts` a v malém týdnu
+    `HabitCard.tsx`).
+  - [ ] Petrovo rozhodnutí: A nechat červené / B prázdné kroužky / C šedé křížky.
 - Další nápady kritiků, zatím bez pořadí: jeden list na den v Deníku, vzpomínka „před měsícem“, zamčené vzácné trofeje jako
   nerozsvícený krystal, památka na každý dokončený měsíc; v kalendáři návyku prázdné šedé kroužky místo červených křížků
   (27 křížků v měsíci vyčítá, appka má být klidná – rozhodne Petr).

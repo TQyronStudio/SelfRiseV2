@@ -284,6 +284,34 @@ Medaile letí k tlačítku trofejí **jen na Domů**, kde tlačítko je; jinde s
   posune nahoru, nejvýš tak, aby se nadpis nedostal pod hodiny; co se nevejde ani pak, posouvá se nad tlačítkem.
   Dřív na malém iPhonu s velkým písmem (německy skoro i s běžným) skončilo tlačítko pod okrajem a jinak zavřít nešlo.
 
+### Trofej v ruce (B4, 2026-12-29)
+
+Odemčená trofej se ve svém listu a ve velkém okně **naklání pod prstem a leskne se** (`TiltMedal.tsx`). Styl medailí je
+Petrova volba a nemění se: přidává se jen pohyb a světlo.
+
+- **V klidu se nepřidává nic.** Shader (`medalShine.ts`) počítá pět lamp kolem medaile a maluje jen *rozdíl* proti klidu.
+  `medalShine.test.ts` ho opravdu vykreslí a v klidu musí být každý bod průhledný.
+- **Broušený prsten:** kam která ploška míří, je v obrázku `ring-*-cuts.png` a v seznamu `medalFacets.ts`. Obojí píše
+  `scripts/render-crystal.py` ze stejné geometrie jako prsten – prsten a mapa se mění **vždycky spolu**. Tři nejjasnější
+  plošky dostanou jiskru; její jas se počítá od čtvrté, takže při přeskoku na jinou plošku je zrovna zhasnutá.
+- **Hladký prsten** (běžné a vzácné) má lesk spočítaný bez obrázku. Znak leží pod sklem, přes které přejede šikmý odlesk,
+  a vznáší se kousek nad medailí (`lift` v `TrophyMedal`; na zdi se nepoužívá, tam zůstává obyčejný text).
+- **Kdo neví, že jde vzít do ruky, to uvidí:** v listu se jednou zhoupne (`sway="once"`), ve velkém okně se houpe pořád
+  (`"always"`; nahradilo bílý pruh, který jezdil přes znak).
+- Naklání se **pryč od místa, kde se tiskne**, nejvýš o 24° (`MOST_TILT`), a po puštění se vrátí pružinou.
+- **Stažení listu dolů patří listu**, i když začne na medaili (`failOffsetY(10)` a do stran od 6 bodů, list bere
+  tah od 12; test). Tah do 30° od svislice zavírá list, šikmější naklání: 4 body braly i křivý tah dolů,
+  10 nechalo listu i tah pod 45°.
+- První dotek ve velkém okně pořád přeskočí příjezd (`onTouch`).
+- **Na bílém podkladu nesmí nic zbělat docela:** čistě bílá ploška vypadala jako díra v prstenu a bílý odlesk na bílé
+  jako vybledlý znak. Proto má světlý režim vlastní míru (`ON` v `medalShine.ts`): záblesk nejvýš 45 %, sklo i trochu
+  tmavne a střed jiskry je jen bod (test to měří na skutečném prstenu).
+- Při náklonu je vidět **hrana** medaile (kopie jejího tvaru vzadu v barvě `rarity.*.cut.edge`); v klidu je schovaná.
+- Telefon, který shader neumí, nechá medaili bez světla (`MedalLight.test.tsx`): knihovna tam vyhodí chybu, nevrací null.
+- `sparksOf` běží v každém snímku na UI vlákně: jen čísla v jedné řadě (`facetsAtRest`), žádné objekty.
+- **Omezený pohyb:** nehoupe se ani nenaklání, na prst odpovídá jen světlo.
+- Zamčená a tajná trofej zůstává plochá: za světlem se jde.
+
 ### Síň trofejí (E19)
 
 Obrazovka `/achievements` = `TrophyRoomPage` (`src/components/achievements/`). Shora: počet a vzácnosti,
@@ -368,6 +396,9 @@ musí být v katalogu (test).
 | `src/services/__tests__/storageSplitBrain.test.ts` | trofeje čtou stejné úložiště, do kterého appka píše |
 | `src/services/moments/__tests__/trophyBatch.test.ts` | jedna akce = jeden moment |
 | `src/services/__tests__/trophyUnlockOnce.test.ts` | dvě kontroly naráz odemknou trofej jednou (jedno XP, jedna oslava) |
+| `src/components/achievements/__tests__/medalShine.test.ts` | světlo trofeje kreslené skutečným enginem: v klidu nic, jiskra nikdy viditelně nepřeskočí, na bílém listu žádná ploška nezbělá, shader nemá seznamy |
+| `src/components/achievements/__tests__/TiltMedal.test.tsx` | první dotek, směr náklonu, návrat, stažení listu, omezený pohyb |
+| `src/components/achievements/__tests__/MedalLight.test.tsx` | telefon, který shader neumí, nespadne; velikost světla podle prstenu |
 | `src/utils/__tests__/smartBonusConversion.test.ts` | zrychlené pravidlo záchran = původní na 3 000 náhodných historiích |
 
 Simulace běží nad skutečnou SQLite a mění jen datum (`jest.useFakeTimers` jen pro `Date`); úložiště si drží
@@ -384,6 +415,7 @@ spojení, proto se mezi uživateli tabulky vrací do stavu čerstvé instalace, 
 - XP každé trofeje = její vzácnost; bonus sbírky se vyplatí právě jednou.
 - Tajná trofej nikde neprozradí jméno ani cíl, dokud není odemčená.
 - Jedna akce = jedna oslava.
+- Trofej v klidu vypadá v listu i v okně stejně jako na zdi.
 
 ---
 
@@ -400,6 +432,9 @@ spojení, proto se mezi uživateli tabulky vrací do stavu čerstvé instalace, 
 5. **Cíl:** založit a splnit cíl hned → Goal Getter se neodemkne; 7. den po založení při libovolné akci ano.
 6. **Síň:** hledání (kurzor zůstává; tajnou nenajdeš jejím jménem), filtry a řazení, list trofeje (zamčená
    s průběhem, odemčená s datem, tajná „?“), list sbírky, konec věrnostní cesty („?“), tmavý režim.
+7. **Trofej v ruce** (ověřeno 2026-12-29 v simulátoru, světle i tmavě): list se otevře → medaile se jednou zhoupne a zatřpytí;
+   prst po ní jede → naklání se za ním; puštěná se zhoupne zpět; tah dolů z medaile zavře list; s omezeným pohybem se
+   hýbe jen světlo. Plynulost na skutečném telefonu a Android zatím nikdo neviděl.
 
 ---
 

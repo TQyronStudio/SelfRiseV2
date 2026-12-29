@@ -61,7 +61,9 @@ import {
   WallSort,
   whenUnlocked,
 } from '@/src/services/achievements/trophyRoom';
+import { hasCrystalRing } from '@/src/components/ui/Crystal';
 import { MonthSheet, MonthShelf } from './MonthShelf';
+import { TiltMedal } from './TiltMedal';
 import { TrophyMedal } from './TrophyMedal';
 import { useSearchOnTop } from './useSearchOnTop';
 import { useTrophyRoom } from './useTrophyRoom';
@@ -678,6 +680,9 @@ function RarityChip({ rarity }: { rarity: TrophyRarity }) {
   );
 }
 
+/** The medal in its own sheet: large enough for a finger. */
+const HELD = 124;
+
 function TrophySheet({
   trophy,
   name,
@@ -699,7 +704,15 @@ function TrophySheet({
     <BottomSheet bottomInset={bottomInset} onClosed={onClosed} label={t('common.close')}>
       {() => (
         <View style={styles.sheet}>
-          <TrophyMedal trophy={trophy} size={104} />
+          {trophy.unlocked ? (
+            <View style={hasCrystalRing(trophy.rarity) && styles.crowned}>
+              <TiltMedal rarity={trophy.rarity} size={HELD} sway="once" swayAfter={380} inSheet>
+                {lift => <TrophyMedal trophy={trophy} size={HELD} lift={lift} />}
+              </TiltMedal>
+            </View>
+          ) : (
+            <TrophyMedal trophy={trophy} size={104} />
+          )}
           <AppText variant="title" style={styles.sheetName}>
             {name}
           </AppText>
@@ -1046,6 +1059,11 @@ const styles = StyleSheet.create({
   },
   sheet: {
     alignItems: 'center',
+  },
+  // The shards of a cut ring reach out of the medal, above it the most.
+  crowned: {
+    marginTop: 22,
+    marginBottom: 6,
   },
   sheetName: {
     marginTop: space.md,

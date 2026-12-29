@@ -36,7 +36,7 @@ export type HabitColorName =
  * programming error: it throws at once in development instead of drawing an
  * invisible "rgba(NaN, …)" colour that nobody notices.
  */
-function rgbOf(hex: string): [number, number, number] {
+export function rgbOf(hex: string): [number, number, number] {
   const short = /^#([0-9A-Fa-f])([0-9A-Fa-f])([0-9A-Fa-f])$/.exec(hex);
   const long = /^#([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})$/.exec(hex);
   const parts = short ? short.slice(1).map(d => d + d) : long?.slice(1);
@@ -435,6 +435,11 @@ export const rarity: Record<
     /** Chip text per mode (gold text fails AA on a light surface, so it darkens). */
     chipText: Record<DesignMode, string>;
     chipBg: Record<DesignMode, string>;
+    /**
+     * The tilted medal: what a facet gets where the light comes and where it leaves, and the
+     * medal's edge (seen on a white sheet and on a dark one).
+     */
+    cut: { light: string; deep: string; edge: string };
     particles: number;
   }
 > = {
@@ -444,6 +449,7 @@ export const rarity: Record<
     glow: '#C9D1DD',
     chipText: { light: '#4A5568', dark: '#D3DAE6' },
     chipBg: { light: '#EEF1F6', dark: 'rgba(201, 209, 221, 0.14)' },
+    cut: { light: '#FFFFFF', deep: '#4A5568', edge: '#6B7688' },
     particles: 12,
   },
   rare: {
@@ -452,6 +458,7 @@ export const rarity: Record<
     glow: '#5A9DFF',
     chipText: { light: '#0A62D8', dark: '#8CC2FF' },
     chipBg: { light: '#E8F0FE', dark: 'rgba(90, 157, 255, 0.16)' },
+    cut: { light: '#D6EBFF', deep: '#0A3F96', edge: '#1650B4' },
     particles: 14,
   },
   epic: {
@@ -460,6 +467,7 @@ export const rarity: Record<
     glow: '#A97CFF',
     chipText: { light: '#6A3BE0', dark: '#C9A8FF' },
     chipBg: { light: '#F1EAFF', dark: 'rgba(169, 124, 255, 0.16)' },
+    cut: { light: '#EBDCFF', deep: '#2C1670', edge: '#4E2DB0' },
     particles: 16,
   },
   legendary: {
@@ -468,6 +476,7 @@ export const rarity: Record<
     glow: '#F6C350',
     chipText: { light: '#8A5A00', dark: '#FFD97A' },
     chipBg: { light: '#FFF4DA', dark: 'rgba(246, 195, 80, 0.16)' },
+    cut: { light: '#FFF3C8', deep: '#7A4304', edge: '#A3620F' },
     particles: 22,
   },
 };

@@ -81,8 +81,8 @@ const RINGS: Record<'epic' | 'legendary', number> = {
   legendary: require('../../../assets/crystal/ring-legendary.png'),
 };
 /** Of the ring's picture: its outer width, and where its middle stands. */
-const RING_WIDTH = 0.77;
-const RING_MIDDLE = 0.52;
+export const RING_WIDTH = 0.77;
+export const RING_MIDDLE = 0.52;
 
 /** One chapter's crystal in the middle of a square box, as large as fits. */
 export function CrystalStill({
@@ -162,12 +162,22 @@ export function hasCrystalRing(rarity: string): rarity is 'epic' | 'legendary' {
 }
 
 /** The cut-gem ring over a round medal of `size`; its shards reach a little outside. */
-export function CrystalRing({ rarity, size }: { rarity: 'epic' | 'legendary'; size: number }) {
+export function CrystalRing({
+  rarity,
+  size,
+  tint,
+}: {
+  rarity: 'epic' | 'legendary';
+  size: number;
+  /** Its shape in one colour: the edge of a leaning medal. */
+  tint?: string;
+}) {
   const side = size / RING_WIDTH;
   return (
     <Image
       source={RINGS[rarity]}
       fadeDuration={0}
+      {...(tint ? { tintColor: tint } : null)}
       accessible={false}
       accessibilityIgnoresInvertColors
       style={{ position: 'absolute', width: side, height: side, left: (size - side) / 2, top: size / 2 - side * RING_MIDDLE }}

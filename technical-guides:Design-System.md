@@ -250,6 +250,25 @@ levého kraje.
 - ❌ `fullScreenGestureEnabled: false` – s ním v simulátoru nevracel ani tah od kraje.
 - Nová stránka s něčím, co se táhne do stran, patří do seznamu v `backFromEdge.test.ts`.
 
+### Náklon v prostoru a světlo přes obrázek (2026-12-29, `TiltMedal.tsx`)
+
+```tsx
+// ✅ CORRECT – co se naklání, má vlastní obal a v něm nic vedle sebe
+<Stín />
+<View collapsable={false}><Animated.View style={naklon}>…</Animated.View></View>
+
+// ❌ WRONG
+<Stín /><Animated.View style={naklon}>…</Animated.View>     // odkloněná půlka zajede za stín
+uniform float3 jiskry[3];                                    // na telefonu appka spadne
+```
+
+**Proč:** iOS řadí sousední vrstvy podle hloubky, takže odkloněná půlka zmizí za sousedem, který leží pod ní. A knihovna
+Skia v telefonu bere seznam v shaderu jako jednu položku a vyhodí chybu, i když mimo telefon tentýž shader kreslí správně.
+- Obrázek, který nese čísla (směry plošek), potřebuje `colorSpace="srgb"` a `FilterMode.Nearest`: jinak se čísla převedou
+  jako barvy nebo smíchají na hranách.
+- Shader jde vyzkoušet bez telefonu: `canvaskit-wasm` v testu (`medalShine.test.ts`).
+- Barvy světla, stínu a hrany trofejí jsou v tokenu `rarity.*.cut`.
+
 ## Příjezd bez `entering` (2026-12-28)
 
 ```tsx
