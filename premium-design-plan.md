@@ -1741,8 +1741,9 @@ přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého kryst
     - [x] Nalezeno cestou: při každém dalším startu (bez opony) Domů na okamžik tvrdilo „Nothing planned today“, dokud se
       návyky nepřečetly. Teď do té doby neříká nic (`planKnown`, `isLoading` platí od prvního vykreslení).
     - [x] Celá sada testů (3 980, všechny prošly), pak znovu kritik nad čerstvými snímky.
-    - [x] Ukázat Petrovi návrhy B2 (krystal měsíce) a B3 (stránka psaní): `docs/proposals/` – poslané 2026-12-28, čekají na jeho slovo.
-  - [ ] Petrův telefon: Nastavení → Restart Tutorial, nová úroveň, stránka úrovní. Pak commit na jeho slovo.
+    - [x] Ukázat Petrovi návrhy B2 (krystal měsíce) a B3 (stránka psaní): `docs/proposals/` – poslané 2026-12-28; B2 schválil, B3 ne.
+  - [x] Commit na jeho slovo: 2026-12-28 (`8feadf8`).
+  - [ ] Petrův telefon: Nastavení → Restart Tutorial, nová úroveň, stránka úrovní.
   - **Pro příští nativní build** (na Petrovo slovo; dělá se s kontrolou Androidu před vydáním):
     - [ ] Reanimated: po zápisu Reactu znovu poslat hodnoty, které mezitím prošly zkratkou
       (`IOS_SYNCHRONOUSLY_UPDATE_UI_PROPS`). Pár řádků v `performOperations`, potřebuje záplatu knihovny
@@ -1755,6 +1756,53 @@ přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého kryst
   kruhu vlastní fialový krystal, tvar podle hvězd výzvy, hvězdy do něj jedna po druhé vletí a rozsvítí ho. „Your months“
   v Síni trofejí, nedokončené měsíce bez světla. Zlatá zůstává jen hotovému dni. S tím i cíl: nejdřív se doplní pruh,
   pak přijde okno.
+  **Stav 2026-12-29: HOTOVO, kritik 9 / 10 = TOP 5 %, NECOMMITNUTÉ** (251 souborů testů, 4 029 testů, 49 schválných rozbití
+  chyceno). Čeká na Petrovo slovo ke commitu.
+  - [x] 1 Ametystová barva živého krystalu (stejný krystal, jiné světlo), pojistka testem (`crystalHue.ts`, vlastnost `hue`).
+  - [x] 2 Malé obrázky krystalů měsíce: pět tvarů podle hvězd, rozsvícené i bez světla (světlý a tmavý režim),
+    `assets/crystal/month-*.png` ze skriptu `stills.mjs` (režim `month`).
+  - [x] 3 Okno splněné výzvy: krystal vyroste bez světla, hvězdy výzvy do něj vletí a rozsvítí ho, s poslední vzplane,
+    otočí se a zazní zvuk; teprve pak přibude nová hvězda. Nadpis „December, done“ (`MonthCrystal.tsx`; zrození sdílí
+    s úvodem `src/components/crystal/useBirth.ts`).
+  - [x] 4 Malý telefon a největší běžné písmo: okno se vejde celé, i se sérií, násobičem a krokem dolů.
+  - [x] 5 Síň trofejí, police „Your months“: měsíce se skutečnými výsledky, ťuknutí otevře list měsíce, krystal se v něm
+    otáčí prstem (`monthShelf.ts`, `MonthShelf.tsx`).
+  - [x] 6 Cíl: nejdřív se doplní pruh a karta zůstane na místě, za 0,85 s přijde okno (`momentOpening.ts`, `useFinishing.ts`).
+    Ověřeno na filmu. „Zpět“ do té doby okno odvolá – to hlídá jen test, robot tak rychle neťukne.
+  - [x] 7 Omezený pohyb, tři jazyky, malý a velký telefon, světle a tmavě (dokončeno 2026-12-29 v simulátoru).
+    - [x] okno trofeje na SE s velkým písmem: tlačítko **končilo pod okrajem** → opraveno (`trophyStage.ts`, test). Na velkém
+      telefonu vypadá stejně jako dřív;
+    - [x] cíl dokončený zápisem v detailu: okno zakrylo kroužek na 85 % → kroužek teď na změnu odpoví hned a doplní se celý
+      (`Ring.tsx`, test); cíl dokončený snížením cílové hodnoty v pořádku;
+    - [x] police jen s prvním, běžícím měsícem a list nesplněného měsíce;
+    - [x] španělština, omezený pohyb (krystal rovnou svítí, nic neletí). Okno splnění přijde vždy až po nějakém odškrtnutí,
+      hned po startu se samo neotvírá;
+    - [x] Android: záře se podle zdrojů React Native neořezává (`setClipChildren(false)`, ořez jen mimo `visible`).
+      **Naživo neověřeno**, patří do zkoušky Androidu před vydáním;
+    - [x] do detailu dokončené výzvy krystal nepatří: ukázalo ho okno a trvalé místo má v Síni trofejí;
+    - [ ] texty pro čtečku obrazovky nikdo neposlechl, jen jsou napsané a v testech.
+  - [x] 8 Průvodci: Monthly-Challenges („Krystal měsíce“), Achievements, Goals, Design-System („Okno a tlačítko“, „Zpět tahem“),
+    Tutorial, Home, `scripts/crystal-float/README.md`.
+  - [x] 9 Nezávislý kritik a revize kódu nad snímky z malého i velkého telefonu (2026-12-29).
+    - [x] Revize kódu: nic zásadního, tři drobnosti opravené (kroužek z nuly, záložní obrázek bez světla, ťuknutí po zavření).
+    - [x] Kritik poprvé 8,3 / 10, „TOP 5 % až po opravě“. Opraveno: letící hvězda byla uříznutá, krystal byl na velkém
+      telefonu malý, 5★ vypadal chudší než 4★, nedokončený měsíc nesl název „Erfolg freigeschaltet“, police nelákala
+      na další krystal, věta o úrovni prozradila novou hvězdu předem, světlo na zemi bylo růžové.
+    - [x] Podruhé **9 / 10, TOP 5 % ano**. Dodělané drobnosti: úlomky sousedních měsíců se nedotýkají, všechny měsíce jsou
+      stejně vysoké, španělský název „Cumplidor de metas“.
+    - Neposouzené: zvuk, dotek a plynulost na skutečném telefonu, Android.
+  - [x] Nalezeno cestou, starší chyba: s velkým písmem na malém iPhonu skončilo tlačítko okna pod okrajem displeje a okno
+    nešlo zavřít. Společný rám má teď tlačítko pořád na očích a obsah nad ním se posouvá.
+  - [x] Nalezeno cestou, i v hotové B1: na iOS 26 je „zpět“ tah doprava odkudkoli, takže otočení krystalu doprava zavřelo
+    stránku úrovní i Síň trofejí. Tam teď „zpět“ začíná do 44 bodů od levého kraje (`BACK_FROM_EDGE` v `app/_layout.tsx`,
+    test). Vyzkoušeno oběma směry. `fullScreenGestureEnabled: false` nepoužívat: tah od kraje s ním v simulátoru nevrátil.
+  - [x] Nalezeno 2026-12-29: okno, jehož obsah se jednou nevešel, se posouvalo dál, i když krystal ustoupil (rám počítal i místo,
+    které si sám přidal; `windowFrame.test.tsx`). Klávesnice po uložení cíle nebo návyku stála ještě chvíli nad stránkou.
+    Německy „XP verdient“ s malým písmenem.
+  - „Ztracené klepnutí“ v simulátoru nebyla chyba appky: systém ruší jen první dotek po připojení robota (ověřeno záznamem
+    dotyků, 13 z 13 dalších došlo).
+  - Odchylky od schváleného obrázku, říct Petrovi: 4★ má 6. a 5★ 5. tvar krystalu (4. je štíhlý a vypadal chudší než
+    3★; široký vějíř 5. tvaru je nejvyšší cena), police začíná nejnovějším měsícem, pod nadpisem okna je jen název výzvy.
 - [x] ~~B3 Psaní do deníku jako čistá stránka~~ – **Petr 2026-12-28: necháme to, co máme teď.** Nestaví se.
 - [ ] **B4 Trofej se naklání pod prstem a leskne se – Petr schválil 2026-12-28**, styl zůstává. Až po B2.
 - [ ] **Červené křížky v kalendáři návyku → šedé kroužky:** rozhodne se až na konec nad ukázkou „teď a potom“. Petrova obava:

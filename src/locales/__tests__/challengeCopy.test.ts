@@ -51,6 +51,7 @@ const KEYS: [string, object][] = [
   [`${M}.milestonesTwo`, { first: 50, second: 75, title: 'Consistency Master' }],
   [`${M}.milestonesThree`, { first: 25, second: 50, third: 75, title: 'Consistency Master' }],
   [`${M}.completeOverline`, {}],
+  [`${M}.monthDone`, { month: 'December' }],
   [`${M}.total`, {}],
   [`${M}.warmUpStepDown`, { category: 'Habits', count: 1, name: 'Novice' }],
   [`${M}.warmUpStepDown`, { category: 'Habits', count: 3, name: 'Challenger' }],

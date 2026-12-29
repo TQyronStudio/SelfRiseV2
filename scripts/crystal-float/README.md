@@ -1,6 +1,7 @@
 # Hovering crystal
 
-The live 3D crystal under Home's sun arc, in the new-chapter window, on the levels page and at the end of the intro.
+The live 3D crystal under Home's sun arc, in the new-chapter window, on the levels page, at the end of the intro
+and, in amethyst, in the window of a finished monthly challenge and its sheet in the Trophy Room.
 **This folder is its source:** the shapes, the shaders and the colours. The app contains only what is exported from
 here. How it behaves in the app: `technical-guides:Home.md`, rules 6 and 7. Decisions: `premium-design-plan.md` 11.6.
 
@@ -8,6 +9,7 @@ here. How it behaves in the app: `technical-guides:Home.md`, rules 6 and 7. Deci
 python3 scripts/crystal-float/export_app.py              # → src/components/crystal/crystalData.ts
 node scripts/crystal-float/stills.mjs                    # → assets/crystal/stage-1..6.png, the pictures for lists (~20 s each)
 node scripts/crystal-float/stills.mjs assets/crystal unlit 2 3 4 5 6   # → stage-N-unlit-dark/-light.png, chapters still ahead
+node scripts/crystal-float/stills.mjs assets/crystal month 1 2 3 4 5   # → month-N.png and month-N-unlit-dark/-light.png, by the challenge's stars
 python3 scripts/crystal-float/build.py out.html          # the demo as one page, opens in any browser
 python3 scripts/crystal-float/skia_proof.py OUT_DIR      # demo and Skia side by side
 ```
@@ -17,7 +19,10 @@ draws only some chapters elsewhere, so several can run at once.
 
 The look of a chapter still ahead is one matrix of the app (`unlitMatrix` in `crystalUniforms.ts`); `stills.mjs` reads it
 from there, so the pictures and the live crystal on the levels page cannot drift apart.
-On a light ground it lies over the whole picture, on a dark one over the crystal alone: the light around has no alpha
+The crystal of a month is the same drawing with its colours turned (`crystalHue.ts`); `stills.mjs` takes the palette and
+the shape for each star from there as well. There is no second set of shaders or shapes to keep in step.
+
+On a light ground the unlit matrix lies over the whole picture, on a dark one over the crystal alone: the light around has no alpha
 there, and the matrix would put it out at the first step of a slow dimming.
 
 | File | What it does |
@@ -28,7 +33,7 @@ there, and the matrix would put it out at the first step of a slow dimming.
 | `compose.frag` | Two magnetic poles, halo, ground shadow, outline on paper |
 | `styles.js` | Colours of the two styles, dark and light (the app uses Ledová záře) |
 | `export_app.py` | Translates all of it for the app: SkSL, shapes, colours in linear light, the tips that may flash |
-| `stills.mjs` | Draws `assets/crystal/stage-*.png` with the app's own code |
+| `stills.mjs` | Draws `assets/crystal/stage-*.png` and `month-*.png` with the app's own code |
 | `engine.js`, `page.html`, `build.py` | The demo page in the browser |
 | `skia_proof.py` | Shows the demo and its Skia translation next to each other |
 

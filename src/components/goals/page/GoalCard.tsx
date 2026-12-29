@@ -235,12 +235,14 @@ interface GoalCardProps {
   today: DateString;
   /** Just created or edited: glows twice in its colour as it arrives. */
   fresh: boolean;
+  /** Just reached: the bar fills up, the row under it stays (nothing jumps), and logs nothing more. */
+  finishing: boolean;
   actions: GoalCardActions;
   /** This goal's last log, while it can be taken back (null on every other card). */
   note: GoalLogNote | null;
 }
 
-function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
+function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCardProps) {
   const { c } = useDesign();
   const { t } = useI18n();
   const locale = t('common.locale');
@@ -366,7 +368,7 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
           )}
         </View>
 
-        {!done && (
+        {(!done || finishing) && (
           <View style={styles.quickRow}>
             {quick.map(amount => (
               <QuickButton
@@ -375,6 +377,7 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
                 color={color}
                 goalId={goal.id}
                 checkKey={note?.mode === 'add' && note.value === amount ? note.key : null}
+                disabled={finishing}
                 onPress={() => actions.quick(goal, amount)}
               />
             ))}
@@ -386,6 +389,7 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
                 wide
                 goalId={goal.id}
                 checkKey={note?.key ?? null}
+                disabled={finishing}
                 onPress={() => actions.other(goal)}
               />
             ) : (
@@ -394,6 +398,7 @@ function GoalCardView({ goal, today, fresh, actions, note }: GoalCardProps) {
                 icon="keypad-outline"
                 color={c.textMuted}
                 quiet
+                disabled={finishing}
                 onPress={() => actions.other(goal)}
               />
             )}
@@ -418,6 +423,7 @@ function QuickButton({
   wide = false,
   goalId,
   checkKey = null,
+  disabled = false,
   onPress,
 }: {
   label: string;
@@ -430,6 +436,7 @@ function QuickButton({
   goalId?: string;
   /** A log this button made (its note key): the label turns into a check for a moment. */
   checkKey?: number | null;
+  disabled?: boolean;
   onPress: () => void;
 }) {
   const { c } = useDesign();
@@ -455,6 +462,7 @@ function QuickButton({
     transform: [{ scale: pop.value }],
   }));
   const press = () => {
+    if (disabled) return;
     feel('tap');
     if (goalId && ref.current) {
       ref.current.measureInWindow((x, y, w, h) =>

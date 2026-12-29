@@ -40,6 +40,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { typeStyle } from '@/src/components/ui';
 import { radius, rarity as rarityLook, space } from '@/src/design/tokens';
 import { useDesign } from '@/src/contexts/ThemeContext';
+import { useBirth } from '@/src/components/crystal/useBirth';
 import { HabitLightLayer } from '@/src/components/home/HabitLightLayer';
 import { useClock } from '@/src/hooks/useClock';
 import { useI18n } from '@/src/hooks/useI18n';
@@ -56,9 +57,10 @@ import {
 } from './firstCheckCopy';
 import {
   CARD_AFTER_MS,
+  ENDING_PACE,
   EndingCrystal,
+  endingMiddle,
   TITLE_AFTER_MS,
-  useBirth,
 } from './EndingCrystal';
 import { endingRoom } from './endingRoom';
 import { SUN_CLEAR } from './pageStop';
@@ -232,7 +234,8 @@ export function OnboardingEnding({
   ].filter((thing): thing is { id: string; color: string } => !!thing);
   const birth = useBirth({
     things,
-    scale: room.scale,
+    middle: endingMiddle(room.scale),
+    pace: ENDING_PACE,
     ready: facts !== null,
     // Silent once the user has gone on to the question.
     moment:

@@ -190,7 +190,7 @@ nová jednotka v překladech ho tam musí dostat (hlídá test). Vlastní slovo 
 ✅ CORRECT: `useGoalActions.log` – stav cíle **před** zápisem z úložiště → `addProgress` (XP, denní strop,
 milníky, dokončení – vše úložiště) → stav **po** z úložiště → dokončil-li zápis cíl, okno `goal_completion`
 přes frontu + značka `goal_completion_celebrations_shown`.
-Zápis, který cíl nedokončí, je cítit (`feel('saved')`); dokončení má okno s jednou z pěti gratulací podle cíle
+**Každý** zápis je cítit hned (`feel('saved')`), i ten, který cíl dokončí: jeho okno přijde až za chvíli. Dokončení má okno s jednou z pěti gratulací podle cíle
 (`goalMessage.ts`, test). Historie u cíle s pevnou hodnotou píše „Nastaveno na 8 knih“, ne „= 8 books“.
 ❌ WRONG: porovnat se stavem z objektu karty – dvě rychlá ťuknutí by jedno dokončení oslavila dvakrát.
 **Proč:** cíl dokončený jedním ťuknutím se jinak nikdy neoslaví (bod 5 E14) a karta drží starý objekt.
@@ -213,8 +213,22 @@ Zápis, který cíl nedokončí, je cítit (`feel('saved')`); dokončení má ok
     Konec i „Zpět“ zavřou jen **svou** poznámku (podle klíče) – novější zápis si ji nechá; „Zpět“ jde
     jen jednou (dvojí ťuknutí nesmaže dvakrát). Testy `useGoalActions.test.tsx`.
   ❌ WRONG: vrátit lištu dole (`UndoToast` smazán) – oči jsou na kartě, která se právě pohnula.
-  Zápis, který cíl **dokončí**, přesune kartu do Splněných – tam „↺“ není (přijde okno oslavy; zápis jde
-  smazat v historii detailu).
+  Zápis, který cíl **dokončí**, přesune kartu do Splněných – tam „↺“ není (zápis jde smazat v historii detailu).
+  Přesune se ale až za oknem oslavy, do té doby stojí na místě i se „Zpět“ (viz níže).
+- **Nejdřív se doplní pruh, teprve pak přijde okno** (premium 11.11 B2, 2026-12-28). Dřív karta při ťuknutí odskočila do
+  Splněných a okno překrylo stránku, takže cíl nikdo neviděl dojít do konce.
+  ```ts
+  // ✅ CORRECT – okno je ve frontě hned, ale otevře se, až je plno
+  enqueue({ type: 'goal_completion', …, props: { goal, opening: { at: Date.now() + BAR_FIRST_MS, off: false } } });
+  // ❌ WRONG – setTimeout(() => enqueue(…)): trofej ze stejného zápisu by okno předběhla a držené XP by odletělo samo
+  ```
+  - `BAR_FIRST_MS` = 850 ms; pruh karty i kroužek detailu se po změně plní 700 ms a začínají **hned**. Pomalý rozběh
+    (200 + 900 ms) má kroužek jen při otevření stránky (`Ring.tsx`); s ním ho okno zakrylo na 85 % (2026-12-29, test).
+  - `useOpened` (`momentOpening.ts`) drží okno zavřené do svého času; „Zpět“ do té doby ho **odvolá** (`opening.off`).
+  - `useFinishing` nechá kartu mezi aktivními, dokud nad stránkou nestojí okno (`FINISHING_MS`).
+  - Platí pro zápis v kartě, v detailu i pro snížení cílové hodnoty v úpravě.
+- **Úprava cíle i návyku posílá klávesnici pryč zároveň se svým panelem** (`dismiss`, `composerClose.test.ts`); jinak stála
+  nad stránkou ještě chvíli po „Uložit“.
 - „Zpět“ = existující `deleteProgress` (vrácení XP i přepočet; dokončení se vrátí, milníky zůstanou
   vyplacené) přes akce **nejnovějšího** vykreslení – `deleteProgress` hledá zápis ve stavu svého vykreslení.
 - **Denní strop 3 XP transakcí na cíl počítá granty MÍNUS jejich vrácení** (revize E14, 2026-11-25):
@@ -539,7 +553,7 @@ jen když (`src/services/gamification/goalCompletionGuard.ts`):
    mazáním se místo neuvolní).
 
 Zablokované dokončení cíl **dokončí**, vyplatí 0 a uloží `completion_xp = 0` – zrušení pak nic nebere.
-Měsíční výzva „Achievement Unlocked" ho přesto započítá (pokud je cíl týden starý – limit 3 denně
+Měsíční výzva „Goal Finisher" ho přesto započítá (pokud je cíl týden starý – limit 3 denně
 se týká jen bonusu): `payCompletion` pošle trackeru odložený ping (500 ms – stav cíle se uloží až po
 výplatě) a výzva čte dokončené cíle z úložiště (E32, `technical-guides:Monthly-Challenges.md`).
 Okno „Cíl splněn“ místo „+0 XP“ klidně řekne proč (`goals.completion.noBonusYoung` / `noBonusLimit`);

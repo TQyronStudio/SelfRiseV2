@@ -410,6 +410,16 @@ export const skyGold: Record<
 // ---------------------------------------------------------------------------
 
 /**
+ * The month's crystal (a finished monthly challenge): violet, neither the ice of the level nor
+ * the gold of the finished day. `glow` is the light of its small picture; the live one has its
+ * own palette (src/components/crystal/crystalHue.ts).
+ */
+export const amethyst: { text: Record<DesignMode, string>; glow: string } = {
+  text: { light: '#6A3BE0', dark: '#C9A8FF' },
+  glow: '#9C5CF4',
+};
+
+/**
  * Achievement rarity. The tier names stay English everywhere (technical-guides.md,
  * "Rarity Tiers (Always English)"); colours keep their meaning — silver, blue,
  * violet, gold — tuned to sit on the new surfaces.

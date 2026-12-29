@@ -6,6 +6,8 @@
  *   node scripts/crystal-float/stills.mjs OUT_DIR dark 1 2   another place or look, only some chapters
  *   node scripts/crystal-float/stills.mjs assets/crystal unlit 2 3 4 5 6
  *       -> stage-N-unlit-dark.png, stage-N-unlit-light.png: a chapter still ahead, for each mode (half the size)
+ *   node scripts/crystal-float/stills.mjs assets/crystal month 1 2 3 4 5
+ *       -> month-N.png and month-N-unlit-dark.png, -light.png: the crystal of a month by the challenge's stars
  *
  * Drawn by the app's own code (crystalData.ts, crystalUniforms.ts) with canvaskit-wasm from
  * node_modules, so they are the same crystal as the live one. Needs Node 24 (reads TypeScript).
@@ -25,13 +27,16 @@ registerHooks({
     next(/^\.\.?\//.test(what) && !/\.\w+$/.test(what) && ctx.parentURL?.endsWith('.ts') ? `${what}.ts` : what, ctx),
 });
 const app = name => import(path.join(ROOT, 'src/components/crystal', name));
-const { CRYSTAL_CHAPTERS, CRYSTAL_PALETTE, CRYSTAL_SKSL, CRYSTAL_TABLE_CELLS } = await app('crystalData.ts');
+const { CRYSTAL_CHAPTERS, CRYSTAL_SKSL, CRYSTAL_TABLE_CELLS } = await app('crystalData.ts');
+const { CRYSTAL_PALETTES, monthStage } = await app('crystalHue.ts');
 const { SHAPE_UNIFORMS, dayColours, shapeUniforms, unlitMatrix } = await app('crystalUniforms.ts');
 const { createMotion, step, STAGE_HEIGHT, STAGE_WIDTH } = await app('crystalMotion.ts');
 
 /** The side each crystal looks best from (radians), and the light inside. */
 const ANGLES = [2.3, 1.6, 1.6, 3.0, 2.3, 1.6];
 const DAY = 0.62;
+/** A finished month shines as a finished day does. */
+const MONTH_DAY = 0.9;
 /** The picture in pixels: 128 pt tall at three pixels a point, as wide as the widest crystal. */
 const TALL = 384;
 const WIDE = 512;
@@ -43,18 +48,18 @@ const CK = await createRequire(import.meta.url)(path.join(bin, 'canvaskit.js'))(
 const effect = CK.RuntimeEffect.Make(CRYSTAL_SKSL.main, e => console.error(e));
 
 /** The pictures of one chapter: as it is, or through each of the colour matrices. */
-function draw(stage, mode, tall, matrices = { '': null }) {
+function draw(stage, mode, tall, matrices = { '': null }, hue = 'ice', day = DAY) {
   const wide = (WIDE * tall) / TALL;
   const ch = CRYSTAL_CHAPTERS[stage];
   const light = mode === 'light';
   const scale = (tall / ((ch.top - ch.bot) * ch.scale)) * 0.985;
-  const motion = createMotion({ stage, size: 1, day: DAY, gold: false, still: true, grown: 1 });
+  const motion = createMotion({ stage, size: 1, day, gold: false, still: true, grown: 1 });
   motion.angle = ANGLES[stage];
   const pose = { ...step(motion, 0), glint: 1 };
-  const palette = CRYSTAL_PALETTE[mode];
+  const palette = CRYSTAL_PALETTES[hue][mode];
   const u = new Array(SHAPE_UNIFORMS).fill(0);
   const box = {};
-  shapeUniforms(u, pose, ch, 1, 1, palette, dayColours(palette, DAY, light), light, 1 / scale, box);
+  shapeUniforms(u, pose, ch, 1, 1, palette, dayColours(palette, day, light), light, 1 / scale, box);
   const table = CK.MakeImage(
     { width: CRYSTAL_TABLE_CELLS, height: ch.rows, colorType: CK.ColorType.RGBA_F16, alphaType: CK.AlphaType.Premul, colorSpace: CK.ColorSpace.SRGB },
     new Uint8Array(Buffer.from(ch.table, 'base64')),
@@ -98,10 +103,17 @@ function draw(stage, mode, tall, matrices = { '': null }) {
 const [dir = path.join(ROOT, 'assets/crystal'), mode = 'dark', ...only] = process.argv.slice(2);
 fs.mkdirSync(dir, { recursive: true });
 for (const n of only.length ? only.map(Number) : CRYSTAL_CHAPTERS.map((_, i) => i + 1)) {
-  const { pictures, width, height } =
-    mode === 'unlit' ? draw(n - 1, 'dark', TALL / 2, UNLIT) : draw(n - 1, mode, TALL);
-  for (const { name, png } of pictures) {
-    fs.writeFileSync(path.join(dir, `stage-${n}${name && `-unlit-${name}`}.png`), png);
-    console.log(`chapter ${n} ${name}: ${width} x ${height} px, ${Math.round(png.length / 1024)} kB`);
-  }
+  const kinds =
+    mode === 'month'
+      ? [
+          draw(monthStage(n), 'dark', TALL, undefined, 'amethyst', MONTH_DAY),
+          draw(monthStage(n), 'dark', TALL / 2, UNLIT, 'amethyst'),
+        ]
+      : [mode === 'unlit' ? draw(n - 1, 'dark', TALL / 2, UNLIT) : draw(n - 1, mode, TALL)];
+  for (const { pictures, width, height } of kinds)
+    for (const { name, png } of pictures) {
+      const file = `${mode === 'month' ? 'month' : 'stage'}-${n}${name && `-unlit-${name}`}.png`;
+      fs.writeFileSync(path.join(dir, file), png);
+      console.log(`${file}: ${width} x ${height} px, ${Math.round(png.length / 1024)} kB`);
+    }
 }

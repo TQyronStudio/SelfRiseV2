@@ -249,7 +249,7 @@ describe('Reflection Expert counts entries #1–3 with a full thought', () => {
   });
 });
 
-describe('Achievement Unlocked counts completed goals from the goals themselves', () => {
+describe('Goal Finisher counts completed goals from the goals themselves', () => {
   test('a week-old goal finished this month counts, a brand-new one or last month’s does not', async () => {
     await goal('old', '2026-12-01', 'completed', '2026-12-15');
     await goal('young', '2026-12-14', 'completed', '2026-12-15');

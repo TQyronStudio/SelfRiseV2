@@ -32,6 +32,12 @@ export function monthName(date: string, locale: string): string {
   return new Date(`${date}T00:00:00`).toLocaleDateString(locale, { month: 'long' });
 }
 
+/** The same at the start of a line: Spanish months are written small. */
+export function monthTitle(date: string, locale: string): string {
+  const name = monthName(date, locale);
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+}
+
 /**
  * Old stored challenges (fallbacks without a template) may carry a
  * "beginner-friendly target" label — never shown (UI Content Restrictions).

@@ -1,12 +1,13 @@
 /**
- * The crystal born at the end of the intro (EndingCrystal.tsx): one light for each thing the
- * user really made, the sound that meets the flash, and nobody has to wait for it.
+ * The birth of a crystal (useBirth.ts), as the end of the intro plays it: one light for each
+ * thing the user really made, the sound that meets the flash, and nobody has to wait for it.
  */
 import { act, renderHook } from '@testing-library/react-native';
 import { FADE_MS, FLIGHT_MS } from '@/src/components/home/habitLights';
 import { feel } from '@/src/services/feelService';
 import type { FeelMoment } from '@/src/constants/feel';
-import { useBirth } from '../EndingCrystal';
+import { ENDING_PACE } from '@/src/components/onboarding/EndingCrystal';
+import { useBirth } from '../useBirth';
 
 jest.unmock('react-native');
 let mockStill = false;
@@ -40,7 +41,7 @@ const ticks = () =>
 function open(made = things) {
   const hook = renderHook(
     ({ ready, moment }: { ready: boolean; moment: FeelMoment | null }) =>
-      useBirth({ things: made, scale: 1, ready, moment }),
+      useBirth({ things: made, middle: 67, pace: ENDING_PACE, ready, moment }),
     {
       initialProps: {
         ready: false,

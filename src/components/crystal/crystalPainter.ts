@@ -33,12 +33,12 @@ import {
 import {
   CRYSTAL_CHAPTERS,
   CRYSTAL_FLASH,
-  CRYSTAL_PALETTE,
   CRYSTAL_SKSL,
   CRYSTAL_TABLE_CELLS,
   type CrystalChapter,
   type CrystalPalette,
 } from './crystalData';
+import { CRYSTAL_PALETTES, type CrystalHue } from './crystalHue';
 import {
   CrystalPose,
   moteAt,
@@ -149,7 +149,7 @@ export interface CrystalPainter {
   downPaint: SkPaint;
   tightPaint: SkPaint;
   widePaint: SkPaint;
-  /** The cloud of light on a light card: behind the blue crystal, behind the golden one. */
+  /** The cloud of light on a light card: behind the crystal in its own colour, behind the golden one. */
   veils: readonly [SkPaint, SkPaint];
   sparkPaint: SkPaint;
   glowPaints: SkPaint[];
@@ -173,13 +173,33 @@ export interface CrystalKit {
   tables: readonly SkImage[];
   dark: CrystalPalette;
   light: CrystalPalette;
+  /** The colours of the cloud behind a flaring crystal on a light card, red to blue, 0–255. */
+  veil: readonly (readonly [number, number, number])[];
   flash: { azimuth: number; height: number };
   /** Android hands our own surface back as "not premultiplied". */
   unpremultiplied: boolean;
 }
 
+/** From the middle out. */
+const VEILS: Record<CrystalHue, CrystalKit['veil']> = {
+  ice: [
+    [24, 92, 232],
+    [34, 108, 240],
+    [52, 126, 246],
+    [70, 142, 250],
+    [90, 160, 255],
+  ],
+  amethyst: [
+    [128, 52, 226],
+    [140, 70, 236],
+    [156, 92, 244],
+    [172, 114, 250],
+    [188, 136, 255],
+  ],
+};
+
 /** null = this phone cannot draw the crystal: the caller shows its still picture. */
-export function makeKit(unpremultiplied: boolean): CrystalKit | null {
+export function makeKit(unpremultiplied: boolean, hue: CrystalHue = 'ice'): CrystalKit | null {
   const fx = crystalEffects();
   const images = fx && chapterTables();
   if (!fx || !images) return null;
@@ -187,8 +207,9 @@ export function makeKit(unpremultiplied: boolean): CrystalKit | null {
     effects: fx,
     chapters: CRYSTAL_CHAPTERS,
     tables: images,
-    dark: CRYSTAL_PALETTE.dark,
-    light: CRYSTAL_PALETTE.light,
+    dark: CRYSTAL_PALETTES[hue].dark,
+    light: CRYSTAL_PALETTES[hue].light,
+    veil: VEILS[hue],
     flash: CRYSTAL_FLASH,
     unpremultiplied,
   };
@@ -245,15 +266,16 @@ export function createPainter(
   if (!scene || !emit || !down || !tight || !wide) return null;
   const un = [kit.unpremultiplied ? 1 : 0];
   // The cloud behind a new chapter or a new level on a light card (the demo's veil).
-  const veil = (steps: readonly (readonly [number, number, number, number])[]): SkPaint => {
+  const fades = [0.86, 0.66, 0.36, 0.11, 0];
+  const veil = (steps: CrystalKit['veil']): SkPaint => {
     'worklet';
     const paint = Skia.Paint();
     paint.setShader(
       Skia.Shader.MakeRadialGradient(
         { x: 0, y: 0 },
         1,
-        steps.map(([red, green, blue, a]) =>
-          Float32Array.of(red / 255, green / 255, blue / 255, a)
+        steps.map(([red, green, blue], i) =>
+          Float32Array.of(red / 255, green / 255, blue / 255, fades[i] ?? 0)
         ),
         [0, 0.3, 0.55, 0.78, 1],
         TileMode.Clamp
@@ -261,19 +283,13 @@ export function createPainter(
     );
     return paint;
   };
-  const blueVeil = veil([
-    [24, 92, 232, 0.86],
-    [34, 108, 240, 0.66],
-    [52, 126, 246, 0.36],
-    [70, 142, 250, 0.11],
-    [90, 160, 255, 0],
-  ]);
+  const ownVeil = veil(kit.veil);
   const goldVeil = veil([
-    [255, 158, 24, 0.86],
-    [255, 172, 44, 0.66],
-    [255, 188, 78, 0.36],
-    [255, 202, 112, 0.11],
-    [255, 214, 140, 0],
+    [255, 158, 24],
+    [255, 172, 44],
+    [255, 188, 78],
+    [255, 202, 112],
+    [255, 214, 140],
   ]);
   const shapePaint = Skia.Paint();
   const emitPaint = Skia.Paint();
@@ -299,7 +315,7 @@ export function createPainter(
     downPaint: paintOf(kit.effects.down.makeShaderWithChildren(un, [emit.shader])),
     tightPaint: paintOf(kit.effects.tight.makeShaderWithChildren(un, [down.shader])),
     widePaint: paintOf(kit.effects.wide.makeShaderWithChildren(un, [down.shader])),
-    veils: [blueVeil, goldVeil],
+    veils: [ownVeil, goldVeil],
     sparkPaint,
     glowPaints: [],
     glowKey: '',

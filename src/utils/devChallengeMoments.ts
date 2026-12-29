@@ -12,12 +12,22 @@ import { MonthlyChallengeService } from '@/src/services/monthlyChallengeService'
 import { monthReward } from '@/src/services/monthlyStreak';
 import { AchievementCategory, MonthlyChallenge, MonthlyChallengeFailureResult } from '@/src/types/gamification';
 
-export type DevChallengeMoment = 'milestone' | 'milestones' | 'complete' | 'warmUpThird' | 'monthKept' | 'monthLost';
+export type DevChallengeMoment = 
+  | 'milestone'
+  | 'milestones'
+  | 'complete'
+  | 'complete1'
+  | 'complete5'
+  | 'warmUpThird'
+  | 'monthKept'
+  | 'monthLost';
 
 export const DEV_CHALLENGE_MOMENTS: { id: DevChallengeMoment; label: string }[] = [
   { id: 'milestone', label: 'Milestone 25 % (quiet note)' },
   { id: 'milestones', label: 'Two milestones in one log' },
   { id: 'complete', label: 'Challenge complete (+1 star, 1.5×)' },
+  { id: 'complete1', label: 'The same with a 1★ challenge (smallest crystal)' },
+  { id: 'complete5', label: 'The same with a 5★ challenge (richest crystal)' },
   { id: 'warmUpThird', label: 'Third warm-up complete (step-down)' },
   { id: 'monthKept', label: 'Month ended at 75 % (star kept)' },
   { id: 'monthLost', label: 'Month ended at 40 % (star lost)' },
@@ -63,17 +73,23 @@ export async function playDevChallengeMoment(moment: DevChallengeMoment): Promis
       milestone(75, 150, 80);
       return true;
     case 'complete':
+    case 'complete1':
+    case 'complete5':
     case 'warmUpThird': {
       const warm = moment === 'warmUpThird';
-      const shown: MonthlyChallenge = warm ? { ...challenge, generationReason: 'warm_up' } : challenge;
+      const starLevel: MonthlyChallenge['starLevel'] =
+        moment === 'complete1' ? 1 : moment === 'complete5' ? 5 : challenge.starLevel;
+      const shown: MonthlyChallenge = warm
+        ? { ...challenge, generationReason: 'warm_up' }
+        : { ...challenge, starLevel };
       const months = warm ? 1 : 3;
       const reward = monthReward(challenge.baseXPReward, months);
       const outcome = warm
         ? { category: otherCategory(challenge.category), previousStars: 3, newStars: 2, reason: 'warmup_penalty' as const }
         : {
             category: challenge.category,
-            previousStars: challenge.starLevel,
-            newStars: clampStars(challenge.starLevel + 1),
+            previousStars: starLevel,
+            newStars: clampStars(starLevel + 1),
             reason: 'success' as const,
           };
       DeviceEventEmitter.emit('monthly_challenge_completed', {

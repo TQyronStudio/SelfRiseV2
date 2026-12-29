@@ -907,7 +907,7 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       console.log(`🏁 Goal completed without bonus (${block}): ${goal.title}`);
       // No XP = no XP event, but the goal IS completed: tell the monthly
       // challenge, which counts completions from the stored goals (E32 —
-      // a daily-limit completion counts for "Achievement Unlocked"). Deferred:
+      // a daily-limit completion counts for "Goal Finisher"). Deferred:
       // recalculateGoalValue pays BEFORE it stores the new status.
       refreshChallengeSoon(XPSourceType.GOAL_COMPLETION, goal.id);
       return 0;

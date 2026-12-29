@@ -9,6 +9,7 @@
  */
 import React, { memo, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Animated as RNAnimated, Easing, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { fixed, radius, withAlpha } from '@/src/design/tokens';
 import { FADE_MS, Flight, FLIGHT_MS, HabitLights, lightPath } from './habitLights';
 
@@ -21,8 +22,16 @@ const DOTS = [
   { size: 6, alpha: 0.28, late: 78 },
   { size: 4, alpha: 0.18, late: 104 },
 ] as const;
+const STAR = 20;
 
-export const HabitLightLayer = memo(function HabitLightLayer({ lights }: { lights: HabitLights }) {
+export const HabitLightLayer = memo(function HabitLightLayer({
+  lights,
+  star = false,
+}: {
+  lights: HabitLights;
+  /** The spark is a small star (the finished monthly challenge). */
+  star?: boolean;
+}) {
   const flights = useSyncExternalStore(lights.subscribe, lights.flights);
   if (flights.length === 0) return null;
   return (
@@ -33,7 +42,7 @@ export const HabitLightLayer = memo(function HabitLightLayer({ lights }: { light
       importantForAccessibility="no-hide-descendants"
     >
       {flights.map(flight => (
-        <Light key={flight.key} flight={flight} onDrawn={lights.drawn} />
+        <Light key={flight.key} flight={flight} star={star} onDrawn={lights.drawn} />
       ))}
     </View>
   );
@@ -41,9 +50,11 @@ export const HabitLightLayer = memo(function HabitLightLayer({ lights }: { light
 
 const Light = memo(function Light({
   flight,
+  star,
   onDrawn,
 }: {
   flight: Flight;
+  star: boolean;
   onDrawn: (key: number) => void;
 }) {
   const clock = useRef(new RNAnimated.Value(0)).current;
@@ -79,12 +90,14 @@ const Light = memo(function Light({
       const head = late === 0;
       return {
         key: late,
+        head,
         style: {
           left: -size / 2,
           top: -size / 2,
           width: size,
           height: size,
-          backgroundColor: head ? fixed.white : flight.color,
+          // Under the star the head is as strong as its glow: empty, it was a white hole in it.
+          backgroundColor: head ? (star ? withAlpha(flight.color, 0.75) : fixed.white) : flight.color,
           boxShadow: `0px 0px ${head ? 16 : 8}px ${head ? 5 : 2}px ${withAlpha(flight.color, head ? 0.75 : 0.5)}`,
           opacity: inOut(0, alpha),
           transform: [
@@ -95,19 +108,30 @@ const Light = memo(function Light({
         },
       };
     });
-  }, [flight, clock]);
+  }, [flight, star, clock]);
 
   return (
     <>
       {/* The tail first: the spark flies in front of it. */}
       {[...dots].reverse().map(dot => (
-        <RNAnimated.View key={dot.key} style={[styles.dot, dot.style]} />
+        <RNAnimated.View key={dot.key} style={[styles.dot, dot.style]}>
+          {star && dot.head && <Ionicons name="star" size={STAR} color={flight.color} style={styles.star} />}
+        </RNAnimated.View>
       ))}
     </>
   );
 });
 
 const styles = StyleSheet.create({
+  // Larger than the head it stands on: without a size of its own it was cut off at the head's edge.
+  star: {
+    position: 'absolute',
+    left: (DOTS[0].size - STAR) / 2,
+    top: (DOTS[0].size - STAR) / 2,
+    width: STAR,
+    height: STAR,
+    lineHeight: STAR,
+  },
   dot: {
     position: 'absolute',
     borderRadius: radius.pill,

@@ -4,10 +4,11 @@
  *   1. The count — ring, unlocked of all (the catalog's length), XP earned, the
  *      four rarities as gems.
  *   2. Recent — the newest medals in a row.
- *   3. Coming up — the closest trophies already on their way.
- *   4. Collections — themed sets; a tap opens the set's sheet.
- *   5. Loyalty journey — active days on a road of the loyalty trophies.
- *   6. All trophies — the wall: search, category chips, and behind "Filters"
+ *   3. Your months — the crystals of the monthly challenges (MonthShelf.tsx).
+ *   4. Coming up — the closest trophies already on their way.
+ *   5. Collections — themed sets; a tap opens the set's sheet.
+ *   6. Loyalty journey — active days on a road of the loyalty trophies.
+ *   7. All trophies — the wall: search, category chips, and behind "Filters"
  *      unlocked only, rarity and sorting.
  * A tap on any medal opens its sheet: how to earn it, or when it was earned.
  *
@@ -60,6 +61,7 @@ import {
   WallSort,
   whenUnlocked,
 } from '@/src/services/achievements/trophyRoom';
+import { MonthSheet, MonthShelf } from './MonthShelf';
 import { TrophyMedal } from './TrophyMedal';
 import { useSearchOnTop } from './useSearchOnTop';
 import { useTrophyRoom } from './useTrophyRoom';
@@ -116,6 +118,7 @@ export function TrophyRoomPage({
   const { data, reload } = useTrophyRoom();
   const all = useMemo(() => (data.status === 'ready' ? data.trophies : []), [data]);
   const activeDays = data.status === 'ready' ? data.activeDays : 0;
+  const months = data.status === 'ready' ? data.months : [];
 
   const [filter, setFilter] = useState<WallFilter>(NO_FILTER);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -123,6 +126,7 @@ export function TrophyRoomPage({
   // must show the fresh state.
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [collectionId, setCollectionId] = useState<string | null>(null);
+  const [month, setMonth] = useState<string | null>(null);
   const listRef = useRef<FlatList<TrophyState>>(null);
   const searchRef = useRef<TextInput>(null);
   const search = useSearchOnTop(listRef, TOP_ROW_OFFSET + TOP_ROW_HEIGHT + space.sm);
@@ -149,6 +153,7 @@ export function TrophyRoomPage({
   const sets = useMemo(() => collectionStates(all), [all]);
   const sheet = sheetId ? (all.find(x => x.id === sheetId) ?? null) : null;
   const collection = collectionId ? (sets.find(s => s.set.id === collectionId) ?? null) : null;
+  const monthOpen = months.find(item => item.month === month) ?? null;
   const visible = useMemo(
     () => wallTrophies(all, filter, { name: nameOf, text: x => t(x.achievement.descriptionKey), locale }),
     [all, filter, nameOf, t, locale]
@@ -267,6 +272,14 @@ export function TrophyRoomPage({
             </PressableScale>
           ))}
         </ScrollView>
+      )}
+
+      {/* Your months — once there has been a challenge */}
+      {months.length > 0 && (
+        <>
+          <Heading text={t(`${R}.months`)} />
+          <MonthShelf months={months} onOpen={setMonth} />
+        </>
       )}
 
       {/* Coming up — only when something is on its way */}
@@ -525,6 +538,7 @@ export function TrophyRoomPage({
           onClosed={() => setSheetId(null)}
         />
       )}
+      {monthOpen && <MonthSheet item={monthOpen} bottomInset={bottomInset} onClosed={() => setMonth(null)} />}
       {collection && (
         <CollectionSheet
           state={collection}

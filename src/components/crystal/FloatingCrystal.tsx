@@ -61,6 +61,7 @@ import {
   VIEW,
 } from './crystalMotion';
 import { fallsBehind, newPaceWatch, type PaceWatch } from './crystalPace';
+import type { CrystalHue } from './crystalHue';
 import { createPainter, CrystalPainter, makeKit, paintCrystal } from './crystalPainter';
 import { twinNow } from './crystalHandover';
 import { warmUpCrystal } from './crystalWarmUp';
@@ -105,6 +106,8 @@ export interface FloatingCrystalProps {
   day: number;
   /** Counts what was done: a higher number sends a wave of light through the crystal. */
   done: number;
+  /** Its own colour: ice for the level, amethyst for a month. Does not change while it is here. */
+  hue?: CrystalHue;
   /** The user's level: a higher number (in the same chapter) flares the crystal up and turns it once. null = not known (yet). */
   level?: number | null;
   /** That flare is for a crystal just born (a new chapter's window, the end of the intro). */
@@ -137,6 +140,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
   size,
   day,
   done,
+  hue = 'ice',
   level = null,
   grand = false,
   gold,
@@ -154,7 +158,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
   const light = (ground ?? mode) === 'light';
   const k = arcRadius / STAGE_ARC_RADIUS;
   const density = PixelRatio.get();
-  const kit = useMemo(() => makeKit(Platform.OS === 'android'), []);
+  const kit = useMemo(() => makeKit(Platform.OS === 'android', hue), [hue]);
   const [failed, setFailed] = useState(false);
 
   const rt = useSharedValue<Runtime | null>(null);
@@ -406,7 +410,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <CrystalStill stage={stage} size={tall} />
+        <CrystalStill stage={stage} size={tall} hue={hue} unlit={unlit} />
       </View>
     );
   }

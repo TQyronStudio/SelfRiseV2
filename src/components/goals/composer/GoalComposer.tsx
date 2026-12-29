@@ -18,7 +18,7 @@
  * The "measure" kind (start value, either direction) comes with E16.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, {
   FadeIn,
   useAnimatedStyle,
@@ -152,6 +152,8 @@ export function GoalComposer({ goal, today, bottomInset: hostInset, onSubmit, on
   const dismiss = () => {
     if (closing.current) return;
     closing.current = true;
+    // Together with the sheet: it stood there until the editor was gone.
+    Keyboard.dismiss();
     p.value = withTiming(0, { duration: 260 }, finished => {
       if (finished) scheduleOnRN(onClosed);
     });

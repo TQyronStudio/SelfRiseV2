@@ -162,9 +162,12 @@ it('draws itself while the page is at rest', async () => {
 
 it('is a still picture of the same chapter on a phone that cannot draw it', async () => {
   mockKit = null;
-  const { pictures, canvases } = await open();
+  const { pictures, canvases, change } = await open();
   expect(pictures()).toHaveLength(1);
   expect(pictures()[0]!.props.stage).toBe(2);
+  // A month that was not finished must not shine there either.
+  change({ unlit: true });
+  expect(pictures()[0]!.props.unlit).toBe(true);
   expect(canvases()).toHaveLength(0);
   expect(mockSetActive).not.toHaveBeenCalledWith(true);
 });

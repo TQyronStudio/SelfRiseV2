@@ -14,6 +14,7 @@ import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 import { NOTE_MS, useGoalActions } from '../useGoalActions';
 import { GoalStatus } from '../../types/goal';
+import { BAR_FIRST_MS } from '../../screens/goals/goalsPageLogic';
 
 const mockAddProgress = jest.fn();
 const mockDeleteProgress = jest.fn(async () => undefined);
@@ -67,13 +68,19 @@ it('a log that completes the goal celebrates once; the note offers Undo', async 
   await waitFor(() => expect(result.current.note).not.toBeNull());
   expect(mockEnqueue).toHaveBeenCalledTimes(1);
   expect(result.current.note!.message).toContain('goals.log.logged');
-  // The finished goal is felt in its own window, not twice.
-  expect(mockFeel).not.toHaveBeenCalled();
+  // The tap answers at once; the window has its own moment, when the bar is full.
+  expect(mockFeel.mock.calls).toEqual([['saved']]);
+  const { opening } = mockEnqueue.mock.calls[0][0].props;
+  expect(opening.off).toBe(false);
+  expect(opening.at - Date.now()).toBeGreaterThan(BAR_FIRST_MS - 300);
+  expect(opening.at - Date.now()).toBeLessThanOrEqual(BAR_FIRST_MS);
 
   await act(async () => {
     result.current.note!.undo();
   });
   await waitFor(() => expect(mockDeleteProgress).toHaveBeenCalledWith('p1'));
+  // Undone before it opened: the window is called off.
+  expect(opening.off).toBe(true);
   // Undone: the card's note leaves at once.
   expect(result.current.note).toBeNull();
 });

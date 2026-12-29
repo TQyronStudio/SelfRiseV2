@@ -234,6 +234,8 @@ odpovídá, zůstal nahoře mimo obrazovku (2026-12-24, `premium-design-plan.md`
   (`away`, test).
 - **Čas světla běží od chvíle, kdy je na obrazovce** (`drawn`), a dopad hlásí časovač, ne konec animace: krystal se
   o návyku dozví vždycky. Světlo, které nikdo nenakreslil (odchod ze záložky), se do 1,5 s bere jako doručené.
+- **Vrstva světel (`HabitLightLayer`) není jen pro Home:** používá ji i konec úvodu a okno splněné měsíční výzvy; tam je
+  světlo malá hvězda (`star`). Na Home zůstává jiskra, hvězda patří výzvě (test).
 - **Světlo letí, jen když je krystal vidět** a pohyb není omezený. Jinak návyk prostě platí a krystal odpoví, až se
   k němu člověk vrátí.
 - Dlaždice i světlo hýbe `Animated` z React Native, ne Reanimated: s odškrtnutím přijde vykreslení a to na iOS uprostřed

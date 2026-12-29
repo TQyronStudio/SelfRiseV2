@@ -19,11 +19,12 @@
  * the real texts; one entrance timeline on the UI thread; a tap during the
  * entrance skips to its end; reduce motion — everything in place, no loops.
  */
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   BackHandler,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -68,16 +69,20 @@ import { getModalWidth } from '@/src/utils/layout';
 import { AppText, CrystalRing, hasCrystalRing, PressableScale, RollingNumber, typeStyle } from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
+import { HEADLINE_OVER, MEDAL, trophyStage } from './trophyStage';
 
 const TOTAL = 2000;
 const EXIT_MS = 520;
 /** The ring closes and bursts (the `burst` window below). */
 const LANDS_AT_MS = 1100;
-const MEDAL = 132;
 /** The crystal ring of an epic or legendary medal lies over the plain one. */
 const GEM = MEDAL + 14;
 const RING_R = 80;
 const CANVAS = 340;
+/** The panel's own upper edge, half under the medal. */
+const PANEL_TOP = 52;
+/** A long text fades away at both ends of what is seen of it. */
+const FADE = 24;
 
 function useWindow(t: SharedValue<number>, start: number, end: number, back = false) {
   return useDerivedValue(() => {
@@ -131,8 +136,15 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
   const description = t(achievement.descriptionKey);
   const headline = t(`achievements.celebration.rarity_${rarityName}`);
   const panelWidth = getModalWidth(width, 0.88);
-  const medalCy = Math.max(insets.top + 190, height * 0.33);
-  const panelTop = medalCy + MEDAL / 2 - 36;
+  // The text and the button say how tall they are; the button is always on the screen.
+  const [textHeight, setTextHeight] = useState(0);
+  const [ctaHeight, setCtaHeight] = useState(0);
+  const { medalCy, panelTop, panelRoom, scrolls } = trophyStage({
+    height,
+    top: insets.top,
+    bottom: insets.bottom,
+    panel: textHeight > 0 && ctaHeight > 0 ? 2 + PANEL_TOP + textHeight + ctaHeight : 0,
+  });
 
   const clock = useSharedValue(reducedMotion ? 1 : 0);
   const out = useSharedValue(0);
@@ -266,7 +278,7 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
   const burstOpacity = useDerivedValue(() => (burst.value <= 0 ? 0 : 1 - burst.value));
   const ringOpacity = useDerivedValue(() => 1 - out.value);
 
-  const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.78 * scrim.value * (1 - out.value) }));
+  const scrimStyle = useAnimatedStyle(() => ({ opacity: 0.84 * scrim.value * (1 - out.value) }));
   const canvasStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -4 * float.value }] }));
   // Exit: the medal flies up to the Trophy Room button (Home's top row, right).
   // Only Home has that button; anywhere else the medal settles where it stands.
@@ -341,7 +353,7 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
       </Animated.View>
 
       {/* Headline above the medal */}
-      <Animated.View pointerEvents="none" style={[styles.headline, { top: medalCy - MEDAL / 2 - 78, width }, headlineStyle]}>
+      <Animated.View pointerEvents="none" style={[styles.headline, { top: medalCy - MEDAL / 2 - HEADLINE_OVER, width }, headlineStyle]}>
         <Text maxFontSizeMultiplier={1.3} style={[typeStyle('title', fixed.white, true), styles.center]}>
           {headline}
         </Text>
@@ -351,72 +363,101 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
       <Animated.View
         style={[
           styles.panel,
-          { top: panelTop, width: panelWidth, left: (width - panelWidth) / 2, backgroundColor: c.surface, borderColor: c.border },
+          { top: panelTop, maxHeight: panelRoom, width: panelWidth, left: (width - panelWidth) / 2, backgroundColor: c.surface, borderColor: c.border },
           panelStyle,
         ]}
       >
-        <Animated.View style={[styles.chip, { backgroundColor: tier.chipBg[mode] }, chipStyle]}>
-          <Ionicons name="star" size={12} color={tier.chipText[mode]} style={styles.chipIcon} />
-          <Text style={[typeStyle('overline', tier.chipText[mode]), styles.chipText]}>{tier.label}</Text>
-        </Animated.View>
+        <ScrollView
+          // Everything fits as a rule: then nothing scrolls.
+          scrollEnabled={scrolls}
+          style={[styles.scroll, scrolls && styles.scrollLong]}
+          contentContainerStyle={scrolls && styles.textLong}
+          scrollsToTop={false}
+        >
+          <View style={styles.text} onLayout={e => setTextHeight(e.nativeEvent.layout.height)}>
+            <Animated.View style={[styles.chip, { backgroundColor: tier.chipBg[mode] }, chipStyle]}>
+              <Ionicons name="star" size={12} color={tier.chipText[mode]} style={styles.chipIcon} />
+              <Text style={[typeStyle('overline', tier.chipText[mode]), styles.chipText]}>{tier.label}</Text>
+            </Animated.View>
 
-        <View style={styles.nameRow}>
-          {nameWords.map((word, i) => (
-            <NameWord
-              key={`${word}-${i}`}
-              word={`${word}${i < nameWords.length - 1 ? ' ' : ''}`}
-              clock={clock}
-              start={1150 + i * 80}
-            />
-          ))}
-        </View>
-
-        <Animated.View style={descStyle}>
-          <AppText variant="body" tone="muted" style={[styles.center, styles.description]}>
-            {description}
-          </AppText>
-        </Animated.View>
-
-        {also.length > 0 && (
-          <Animated.View style={[styles.also, { borderColor: c.border }, descStyle]}>
-            <AppText variant="caption" tone="muted">
-              {t('achievements.celebration.alsoUnlocked')}
-            </AppText>
-            <View style={styles.alsoRow}>
-              {also.map(item => (
-                <View key={item.id} style={styles.alsoItem}>
-                  <SmallMedal icon={item.icon} rarityName={String(item.rarity)} />
-                  <AppText variant="label" numberOfLines={1} style={styles.alsoName}>
-                    {t(item.nameKey)}
-                  </AppText>
-                </View>
+            <View style={styles.nameRow}>
+              {nameWords.map((word, i) => (
+                <NameWord
+                  key={`${word}-${i}`}
+                  word={`${word}${i < nameWords.length - 1 ? ' ' : ''}`}
+                  clock={clock}
+                  start={1150 + i * 80}
+                />
               ))}
             </View>
-          </Animated.View>
-        )}
 
-        <Animated.View style={[styles.xpRow, descStyle]}>
-          <Ionicons name="sparkles" size={20} color={c.reward} style={styles.xpIcon} />
-          <RollingNumber
-            text={t('achievements.card.xpReward', { xp: xpAwarded })}
-            variant="number"
-            delay={reducedMotion ? 0 : 1450}
-            style={{ color: rewardInk }}
-          />
-        </Animated.View>
-        <AppText variant="caption" tone="muted" style={styles.center}>
-          {t('achievements.celebration.xp_earned')}
-        </AppText>
-        {boost && (
-          <Animated.View style={[styles.boostRow, descStyle]}>
-            <Ionicons name="flash" size={14} color={rewardInk} />
-            <AppText variant="caption" tone="muted" style={styles.boostText}>
-              {t('gamification.multiplier.boostLine', { factor: boost.factor, count: boost.hours })}
+            <Animated.View style={descStyle}>
+              <AppText variant="body" tone="muted" style={[styles.center, styles.description]}>
+                {description}
+              </AppText>
+            </Animated.View>
+
+            {also.length > 0 && (
+              <Animated.View style={[styles.also, { borderColor: c.border }, descStyle]}>
+                <AppText variant="caption" tone="muted">
+                  {t('achievements.celebration.alsoUnlocked')}
+                </AppText>
+                <View style={styles.alsoRow}>
+                  {also.map(item => (
+                    <View key={item.id} style={styles.alsoItem}>
+                      <SmallMedal icon={item.icon} rarityName={String(item.rarity)} />
+                      <AppText variant="label" numberOfLines={1} style={styles.alsoName}>
+                        {t(item.nameKey)}
+                      </AppText>
+                    </View>
+                  ))}
+                </View>
+              </Animated.View>
+            )}
+
+            <Animated.View style={[styles.xpRow, descStyle]}>
+              <Ionicons name="sparkles" size={20} color={c.reward} style={styles.xpIcon} />
+              <RollingNumber
+                text={t('achievements.card.xpReward', { xp: xpAwarded })}
+                variant="number"
+                delay={reducedMotion ? 0 : 1450}
+                style={{ color: rewardInk }}
+              />
+            </Animated.View>
+            <AppText variant="caption" tone="muted" style={styles.center}>
+              {t('achievements.celebration.xp_earned')}
             </AppText>
-          </Animated.View>
+            {boost && (
+              <Animated.View style={[styles.boostRow, descStyle]}>
+                <Ionicons name="flash" size={14} color={rewardInk} />
+                <AppText variant="caption" tone="muted" style={styles.boostText}>
+                  {t('gamification.multiplier.boostLine', { factor: boost.factor, count: boost.hours })}
+                </AppText>
+              </Animated.View>
+            )}
+          </View>
+        </ScrollView>
+        {scrolls && (
+          <LinearGradient
+            pointerEvents="none"
+            colors={[c.surface, withAlpha(c.surface, 0)]}
+            style={[styles.fade, styles.fadeTop]}
+          />
         )}
 
-        <Animated.View ref={ctaRef} collapsable={false} style={[styles.ctaWrap, buttonStyle]}>
+        <Animated.View
+          ref={ctaRef}
+          collapsable={false}
+          onLayout={e => setCtaHeight(e.nativeEvent.layout.height)}
+          style={[styles.ctaWrap, buttonStyle]}
+        >
+          {scrolls && (
+            <LinearGradient
+              pointerEvents="none"
+              colors={[withAlpha(c.surface, 0), c.surface]}
+              style={[styles.fade, styles.fadeBottom]}
+            />
+          )}
           <PressableScale
             onPress={close}
             feel={null}
@@ -512,11 +553,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: radius.xl,
     borderWidth: 1,
-    paddingTop: 52,
-    paddingHorizontal: space.xxl,
-    paddingBottom: space.xxl,
+    paddingTop: PANEL_TOP,
     boxShadow: `0px 24px 60px ${withAlpha(fixed.black, 0.45)}`,
   },
+  // As tall as its text, less when that does not fit; then it begins higher, under the fade.
+  scroll: { alignSelf: 'stretch', flexGrow: 0, flexShrink: 1 },
+  scrollLong: { marginTop: -FADE },
+  textLong: { paddingVertical: FADE },
+  text: { alignItems: 'center', paddingHorizontal: space.xxl },
+  fade: { position: 'absolute', left: 0, right: 0, height: FADE },
+  fadeTop: { top: PANEL_TOP - FADE },
+  fadeBottom: { top: -FADE },
   chip: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingVertical: 5, borderRadius: radius.pill },
   chipIcon: { marginRight: 6 },
   chipText: { letterSpacing: 1.6 },
@@ -536,9 +583,8 @@ const styles = StyleSheet.create({
   boostText: { marginLeft: space.xs, flexShrink: 1 },
   xpRow: { flexDirection: 'row', alignItems: 'center', marginTop: space.xl },
   xpIcon: { marginRight: space.sm },
-  ctaWrap: { alignSelf: 'stretch' },
+  ctaWrap: { alignSelf: 'stretch', paddingTop: space.xl, paddingHorizontal: space.xxl, paddingBottom: space.xxl },
   cta: {
-    marginTop: space.xl,
     paddingVertical: space.lg,
     borderRadius: radius.pill,
     alignItems: 'center',

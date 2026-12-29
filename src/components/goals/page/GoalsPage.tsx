@@ -51,6 +51,7 @@ import {
 import { GoalCard, GoalCardActions } from './GoalCard';
 import { GoalLogSheet } from './GoalLogSheet';
 import { GoalActionsSheet } from './GoalActionsSheet';
+import { useFinishing } from './useFinishing';
 
 const SCREEN_PADDING = space.xl;
 
@@ -96,8 +97,15 @@ function GoalsContent({
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTopOnReselect(scrollRef);
 
-  const active = useMemo(() => goals.filter(g => g.status === GoalStatus.ACTIVE), [goals]);
-  const completed = useMemo(() => goals.filter(g => g.status === GoalStatus.COMPLETED), [goals]);
+  const finishing = useFinishing(goals);
+  const active = useMemo(
+    () => goals.filter(g => g.status === GoalStatus.ACTIVE || finishing.has(g.id)),
+    [goals, finishing]
+  );
+  const completed = useMemo(
+    () => goals.filter(g => g.status === GoalStatus.COMPLETED && !finishing.has(g.id)),
+    [goals, finishing]
+  );
   const overview = useMemo(() => overviewOf(goals, today), [goals, today]);
 
   const [logFor, setLogFor] = useState<Goal | null>(null);
@@ -224,6 +232,7 @@ function GoalsContent({
                               goal={goal}
                               today={today}
                               fresh={freshId === goal.id}
+                              finishing={finishing.has(goal.id)}
                               actions={cardActions}
                               note={note?.goalId === goal.id ? note : null}
                             />

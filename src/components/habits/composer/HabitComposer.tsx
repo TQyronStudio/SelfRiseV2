@@ -15,7 +15,7 @@
  *   the sheet with the user's input (submitFailed), success settles it away.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -120,6 +120,8 @@ export function HabitComposer({ habit, bottomInset: hostInset, onSubmit, onClose
   const dismiss = () => {
     if (closing.current) return;
     closing.current = true;
+    // Together with the sheet: it stood there until the editor was gone.
+    Keyboard.dismiss();
     p.value = withTiming(0, { duration: 260 }, finished => {
       if (finished) scheduleOnRN(onClosed);
     });

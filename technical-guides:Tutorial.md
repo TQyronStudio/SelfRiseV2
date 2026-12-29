@@ -257,7 +257,7 @@ Další stav v `useTutorial()`:
 | 2 cíl | `GoalStep.tsx` | **šest** šablon cílů (`IDEAS`) + „Něco jiného“; na každé dlaždici její číslo („12 knih“). Víc šablon čeká v Cílech: první volba se dělá na první pohled a karta vybraného se vejde na tutéž stránku. Číslo a jednotka hned vedle; vždy počet, **bez data**. Číslo se píše s oddělovači jazyka (`groupTyped`). Validace `goalDraft.ts` = pravidla formuláře cíle. |
 | 3 vděčnost | `GratitudeStep.tsx` | skutečné výzvy deníku a skutečné `createGratitude` (první zápis s XP a trofejí). „Jiná otázka“ stojí vpravo pod otázkou (`aside` v `TaskFrame`), pole začíná na 96 bodech (na displeji pod 830 bodů na dvou řádcích, 64) a roste s textem. Brána dluhu deníku (`blockingDebtDays`) platí i tady: při dluhu se krok **tiše přeskočí**. |
 | 4 odškrtnutí | `OnboardingAsk.tsx` | karta nad skutečnou záložkou Návyky (viz níže) |
-| Závěr | `OnboardingEnding.tsx`, `EndingCrystal.tsx`, `endingRoom.ts`, `useFarewell.ts` | zrození krystalu, otázka na připomínky, přelet na Home (viz níže) |
+| Závěr | `OnboardingEnding.tsx`, `EndingCrystal.tsx`, `endingRoom.ts`, `useFarewell.ts`, `src/components/crystal/useBirth.ts` | zrození krystalu, otázka na připomínky, přelet na Home (viz níže) |
 
 Každý krok 1–3 má nahoře „Přeskočit" (`skipOnboardingStep` — opustí **jen krok**,
 `onb_step_skip`) a řadu „Tvůj první den" (`DaySlots`), která se plní uživatelovými
@@ -301,7 +301,8 @@ vlastními věcmi (ikona a barva jeho návyku a cíle, srdce vděčnosti, fajfka
 
 Dvě stránky na nebi, jeden překryv (`OnboardingEnding.tsx`), pak přelet na Home.
 
-**1. Vrchol** je malé představení s pořadím, ne stránka dvaceti textů (`EndingCrystal.tsx`, `useBirth`):
+**1. Vrchol** je malé představení s pořadím, ne stránka dvaceti textů (`EndingCrystal.tsx`; hodiny zrození
+`src/components/crystal/useBirth.ts` má společné s oknem splněné měsíční výzvy, tempo si dává každý své – změnu zkus na obou):
 
 | Kdy | Co přijde |
 |---|---|
@@ -593,7 +594,7 @@ jazyka už data nepřepisuje. Měna `goals.units.currency`: EN `$`, DE/ES `€`.
 ✅ firstCheck.test.ts       — isHabitCheckedOn (včetně večerního restartu) + texty výzvy
 ✅ onboardingEnding.test.ts — všechny varianty závěru v EN/DE/ES
 ✅ askArea.test.ts          — posun návyku nad kartu výzvy
-✅ endingCrystal.test.tsx   — světlo za každou skutečnou věc, zvuk se zábleskem, nikdo nečeká
+✅ useBirth.test.tsx        — (src/components/crystal) světlo za každou skutečnou věc, zvuk se zábleskem, nikdo nečeká
 ✅ endingPages.test.tsx     — co přijde se zábleskem, otázka nahlas, předčasná odpověď, slunce ustoupí slovům a u otázky vyjde
 ✅ useFarewell.test.tsx     — krystal dosedne přesně do oblouku Home, nikdy neslábne, nic konec nezdrží
 ✅ introOverHome.test.tsx   — kdy krystal Home pod úvodem odpočívá a kdy je živý (krok 4)

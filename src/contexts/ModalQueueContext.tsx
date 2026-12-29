@@ -264,6 +264,7 @@ const ModalRenderer: React.FC<ModalRendererProps> = ({ currentModal, onClose }) 
           goal={props.goal}
           // What the storage really paid (O-8, by effort, E16); before E16 the target decided.
           xp={props.goal.completionXp ?? goalCompletionXP(props.goal.targetValue)}
+          opening={props.opening}
           onClose={onClose}
         />
       );

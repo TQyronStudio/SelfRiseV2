@@ -6,7 +6,8 @@
  * - log: one at a time, in the order tapped (a queue); the storage pays XP,
  *   milestones and the completion; a log that completes the goal enqueues the
  *   goal_completion window, read against the status BEFORE the log (two fast
- *   taps never celebrate twice); the note says only what the storage reported
+ *   taps never celebrate twice) and opened once the bar has filled up (an Undo
+ *   until then calls it off); the note says only what the storage reported
  *   (logNoteParts) and offers Undo — in the same queue. The note is shown IN
  *   the goal's own card / detail (GoalLogNote), never as a bar at the bottom:
  *   the eyes are on the card that just moved.
@@ -32,9 +33,10 @@ import {
   GoalStatus,
   UpdateGoalInput,
 } from '@/src/types/goal';
-import { loggedAmount, LogMode, logNoteParts } from '@/src/screens/goals/goalsPageLogic';
+import { BAR_FIRST_MS, loggedAmount, LogMode, logNoteParts } from '@/src/screens/goals/goalsPageLogic';
 import { readingEarnsXp } from '@/src/utils/goalCalculations';
 import { feel } from '@/src/services/feelService';
+import type { MomentOpening } from '@/src/components/moments/momentOpening';
 import { registerXpOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 
 const goalStorage = getGoalStorageImpl();
@@ -85,10 +87,14 @@ export function useGoalActions() {
   /** Ends the note with this key — never a newer one. */
   const endNote = (key: number) => setNote(n => (n?.key === key ? null : n));
 
-  /** The completion window (through the queue), remembered so it never shows twice. */
-  const celebrate = async (goal: Goal) => {
+  /**
+   * The completion window (through the queue), remembered so it never shows twice. It takes
+   * its place in the queue at once (a trophy of the same log comes after it, the held XP
+   * wait), and opens when the bar behind it is full.
+   */
+  const celebrate = async (goal: Goal, opening: MomentOpening) => {
     try {
-      enqueue({ type: 'goal_completion', priority: ModalPriority.GOAL_COMPLETION, props: { goal } });
+      enqueue({ type: 'goal_completion', priority: ModalPriority.GOAL_COMPLETION, props: { goal, opening } });
       const stored = await AsyncStorage.getItem(SHOWN_CELEBRATIONS_KEY);
       const shown = new Set<string>(stored ? JSON.parse(stored) : []);
       shown.add(`${goal.id}_${goal.completedDate}`);
@@ -99,7 +105,15 @@ export function useGoalActions() {
     }
   };
 
-  const undo = (progressId: string, goalId: string, key: number, at?: { x: number; y: number }) => {
+  const undo = (
+    progressId: string,
+    goalId: string,
+    key: number,
+    opening: MomentOpening,
+    at?: { x: number; y: number }
+  ) => {
+    // The window has not opened yet: there is nothing to celebrate any more.
+    opening.off = true;
     // Only its own note: a log queued meanwhile keeps its note and its Undo.
     endNote(key);
     // The XP taken back leaves visibly from the Undo button (XpDisplay's loss).
@@ -121,6 +135,7 @@ export function useGoalActions() {
   const log = (goal: Goal, input: AddGoalProgressInput, mode: LogMode) => {
     queue.current = queue.current.then(async () => {
       let logged;
+      const opening: MomentOpening = { at: 0, off: false };
       let xpDue = mode === 'add';
       try {
         const before = await goalStorage.getById(goal.id);
@@ -131,11 +146,11 @@ export function useGoalActions() {
         logged = await latest.current.addProgress(input);
         const after = await goalStorage.getById(goal.id);
         if (after && after.status === GoalStatus.COMPLETED && before?.status !== GoalStatus.COMPLETED) {
-          await celebrate(after);
-        } else {
-          // A finished goal is felt in its own window.
-          feel('saved');
+          opening.at = Date.now() + BAR_FIRST_MS;
+          await celebrate(after, opening);
         }
+        // Also for the log that finished the goal: its own moment comes with the window, later.
+        feel('saved');
       } catch (error) {
         console.error('Goal progress not saved:', error);
         showProblem({ message: t('goals.errors.logFailed') });
@@ -168,7 +183,7 @@ export function useGoalActions() {
         undo: at => {
           if (undone) return;
           undone = true;
-          undo(id, goal.id, key, at);
+          undo(id, goal.id, key, opening, at);
         },
       });
       // The card says it with motion; VoiceOver / TalkBack hear the sentence.
@@ -183,7 +198,7 @@ export function useGoalActions() {
     // Lowering the target under the progress completes the goal (storage pays
     // the XP) — it gets its window like a completion by progress.
     if (updated.status === GoalStatus.COMPLETED && editing.status !== GoalStatus.COMPLETED) {
-      await celebrate(updated);
+      await celebrate(updated, { at: Date.now() + BAR_FIRST_MS, off: false });
     }
     return updated;
   };

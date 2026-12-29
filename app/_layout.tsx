@@ -71,6 +71,13 @@ LogBox.ignoreLogs([
 // it runs before expo-router's own hide on navigation ready.
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
+/**
+ * For the pages where a crystal turns under the finger. iOS 26 takes a drag to the right
+ * ANYWHERE on a page as "back": turning the crystal closed the page. There "back" starts within
+ * this many points of the left edge (older iOS: the edge only, as always).
+ */
+const BACK_FROM_EDGE = { gestureResponseDistance: { end: 44 } };
+
 function LayoutContent() {
   // Initialize notification lifecycle management (unconditional hook)
   // Mock implementation active - requires native rebuild for full functionality
@@ -114,11 +121,11 @@ function LayoutContent() {
         <ProblemNoteProvider>
             <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="achievements" options={{ headerShown: false, presentation: 'card' }} />
+          <Stack.Screen name="achievements" options={{ headerShown: false, presentation: 'card', ...BACK_FROM_EDGE }} />
           <Stack.Screen name="journal-history" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="journal-stats" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="goal-stats" options={{ headerShown: false, presentation: 'card' }} />
-          <Stack.Screen name="levels-overview" options={{ headerShown: false, presentation: 'card' }} />
+          <Stack.Screen name="levels-overview" options={{ headerShown: false, presentation: 'card', ...BACK_FROM_EDGE }} />
           <Stack.Screen name="how-it-works" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="+not-found" />
         </Stack>

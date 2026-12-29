@@ -879,6 +879,7 @@ const de: Partial<TranslationKeys> = {
       milestonesTwo: '{{first}} % und {{second}} % geschafft',
       milestonesThree: '{{first}}, {{second}} und {{third}} % geschafft',
       completeOverline: 'Herausforderung geschafft',
+      monthDone: '{{month}} gemeistert',
       total: 'Gesamt',
       warmUpStepDown_one: 'Deine dritte Aufwärm-Herausforderung in Folge, deshalb gehen deine Herausforderungen für {{category}} auf {{count}} Stern · {{name}} zurück. Die nächsten passen besser zu dir.',
       warmUpStepDown_other: 'Deine dritte Aufwärm-Herausforderung in Folge, deshalb gehen deine Herausforderungen für {{category}} auf {{count}} Sterne · {{name}} zurück. Die nächsten passen besser zu dir.',
@@ -1053,6 +1054,11 @@ const de: Partial<TranslationKeys> = {
       xpEarned: '{{xp}} XP verdient',
       recent: 'Zuletzt',
       recentEmpty: 'Deine erste Trophäe wartet. Jede Routine, jeder Eintrag und jedes Ziel zählt.',
+      months: 'Deine Monate',
+      monthsFirst: 'Schaffe den {{month}}, und sein Kristall leuchtet hier auf.',
+      monthDone: 'Geschafft',
+      monthRunning: 'Noch offen. Schaffe die Herausforderung, und dieser Kristall leuchtet auf.',
+      monthUnfinished: 'Dieser Monat blieb unvollendet.',
       comingUp: 'Als Nächstes',
       collections: 'Sammlungen',
       collectionCount: '{{have}} von {{total}}',
@@ -1174,7 +1180,7 @@ const de: Partial<TranslationKeys> = {
       trophiesUnlocked_one: '{{count}} Trophäe freigeschaltet',
       trophiesUnlocked_other: '{{count}} Trophäen freigeschaltet',
       opensTrophyRoom: 'Öffnet die Trophäenhalle',
-      xp_earned: 'XP Verdient',
+      xp_earned: 'XP verdient',
     },
 
 
@@ -1744,7 +1750,7 @@ const de: Partial<TranslationKeys> = {
           requirement: 'Tage mit Fortschritt bei einem Ziel',
         },
         goals_completion_master: {
-          title: 'Erfolg freigeschaltet',
+          title: 'Ziel-Vollender',
           description: 'Schließe mehrere Ziele im Laufe des Monats ab',
           requirement: 'Schließe Ziele ab (ein Ziel zählt, sobald es eine Woche alt ist)',
         },

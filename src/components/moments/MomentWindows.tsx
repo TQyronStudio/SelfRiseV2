@@ -16,7 +16,15 @@
  * button as the point the XP leaves from as it closes (registerMomentOrigin).
  */
 import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, BackHandler, StyleSheet, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Animated, {
   Easing,
   SharedValue,
@@ -27,6 +35,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -50,6 +59,7 @@ import { daysBetween, formatDateToString } from '@/src/utils/date';
 import { CHAPTER_FEEL_MS, CHAPTER_FLASH_MS, ChapterCrystal } from '@/src/components/crystal/ChapterCrystal';
 import { RoadPart } from '@/src/components/crystal/RoadPart';
 import { goalMessageNumber } from './goalMessage';
+import { type MomentOpening, useOpened } from './momentOpening';
 import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { goalCompletionBlock } from '@/src/services/gamification/goalCompletionGuard';
@@ -69,8 +79,17 @@ const ROAD_GEM = 28;
  * Entrance, exit and the button's point: `close()` registers the button as the
  * point the held XP of `hold` leaves from, plays the exit and reports closed —
  * also if the animation is cut short (the queue must move on).
+ * `moment` null = the window plays its sound and touch itself, when its picture gets there;
+ * `onLeave` tells it to stop (also on Android back).
  */
-export function useMomentWindow(onClose: () => void, announcement: string, moment: FeelMoment, hold?: HoldKind, feelAfterMs = 0) {
+export function useMomentWindow(
+  onClose: () => void,
+  announcement: string,
+  moment: FeelMoment | null,
+  hold?: HoldKind,
+  feelAfterMs = 0,
+  onLeave?: () => void
+) {
   const p = useSharedValue(0);
   const leaving = useRef(false);
   const closed = useRef(false);
@@ -81,8 +100,8 @@ export function useMomentWindow(onClose: () => void, announcement: string, momen
     p.value = withSpring(1, { damping: 16, stiffness: 170, mass: 0.9 });
     AccessibilityInfo.announceForAccessibility(announcement);
     // The feel lands with the picture: a window that grows something first says when.
-    if (feelAfterMs > 0) landing.current = setTimeout(() => feel(moment), feelAfterMs);
-    else feel(moment);
+    if (moment && feelAfterMs > 0) landing.current = setTimeout(() => feel(moment), feelAfterMs);
+    else if (moment) feel(moment);
     return () => {
       if (landing.current) clearTimeout(landing.current);
       if (fallback.current) clearTimeout(fallback.current);
@@ -95,6 +114,7 @@ export function useMomentWindow(onClose: () => void, announcement: string, momen
     leaving.current = true;
     // Closed before it landed: no fanfare over a window that is leaving.
     if (landing.current) clearTimeout(landing.current);
+    onLeave?.();
     feel('tap');
     const finish = () => {
       if (closed.current) return;
@@ -114,7 +134,7 @@ export function useMomentWindow(onClose: () => void, announcement: string, momen
         go();
       });
     } else go();
-  }, [p, onClose, hold]);
+  }, [p, onClose, hold, onLeave]);
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
@@ -133,22 +153,69 @@ export function useMomentWindow(onClose: () => void, announcement: string, momen
   return { close, buttonRef, scrimStyle, cardStyle };
 }
 
+/** The room a window may take: the same air above and below, clear of the clock and the home bar. */
+export function useFrameRoom(): { edge: number; room: number } {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const edge = Math.max(insets.top, insets.bottom, space.lg) + space.xs;
+  return { edge, room: height - 2 * edge };
+}
+/** Of that room, what the frame itself takes: its padding, its border and the button. */
+const BUTTON_HEIGHT = 52;
+const FADE = 28;
+export const FRAME_TAKES = 2 + space.xxxl + space.xl + BUTTON_HEIGHT + space.xxl;
+
+/**
+ * The card of a window. `button` stays in sight whatever the text: with the largest text on a
+ * small phone the content is taller than the screen, and then it scrolls above the button
+ * (before 2026-12-28 the button ended below the edge, and on iOS the window could not be
+ * closed). `overlay` lies over the whole card.
+ */
 export function Frame({
   scrimStyle,
   cardStyle,
+  button,
+  overlay,
   children,
 }: {
   scrimStyle: AnimatedViewStyle;
   cardStyle: AnimatedViewStyle;
+  button: ReactNode;
+  overlay?: ReactNode;
   children: ReactNode;
 }) {
   const { c } = useDesign();
+  const { edge, room } = useFrameRoom();
+  // Without the room the fade asks for below: with it, a text that had once been too long
+  // would go on scrolling after the crystal above it made way.
+  const [content, setContent] = useState(0);
+  const scrolls = content > room - FRAME_TAKES + 1;
   return (
     <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: fixed.black }, scrimStyle]} />
-      <View style={styles.center} pointerEvents="box-none">
+      <View style={[styles.center, { paddingVertical: edge }]} pointerEvents="box-none">
         <Animated.View style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }, cardStyle]}>
-          {children}
+          <ScrollView
+            // Everything fits as a rule: then nothing scrolls and no glow is cut off.
+            scrollEnabled={scrolls}
+            style={[styles.cardScroll, { overflow: scrolls ? 'hidden' : 'visible' }]}
+            contentContainerStyle={[styles.cardContent, scrolls && styles.cardContentLong]}
+            scrollsToTop={false}
+          >
+            <View onLayout={e => setContent(e.nativeEvent.layout.height)}>{children}</View>
+          </ScrollView>
+          <View style={styles.cardButton}>
+            {/* There is more: the text fades away under the button instead of being cut. */}
+            {scrolls && (
+              <LinearGradient
+                pointerEvents="none"
+                colors={[withAlpha(c.surface, 0), c.surface]}
+                style={styles.cardFade}
+              />
+            )}
+            {button}
+          </View>
+          {overlay}
         </Animated.View>
       </View>
     </View>
@@ -254,7 +321,11 @@ export function ChapterWindow({
     reducedMotion ? 0 : CHAPTER_FEEL_MS
   );
   return (
-    <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
+    <Frame
+      scrimStyle={scrimStyle}
+      cardStyle={cardStyle}
+      button={<PrimaryButton label={t('ui.continue')} onPress={close} buttonRef={buttonRef} />}
+    >
       {/* The new chapter's crystal grows here, alive; Home's own turns into it once this is closed. */}
       <ChapterCrystal level={level} />
       <Text maxFontSizeMultiplier={1.4} style={[typeStyle('overline', look.text[mode]), styles.centered]}>
@@ -302,7 +373,6 @@ export function ChapterWindow({
           {xp > 0 && <Reward xp={xp} />}
         </View>
       )}
-      <PrimaryButton label={t('ui.continue')} onPress={close} buttonRef={buttonRef} />
     </Frame>
   );
 }
@@ -323,7 +393,11 @@ export function StreakWindow({ days, onClose }: { days: number; onClose: () => v
     xp > 0 ? 'streak' : undefined
   );
   return (
-    <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
+    <Frame
+      scrimStyle={scrimStyle}
+      cardStyle={cardStyle}
+      button={<PrimaryButton label={t('ui.continue')} onPress={close} buttonRef={buttonRef} />}
+    >
       <View style={styles.flame}>
         <StreakFlame state="fire" size={104} label={daysText} />
       </View>
@@ -340,7 +414,6 @@ export function StreakWindow({ days, onClose }: { days: number; onClose: () => v
         {words.message}
       </AppText>
       {xp > 0 && <Reward xp={xp} />}
-      <PrimaryButton label={t('ui.continue')} onPress={close} buttonRef={buttonRef} />
     </Frame>
   );
 }
@@ -356,7 +429,11 @@ export function MultiplierWindow({ onClose }: { onClose: () => void }) {
   const title = t('gamification.multiplier.boostTitle', { factor, count: XP_MULTIPLIERS.HARMONY_STREAK_DURATION });
   const { close, buttonRef, scrimStyle, cardStyle } = useMomentWindow(onClose, title, 'multiplierOn');
   return (
-    <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
+    <Frame
+      scrimStyle={scrimStyle}
+      cardStyle={cardStyle}
+      button={<PrimaryButton label={t('onboarding.welcome.cta')} onPress={close} buttonRef={buttonRef} />}
+    >
       <Emblem ringColor={GOLD_DEEP}>
         <LinearGradient colors={[GOLD, GOLD_DEEP]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.medal}>
           <Text maxFontSizeMultiplier={1.2} style={[typeStyle('number', fixed.goldInk), styles.bold]}>
@@ -373,7 +450,6 @@ export function MultiplierWindow({ onClose }: { onClose: () => void }) {
       <AppText variant="body" tone="muted" style={[styles.centered, styles.gapSm]}>
         {t('gamification.multiplier.activatedLine', { factor: `${factor}×` })}
       </AppText>
-      <PrimaryButton label={t('onboarding.welcome.cta')} onPress={close} buttonRef={buttonRef} />
     </Frame>
   );
 }
@@ -382,7 +458,20 @@ export function MultiplierWindow({ onClose }: { onClose: () => void }) {
 // A goal reached
 // ---------------------------------------------------------------------------
 
-export function GoalDoneWindow({ goal, xp, onClose }: { goal: Goal; xp: number; onClose: () => void }) {
+/** Opens over the page once the goal's bar has filled up (`opening`). */
+export function GoalDoneWindow({
+  opening,
+  ...window
+}: {
+  goal: Goal;
+  xp: number;
+  opening?: MomentOpening;
+  onClose: () => void;
+}) {
+  return useOpened(opening, window.onClose) ? <GoalDone {...window} /> : null;
+}
+
+function GoalDone({ goal, xp, onClose }: { goal: Goal; xp: number; onClose: () => void }) {
   const { c } = useDesign();
   const { t } = useI18n();
   const locale = t('common.locale');
@@ -398,7 +487,11 @@ export function GoalDoneWindow({ goal, xp, onClose }: { goal: Goal; xp: number; 
     'goal'
   );
   return (
-    <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
+    <Frame
+      scrimStyle={scrimStyle}
+      cardStyle={cardStyle}
+      button={<PrimaryButton label={t('goals.completion.continue')} onPress={close} buttonRef={buttonRef} />}
+    >
       <Emblem ringColor={color}>
         <LinearGradient colors={[withAlpha(color, 0.2), color]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.medal}>
           <Ionicons name={look.icon} size={42} color={onHabitColor(color)} />
@@ -428,7 +521,6 @@ export function GoalDoneWindow({ goal, xp, onClose }: { goal: Goal; xp: number; 
           )}
         </AppText>
       )}
-      <PrimaryButton label={t('goals.completion.continue')} onPress={close} buttonRef={buttonRef} />
     </Frame>
   );
 }
@@ -465,7 +557,11 @@ export function BonusEntryWindow({
     'bonusEntry'
   );
   return (
-    <Frame scrimStyle={scrimStyle} cardStyle={cardStyle}>
+    <Frame
+      scrimStyle={scrimStyle}
+      cardStyle={cardStyle}
+      button={<PrimaryButton label={t('achievements.celebration.continue_button')} onPress={close} buttonRef={buttonRef} />}
+    >
       <View style={styles.medalBox}>
         {Array.from({ length: RAYS }, (_, i) => (
           <Ray key={i} angle={(360 / RAYS) * i} progress={burst} color={c.reward} />
@@ -484,7 +580,6 @@ export function BonusEntryWindow({
         {t(`journal.bonusMilestone${bonusCount}_text`)}
       </AppText>
       {xp > 0 && <Reward xp={xp} />}
-      <PrimaryButton label={t('achievements.celebration.continue_button')} onPress={close} buttonRef={buttonRef} />
     </Frame>
   );
 }
@@ -499,14 +594,13 @@ function Ray({ angle, progress, color }: { angle: number; progress: SharedValue<
 
 const styles = StyleSheet.create({
   center: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center', padding: space.xl },
-  card: {
-    width: '100%',
-    maxWidth: 380,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    padding: space.xxl,
-    paddingTop: space.xxxl,
-  },
+  card: { width: '100%', maxWidth: 380, maxHeight: '100%', borderRadius: radius.xl, borderWidth: 1 },
+  // As tall as its content, less when that does not fit.
+  cardScroll: { flexGrow: 0, flexShrink: 1 },
+  cardContent: { paddingTop: space.xxxl, paddingHorizontal: space.xxl },
+  cardContentLong: { paddingBottom: FADE - space.sm },
+  cardFade: { position: 'absolute', left: 0, right: 0, top: -FADE, height: FADE },
+  cardButton: { paddingHorizontal: space.xxl, paddingBottom: space.xxl },
   centered: { textAlign: 'center' },
   bold: { fontFamily: fonts.bold },
   gapXs: { marginTop: space.xs },
@@ -518,7 +612,7 @@ const styles = StyleSheet.create({
   medalRing: { position: 'absolute', width: 96, height: 96, borderRadius: radius.pill, borderWidth: 3 },
   ray: { position: 'absolute', width: 4, height: 14, borderRadius: radius.pill },
   button: {
-    height: 52,
+    height: BUTTON_HEIGHT,
     marginTop: space.xl,
     borderRadius: radius.pill,
     alignItems: 'center',

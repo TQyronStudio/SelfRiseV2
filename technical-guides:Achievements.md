@@ -280,12 +280,18 @@ dávku platí jedním `addXP`. **`AchievementContext` sbírá události jednoho 
 `TrophyWindow` (`src/components/achievements/TrophyWindow.tsx`) je `View` ve vrstvě oken, ne RN `<Modal>` –
 nepere se s nativním dialogem a jiskry XP létají nad ním. Po „Continue“ vyletí přidržené XP do odznaku.
 Medaile letí k tlačítku trofejí **jen na Domů**, kde tlačítko je; jinde se v okně usadí.
+- **Tlačítko je vidět vždycky** (`trophyStage.ts`, test, 2026-12-29): medaile stojí ve třetině obrazovky; vyšší panel ji
+  posune nahoru, nejvýš tak, aby se nadpis nedostal pod hodiny; co se nevejde ani pak, posouvá se nad tlačítkem.
+  Dřív na malém iPhonu s velkým písmem (německy skoro i s běžným) skončilo tlačítko pod okrajem a jinak zavřít nešlo.
 
 ### Síň trofejí (E19)
 
 Obrazovka `/achievements` = `TrophyRoomPage` (`src/components/achievements/`). Shora: počet a vzácnosti,
-Nedávné, Blíží se, Sbírky, Věrnostní cesta, zeď všech trofejí s hledáním a filtry, list trofeje (`TrophySheet`,
+Nedávné, **police „Your months“** (krystaly měsíčních výzev, `technical-guides:Monthly-Challenges.md` → „Krystal měsíce“),
+Blíží se, Sbírky, Věrnostní cesta, zeď všech trofejí s hledáním a filtry, list trofeje (`TrophySheet`,
 spodní list). Pravidla: `src/services/achievements/trophyRoom.ts`, data: `useTrophyRoom`.
+- **Zpět tahem jen od levého kraje** (`BACK_FROM_EDGE` v `app/_layout.tsx`, test): v listu měsíce se krystal otáčí prstem
+  a iOS 26 bere jako „zpět“ tah doprava odkudkoli, takže otočení zavřelo celou Síň.
 - **Datum odemčení** = první událost odemčení. Trofej odemčená dřív, než appka data ukládala, je bez data.
 - **Nadpis zdi bez počtu:** jen při hledání nebo filtru ukáže „12 shown“ (`shown`). „51 z 51“ vedle „23/51“
   odemčených se četlo jako postup.

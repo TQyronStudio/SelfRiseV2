@@ -14,6 +14,7 @@ import type {
   UserChallengeRatings
 } from '../../types/gamification';
 import type { DailyProgressSnapshot, WeeklyBreakdown } from '../monthlyProgressTracker';
+import type { StoredMonth } from '../monthShelf';
 import { WARM_UP_BASE_XP } from '../../constants/gamification';
 
 // Type alias for backward compatibility
@@ -70,6 +71,7 @@ export interface SQLiteChallengeStorageInterface {
   archiveChallenge(challenge: MonthlyChallenge): Promise<void>;
   getChallengeHistory(limit?: number): Promise<MonthlyChallenge[]>;
   getMonthResults(limit?: number): Promise<{ month: string; status: string }[]>;
+  getMonths(limit?: number): Promise<StoredMonth[]>;
 }
 
 // ========================================
@@ -576,6 +578,32 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
        LIMIT ?`,
       [limit]
     );
+  }
+
+  /**
+   * Every stored challenge with how its month ended, newest first — the shelf "Your months"
+   * (src/services/monthShelf.ts). The share and the XP are in the history row; one written
+   * before the month ended (still 'active' there) says nothing about the end.
+   */
+  async getMonths(limit: number = 60): Promise<StoredMonth[]> {
+    const rows = await this.db.getAllAsync<any>(
+      `SELECT c.*, h.final_status, h.completion_rate, h.xp_earned
+       FROM monthly_challenges c
+       LEFT JOIN challenge_history h ON h.id = 'history_' || c.id
+       ORDER BY c.month DESC, c.created_at DESC
+       LIMIT ?`,
+      [limit]
+    );
+    return rows.map(row => {
+      const told = row.final_status === row.status && row.status !== 'active';
+      return {
+        month: row.month,
+        status: row.status,
+        challenge: this.rowToChallengeWithRequirements(row),
+        reached: told ? row.completion_rate : null,
+        xp: told && row.xp_earned > 0 ? row.xp_earned : null,
+      };
+    });
   }
 
   // ========================================

@@ -707,6 +707,7 @@ export interface TranslationKeys {
       milestonesTwo: string;
       milestonesThree: string;
       completeOverline: string;
+      monthDone: string;
       total: string;
       warmUpStepDown_one: string;
       warmUpStepDown_other: string;
@@ -812,6 +813,11 @@ export interface TranslationKeys {
       xpEarned: string;
       recent: string;
       recentEmpty: string;
+      months: string;
+      monthsFirst: string;
+      monthDone: string;
+      monthRunning: string;
+      monthUnfinished: string;
       comingUp: string;
       collections: string;
       collectionCount: string;

@@ -10,6 +10,12 @@ import { MAX_GOAL_VALUE } from '@/src/constants/goals';
 import { daysBetween, parseDate } from '@/src/utils/date';
 import { goalDate, paceOf } from '@/src/utils/goalCalculations';
 
+/**
+ * A finished goal: first its bar (GoalTrack) or the ring of its detail (Ring) fills up in front
+ * of the user, both in 700 ms, and only then its window opens over it.
+ */
+export const BAR_FIRST_MS = 850;
+
 /** The milestone notches on a goal's track (their XP is the storage's). */
 export const GOAL_MILESTONES = [25, 50, 75] as const;
 

@@ -415,7 +415,7 @@ Tři momenty:
 | Moment | Kdy | Jak |
 |---|---|---|
 | Milník 25/50/75 % | `monthly_milestone_reached` | tiché oznámení u odznaku; události do 250 ms se složí (`foldMilestones`) do jednoho se součtem XP; nadpis „<Měsíc> challenge“, text jen podíl („50 % and 75 % of the way“) – poznámka má jeden řádek, název výzvy by se usekl |
-| Výzva splněna | `monthly_challenge_completed` | okno `monthly_challenge_completion` → `ChallengeDoneWindow`: trofej, hvězdy (`doneWindowStars`), odměna (`monthReward`), řádek 1,5× jen při `multiplierActivated`; XP je držené jako `'challenge'` a letí z tlačítka Continue |
+| Výzva splněna | `monthly_challenge_completed` | okno `monthly_challenge_completion` → `ChallengeDoneWindow`: krystal měsíce (viz níže), hvězdy (`doneWindowStars`), odměna (`monthReward`), řádek 1,5× jen při `multiplierActivated`; XP je držené jako `'challenge'` a letí z tlačítka Continue |
 | Konec měsíce bez splnění | `monthly_challenge_failed` / `pending_month_recap` | okno `monthly_challenge_failure` → `MonthRecapWindow` (viz „Month-End Challenge Closure“) |
 
 - 1,5× výzvy (`weekly_challenge`) **nemá vlastní okno násobiče** – je v `ANNOUNCED_ELSEWHERE` v `XpDisplay.tsx`.
@@ -435,7 +435,45 @@ Tři momenty:
 
 **Testování:** pravidla v `monthlyChallengeRules.test.ts`, texty a jednotné/množné číslo v
 `challengeCopy.test.ts`, fronta v `momentQueueStress.test.ts`, držené XP v `heldMoments.test.ts`.
-Na zařízení: šest ladicích řádků (milník, dva milníky, splnění s 1,5×, třetí zahřívací, měsíc 75 %, měsíc 40 %).
+Na zařízení: osm ladicích řádků (milník, dva milníky, splnění s 1,5×, totéž s 1★ a s 5★, třetí zahřívací, měsíc 75 %,
+měsíc 40 %).
+
+### 💜 **Krystal měsíce (premium 11.11 B2, 2026-12-28)**
+
+Každá splněná výzva má vlastní krystal. Do té doby stál v okně plochý zlatý kruh s pohárem a po zavření po měsíci
+práce nezbylo nic.
+
+```typescript
+// ✅ CORRECT – tvar podle hvězd výzvy, fialové světlo, rozsvítí ho až její hvězdy
+const birth = useMonthBirth({ stars: challenge.starLevel, color, scale });
+<MonthCrystal birth={birth} stars={challenge.starLevel} … />
+<MonthStill stars={challenge.starLevel} size={72} unlit={item.state !== 'done'} />   // police v Síni trofejí
+// ❌ WRONG – zlatý krystal (zlato patří hotovému dni), krystal úrovně (modrý), tvar podle hvězd PO splnění
+```
+
+**Proč:** barva říká, čeho krystal je: modrý = úroveň, zlatý = hotový den, fialový = měsíc. Tvar říká, jak těžký měsíc byl.
+
+- **Tvar** (`monthStage`, `crystalHue.ts`): 1–5★ = kapitoly 1, 2, 3, 6 a 5. Čtvrtá se vynechává: je štíhlá a vypadala
+  chudší než třetí. Nejvyšší cena je široký vějíř páté; šestá má víc kousků, ale méně krystalu. Každá hvězda musí být na
+  první pohled bohatší než ta před ní.
+- **Pořadí v okně** (`MonthCrystal.tsx`, `useBirth`): krystal vyroste **bez světla** → hvězdy výzvy do něj jedna po druhé
+  vletí a s každou se rozsvítí o kus → s poslední vzplane, otočí se a zazní `challengeDone` → teprve pak přibude nová
+  hvězda (`STAR_AFTER_FLASH`) a **s ní** věta o nové úrovni; dřív by prozradila, co přijde. Letí hvězdy **výzvy**, ne
+  hvězdy po splnění.
+- **Nikdo nečeká:** tlačítko platí od začátku; kdo odejde dřív, tomu už nic nezazní (`leave`, i Android zpět).
+- **Omezený pohyb:** krystal rovnou stojí rozsvícený, nic neletí.
+- **Velikost** se počítá z místa, které v okně zbývá (`monthCrystalScale`, 0,62–1,35): na velkém telefonu je krystal
+  velký přes půl karty, na malém ustoupí on, ne slova. Co se nevejde ani tak, posouvá se nad tlačítkem (rám oken, `technical-guides:Design-System.md`).
+- **Police „Your months“** v Síni trofejí (`monthShelf.ts`, `MonthShelf.tsx`): jeden krystal za měsíc, nejnovější vlevo.
+  `done` svítí, `running` (běžící měsíc) a `unfinished` jsou bez světla a **bez výčitky** („You made it 74% of the way.“).
+  Běžící měsíc má jméno ve fialové a věta pod policí říká, že se rozsvítí splněním jeho výzvy – jinak vypadal stejně jako
+  nesplněný. Ťuknutí otevře list měsíce s živým krystalem.
+- Data dává `MonthlyChallengeService.getMonths` → `SQLiteChallengeStorage.getMonths`. Měsíc se dvěma výzvami (před D-9)
+  ukáže tu splněnou; minulý měsíc, který se teprve uzavírá, neříká nic.
+- V detailu splněné výzvy krystal není: odměnu ukázalo okno a trvalé místo má v Síni trofejí.
+
+**Testování:** `MonthCrystal.test.tsx` (pořadí, hvězdy, odchod), `monthShelf.test.ts`, `crystalHue.test.ts` (tvary a barva),
+řádky 1★ a 5★ v Nastavení.
 
 **Nebezpečné zóny:**
 - Detail se vykresluje v kořeni obrazovky Home **před bannerem**; původ animace = `measureInWindow` karty
@@ -884,7 +922,8 @@ dojedou do konce měsíce po staru.
 - **4⭐ Expert**: 24 dnů s pokrokem na cílech *(baseline 20 → +20%)*
 - **5⭐ Mistr**: 25 dnů s pokrokem na cílech *(baseline 20 → +25%)*
 
-#### **2. Achievement Unlocked**
+#### **2. Goal Finisher** (`goals_completion_master`; do 2026-12-29 „Achievement Unlocked“ – totéž jméno má trofej a pod
+nerozsvíceným krystalem měsíce říkalo opak)
 *"Dokončí více cílů během měsíce"* (interní ID šablony: `goals_completion_master`)
 
 Hodnota i baseline se od E32 čtou z uložených cílů: dokončené v okně a **týden staré** v den

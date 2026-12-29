@@ -68,8 +68,11 @@ const mockBirth = {
 const mockAsked = jest.fn();
 jest.mock('../EndingCrystal', () => ({
   EndingCrystal: 'EndingCrystal',
+  endingMiddle: (scale: number) => scale,
   TITLE_AFTER_MS: 0,
   CARD_AFTER_MS: 0,
+}));
+jest.mock('@/src/components/crystal/useBirth', () => ({
   useBirth: (wanted: unknown) => {
     mockAsked(wanted);
     return mockBirth;
@@ -233,7 +236,7 @@ it('gives everything on the page the room counted for it', async () => {
   // The three of them have to agree, or the crystal lands beside Home's.
   expect(the('EndingCrystal').scale).toBe(1.1);
   expect(mockAsked).toHaveBeenLastCalledWith(
-    expect.objectContaining({ scale: 1.1 })
+    expect.objectContaining({ middle: 1.1 })
   );
   expect(mockLeaves).toHaveBeenLastCalledWith(1.1);
 });

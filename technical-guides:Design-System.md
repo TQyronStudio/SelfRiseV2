@@ -203,6 +203,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `ProgressBar` | pruh, výplň se posouvá (`translateX`), konce se nemačkají |
 | `DayArc`, `MiniArc` | oblouk dne se sluncem; smyčky jen když `ambient` = 1. Slunce se v klidu kreslí 30× za sekundu (`SPIN_FRAMES`): hodnoty běží dál, plátno dostane jen každý nový dílek otáčky. `children` = co se uvnitř vznáší (krystal na Home), leží mezi dotykovou vrstvou značek a bublinou se jménem. Kde má oblouk střed a poloměr, říká `dayArcGeometry(width)` – nikdy to nepočítej podruhé |
 | `LevelCrystal`, `CrystalStill`, `CrystalRing` (`Crystal.tsx`) | krystal úrovně jako obrázek a prsten vzácných trofejí. `unlit` = kapitola, která teprve čeká: týž krystal bez světla, ve tmě ztlumený, na bílé z čirého ledu (tmavý by tam přebil i ty dosažené); podobu určuje jediná matice `unlitMatrix` (`crystalUniforms.ts`) pro obrázky i živý krystal. Živý krystal je `src/components/crystal/FloatingCrystal.tsx` (`technical-guides:Home.md`, pravidla 6 a 7); jeho barvy jsou data kresby v `crystalData.ts`, ne tokeny |
+| `MonthStill` (`Crystal.tsx`) | krystal měsíční výzvy jako obrázek: tvar podle hvězd, fialové světlo (`hue="amethyst"`). Živý má tutéž vlastnost `hue`; barvu počítá `crystalHue.ts` z ledové palety, takže se obrázek a živý krystal nerozejdou. **Modrá = úroveň, zlatá = hotový den, fialová = měsíc**, jinam se nepůjčují. Text k němu barví token `amethyst` |
 | `CheckButton` | odškrtnutí (`feel('check')` / `feel('uncheck')`) |
 | `Chip`, `IconBadge`, `Divider` | drobnosti |
 | `Ring`, `Stars` | kruh s procenty (jen přes `percentOf`: 100 % až po dosažení cíle); pět hvězd |
@@ -219,6 +220,35 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `useOverlayCover`, `useOverlayCovered`, `useOverlayBack` (`overlayRegistry.ts`) | „něco je otevřeno“ pro panel úrovně; Android zpět jen na zaměřené obrazovce (E4) |
 | `DayDoneSunriseLayer`, `celebrateDay()` (`src/components/moments/DayDoneSunrise.tsx`) | východ slunce hotového dne; barvy `sunrise` v tokenech, pravidla `technical-guides:Home.md`, pravidlo 3 |
 | `useWindowMotion`, `PrimaryButton`, `windowStyles` (`windowFrame.tsx`) | rám oken oslav: příjezd, oznámení čtečce, odchod vždy ohlášený (E4; okna E8, E10, E18) |
+| `Frame`, `useFrameRoom` (`src/components/moments/MomentWindows.tsx`) | společná karta oken z fronty momentů, **pravidlo „Okno a tlačítko“** níže |
+| `Ring` (`Ring.tsx`) | kroužek s procenty. První plnění počká, až stránka stojí; každá další změna odpoví hned a do 700 ms (`RING_CHANGE_MS`), protože okno splněného cíle se otevírá přes plný kroužek |
+
+## Okno a tlačítko (2026-12-28)
+
+```tsx
+// ✅ CORRECT – tlačítko zvlášť, vždycky na očích; posouvá se jen obsah
+<Frame button={<PrimaryButton … />}>{obsah}</Frame>
+
+// ❌ WRONG
+<Frame …>{obsah}<PrimaryButton … /></Frame>                       // s velkým písmem skončí pod okrajem displeje
+<ScrollView onContentSizeChange={(_, h) => setContent(h)}>      // výška i s místem, které si rám sám přidal
+```
+
+**Proč:** s největším běžným písmem na malém iPhonu tlačítko nebylo vidět a na iOS jiná cesta z okna není.
+- **Obvykle se vejde všechno**, nic se neposouvá a záře se neořezává (`overflow: 'visible'`). Teprve když ne, obsah se
+  posouvá a pod tlačítkem se rozplývá.
+- **Rozhoduje výška samotného obsahu**, ne posuvníku. Rám při posouvání přidá dole místo na rozplynutí, a kdyby se
+  počítalo i to, okno by se posouvalo dál, i když krystal mezitím ustoupil (2026-12-29, `windowFrame.test.tsx`).
+- Kolik místa rám bere sám, říká `FRAME_TAKES`; okno s krystalem podle toho počítá jeho velikost.
+- `TrophyWindow` má vlastní rozložení (medaile přes okraj panelu), ale stejné pravidlo: `trophyStage.ts`.
+
+## „Zpět“ tahem a věci pod prstem (2026-12-28)
+
+iOS 26 bere jako „zpět“ tah doprava **odkudkoli** na stránce. Kde se prstem otáčí krystal, zavřelo jeho otočení celou
+stránku (úrovně, Síň trofejí). Taková stránka má v `app/_layout.tsx` `...BACK_FROM_EDGE`: „zpět“ začíná do 44 bodů od
+levého kraje.
+- ❌ `fullScreenGestureEnabled: false` – s ním v simulátoru nevracel ani tah od kraje.
+- Nová stránka s něčím, co se táhne do stran, patří do seznamu v `backFromEdge.test.ts`.
 
 ## Příjezd bez `entering` (2026-12-28)
 
@@ -304,6 +334,10 @@ Další čtyři věci, na které to narazilo:
   tmavá). Úvod je noční v obou režimech → `keyboardAppearance="dark"`.
 - **Jednořádkové pole má `fieldType(…)`, ne `typeStyle(…)`**: s vlastní výškou řádku posadí iPhone slova o 3 body níž,
   než je střed políčka. Víceřádkové pole zůstává na `typeStyle`.
+
+**Panel s polem bere klávesnici s sebou.** `BottomSheet` to dělá sám; vlastní panel (úprava cíle a návyku) musí v `dismiss`
+zavolat `Keyboard.dismiss()` **před** odjezdem, jinak klávesnice stojí nad stránkou, dokud se panel neodpojí
+(`composerClose.test.ts`, 2026-12-29).
 
 **Okno otevřené z výsledků hledání** (`BottomSheet` bez `keyboardAware`) klávesnici schová samo. Dřív vyjelo za ní:
 stránka ztmavla a jako by se nic nestalo. Seznam s hledáním má `keyboardDismissMode="on-drag"`, jinak poslední nálezy

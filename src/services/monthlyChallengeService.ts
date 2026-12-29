@@ -22,6 +22,7 @@ import {
 import { generateUUID } from '../utils/uuid';
 import { FEATURE_FLAGS } from '../config/featureFlags';
 import { completedMonthsInRowBefore } from './monthlyStreak';
+import type { StoredMonth } from './monthShelf';
 import { DEEP_ENTRIES_PER_DAY, DEEP_ENTRY_LENGTH, WARM_UP_BASE_XP } from '../constants/gamification';
 import { daysBetweenInclusive, deepEntryMinLength } from './challengeMetrics';
 import { fairCeiling, requirementKind } from './monthlyChallengeRules';
@@ -2684,6 +2685,11 @@ export class MonthlyChallengeService {
       console.error('Failed to get stored challenges:', error);
       return [];
     }
+  }
+
+  /** Every month with a challenge, for the shelf "Your months" (Trophy Room). */
+  static async getMonths(): Promise<StoredMonth[]> {
+    return FEATURE_FLAGS.USE_SQLITE_CHALLENGES && this.storage ? this.storage.getMonths() : [];
   }
 
   /** Has this install ever had a monthly challenge? (R1 — a late starter has none.) */
