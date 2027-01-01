@@ -120,6 +120,8 @@ export interface TrophyWindowProps {
   achievement: Achievement;
   /** XP the whole moment stands for (really credited). */
   xpAwarded: number;
+  /** Whose payments it is: what leaves from the button (xpLedger). */
+  payers?: readonly string[];
   /** Everything else the same action unlocked. */
   also?: Achievement[];
   /** The combo this action switched on (L-11) — one line here. */
@@ -127,7 +129,7 @@ export interface TrophyWindowProps {
   onClose: () => void;
 }
 
-export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose }: TrophyWindowProps) {
+export function TrophyWindow({ achievement, xpAwarded, payers, also = [], boost, onClose }: TrophyWindowProps) {
   const { c, mode } = useDesign();
   const { t } = useI18n();
   const { width, height } = useWindowDimensions();
@@ -218,7 +220,7 @@ export function TrophyWindow({ achievement, xpAwarded, also = [], boost, onClose
     cancelAnimation(float);
     // The held XP leaves from the button (XpDisplay takes this point on release).
     ctaRef.current?.measureInWindow((x, y, w, h) =>
-      registerMomentOrigin('trophy', { x: x + w / 2, y: y + h / 2 })
+      registerMomentOrigin('trophy', { x: x + w / 2, y: y + h / 2 }, payers)
     );
     out.value = withTiming(1, { duration: reducedMotion ? 160 : EXIT_MS, easing: Easing.inOut(Easing.cubic) }, finished => {
       if (finished) scheduleOnRN(onClose);

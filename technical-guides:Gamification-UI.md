@@ -217,6 +217,9 @@ jsou odstraněné; hlídá to `src/services/__tests__/levelMilestonePromises.tes
 - Okno s přidrženým XP zaregistruje bod svého tlačítka (`registerMomentOrigin`), XP odtud vyletí; `level_up` uvolňuje
   přidržené XP trofejí (`heldMoments`), **jen když je má uvnitř**. Kapitola bez trofejí nepouští nic: odletělo by XP trofeje,
   jejíž okno teprve přijde.
+- **Každá trofej pošle přesně to, co hlásí** (`payers`, 2027-01-01). Dávka trofejí (`AchievementContext`) si k částce pamatuje,
+  čí platby to jsou (`sourceId` z `xpGained`, i bonus za sbírku), a okno nebo oznámení pustí jen je. Spojená oznámení mají
+  čísla všech. ❌ Pustit všechna přidržená XP trofejí: okno řeklo +200, odletělo 300 a oznámení s +100 už nemělo co poslat.
 
 **Vrstva oken (E8, 2026-11-24):** frontu kreslí `<ModalQueueOutlet/>` v `app/_layout.tsx` (vrstva 4 – nad úvodem,
 pod jiskrami XP), ne sám `ModalQueueProvider`. Okno trofeje je `View` (`TrophyWindow`); ostatní okna jsou zatím RN
@@ -248,6 +251,12 @@ await slunceDohraje(); enqueue(…);   // XP bez okna ve frontě za 2 s vyletí 
   úroveň, ještě 1,5 s od ní, aby šel přečíst její štítek. Řekne to vrstva XP (`XpDisplay`), jen když je odznak vidět;
   s omezeným pohybem jiskry neletí a čeká se jen na štítek. ❌ Otevřít další hned po „Pokračovat“: 25 200 XP za měsíc letělo
   schovaných za novou kapitolou, odznak přeskočil sedm úrovní pod zatmavením a štítek zakrylo další okno dřív, než vyjel.
+- **Nová úroveň má své slovo, až ho je vidět** (`tellLevel`, `tellOwed` v `XpDisplay`, 2027-01-01). Dosáhne-li jí odznak pod
+  otevřeným oknem, tichým oznámením nebo sheetem, štítek i zvuk počkají, až zmizí. Přinese-li XP zavřeného okna ještě vyšší,
+  řekne se jen ta; čeká-li za ním okno kapitoly, řekne ji ono. Vzatá zpět mezitím nemá nic. ❌ Přehrát ji hned: návyk, který
+  dokončil měsíc a svými 25 XP přešel přes úroveň, zahrál fanfáru pod oknem měsíce a štítek nikdo neviděl.
+- **Tiché oznámení čeká na štítek** (`useNoteTurn`): vyjíždí ze stejného místa a zakrylo by ho. Pořadí u odznaku je
+  **okno → jeho XP → štítek → oznámení**. Panel úrovně jde zatím otevřít, oznámení ho zavře, až když opravdu přijde.
 - **Okno při otevření zavře klávesnici.** Než na něj přišla řada, mohl uživatel začít psát a klávesy by stály přes jeho
   tlačítko. Okno, které ještě čeká na své světlo (cíl, ⭐🔥👑), ji zavře podruhé, až když opravdu přijde (`useMomentWindow`).
 - **Otevřené okno už nic nezavře.** Na každé se ptá jednou.
@@ -255,7 +264,7 @@ await slunceDohraje(); enqueue(…);   // XP bez okna ve frontě za 2 s vyletí 
   odpovídá první, na „přijde okno?“ (tichá oznámení, zlato krystalu) druhé.
 - **Hlava fronty se během čekání nemění.** XP pozná zavřené okno podle toho, že se hlava vyměnila (`releasedKind`).
 - Testy: `stage.test.ts`, `modalQueueOutlet.test.tsx`, `dayDoneSunrise.test.tsx`, `xpDisplayLevels.test.tsx` (kdy XP letí,
-  jedno slovo za víc úrovní), `chapterWindow.test.tsx` a `windowXp.test.ts` (úroveň v okně kapitoly).
+  jedno slovo za víc úrovní, štítek až po okně, dvě trofeje), `useNoteTurn.test.ts`, `trophyPayers.test.tsx`, `trophyWindowXp.test.tsx`, `chapterWindow.test.tsx` a `windowXp.test.ts` (úroveň v okně kapitoly).
 
 ### 🎯 FUNDAMENTAL PRINCIPLE
 **Centralizovaná fronta s prioritou: Pouze JEDEN `<Modal visible={true}>` v jakýkoli moment. Fronta automaticky řadí podle priority.**
@@ -383,7 +392,7 @@ zápis, dokončený cíl i se zápisem, který ho dokončil, série deníku, cel
 okno do 2 s ve frontě (`queuedTypes`), rozletí se ze středu. Okno, které teprve čeká, až přijde na řadu (oddíl fronty výš),
 ve frontě je. Nic nezůstane přidržené navždy.
 ```typescript
-// ✅ CORRECT – okno cíle řekne, čí XP pouští (useMomentWindow, holdId = goal.id)
+// ✅ CORRECT – okno cíle řekne, čí XP pouští (useMomentWindow, payers = goal.id)
 registerMomentOrigin('goal', button, goal.id);   // → releaseHeld(ledger, 'goal', goal.id)
 // ❌ WRONG – pustit všechno přidržené téhož druhu
 releaseHeld(ledger, 'goal');
@@ -393,7 +402,7 @@ releaseHeld(ledger, 'goal');
 **5. Když odznak není vidět, nic neletí – lety počkají.** Odznak je jen na pěti záložkách, ne během úvodu a ne pod
 otevřeným sheetem nebo detailem (`useOverlayCovered`). **XP z úvodu už neletí** (2026-12-27): závěr úvodu je ukázal a rozsvítil
 jimi krystal, odznak si je s událostí `introLeaving` jen převezme. Jiskry by je vyprávěly podruhé přes krystal, který zlátne.
-Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne; nová úroveň se ozve i tak, je-li odznak vidět.
+Snížený pohyb: žádný let, kroužek se posune a odznak jednou pulzne; nová úroveň se ozve i tak, jakmile je odznak vidět.
 
 **Zvuk okna přistane s obrazem:** nová kapitola začne hrát dřív (`CHAPTER_FEEL_MS`), aby **poslední tón potkal záblesk** dorostlého
 krystalu (`CHAPTER_FLASH_MS`, `lastNote` ve `feel.ts`); se zábleskem se rozsvítí i její díl cesty pod krystalem. Trofej hraje s dopadem

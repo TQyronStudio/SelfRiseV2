@@ -278,6 +278,26 @@ describe('the log that finishes its goal', () => {
 describe('releaseHeld() and expireHeld()', () => {
   const held = receiveGain(syncLedger(0), trophy, 1000, false);
 
+  it('two trophy moments: each lets go of every payment of its own, and of nothing else', () => {
+    let s = syncLedger(0);
+    for (const [amount, sourceId] of [
+      [200, 'big'],
+      [75, 'trophy_collection:c1'],
+      [100, 'small'],
+    ] as const) {
+      const source = XPSourceType.ACHIEVEMENT_UNLOCK;
+      s = receiveGain(s, { amount, source, sourceId }, 0, false);
+    }
+    const window = ['big', 'trophy_collection:c1'];
+    expect(heldFor(s, 'trophy', window)).toBe(275);
+    const after = releaseHeld(s, 'trophy', window);
+    expect(after.flights.map(f => f.amount)).toEqual([200, 75]);
+    expect(heldFor(after, 'trophy', ['small'])).toBe(100);
+    // A moment nothing was paid for takes nobody else's.
+    expect(releaseHeld(after, 'trophy', [])).toBe(after);
+    expect(ledgerTotal(after)).toBe(375);
+  });
+
   it('releases only the moment that was acknowledged, from its button', () => {
     const other = releaseHeld(held, 'goal');
     expect(other.held).toHaveLength(1);

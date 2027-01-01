@@ -13,6 +13,7 @@ import { AchievementService, AchievementUnlockResult } from '../services/achieve
 import { AchievementStorage } from '../services/achievementStorage';
 import { CORE_ACHIEVEMENTS } from '../constants/achievementCatalog';
 import { useModalQueue, ModalPriority } from './ModalQueueContext';
+import { isTutorialActive } from './TutorialContext';
 import { postTrophyNote } from '../services/moments/noteBus';
 import { XPSourceType } from '../types/gamification';
 import { routeTrophyBatch, trophyBatchXp } from '../services/moments/trophyBatch';
@@ -353,6 +354,8 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
   // A trophy combo the batch switched on rides inside the same moment (boost).
   const batch = useRef<Achievement[]>([]);
   const batchCredited = useRef(0);
+  /** The payments in it: what this moment says is what leaves from it, not another's XP. */
+  const batchPayers = useRef<string[]>([]);
   const lastCreditAt = useRef(0);
   const batchBoost = useRef<{ factor: string; hours: number } | undefined>(undefined);
   const batchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -360,13 +363,14 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
   const flushBatch = useCallback(async () => {
     batchTimer.current = null;
     const items = batch.current;
-    const credited =
-      Date.now() - lastCreditAt.current <= CREDIT_JOIN_MS + BATCH_WINDOW_MS ? batchCredited.current : 0;
+    const inTime = Date.now() - lastCreditAt.current <= CREDIT_JOIN_MS + BATCH_WINDOW_MS;
+    const credited = inTime ? batchCredited.current : 0;
+    const payers = inTime ? batchPayers.current : [];
     const boost = batchBoost.current;
     batch.current = [];
     batchCredited.current = 0;
+    batchPayers.current = [];
     batchBoost.current = undefined;
-    const { isTutorialActive } = await import('./TutorialContext');
     const onboarding = await isTutorialActive();
     const moment = routeTrophyBatch(
       items.map(a => ({ id: a.id, rarity: a.rarity, xp: a.xpReward, achievement: a })),
@@ -389,7 +393,7 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
         enqueueModalRef.current({
           type: 'level_up',
           priority: ModalPriority.LEVEL_UP,
-          props: { level: chapter.level, tier: chapter.tier, also: shown.map(item => item.achievement), xp },
+          props: { level: chapter.level, tier: chapter.tier, also: shown.map(item => item.achievement), xp, payers },
         });
         return;
       }
@@ -401,6 +405,7 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
         props: {
           achievement: moment.headliner.achievement,
           xpAwarded: xp,
+          payers,
           also: moment.also.map(item => item.achievement),
           ...(boost ? { boost } : {}),
         },
@@ -414,6 +419,7 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
           nameKey: item.achievement.nameKey,
         })),
         xp,
+        payers,
         ...(boost ? { boost } : {}),
       });
     }
@@ -431,13 +437,14 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
   useEffect(() => {
     const subs = [
       // What the batch really paid (one addXP for all of it).
-      DeviceEventEmitter.addListener('xpGained', (e: { amount?: number; source?: string }) => {
+      DeviceEventEmitter.addListener('xpGained', (e: { amount?: number; source?: string; sourceId?: string }) => {
         // It arrives just BEFORE the unlock events (the service pays first), so
         // it is kept for a moment and joins the batch that follows.
         if (e?.source === XPSourceType.ACHIEVEMENT_UNLOCK && (e.amount ?? 0) > 0) {
           const now = Date.now();
           const recent = now - lastCreditAt.current <= CREDIT_JOIN_MS;
           batchCredited.current = (recent ? batchCredited.current : 0) + (e.amount ?? 0);
+          batchPayers.current = [...(recent ? batchPayers.current : []), ...(e.sourceId ? [e.sourceId] : [])];
           lastCreditAt.current = now;
         }
       }),

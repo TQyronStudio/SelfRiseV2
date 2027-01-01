@@ -4,8 +4,10 @@
  * wait for a window of their own: it said "Level 21" over a badge with 23 (2026-12-29).
  */
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { View } from 'react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import { keepWindowXp } from '@/src/services/xpDisplay/windowXp';
+import { takeMomentOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { ChapterWindow } from '../MomentWindows';
 
 jest.unmock('react-native');
@@ -17,6 +19,7 @@ jest.mock('react-native-reanimated', () => ({
   useSharedValue: (value: unknown) => ({ value }),
   useAnimatedStyle: () => ({}),
   withSpring: (to: number) => to,
+  withTiming: (to: number) => to,
 }));
 jest.mock('react-native-worklets', () => ({ scheduleOnRN: jest.fn() }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -68,6 +71,7 @@ const open = (also: never[] = [], level = 21) => {
       level={level}
       tierId="rare"
       also={also}
+      payers={['t1', 'trophy_collection:c1']}
       onClose={jest.fn()}
     />
   );
@@ -101,4 +105,20 @@ it('with trophies inside never names less than the badge shows', () => {
   // The month finished by the same tap had its window first, and took the badge further.
   badge = 24;
   open([trophy]).getByText(/^Level 24 · /);
+});
+
+it('with trophies inside lets go of their XP, and of no other trophy', () => {
+  jest.useFakeTimers();
+  const view = open([trophy]);
+  const { measureInWindow } = view.UNSAFE_getAllByType(View)[0]!.instance;
+  (measureInWindow as jest.Mock).mockImplementation(
+    (done: (...box: number[]) => void) => done(20, 600, 350, 52)
+  );
+  act(() => fireEvent.press(view.getByText('ui.continue')));
+  expect(takeMomentOrigin('trophy')).toEqual({
+    point: { x: 195, y: 626 },
+    payers: ['t1', 'trophy_collection:c1'],
+  });
+  view.unmount();
+  jest.useRealTimers();
 });

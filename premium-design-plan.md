@@ -1874,9 +1874,10 @@ byly, tyhle menší ne. Ověřeno v kódu 2026-12-29, že v appce nebyly. Pořad
   pohybem. Na skutečném telefonu N1–N4 zatím nikdo nezkoušel (oddíl C).
 
   *Známé a vzácné, bylo to i před N1–N4 (součty XP jsou vždy správně):*
-  - [ ] Dokončí-li návyk měsíc a jeho vlastních 25 XP zrovna přejde přes úroveň, zazní a vyjede štítek LEVEL UP pod otevřeným
+  - [x] *(2027-01-01)* Dokončí-li návyk měsíc a jeho vlastních 25 XP zrovna přejde přes úroveň, zazní a vyjede štítek LEVEL UP pod otevřeným
     oknem měsíce. Oprava: počkat se štítkem, až se okno zavře (`reachLevel`).
-  - [ ] Dvě trofeje z jednoho ťuknutí, jedna s oknem a druhá jen s tichým oznámením: okno řekne +200, odletí 300 a oznámení
+    **Hotovo, a víc:** stejně čeká i pod tichým oznámením (leželo přesně přes něj) a pod sheetem; oznámení zas počká na štítek.
+  - [x] *(2027-01-01)* Dvě trofeje z jednoho ťuknutí, jedna s oknem a druhá jen s tichým oznámením: okno řekne +200, odletí 300 a oznámení
     pak nepošle nic. Oprava: pouštět XP podle čísla trofeje, ne všechna najednou (`releaseHeld`).
 
   *Nápady, nic rozbitého:* tichá oznámení (běžná trofej, série 14 / 21 / 50 dní) se se zvukem vysunou i během východu slunce;

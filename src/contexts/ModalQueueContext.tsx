@@ -264,6 +264,7 @@ const ModalRenderer: React.FC<ModalRendererProps> = ({ currentModal, onClose }) 
           tierId={props.tier}
           also={props.also ?? []}
           xp={props.xp ?? 0}
+          payers={props.payers}
           onClose={onClose}
         />
       );
@@ -317,6 +318,7 @@ const ModalRenderer: React.FC<ModalRendererProps> = ({ currentModal, onClose }) 
           onClose={onClose}
           achievement={props.achievement}
           xpAwarded={props.xpAwarded}
+          payers={props.payers}
           also={props.also}
           boost={props.boost}
         />

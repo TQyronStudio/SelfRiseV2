@@ -53,7 +53,7 @@ import { getHabitIonicon } from '@/src/constants/habitIcons';
 import { goalLook } from '@/src/constants/goalLook';
 import { registerMomentOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { windowLevel, windowXp } from '@/src/services/xpDisplay/windowXp';
-import { HoldKind } from '@/src/services/xpDisplay/xpLedger';
+import { HoldKind, Payers } from '@/src/services/xpDisplay/xpLedger';
 import { LEVEL_TIERS } from '@/src/services/levels/levelsJourney';
 import { rankTitle } from '@/src/services/levels/rankTitle';
 import { getJournalStreakMilestoneTexts, getJournalStreakReward } from '@/src/utils/journalStreakMilestones';
@@ -93,7 +93,7 @@ const ROAD_GEM = 28;
 
 /**
  * Entrance, exit and the button's point: `close()` registers the button as the
- * point the held XP of `hold` leaves from (`holdId`: only what this goal brought), plays the
+ * point the held XP of `hold` leaves from (`payers`: only what these brought), plays the
  * exit and reports closed — also if the animation is cut short (the queue must move on).
  * `moment` null = the window plays its sound and touch itself, when its picture gets there;
  * `onLeave` tells it to stop (also on Android back).
@@ -105,7 +105,7 @@ export function useMomentWindow(
   hold?: HoldKind,
   feelAfterMs = 0,
   onLeave?: () => void,
-  holdId?: string
+  payers?: Payers
 ) {
   const p = useSharedValue(0);
   const leaving = useRef(false);
@@ -149,11 +149,11 @@ export function useMomentWindow(
     const node = buttonRef.current;
     if (hold && node) {
       node.measureInWindow((x, y, w, h) => {
-        registerMomentOrigin(hold, { x: x + w / 2, y: y + h / 2 }, holdId);
+        registerMomentOrigin(hold, { x: x + w / 2, y: y + h / 2 }, payers);
         go();
       });
     } else go();
-  }, [p, onClose, hold, holdId, onLeave]);
+  }, [p, onClose, hold, payers, onLeave]);
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
@@ -319,6 +319,7 @@ export function ChapterWindow({
   tierId,
   also = [],
   xp = 0,
+  payers,
   onClose,
 }: {
   level: number;
@@ -326,6 +327,8 @@ export function ChapterWindow({
   /** Trophies of the same action (L-8); their XP flies from the button. */
   also?: Achievement[];
   xp?: number;
+  /** Whose payments `xp` is (xpLedger). */
+  payers?: readonly string[];
   onClose: () => void;
 }) {
   const { c, mode } = useDesign();
@@ -356,7 +359,9 @@ export function ChapterWindow({
     }`,
     'chapter',
     also.length ? 'trophy' : undefined,
-    reducedMotion ? 0 : CHAPTER_FEEL_MS
+    reducedMotion ? 0 : CHAPTER_FEEL_MS,
+    undefined,
+    payers
   );
   return (
     <Frame

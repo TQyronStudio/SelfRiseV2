@@ -80,7 +80,11 @@ const pass = (ms: number) =>
     await jest.advanceTimersByTimeAsync(ms);
   });
 const enqueue = (
-  type: 'achievement' | 'celebration_streak_milestone' | 'goal_completion',
+  type:
+    | 'achievement'
+    | 'celebration_streak_milestone'
+    | 'goal_completion'
+    | 'level_up',
   props: Record<string, unknown> = {}
 ) =>
   act(() =>
@@ -101,6 +105,16 @@ it('a window comes at once when nothing else has the screen', () => {
   const view = open();
   enqueue('achievement');
   expect(view.shows('TrophyWindow')).toBe(true);
+});
+
+it.each([
+  ['achievement', 'TrophyWindow'],
+  ['level_up', 'ChapterWindow'],
+] as const)('a window of trophies (%s) knows whose XP it has', (type, name) => {
+  const view = open();
+  enqueue(type, { tier: 'rare', payers: ['t1', 't2'] });
+  const { payers } = view.UNSAFE_getByType(name as never).props;
+  expect(payers).toEqual(['t1', 't2']);
 });
 
 it('it waits for the sunrise, in the queue all the time', async () => {

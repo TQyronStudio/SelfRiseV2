@@ -109,18 +109,25 @@ export function holdKindOf(gain: XpGain): HoldKind | null {
   }
 }
 
-/** A window's own XP. `sourceId` (a goal): only what this one brought. */
-const ofWindow = (kind: HoldKind, sourceId?: string) => (held: Held) =>
-  held.kind === kind && (sourceId === undefined || held.sourceId === sourceId);
+/** Who brought a window's XP: a goal, or every payment of its trophies. */
+export type Payers = string | readonly string[];
+
+/** A window's own XP. `payers`: only what these brought; without them all of its kind. */
+const ofWindow = (kind: HoldKind, payers?: Payers) => {
+  const ids = typeof payers === 'string' ? [payers] : payers;
+  return (held: Held) =>
+    held.kind === kind &&
+    (!ids || (held.sourceId !== undefined && ids.includes(held.sourceId)));
+};
 
 /** What leaves from the button of a moment's window as it closes (releaseHeld). */
 export function heldFor(
   state: LedgerState,
   kind: HoldKind,
-  sourceId?: string
+  payers?: Payers
 ): number {
   return state.held
-    .filter(ofWindow(kind, sourceId))
+    .filter(ofWindow(kind, payers))
     .reduce((sum, h) => sum + h.amount, 0);
 }
 
@@ -198,9 +205,9 @@ export function landFlight(state: LedgerState, flightId: number): LedgerState {
 export function releaseHeld(
   state: LedgerState,
   kind: HoldKind,
-  sourceId?: string
+  payers?: Payers
 ): LedgerState {
-  const releasing = state.held.filter(ofWindow(kind, sourceId));
+  const releasing = state.held.filter(ofWindow(kind, payers));
   if (releasing.length === 0) return state;
   let { nextId } = state;
   const flights = [

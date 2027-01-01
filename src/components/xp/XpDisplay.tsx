@@ -90,7 +90,7 @@ import { GamificationService } from '@/src/services/gamificationService';
 import { getXPProgress } from '@/src/services/levelCalculation';
 import { wholeXp } from '@/src/services/levels/levelsJourney';
 import { tierEntered } from '@/src/services/moments/momentRules';
-import { badgePlays, windowOpen } from '@/src/components/moments/stage';
+import { badgeLeft, badgePlays, windowOpen } from '@/src/components/moments/stage';
 import { addAppEventListener } from '@/src/utils/appEvents';
 import { contentColumn } from '@/src/utils/layout';
 import {
@@ -121,6 +121,7 @@ const AD_BANNER_ROOM = 60;
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 import { useBadgeMark } from './useBadgeMark';
 import { useMultiplierState } from './useMultiplierState';
+import { useNoteTurn } from './useNoteTurn';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { XP_MULTIPLIERS, XP_REWARDS } from '@/src/constants/gamification';
 import { XPMultiplierService } from '@/src/services/xpMultiplierService';
@@ -266,6 +267,8 @@ export interface TrophyNoteData {
   items: { id: string; rarity: string; icon: string; nameKey: string }[];
   /** XP the note stands for (what was credited). */
   xp: number;
+  /** Whose payments it is: what leaves as the note goes (xpLedger). */
+  payers: readonly string[];
   boost?: { factor: string; hours: number } | undefined;
 }
 /**
@@ -294,6 +297,9 @@ interface MomentNotes {
   windowUp: boolean;
   /** The note on screen's own tap (a tap on the badge while a note is out is the note's). */
   noteTap: React.MutableRefObject<(() => void) | null>;
+  /** For useNoteTurn: a note is out, and how long it must not come yet. */
+  noteOut: React.MutableRefObject<boolean>;
+  badgeBusy: () => number;
 }
 const MomentNotesContext = createContext<MomentNotes | null>(null);
 
@@ -365,30 +371,49 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
 
   /** The last level that had its word. */
   const toldLevel = useRef(1);
+  /** A quiet note is on the screen: it lies where the tag slides out. */
+  const noteOut = useRef(false);
+  const tagUntil = useRef(0);
+  /** The word for a new level, its tag and sound. `coming` = the XP once every spark has landed. */
+  const tellLevel = useCallback((coming: number) => {
+    const from = toldLevel.current;
+    const next = levelNow.current;
+    // Sparks still in the air may bring more (a month's reward, 16 → 23). One word for all of
+    // them: the last level's tag, or the window of the chapter they open.
+    if (next <= from || next < levelOf(coming)) return;
+    // Nobody would see it: under a window, a note, a sheet, the first day's screens. It is owed
+    // until they are gone (tellOwed).
+    if (windowOpen.get() || noteOut.current || !badgeVisible.current) return;
+    toldLevel.current = next;
+    if (tierEntered(from, next)) return;
+    // The window of a chapter still to come will name this level.
+    if (queued.current.includes('level_up')) return;
+    setTagKey(k => k + 1);
+    tagUntil.current = Date.now() + TAG_GONE_MS;
+    feel('levelUp');
+    badgePlays(TAG_IN_MS + TAG_READ_MS);
+  }, []);
+  /** What covered the badge is gone: a level reached meanwhile has its word, or with the higher one on its way. */
+  const tellOwed = useCallback(() => tellLevel(ledgerTotal({ ...ledger.current, held: [] })), [tellLevel]);
+  /** For how long no note may come: XP of a closed window fly, the tag is out (useNoteTurn). */
+  const badgeBusy = useCallback(() => {
+    const tag = tagUntil.current - Date.now();
+    // A clock set back meanwhile must not keep a note away.
+    return Math.max(badgeLeft(), tag <= TAG_GONE_MS ? tag : 0);
+  }, []);
   /** The badge shows another level; a higher one is celebrated. */
   const reachLevel = useCallback((next: number, celebrate: boolean) => {
     const before = levelNow.current;
     levelNow.current = next;
     setLevel(next);
-    if (!celebrate || next <= before) {
+    if (!celebrate || next < before) {
       toldLevel.current = next;
       return;
     }
-    setLevelUpKey(k => k + 1);
-    // Sparks still in the air may bring more (a month's reward, 16 → 23). One word for all of
-    // them: the last level's tag, or the window of the chapter they open.
-    if (next < levelOf(ringXp.current)) return;
-    const from = toldLevel.current;
-    toldLevel.current = next;
-    if (tierEntered(from, next)) return;
-    // That window still waits for its turn: it will name this level.
-    if (queued.current.includes('level_up') && !windowOpen.get()) return;
-    setTagKey(k => k + 1);
-    // Not under a sheet or the first day's screens, where nobody sees the badge.
-    if (!badgeVisible.current) return;
-    feel('levelUp');
-    badgePlays(TAG_IN_MS + TAG_READ_MS);
-  }, []);
+    if (next > before) setLevelUpKey(k => k + 1);
+    // The same level again (the last spark is home): its word may still be owed.
+    tellLevel(ringXp.current);
+  }, [tellLevel]);
 
   /** Shows the ledger's displayed amount at once (no flight). */
   const showDirect = useCallback(
@@ -688,7 +713,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
 
   // --- Held XP: released when its window closes, or after 2 s without one ----------------
   useEffect(
-    () => keepWindowXp((kind, sourceId) => heldFor(ledger.current, kind, sourceId), () => levelNow.current),
+    () => keepWindowXp((kind, payers) => heldFor(ledger.current, kind, payers), () => levelNow.current),
     []
   );
   const head = queuedTypes[0] ?? null;
@@ -700,13 +725,12 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
     const kind = releasedKind(closed, head, closedSameAgain);
     lastHead.current = head;
     lastLength.current = queuedTypes.length;
-    if (kind) {
+    // The window said where its XP leaves from (its Continue button).
+    const origin = kind && takeMomentOrigin(kind);
+    // A new chapter without trophies has no XP: those held belong to a trophy still to be shown.
+    if (kind && (origin || closed !== 'level_up')) {
       const before = ledger.current.nextId;
-      // The window said where its XP leaves from (its Continue button).
-      const origin = takeMomentOrigin(kind);
-      // A new chapter without trophies has no XP: those held belong to a trophy still to be shown.
-      if (closed === 'level_up' && !origin) return;
-      ledger.current = releaseHeld(ledger.current, kind, origin?.sourceId);
+      ledger.current = releaseHeld(ledger.current, kind, origin?.payers);
       if (origin) {
         for (const f of ledger.current.flights) {
           if (f.id >= before) {
@@ -720,7 +744,8 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       const flying = ledger.current.flights.filter(f => f.id >= before && launched.current.has(f.id));
       if (flying.length > 0) badgePlays(Math.max(...flying.map(f => waveMs(f.amount))) + BADGE_SEEN_MS);
     }
-  }, [head, queuedTypes.length, pump]);
+    tellOwed();
+  }, [head, queuedTypes.length, pump, tellOwed]);
   // --- Quiet notes (E8): one at a time next to the badge, only while no window is up ---
   const [notes, setNotes] = useState<NoteData[]>([]);
   const notesRef = useRef(notes);
@@ -736,7 +761,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       if (prev.length >= 2 && last && last.kind !== 'plain') {
         return [
           ...prev.slice(0, -1),
-          { ...last, items: [...last.items, ...next.items], xp: last.xp + next.xp, boost: last.boost ?? next.boost },
+          { ...last, items: [...last.items, ...next.items], xp: last.xp + next.xp, payers: [...last.payers, ...next.payers], boost: last.boost ?? next.boost },
         ];
       }
       return [...prev, next];
@@ -746,13 +771,15 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   const noteDone = useCallback(
     (point: XpOriginPoint | null) => {
       const head = notesRef.current[0];
+      noteOut.current = false;
       setNotes(prev => prev.slice(1));
       if (head?.kind === 'plain') {
+        tellOwed();
         reconcileRef.current();
         return; // a plain note holds no XP and is no trophy
       }
       const before = ledger.current.nextId;
-      ledger.current = releaseHeld(ledger.current, 'trophy');
+      if (head) ledger.current = releaseHeld(ledger.current, 'trophy', head.payers);
       if (point) {
         for (const f of ledger.current.flights) {
           if (f.id >= before) {
@@ -763,9 +790,10 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       }
       DeviceEventEmitter.emit('achievementCelebrationClosed');
       pumpRef.current();
+      tellOwed();
       reconcileRef.current();
     },
-    []
+    [tellOwed]
   );
   useEffect(() => listenTrophyNotes(note => showTrophyNote(note)), [showTrophyNote]);
   const pendingRef = useRef(pendingHoldKinds(queuedTypes));
@@ -798,13 +826,15 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   );
   const setBadgeVisible = useCallback((visible: boolean) => {
     badgeVisible.current = visible;
-    if (visible) pumpRef.current();
-  }, []);
+    if (!visible) return;
+    pumpRef.current();
+    tellOwed();
+  }, [tellOwed]);
 
   const noteTap = useRef<(() => void) | null>(null);
   const notesApi = useMemo(
-    () => ({ showTrophyNote, showPlainNote, noteDone, current: notes[0] ?? null, windowUp: queuedTypes.length > 0, noteTap }),
-    [showTrophyNote, showPlainNote, noteDone, notes, queuedTypes.length]
+    () => ({ showTrophyNote, showPlainNote, noteDone, current: notes[0] ?? null, windowUp: queuedTypes.length > 0, noteTap, noteOut, badgeBusy }),
+    [showTrophyNote, showPlainNote, noteDone, notes, queuedTypes.length, badgeBusy]
   );
 
   const value = useMemo(
@@ -1024,7 +1054,7 @@ export function LevelBadgeLayer() {
   const { state: tutorial } = useTutorial();
   const covered = useOverlayCovered();
   const { setBadgeVisible } = useXpDisplay();
-  const { current: note, windowUp, noteTap } = useMomentNotes();
+  const { current: note, windowUp, noteTap, badgeBusy, noteOut } = useMomentNotes();
   const { enqueue } = useModalQueue();
   const visible = segments[0] === '(tabs)' && !tutorial.isActive && !covered;
   useEffect(() => {
@@ -1041,7 +1071,8 @@ export function LevelBadgeLayer() {
   }, [visible, fade]);
 
   // E9: the level panel grows out of the badge (tabs only, nothing open, no moment).
-  const moment: 'quiet' | 'big' | null = windowUp ? 'big' : note ? 'quiet' : null;
+  const noteComes = useNoteTurn(visible && note && !windowUp ? note.id : null, badgeBusy, noteOut);
+  const moment: 'quiet' | 'big' | null = windowUp ? 'big' : noteComes ? 'quiet' : null;
   const openNote = useCallback(() => noteTap.current?.(), [noteTap]);
   const panel = useLevelPanel({ closeKey: segments.join('/'), covered: covered || !visible, moment, openNote });
   // Home's crystal and level line are the same thing as the badge: they open its panel.
@@ -1158,7 +1189,7 @@ export function LevelBadgeLayer() {
       >
         <View style={[contentColumn, styles.layerRow]} pointerEvents="box-none">
           <LevelBadge mark={mark} onPress={panel.onBadgePress} openness={panel.progress} open={panel.shown} />
-          {visible && !panel.shown && <NoteHost />}
+          {visible && noteComes && !panel.shown && <NoteHost />}
         </View>
       </RNAnimated.View>
       {help && <HelpSheet topic="multiplier" bottomInset={bottomChrome} onClosed={() => setHelp(false)} />}
@@ -1379,6 +1410,8 @@ const TAG_IN_MS = 300;
 /** Slid out and read; until then no window comes over it. */
 const TAG_READ_MS = 1200;
 const TAG_OUT_MS = 300 + 700 + 1700;
+/** Slid back again: its place is free for a note. */
+const TAG_GONE_MS = TAG_OUT_MS + 260;
 
 /** Reduced motion: a dissolve is no motion. `last` = the value at which it is gone again. */
 function fadesInAndOut(after: number, stays: number, last: number) {

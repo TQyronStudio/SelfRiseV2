@@ -274,7 +274,7 @@ describe('its number is all the XP that leaves from its button', () => {
     fireEvent.press(view.getByLabelText('goals.completion.continue'));
     expect(takeMomentOrigin('goal')).toEqual({
       point: { x: 200, y: 626 },
-      sourceId: 'g1',
+      payers: 'g1',
     });
   });
 });

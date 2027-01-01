@@ -278,7 +278,8 @@ dávku platí jedním `addXP`. **`AchievementContext` sbírá události jednoho 
   trofejemi, sběrač ji drží 1,5 s); kombo trofejí jede uvnitř momentu, vlastní okno nemá.
 
 `TrophyWindow` (`src/components/achievements/TrophyWindow.tsx`) je `View` ve vrstvě oken, ne RN `<Modal>` –
-nepere se s nativním dialogem a jiskry XP létají nad ním. Po „Continue“ vyletí přidržené XP do odznaku.
+nepere se s nativním dialogem a jiskry XP létají nad ním. Po „Continue“ vyletí přidržené XP do odznaku – **jen to, které
+zaplatily trofeje tohoto okna** (`payers`, 2027-01-01); oznámení další trofeje z téhož ťuknutí si nechá svoje.
 Medaile letí k tlačítku trofejí **jen na Domů**, kde tlačítko je; jinde se v okně usadí.
 - **Tlačítko je vidět vždycky** (`trophyStage.ts`, test, 2026-12-29): medaile stojí ve třetině obrazovky; vyšší panel ji
   posune nahoru, nejvýš tak, aby se nadpis nedostal pod hodiny; co se nevejde ani pak, posouvá se nad tlačítkem.

@@ -7,6 +7,8 @@
 export interface QuietTrophyNote {
   items: { id: string; rarity: string; icon: string; nameKey: string }[];
   xp: number;
+  /** Whose payments `xp` is: what leaves as the note goes (xpLedger). */
+  payers: readonly string[];
   boost?: { factor: string; hours: number } | undefined;
 }
 

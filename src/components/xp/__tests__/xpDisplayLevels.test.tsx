@@ -15,7 +15,8 @@ import { windowLevel, windowXp } from '@/src/services/xpDisplay/windowXp';
 import { registerMomentOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { holdXpUntil } from '@/src/services/xpDisplay/xpWait';
 import { emitAppEvent } from '@/src/utils/appEvents';
-import { useKnownXp, useXpDisplay, XpDisplayProvider } from '../XpDisplay';
+import { postTrophyNote } from '@/src/services/moments/noteBus';
+import { useKnownXp, useMomentNotes, useXpDisplay, XpDisplayProvider } from '../XpDisplay';
 
 jest.unmock('react-native');
 let mockStill = true;
@@ -92,9 +93,11 @@ jest.mock('../useMultiplierState', () => ({}));
 const stored = (xp: number) => (GamificationService.getTotalXP as jest.Mock).mockResolvedValue(xp);
 let badge: ReturnType<typeof useXpDisplay>;
 let shown: number | null = null;
+let notes: ReturnType<typeof useMomentNotes>;
 function Look() {
   badge = useXpDisplay();
   shown = useKnownXp();
+  notes = useMomentNotes();
   return null;
 }
 const pass = (ms: number) =>
@@ -366,10 +369,12 @@ describe('the window of a new chapter', () => {
     await gain(25);
     expect(badge).toMatchObject({ level: 22, levelUpKey: 1, tagKey: 0 });
     expect(feel).not.toHaveBeenCalled();
-    // Once it is open, what comes later has its own word.
+    // Once it is open, what comes later has its own word, after it.
     windowOpen.set(true);
     await gain(getXPRequiredForLevel(23) - getXPRequiredForLevel(22));
+    expect(badge).toMatchObject({ level: 23, tagKey: 0 });
     windowOpen.set(false);
+    await queue();
     expect(badge).toMatchObject({ level: 23, tagKey: 1 });
     view.unmount();
   });
@@ -436,4 +441,207 @@ it('two goals finished right after one another: each window lets go only of what
   await queue();
   expect(windowXp('goal', 0, 'g2')).toBe(0);
   view.unmount();
+});
+
+describe('a level reached under an open window', () => {
+  const FRAME = 16;
+  /** The month's window opens while the sparks of the tap itself are on their way. */
+  const underWindow = async (to: number, ...behind: string[]) => {
+    mockStill = false;
+    wholeScreen();
+    const view = await open(getXPRequiredForLevel(to) - 10);
+    // As on a phone: where the badge is comes back a frame later.
+    act(() => badge.registerBadge(at => void setTimeout(() => at({ x: 30, y: 60 }), FRAME)));
+    await gain(25);
+    await pass(FRAME);
+    await queue('monthly_challenge_completion', ...behind);
+    windowOpen.set(true);
+    act(() => mockSparksLand());
+    await pass(5000); // the last spark is home and the books are settled
+    expect(badge).toMatchObject({ level: to, levelUpKey: 1, tagKey: 0 });
+    expect(feel).not.toHaveBeenCalled();
+    return view;
+  };
+  const closes = async (...behind: string[]) => {
+    windowOpen.set(false);
+    await queue(...behind);
+  };
+  const reward = (amount: number) =>
+    act(async () => {
+      emitAppEvent('xpGained', { amount, source: 'monthly_challenge', sourceId: 'm1', timestamp: 0 } as never);
+    });
+  afterEach(() => windowOpen.set(false));
+
+  it('has its tag and sound once the window has closed; the next window waits for them', async () => {
+    const view = await underWindow(15, 'achievement');
+    expect(badgeLeft()).toBe(0);
+    await closes('achievement');
+    expect(badge.tagKey).toBe(1);
+    expect(feel).toHaveBeenCalledTimes(1);
+    expect(feel).toHaveBeenCalledWith('levelUp');
+    expect(badgeLeft()).toBe(300 + 1200);
+    // Once: not again with the window behind it.
+    await pass(300 + 1200);
+    await closes();
+    expect(badge.tagKey).toBe(1);
+    view.unmount();
+  });
+
+  it('XP of the window that bring a higher one: one word, the higher', async () => {
+    const view = await underWindow(15);
+    await reward(getXPRequiredForLevel(17) - getXPRequiredForLevel(15));
+    await closes();
+    expect(badge).toMatchObject({ level: 15, tagKey: 0 });
+    await pass(FRAME);
+    act(() => mockSparksLand());
+    expect(badge).toMatchObject({ level: 17, tagKey: 1 });
+    expect(feel).toHaveBeenCalledTimes(1);
+    await pass(5000);
+    expect(badge.tagKey).toBe(1);
+    view.unmount();
+  });
+
+  it('XP of the window that bring no other: its word comes as they set off', async () => {
+    const view = await underWindow(15);
+    await reward(20);
+    await closes();
+    expect(badge).toMatchObject({ level: 15, tagKey: 1 });
+    await pass(FRAME);
+    act(() => mockSparksLand());
+    await pass(5000);
+    expect(badge.tagKey).toBe(1);
+    expect(feel).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('the window of a chapter behind it says it instead', async () => {
+    const view = await underWindow(11, 'level_up');
+    await closes('level_up');
+    expect(badge.tagKey).toBe(0);
+    windowOpen.set(true);
+    await closes();
+    expect(badge.tagKey).toBe(0);
+    expect(feel).not.toHaveBeenCalled();
+    view.unmount();
+  });
+
+  it('taken back meanwhile, it has none', async () => {
+    const view = await underWindow(15);
+    await gain(-25);
+    expect(badge.level).toBe(14);
+    await closes();
+    expect(badge.tagKey).toBe(0);
+    view.unmount();
+  });
+});
+
+describe('a level reached where nobody sees its tag', () => {
+  it('under a quiet note: it has it after the note, which lies in the same place', async () => {
+    const view = await open(getXPRequiredForLevel(15) - 10);
+    await act(async () => postTrophyNote({ items: [], xp: 0, payers: [] }));
+    notes.noteOut.current = true; // it is on the screen (useNoteTurn)
+    await gain(25);
+    expect(badge).toMatchObject({ level: 15, tagKey: 0 });
+    expect(feel).not.toHaveBeenCalled();
+    act(() => notes.noteDone(null));
+    expect(badge.tagKey).toBe(1);
+    expect(feel).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('under a sheet: once that is closed', async () => {
+    const view = await open(getXPRequiredForLevel(15) - 10, false);
+    await gain(25);
+    expect(badge).toMatchObject({ level: 15, tagKey: 0 });
+    act(() => badge.setBadgeVisible(true));
+    expect(badge.tagKey).toBe(1);
+    act(() => badge.setBadgeVisible(false));
+    act(() => badge.setBadgeVisible(true));
+    expect(badge.tagKey).toBe(1);
+    expect(feel).toHaveBeenCalledTimes(1);
+    view.unmount();
+  });
+
+  it('a note waits until its tag has slid back, a window only until it was read', async () => {
+    const view = await open(getXPRequiredForLevel(15) - 10);
+    expect(notes.badgeBusy()).toBe(0);
+    await gain(25);
+    expect(badgeLeft()).toBe(1500);
+    expect(notes.badgeBusy()).toBe(2960);
+    await pass(2959);
+    expect(notes.badgeBusy()).toBe(1);
+    await pass(1);
+    expect(notes.badgeBusy()).toBe(0);
+    view.unmount();
+  });
+});
+
+describe('two trophies of one tap: a window and a quiet note', () => {
+  const pays = (sourceId: string, amount: number) =>
+    act(async () => {
+      emitAppEvent('xpGained', { amount, source: 'achievement_unlock', sourceId, timestamp: 0 } as never);
+    });
+  const note = (xp: number, ...payers: string[]) =>
+    act(async () => postTrophyNote({ items: [], xp, payers }));
+  /** What still waits for a trophy moment. */
+  const held = () => windowXp('trophy', 0);
+  const both = async () => {
+    mockStill = false;
+    const view = await open(1000);
+    act(() => badge.registerBadge(jest.fn()));
+    await pays('big', 200);
+    await pays('small', 100);
+    return view;
+  };
+
+  it('the window lets go of its own, the note of the rest', async () => {
+    const view = await both();
+    await note(100, 'small');
+    await queue('achievement');
+    registerMomentOrigin('trophy', { x: 200, y: 600 }, ['big']);
+    await queue();
+    expect(held()).toBe(100);
+    await pass(5000); // the note is still to be read
+    expect(held()).toBe(100);
+    act(() => notes.noteDone({ x: 100, y: 60 }));
+    expect(held()).toBe(0);
+    view.unmount();
+  });
+
+  it('a window that cuts the note short still has its own to give', async () => {
+    const view = await both();
+    await note(100, 'small');
+    await queue('achievement');
+    act(() => notes.noteDone(null));
+    expect(held()).toBe(200);
+    registerMomentOrigin('trophy', { x: 200, y: 600 }, ['big']);
+    await queue();
+    expect(held()).toBe(0);
+    view.unmount();
+  });
+
+  it('notes folded into one let go of what each of them was paid', async () => {
+    const view = await both();
+    await pays('third', 50);
+    await note(200, 'big');
+    await note(100, 'small');
+    await note(50, 'third');
+    act(() => notes.noteDone(null));
+    expect(held()).toBe(150);
+    expect(notes.current).toMatchObject({ xp: 150, payers: ['small', 'third'] });
+    act(() => notes.noteDone(null));
+    expect(held()).toBe(0);
+    view.unmount();
+  });
+
+  it('a payment no moment speaks for flies by itself once they are over', async () => {
+    const view = await both();
+    await queue('achievement');
+    registerMomentOrigin('trophy', { x: 200, y: 600 }, ['big']);
+    await queue();
+    expect(held()).toBe(100);
+    await pass(3000);
+    expect(held()).toBe(0);
+    view.unmount();
+  });
 });

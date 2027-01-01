@@ -13,6 +13,8 @@
  * Contexts, storage and addXP do not change for this. Pure module store, tested
  * in __tests__/xpOriginRegistry.test.ts.
  */
+import type { Payers } from './xpLedger';
+
 export interface XpOriginPoint {
   x: number;
   y: number;
@@ -92,23 +94,23 @@ export function resetXpOrigins(): void {
 const MOMENT_ORIGIN_MAX_AGE_MS = 3000;
 interface MomentOrigin {
   point: XpOriginPoint;
-  /** Only what this one brought leaves: two goals may be finished one right after the other. */
-  sourceId?: string | undefined;
+  /** Only what these brought leaves: two goals may be finished one right after the other. */
+  payers?: Payers | undefined;
 }
 const momentOrigins = new Map<string, MomentOrigin & { at: number }>();
 
 export function registerMomentOrigin(
   kind: string,
   point: XpOriginPoint,
-  sourceId?: string,
+  payers?: Payers,
   now: number = Date.now()
 ): void {
-  momentOrigins.set(kind, { point, sourceId, at: now });
+  momentOrigins.set(kind, { point, payers, at: now });
 }
 
 export function takeMomentOrigin(kind: string, now: number = Date.now()): MomentOrigin | null {
   const record = momentOrigins.get(kind);
   momentOrigins.delete(kind);
   if (!record || now - record.at > MOMENT_ORIGIN_MAX_AGE_MS) return null;
-  return { point: record.point, sourceId: record.sourceId };
+  return { point: record.point, payers: record.payers };
 }

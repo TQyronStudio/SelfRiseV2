@@ -68,6 +68,8 @@ describe('moment origins (E8)', () => {
   });
   it('says whose XP leave from it', () => {
     registerMomentOrigin('goal', { x: 1, y: 2 }, 'g1');
-    expect(takeMomentOrigin('goal')).toEqual({ point: { x: 1, y: 2 }, sourceId: 'g1' });
+    expect(takeMomentOrigin('goal')).toEqual({ point: { x: 1, y: 2 }, payers: 'g1' });
+    registerMomentOrigin('trophy', { x: 1, y: 2 }, ['t1', 't2']);
+    expect(takeMomentOrigin('trophy').payers).toEqual(['t1', 't2']);
   });
 });
