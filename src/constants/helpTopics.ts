@@ -36,9 +36,10 @@ export type RuleId =
   | 'goalXp'
   | 'goalMilestones'
   | 'pace'
+  | 'crystal'
   | 'badge'
-  | 'chapters'
   | 'harmony'
+  | 'combo'
   | 'made'
   | 'stars'
   | 'warmUp'
@@ -53,11 +54,12 @@ export interface RuleSection {
 }
 
 export const RULE_SECTIONS: readonly RuleSection[] = [
+  // First what one comes to ask about from the end of the intro: the crystal.
+  { id: 'levels', rules: ['crystal', 'badge'] },
   { id: 'habits', rules: ['makeUp', 'habitXp'] },
   { id: 'journal', rules: ['three', 'bonus', 'frozen', 'long'] },
   { id: 'goals', rules: ['goalXp', 'goalMilestones', 'pace'] },
-  { id: 'levels', rules: ['badge', 'chapters'] },
-  { id: 'multiplier', rules: ['harmony'] },
+  { id: 'multiplier', rules: ['harmony', 'combo'] },
   { id: 'challenge', rules: ['made', 'stars', 'warmUp', 'challengeXp'] },
   { id: 'trophies', rules: ['rarity'] },
 ];
@@ -70,7 +72,7 @@ export const HELP_TOPICS: Record<HelpTopic, { rules: RuleId[]; section: RuleSect
   // E6: the habit detail's legend
   makeUp: { rules: ['makeUp'], section: 'habits' },
   // E9: the harmony row in the level panel (new host for the old home.xpSystem tooltip)
-  multiplier: { rules: ['harmony'], section: 'multiplier' },
+  multiplier: { rules: ['harmony', 'combo'], section: 'multiplier' },
   // E12: the journal day and the frozen streak
   journalDay: { rules: ['three', 'bonus'], section: 'journal' },
   frozen: { rules: ['frozen'], section: 'journal' },

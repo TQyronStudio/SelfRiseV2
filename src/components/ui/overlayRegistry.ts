@@ -50,7 +50,21 @@ export const overlayStore = {
  * The level panel while it is open. It is not a cover (a cover puts it away), but a tap
  * on the open tab is its to take: the panel closes, the page behind stays (tabPage).
  */
-export const openPanel: { close: (() => void) | null } = { close: null };
+let closePanel: (() => void) | null = null;
+export const openPanel = {
+  get close(): (() => void) | null {
+    return closePanel;
+  },
+  set close(next: (() => void) | null) {
+    closePanel = next;
+    listeners.forEach(listener => listener());
+  },
+};
+
+/** True while the level panel is open — for what must not come over it. */
+export function useLevelPanelOpen(): boolean {
+  return useSyncExternalStore(subscribe, () => closePanel !== null);
+}
 
 /** Call in every overlay; `active = false` for one that is mounted but not showing. */
 export function useOverlayCover(active = true) {

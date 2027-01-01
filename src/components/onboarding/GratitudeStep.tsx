@@ -11,7 +11,7 @@
  * step is then passed over without a word (nothing to skip, nothing to explain).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PressableScale, typeStyle } from '@/src/components/ui';
 import { space } from '@/src/design/tokens';
@@ -134,6 +134,14 @@ export function GratitudeStep({
         maxLength={MAX_ENTRY}
         style={[styles.gratitude, { minHeight: height < ROOMY_DISPLAY ? 64 : 96 }]}
       />
+      {/* Before the first personal sentence: who will read it. True as long as nothing in the
+          app sends entries anywhere (technical-guides:Journal.md). */}
+      <View style={styles.private}>
+        <Ionicons name="lock-closed" size={12} color={WHITE_MUTED} />
+        <Text maxFontSizeMultiplier={1.3} style={[typeStyle('caption', WHITE_MUTED), styles.privateText]}>
+          {t('onboarding.gratitude.private')}
+        </Text>
+      </View>
     </TaskFrame>
   );
 }
@@ -144,6 +152,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: space.xs,
   },
+  private: { flexDirection: 'row', alignItems: 'center', marginTop: space.sm },
+  privateText: { marginLeft: 6, flexShrink: 1 },
   gratitude: {
     marginTop: space.lg,
     paddingTop: space.md,

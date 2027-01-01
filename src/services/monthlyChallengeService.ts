@@ -1171,15 +1171,16 @@ export class MonthlyChallengeService {
 
   /**
    * Select a beginner-friendly category with random variety
-   * Only picks from simple categories: HABITS, JOURNAL, GOALS
+   * Only picks from HABITS and JOURNAL: every newcomer can move them every day. Not GOALS:
+   * its warm-up asks for days with progress, and a goal such as "12 books a year", which the
+   * intro itself offers, moves once a month (2027-01-01). Goals come after the warm-ups.
    * Excludes advanced categories: MASTERY, CONSISTENCY, SPECIAL
    */
   private static selectBeginnerFriendlyCategory(): AchievementCategory {
     // Beginner-friendly categories only (easy to understand for new users)
     const beginnerCategories: AchievementCategory[] = [
       AchievementCategory.HABITS,   // Most fundamental
-      AchievementCategory.JOURNAL,  // Simple self-reflection
-      AchievementCategory.GOALS     // Clear objectives
+      AchievementCategory.JOURNAL   // Simple self-reflection
     ];
 
     // Random selection for variety

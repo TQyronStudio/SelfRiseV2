@@ -52,6 +52,7 @@ import { LevelCrystal, AppText, Divider, HelpLink, PressableScale, ProgressBar }
 import { openPanel } from '@/src/components/ui/overlayRegistry';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
 import { insetWithoutBanner, useHoldBannerOff } from '@/src/components/ads/bannerGate';
+import { multiplierReason } from '@/src/services/xpDisplay/multiplierDisplay';
 import type { MultiplierState } from './useMultiplierState';
 
 export const LEVEL_BADGE_OPEN_SCALE = 1.25;
@@ -254,6 +255,9 @@ export function LevelPanel({
 
   const now = getXPProgress(Math.max(0, shownXp));
   const whole = wholeXp(shownXp, now.xpToNextLevel);
+  // Under the bar stand the numbers the bar shows: this level's own. The total has its row.
+  const levelSize = now.xpRequiredForNextLevel - now.xpRequiredForCurrentLevel;
+  const inLevel = Math.max(0, levelSize - whole.missing);
   const level = now.currentLevel;
   const title = rankTitle(level, t);
   const toNext = t('gamification.progress.xpToLevel', { xp: fmt(whole.missing), level: level + 1 });
@@ -345,7 +349,7 @@ export function LevelPanel({
                 <ProgressBar progress={now.xpProgress / 100} colors={fixed.gold} delay={140} />
                 <View style={styles.underBar}>
                   <AppText variant="numberSm" numberOfLines={1}>
-                    {t('gamification.xp.amount', { xp: fmt(whole.have) })}
+                    {t('gamification.levelPanel.inLevel', { xp: fmt(inLevel), size: fmt(levelSize) })}
                   </AppText>
                   <AppText variant="caption" tone="muted" numberOfLines={1} style={styles.toNext}>
                     {toNext}
@@ -362,6 +366,13 @@ export function LevelPanel({
                       {`${xpToday < 0 ? '−' : '+'}${t('gamification.xp.amount', { xp: fmt(Math.abs(xpToday)) })}`}
                     </AppText>
                   )}
+                </View>
+                <Divider />
+                <View style={styles.row}>
+                  <AppText variant="label" tone="muted">
+                    {t('gamification.levelPanel.total')}
+                  </AppText>
+                  <AppText variant="numberSm">{t('gamification.xp.amount', { xp: fmt(whole.have) })}</AppText>
                 </View>
                 <Divider />
                 <MultiplierPart
@@ -413,16 +424,25 @@ function MultiplierPart({
 }) {
   const { c } = useDesign();
   const { t } = useI18n();
-  const { status, today, print } = multiplier;
+  const { status, today, print, running } = multiplier;
   if (!status) return null;
 
   if (status.kind === 'running') {
     const left = timeLeftParts(status.minutesLeft);
+    const reason = running ? multiplierReason(running.source) : null;
     return (
-      <View style={styles.row}>
-        <AppText variant="label" tone="muted" numberOfLines={1} style={styles.rowLabel}>
-          {t('gamification.levelPanel.multiplier', { factor: print(status.factor) })}
-        </AppText>
+      <View style={[styles.row, styles.runningRow]}>
+        <View style={styles.flex}>
+          <AppText variant="label" tone="muted" numberOfLines={1}>
+            {t('gamification.levelPanel.multiplier', { factor: print(status.factor) })}
+          </AppText>
+          {/* What it is for: nobody knew where a 2.5× on the first evening came from. */}
+          {reason && (
+            <AppText variant="caption" tone="faint" numberOfLines={2}>
+              {t(reason.key, reason.values)}
+            </AppText>
+          )}
+        </View>
         <AppText variant="numberSm">
           {t(left.unit === 'h' ? 'gamification.levelPanel.timeLeftHours' : 'gamification.levelPanel.timeLeftMinutes', {
             count: left.value,
@@ -534,6 +554,7 @@ const styles = StyleSheet.create({
   toNext: { flexShrink: 1, marginLeft: space.md, textAlign: 'right' },
   dividerTop: { marginTop: space.lg },
   row: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  runningRow: { paddingVertical: space.sm },
   rowLabel: { flexShrink: 1, marginRight: space.xs },
   rowValue: { flexShrink: 1, textAlign: 'right', marginLeft: space.sm },
   harmony: { paddingBottom: space.md },

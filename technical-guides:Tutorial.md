@@ -90,7 +90,8 @@ const timer = setTimeout(run, 300);  // + čas na inicializaci kontextů a navig
 ```
 
 **Proč**: `awaitStartupComplete()` doběhne, teprve až fronta startovních oken
-dojede. Detaily v @technical-guides:Startup-Orchestrator.md.
+dojede. **Na prvním spuštění** se otevře hned (po oponě a app-ready) a okna o datech přijdou až po úvodu, v klidné
+chvíli na Home. Detaily v @technical-guides:Startup-Orchestrator.md („První spuštění“).
 
 ### Pravidlo 3: Trofeje úvodu čekají na závěr — nabít PŘED vytvořením
 
@@ -255,7 +256,7 @@ Další stav v `useTutorial()`:
 | Uvítání | `WelcomeStep.tsx` | logo, slogan, slib prvního dne, „Let’s go“. Jazyk (z telefonu, `resolveDeviceLanguage`) a vzhled (při první instalaci bez uložené volby **Automaticky**) jsou **předvybrané** a pod tlačítkem jako dva tiché štítky — nikdo nemusí odpovídat na otázku, změna platí hned. |
 | 1 návyk | `HabitStep.tsx` | 6 předvoleb + „Něco jiného"; jedno ťuknutí vyplní název, ikonu, barvu a slunce se pohne. Název editovatelný v náhledu, „Přizpůsobit" otevře barvy (`Swatch`), ikony a dny (`DayToggle`) z formuláře návyku. Validace `habitFormErrors` (stejná pravidla jako formulář, min. 2 znaky). |
 | 2 cíl | `GoalStep.tsx` | **šest** šablon cílů (`IDEAS`) + „Něco jiného“; na každé dlaždici její číslo („12 knih“). Víc šablon čeká v Cílech: první volba se dělá na první pohled a karta vybraného se vejde na tutéž stránku. Číslo a jednotka hned vedle; vždy počet, **bez data**. Číslo se píše s oddělovači jazyka (`groupTyped`). Validace `goalDraft.ts` = pravidla formuláře cíle. |
-| 3 vděčnost | `GratitudeStep.tsx` | skutečné výzvy deníku a skutečné `createGratitude` (první zápis s XP a trofejí). „Jiná otázka“ stojí vpravo pod otázkou (`aside` v `TaskFrame`), pole začíná na 96 bodech (na displeji pod 830 bodů na dvou řádcích, 64) a roste s textem. Brána dluhu deníku (`blockingDebtDays`) platí i tady: při dluhu se krok **tiše přeskočí**. |
+| 3 vděčnost | `GratitudeStep.tsx` | skutečné výzvy deníku a skutečné `createGratitude` (první zápis s XP a trofejí). „Jiná otázka“ stojí vpravo pod otázkou (`aside` v `TaskFrame`), pole začíná na 96 bodech (na displeji pod 830 bodů na dvou řádcích, 64) a roste s textem. Brána dluhu deníku (`blockingDebtDays`) platí i tady: při dluhu se krok **tiše přeskočí**. Pod polem stojí tichý zámek „Your words stay on your phone.“ (`onboarding.gratitude.private`) — **smí tam být jen, dokud zápisy opravdu nikam neodcházejí**; s případnou zálohou do cloudu se musí změnit. |
 | 4 odškrtnutí | `OnboardingAsk.tsx` | karta nad skutečnou záložkou Návyky (viz níže) |
 | Závěr | `OnboardingEnding.tsx`, `EndingCrystal.tsx`, `endingRoom.ts`, `useFarewell.ts`, `src/components/crystal/useBirth.ts` | zrození krystalu, otázka na připomínky, přelet na Home (viz níže) |
 
@@ -387,9 +388,10 @@ onboardingEndingCopy({ ending, habitName, remindersOn })
 // připomínku slíbí jen tomu, kdo ji opravdu dostane
 ```
 
-„How it all works →" (tichý odkaz) úvod **nejdřív ukončí** (`introLeaving`, `finishOnboarding(null)`,
-otázka na připomínky se nepoloží) a pak otevře `/how-it-works` **nad Home** — jinak by závěr
-visel za čtenářem. Během přeletu odkaz nereaguje. **Odpověď na „chtěl bych delší tutoriál" je tahle stránka,
+„How it all works →" (tichý odkaz) vede **přes tutéž otázku na připomínky** (kdo je má zapnuté, jde rovnou). Dřív ji
+přeskočil, a kdo byl zvědavý, o připomínkách se už nikdy nedozvěděl (2027-01-01). Po odpovědi úvod **nejdřív skončí**
+(`finishOnboarding(odpověď)`, `introLeaving`, bez přeletu krystalu) a pak se otevře `/how-it-works` **nad Home** — jinak
+by závěr visel za čtenářem. Během přeletu odkaz nereaguje. **Odpověď na „chtěl bych delší tutoriál" je tahle stránka,
 ne delší úvod** (@technical-guides:Help-Tooltips.md).
 
 Cíl a slova vděčnosti žijí jen v paměti běhu (`OnboardingFlow`): po zabití appky
@@ -638,10 +640,10 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npm test
 
 ## Device scénáře (po každé změně úvodu)
 
-1. **Čistá instalace** → ATT → souhlas → uvítání (jazyk z telefonu, vzhled
+1. **Čistá instalace** → uvítání (jazyk z telefonu, vzhled
    Automaticky) → návyk → cíl → vděčnost → odškrtnutí → závěr: krystal vyroste, vletí do něj světla
    z cíle, slov a nakonec z návyku, blýskne a s ním přijdou trofeje, slunce a bílé tlačítko → připomínky →
-   krystal sletí do oblouku na Home a zezlátne, den je hotový. **Nikdy okno přes krok.** Stavový řádek bílý.
+   krystal sletí do oblouku na Home a zezlátne, den je hotový → asi 5 s klidu → ATT → souhlas. **Nikdy okno přes krok.** Stavový řádek bílý.
 2. **Zabití aplikace na kroku 2 / na kroku 4** → další start pokračuje tam, bez
    uvítání; na kroku 4 výzva (a po odškrtnutí rovnou závěr).
 3. **Restart ze Settings**, když už je dnes něco odškrtnuté a je víc návyků →
@@ -649,8 +651,8 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npm test
    závěr bez trofejí (už vlastní); s připomínkami zapnutými se na ně neptá.
 4. **Přeskočit návyk** (i cíl) → po vděčnosti rovnou závěr „Your journey starts
    today" s textem bez návyku a série; krystal vyroste bez světel.
-5. **„I'll do it later"** → závěr „later" s úkolem; **„How it all works →"** →
-   úvod skončí a otevře se stránka, pod ní Home.
+5. **„I'll do it later"** → závěr „later" s úkolem; **„How it all works →"** → otázka na
+   připomínky → úvod skončí a otevře se stránka, pod ní Home; okna o datech až po návratu na Home.
 6. **Světlý i tmavý vzhled × EN/DE/ES** — změna jazyka i vzhledu na uvítání platí
    hned; karta výzvy ve vzhledu aplikace, nebe stejné.
 7. **Dlaždice** — hotová → stránka sjede ke kartě; „Make it yours“ → dlaždice ustoupí a karta stojí pod otázkou;

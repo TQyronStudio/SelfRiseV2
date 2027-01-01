@@ -21,6 +21,7 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import { insertModal } from './modalQueueOrdering';
 import { useLaunch } from '../components/ui/launchCurtain';
+import { useConsentState } from '../services/startup';
 import { DeviceEventEmitter, View, StyleSheet, Platform } from 'react-native';
 import { WINDOW_LAYER_Z } from './windowLayer';
 import { useWindowTurn } from '../components/moments/useWindowTurn';
@@ -199,9 +200,11 @@ export function ModalQueueOutlet() {
   // E23: a window queued at launch waits for the curtain to finish — it opens
   // (and plays its entrance) in front of the user, not unseen under the night.
   const { curtainUp } = useLaunch();
+  // A first launch asks about the data after the intro: under that system window nothing opens.
+  const asked = useConsentState() === 'asking';
   // What its tap has set off goes first: a light that lands, the finished day's sunrise.
   const opens = useWindowTurn(
-    curtainUp ? null : (currentModal?.id ?? null),
+    curtainUp || asked ? null : (currentModal?.id ?? null),
     currentModal?.props['opening'] !== undefined
   );
   if (!currentModal || !opens) return null;

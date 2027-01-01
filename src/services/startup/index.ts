@@ -10,18 +10,40 @@
  * The launch curtain (E23) goes first: the sequence's app-ready gate waits for
  * it, so no system window ever opens over the night lifting off the splash
  * (technical-guides:Startup-Orchestrator.md, "Výjimka: opona").
+ *
+ * On a first launch the intro comes before the windows (consentTiming.ts).
  */
+import { useSyncExternalStore } from 'react';
 import { createStartupOrchestrator, defaultWaitForAppReady } from './startupOrchestrator';
 import { attStep } from './steps/attStep';
-import { adConsentStep } from './steps/adConsentStep';
+import { adConsentStep, fetchConsentInfoEarly } from './steps/adConsentStep';
 import { awaitLaunchCurtain, curtainThenAppReady } from './launchCurtain';
+import { ConsentState, createStartupFlow, introAhead } from './consentTiming';
 
-const orchestrator = createStartupOrchestrator([attStep, adConsentStep], {
-  waitForAppReady: curtainThenAppReady(awaitLaunchCurtain, defaultWaitForAppReady),
+const appReady = curtainThenAppReady(awaitLaunchCurtain, defaultWaitForAppReady);
+
+const flow = createStartupFlow({
+  windows: createStartupOrchestrator([attStep, adConsentStep], { waitForAppReady: appReady }),
+  appReady,
+  introFirst: introAhead,
+  onWaiting: fetchConsentInfoEarly,
 });
 
-/** Run the first-launch modal sequence (ATT → UMP). Safe to call once on startup. */
-export const runStartupSequence = (): Promise<void> => orchestrator.runStartupSequence();
+/**
+ * Run the privacy windows (ATT → UMP). Resolves once they are answered; on a first launch
+ * that is after the intro. Safe to call more than once.
+ */
+export const runStartupSequence = (): Promise<void> => flow.run();
 
-/** Resolves once every startup modal has been dismissed. Gate app UI behind this. */
-export const awaitStartupComplete = (): Promise<void> => orchestrator.awaitStartupComplete();
+/** Resolves once the app's own UI may come. Gate app UI behind this. */
+export const awaitStartupComplete = (): Promise<void> => flow.awaitStartup();
+
+/** Resolves once the privacy windows are answered — for what needs the consent itself. */
+export const awaitConsentComplete = (): Promise<void> => flow.awaitConsent();
+
+/** After the intro, in a calm moment: now the privacy windows may ask. */
+export const askForConsentNow = (): void => flow.askNow();
+
+/** Are the privacy windows still waiting for the end of the intro, or being asked right now? */
+export const useConsentState = (): ConsentState =>
+  useSyncExternalStore(flow.subscribe, flow.state, flow.state);

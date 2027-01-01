@@ -4,8 +4,11 @@
  * the summary card and the star grid with ONE card; the rest lives in the
  * detail that grows out of it.
  *
- * - Ready: the month, the stars, the title, one line of description, the bar,
- *   how far ("46 of 62" / Done) and which day of the month it is.
+ * - Ready: the month, the stars, the title, WHAT COUNTS, the bar, how far
+ *   ("46 of 62" / Done) and which day of the month it is. The card says the
+ *   requirement, not the description: "0 of 11" under a general sentence left a
+ *   newcomer asking eleven of what (2027-01-01). A warm-up shows no stars: it
+ *   earns none, and one of five read as a poor rating.
  * - Before its challenge (L-7) the card keeps its shape — Home does not jump:
  *   LOADING is a still skeleton that waits SKELETON_DELAY_MS (a fast load never
  *   flashes it, no shimmer — nothing on Home moves by itself but the sun, R-4);
@@ -33,7 +36,7 @@ import {
   SKELETON_DELAY_MS,
 } from '@/src/services/monthlyChallengeRules';
 import { AppText, PressableScale, ProgressBar, Stars, Surface } from '@/src/components/ui';
-import { monthName, useBalanceMeasuring, useChallengeWords } from './challengeWords';
+import { isWarmUp, monthName, useBalanceMeasuring, useChallengeWords } from './challengeWords';
 
 /** Big surfaces press in less than small buttons (as the journal card). */
 const CARD_PRESS = 0.985;
@@ -89,13 +92,13 @@ export function ChallengeCard({ challenge, progress, waited, onOpen }: Challenge
             <AppText variant="overline" tone="primary" wordFit style={styles.overline}>
               {month}
             </AppText>
-            <Stars count={challenge.starLevel} />
+            {!isWarmUp(challenge) && <Stars count={challenge.starLevel} />}
           </View>
           <AppText variant="title" wordFit style={{ marginTop: space.sm }}>
             {words.title}
           </AppText>
           <AppText variant="body" tone="muted" numberOfLines={2} style={{ marginTop: space.xs }}>
-            {words.description}
+            {(first && words.requirement(0)) || words.description}
           </AppText>
           <ProgressBar
             progress={share}

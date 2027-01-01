@@ -515,6 +515,8 @@ každá kapitola v něm nechá úlomky své barvy; uvnitř kapitoly s každou ú
 Home (událost `openLevelPanel`; jen otevírá, `pageTapOpens`; pravidla `levelPanelLogic.ts`, test): odznak se zvětší do kroužku panelu (tentýž odznak, ne kopie – XP dál dopadá), karta roste z jeho středu, jedna
 hodnota `progress` (RN Animated, nativní driver) řídí ztmavení, kartu i odznak; zavírá ťuk vedle, ťuk na kroužek, zpět,
 přepnutí záložky a tažení (lze pustit v půli). Jen na záložkách, ne pod sheetem, ne během momentu (moment ho schová).
+**Čísla pod ukazatelem patří ukazateli (2027-01-01):** „57 of 250 XP“ je tahle úroveň, celkový součet má vlastní řádek
+„In total“ (dřív pod ukazatelem stál součet a neseděl s ním). Běžící násobič říká, za co je (`multiplierReason`).
 **Ztmavení končí nad lištou; reklama se po dobu otevření nekreslí** (`useHoldBannerOff`, 2026-12-23 – místo pro ni
 bez reklamy svítilo a dělalo hranu). Obsah: hodnost (`rankTitle`, přeložená), XP odznaku, zbytek do další
 úrovně, „Dnes“ = `getTodayXP()` (stejný zdroj jako čip Home), násobič (`useMultiplierState` – běží / připraven se zlatým

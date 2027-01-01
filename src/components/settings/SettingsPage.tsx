@@ -50,7 +50,7 @@ import {
   setSoundsEnabled,
   SOUNDS_CHANGED_EVENT,
 } from '@/src/services/feelService';
-import { awaitStartupComplete } from '@/src/services/startup';
+import { awaitConsentComplete } from '@/src/services/startup';
 import {
   isPrivacyOptionsRequired,
   showPrivacyOptionsForm,
@@ -116,12 +116,12 @@ function SettingsContent({ bottomInset }: { bottomInset: number }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetting, setResetting] = useState(false);
 
-  // Consent info is only fresh after the startup consent step, so ask once
-  // startup is done. Outside regions that require the entry point the form
+  // Consent info is only fresh after the startup consent step, so ask once the
+  // privacy windows are answered (on a first launch that is after the intro). Outside regions that require the entry point the form
   // would not open — the row stays hidden there.
   useEffect(() => {
     let cancelled = false;
-    awaitStartupComplete()
+    awaitConsentComplete()
       .then(isPrivacyOptionsRequired)
       .then(required => {
         if (!cancelled) setPrivacyOptions(required);

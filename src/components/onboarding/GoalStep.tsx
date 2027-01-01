@@ -110,7 +110,9 @@ export function GoalStep({
       });
       // Which template the user started from — never the goal's title.
       void FirstDayAnalytics.goalCreated(selected);
-      onCreated({ title: title.trim(), icon, color: c.habit[goalLook(category).color] });
+      // From here on it looks as it will in Goals: by its category, not by the idea's tile.
+      const look = goalLook(category);
+      onCreated({ title: title.trim(), icon: look.icon, color: c.habit[look.color] });
     } catch (error) {
       console.warn('[ONBOARDING] Failed to create the first goal:', error);
       setProblem(t('common.errors.goals.failedToSave'));

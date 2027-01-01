@@ -3,6 +3,7 @@ import {
   formatFactor,
   multiplierStatus,
   shouldAnnounceReady,
+  multiplierReason,
 } from '../multiplierDisplay';
 
 const idle = { harmonyDays: 0, running: null, cooldownHoursLeft: 0 };
@@ -103,5 +104,35 @@ describe('formatFactor', () => {
     expect(formatFactor(2, '.')).toBe('2×');
     expect(formatFactor(1.5, '.')).toBe('1.5×');
     expect(formatFactor(2.5, ',')).toBe('2,5×');
+  });
+});
+
+describe('multiplierReason', () => {
+  const locales = {
+    en: require('@/src/locales/en').default,
+    de: require('@/src/locales/de').default,
+    es: require('@/src/locales/es').default,
+  };
+
+  it('says in every language what a running multiplier is for', () => {
+    for (const source of [
+      'harmony_streak',
+      'achievement',
+      'weekly_challenge',
+      'inactive_user_return',
+    ]) {
+      const reason = multiplierReason(source)!;
+      for (const locale of Object.values(locales)) {
+        const text = reason.key
+          .split('.')
+          .reduce((node: any, part) => node?.[part], locale);
+        expect(typeof text).toBe('string');
+      }
+    }
+    expect(multiplierReason('achievement')!.values.count).toBe(3);
+  });
+
+  it('says nothing about a source it does not know', () => {
+    expect(multiplierReason('special_event')).toBeNull();
   });
 });

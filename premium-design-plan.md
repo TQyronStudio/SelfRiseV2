@@ -1911,6 +1911,32 @@ byly, tyhle menší ne. Ověřeno v kódu 2026-12-29, že v appce nebyly. Pořad
 
 ---
 
+### 11.13 První spuštění očima nového člověka (2027-01-01)
+
+Nezávislý kritik prošel appku v simulátoru jako někdo, kdo si ji právě stáhl: **7 / 10** (první minuta 4, důvěra 4, návyky 8,
+cíle 9, vzhled 9). Jeho zápisky Petr nechal smazat, co z nich plyne, je níž. Petr: „Dokážeš to všechno oprav a napravit?“ – kromě
+vysvětlení zlatého krystalu (**krásný grafický bonus, nevysvětlovat**).
+
+- [x] A Otázka na připomínky i cestou přes „How it all works“ (dřív se přeskočila navždy). @technical-guides:Tutorial.md
+- [x] B Okna o datech až po úvodu, v klidu na Home; banner až po odpovědi (dřív se načítal pod oknem).
+  @technical-guides:Startup-Orchestrator.md, @technical-guides:AdMob.md
+- [x] C „100%“ se vejde do dlaždice detailu návyku; hledání v deníku a trofejích neusekává písmena.
+- [x] D Cíl z úvodu má stejnou ikonu jako pak v Cílech (kniha místo školní čepice).
+- [x] E Panel úrovně: pod ukazatelem čísla téhle úrovně, součet zvlášť, u násobiče důvod. @technical-guides:Gamification-UI.md
+- [x] F Karta výzvy říká, co se počítá; warm-up bez hvězd; první výzva jen z návyků a deníku. @technical-guides:Monthly-Challenges.md
+- [x] G „Hotovo“ na Home mluví o návycích, ne o celém dni.
+- [x] H Texty bez „smart task reminder“, „Saved with an ad“, „you are growing stronger“, „Loyalty journey“.
+- [x] I Stránka pravidel začíná krystalem (obrázek šesti tvarů); přibylo kombo trofejí; kratší bonus a hvězdy.
+  @technical-guides:Help-Tooltips.md
+- [x] J V úvodu pod prvním zápisem „Your words stay on your phone.“
+- [x] Ověřeno v simulátoru (čistá instalace, druhý start) a nezávislou revizí startu: otázka nepřijde přes panel úrovně,
+  rozdělaný úvod = okna první, stav souhlasu se stahuje už během úvodu.
+- [ ] Na Petrovi (konzole AdMob → Privacy & messaging): zapnout „Do not consent“, zúžit seznam partnerů. App Review: napsat
+  do poznámek, že se ATT ukáže po úvodu.
+- Teď ne (větší nové funkce): připomínka u jednotlivého návyku, počet sklenic u návyku.
+
+---
+
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)
 
 **ÚKOL:** Posunout vizuální kvalitu a pocit z appky SelfRise na „premium" úroveň. Žádné změny

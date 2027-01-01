@@ -11,6 +11,7 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
 const mockCrashReporting = { enable: jest.fn(), disable: jest.fn() };
 
 let mockAdsInitialize: jest.Mock;
+let mockConsentInfo: jest.Mock;
 let mockDevelopmentSession = false;
 
 jest.mock('../crashReportingService', () => ({
@@ -27,7 +28,7 @@ jest.mock('../../config/diagnosticsMode', () => ({
 jest.mock('react-native-google-mobile-ads', () => ({
   __esModule: true,
   default: () => ({ initialize: (...args: unknown[]) => mockAdsInitialize(...args) }),
-  AdsConsent: {},
+  AdsConsent: { getConsentInfo: (...args: unknown[]) => mockConsentInfo(...args) },
   AdsConsentPrivacyOptionsRequirementStatus: { REQUIRED: 'REQUIRED' },
 }));
 
@@ -44,6 +45,7 @@ beforeEach(() => {
   mockCrashReporting.enable.mockReset().mockResolvedValue(undefined);
   mockCrashReporting.disable.mockReset().mockResolvedValue(undefined);
   mockAdsInitialize = jest.fn(() => Promise.resolve());
+  mockConsentInfo = jest.fn(async () => ({ canRequestAds: true }));
 });
 
 describe('finalizeAdsAndDiagnostics', () => {
@@ -85,5 +87,37 @@ describe('finalizeAdsAndDiagnostics', () => {
     expect(mockCrashReporting.disable).toHaveBeenCalledTimes(1);
     expect(mockCrashReporting.enable).not.toHaveBeenCalled();
     expect(mockAdsInitialize).toHaveBeenCalledTimes(1); // ads are unaffected
+  });
+});
+
+describe('the banners', () => {
+  /** The service and the gate it opens, from one registry. */
+  async function allowedAfter(info: () => Promise<unknown>) {
+    mockConsentInfo = jest.fn(info);
+    let service!: typeof import('../adConsentService');
+    let gate!: typeof import('../adsAllowed');
+    jest.isolateModules(() => {
+      service = require('../adConsentService');
+      gate = require('../adsAllowed');
+    });
+    expect(gate.areAdsAllowed()).toBe(false);
+    await service.finalizeAdsAndDiagnostics();
+    return gate.areAdsAllowed();
+  }
+
+  it('may ask for an ad once the answer is known', async () => {
+    expect(await allowedAfter(async () => ({ canRequestAds: true }))).toBe(true);
+  });
+
+  it('may not where a form is due and nobody has answered it', async () => {
+    expect(await allowedAfter(async () => ({ canRequestAds: false }))).toBe(false);
+  });
+
+  it('may where the state cannot be read, as before', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const unreadable = async () => {
+      throw new Error('native');
+    };
+    expect(await allowedAfter(unreadable)).toBe(true);
   });
 });

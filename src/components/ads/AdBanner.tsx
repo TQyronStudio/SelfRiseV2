@@ -10,6 +10,7 @@ import {
 } from '@/src/services/marketingDemoModeService';
 import { useBannerRetry } from './useBannerRetry';
 import { useBannerHeldOff } from './bannerGate';
+import { useAdsAllowed } from '@/src/services/adsAllowed';
 
 /**
  * AdBanner Component
@@ -49,6 +50,7 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   const { state: tutorialState } = useTutorial();
   const isFocused = useIsFocused();
   const heldOff = useBannerHeldOff();
+  const allowed = useAdsAllowed();
   const retry = useBannerRetry(isFocused);
   const [isMarketingDemoMode, setIsMarketingDemoMode] = useState<boolean | null>(null);
 
@@ -95,8 +97,9 @@ export const AdBanner: React.FC<AdBannerProps> = ({
 
   // Hide ads during tutorial, in marketing demo mode, while a sheet or composer is open
   // (its buttons would sit right above the ad — bannerGate), and while waiting for a
-  // retry / after giving up (no empty space)
-  if (heldOff || !retry.shouldRender || tutorialState.isActive || isMarketingDemoMode !== false) {
+  // retry / after giving up (no empty space). None before the user's answer about the data
+  // is known (adsAllowed).
+  if (heldOff || !allowed || !retry.shouldRender || tutorialState.isActive || isMarketingDemoMode !== false) {
     return null;
   }
 

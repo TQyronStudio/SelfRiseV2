@@ -103,6 +103,7 @@ jest.mock('../sky', () => ({
 }));
 
 const onFinish = jest.fn(async () => {});
+const onLearnMore = jest.fn(async () => {});
 const made = {
   habit: { name: 'Water', icon: 'water' as const, color: '#0000FF' },
   goal: null,
@@ -113,7 +114,7 @@ const page = (ending: 'done' | 'later' = 'done') => (
     ending={ending}
     made={made}
     onFinish={onFinish}
-    onLearnMore={jest.fn()}
+    onLearnMore={onLearnMore}
   />
 );
 const pass = (ms: number) =>
@@ -304,6 +305,33 @@ it('does not ask who has the reminders on already', async () => {
   await press('SkyButton');
   await pass(200);
   expect(onFinish).toHaveBeenCalledWith(null, mockFarewell.play);
+  expect(screen.queryByText('notifications.priming.title')).toBeNull();
+});
+
+it.each([
+  ['SkyButton', true],
+  ['QuietLink', false],
+])(
+  'asks about the reminders also on the way to "How it all works" (%s)',
+  async (which, answer) => {
+    await open();
+    await press('QuietLink');
+    expect(onLearnMore).not.toHaveBeenCalled();
+    await pass(200);
+    expect(screen.getByText('notifications.priming.title')).toBeTruthy();
+    await pass(500);
+    await press(which);
+    // The page, not the flight of the crystal to Home.
+    expect(onLearnMore).toHaveBeenCalledWith(answer);
+    expect(onFinish).not.toHaveBeenCalled();
+  }
+);
+
+it('goes straight to "How it all works" where the reminders are on', async () => {
+  mockRemindersOn = true;
+  await open();
+  await press('QuietLink');
+  expect(onLearnMore).toHaveBeenCalledWith(null);
   expect(screen.queryByText('notifications.priming.title')).toBeNull();
 });
 

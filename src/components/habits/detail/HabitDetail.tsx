@@ -418,7 +418,8 @@ function StatTile({
       <View accessible accessibilityLabel={`${label}: ${value}`}>
         <Ionicons name={icon} size={18} color={tint} />
         <View style={styles.statValue}>
-          <RollingNumber text={value} variant="number" delay={250} />
+          {/* A third of the page: "100%" in the big size reached over the edge. */}
+          <RollingNumber text={value} variant="numberMd" delay={250} />
         </View>
         <AppText variant="caption" tone="muted" numberOfLines={2}>
           {label}

@@ -99,6 +99,41 @@ export function shouldAnnounceReady(
   return status.kind === 'ready' && announcedFor !== readyKey;
 }
 
+/**
+ * What a running multiplier is for, in one line of the level panel. An unknown source says
+ * nothing rather than guess.
+ */
+export function multiplierReason(
+  source: string
+): { key: string; values: { count: number } } | null {
+  const P = 'gamification.levelPanel';
+  switch (source) {
+    case 'harmony_streak':
+      return {
+        key: `${P}.reasonHarmony`,
+        values: { count: XP_MULTIPLIERS.HARMONY_STREAK_DAYS_REQUIRED },
+      };
+    case 'achievement':
+      return {
+        key: `${P}.reasonCombo`,
+        values: { count: XP_MULTIPLIERS.ACHIEVEMENT_COMBO_COUNT },
+      };
+    case 'weekly_challenge':
+      return { key: `${P}.reasonChallenge`, values: { count: 1 } };
+    case 'inactive_user_return':
+      return { key: `${P}.reasonComeback`, values: { count: 1 } };
+    default:
+      return null;
+  }
+}
+
+/** The factor in the language's own way: "2.5×", "2,5×". */
+export const printFactor = (factor: number, locale: string): string =>
+  formatFactor(
+    factor,
+    new Intl.NumberFormat(locale).format(1.5).charAt(1) || '.'
+  );
+
 /** "2×", "1.5×" / "1,5×" — the factor as the badge and the panel print it. */
 export function formatFactor(factor: number, decimalSeparator: string): string {
   const rounded = Math.round(factor * 10) / 10;

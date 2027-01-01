@@ -134,16 +134,17 @@ export function OnboardingFlow() {
             gratitude,
           }}
           onFinish={actions.finishOnboarding}
-          onLearnMore={() => {
-            // Reading the overview comes after onboarding: it ends here (the
-            // reminders question is not asked), then the page opens, with Home behind it.
-            void FirstDayAnalytics.learnMoreOpened();
-            // What the ending has shown does not fly into the badge again (useFarewell).
-            emitAppEvent('introLeaving', undefined);
-            void actions.finishOnboarding(null);
-            goHome();
-            router.push('/how-it-works' as never);
-          }}
+          onLearnMore={wantsReminders =>
+            // Reading the overview comes after onboarding: once the reminders are answered
+            // it ends here and the page opens, with Home behind it.
+            actions.finishOnboarding(wantsReminders, async () => {
+              void FirstDayAnalytics.learnMoreOpened();
+              // What the ending has shown does not fly into the badge again (useFarewell).
+              emitAppEvent('introLeaving', undefined);
+              goHome();
+              router.push('/how-it-works' as never);
+            })
+          }
         />
       );
     }

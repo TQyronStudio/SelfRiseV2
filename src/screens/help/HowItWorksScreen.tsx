@@ -9,7 +9,7 @@
  *   places. Every number is the app's own constant passed in (ruleParams), so the
  *   page cannot drift from what the app pays.
  * - Four small, still pictures where a picture explains faster than a sentence
- *   (the make-up week, the bonus road, the harmony days, the six chapters). They
+ *   (the make-up week, the bonus road, the harmony days, the six crystals). They
  *   are decoration for a screen reader — the sentence carries the meaning. They
  *   live in components/ui/rulePictures.tsx: the help sheet shows the same ones.
  * - `?section=<id>` opens the page at that section (D-10: "All the rules" from a
@@ -138,7 +138,7 @@ export function HowItWorksScreen() {
                 </AppText>
               </View>
               {section.rules.map((id, i) => {
-                const values = ruleParams(id, and);
+                const values = ruleParams(id, and, t('common.locale'));
                 return (
                   <View key={id}>
                     {i > 0 && <Divider style={styles.divider} />}

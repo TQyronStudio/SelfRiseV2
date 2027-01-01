@@ -20,6 +20,25 @@ import type { StartupStep } from '../types';
 // Set by prepare(), read by present(). Module-scoped: one consent flow per launch.
 let consentFormRequired = false;
 
+function requestInfo() {
+  const { AdsConsent } =
+    require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
+  return AdsConsent.requestInfoUpdate();
+}
+
+let early: Promise<Awaited<ReturnType<typeof requestInfo>> | null> | null = null;
+
+/**
+ * On a first launch the form waits for the end of the intro. Asking the network already during
+ * it keeps the form from arriving seconds after the calm moment, over something the user has
+ * opened since. No UI; a failure = prepare() asks again.
+ */
+export function fetchConsentInfoEarly(): void {
+  early ??= Promise.resolve()
+    .then(requestInfo)
+    .catch(() => null);
+}
+
 export const adConsentStep: StartupStep = {
   id: 'ad-consent',
   prepTimeoutMs: 6000,
@@ -30,10 +49,10 @@ export const adConsentStep: StartupStep = {
   },
 
   async prepare(): Promise<void> {
-    const { AdsConsent, AdsConsentStatus } =
+    const { AdsConsentStatus } =
       require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
 
-    const info = await AdsConsent.requestInfoUpdate();
+    const info = (await early) ?? (await requestInfo());
     consentFormRequired = info.isConsentFormAvailable && info.status === AdsConsentStatus.REQUIRED;
     console.log(`🔒 [startup:consent] form required: ${consentFormRequired}`);
   },

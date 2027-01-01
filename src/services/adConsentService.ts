@@ -3,6 +3,7 @@ import mobileAds, {
   AdsConsentPrivacyOptionsRequirementStatus,
 } from 'react-native-google-mobile-ads';
 import { isDevelopmentSession } from '../config/diagnosticsMode';
+import { setAdsAllowed } from './adsAllowed';
 
 /**
  * AdConsentService - ads SDK init + Crashlytics enable + privacy-options helper.
@@ -69,6 +70,25 @@ export async function finalizeAdsAndDiagnostics(): Promise<void> {
 
   // 2. Ads SDK (SDK serves non-personalized ads automatically if consent not granted).
   await startGoogleMobileAds();
+
+  // 3. Now the banners may ask for an ad — if the consent rules let us.
+  await readAdsAllowed();
+}
+
+/**
+ * `canRequestAds` is true outside the regions with the form, and inside them once the user has
+ * answered (a refusal included: the SDK then serves what it may). It stays false only where a
+ * form is due and could not be shown (no network on the very first start): no ads this time,
+ * the next start asks again. An unreadable state keeps the ads, as before.
+ */
+async function readAdsAllowed(): Promise<void> {
+  try {
+    const { canRequestAds } = await AdsConsent.getConsentInfo();
+    setAdsAllowed(canRequestAds !== false);
+  } catch (error) {
+    console.warn('⚠️ AdConsent: could not read whether ads may be requested', error);
+    setAdsAllowed(true);
+  }
 }
 
 /**
@@ -102,6 +122,7 @@ export async function showPrivacyOptionsForm(): Promise<boolean> {
       AdsConsentPrivacyOptionsRequirementStatus.REQUIRED
     ) {
       await AdsConsent.showPrivacyOptionsForm();
+      await readAdsAllowed();
       return true;
     }
     return false;

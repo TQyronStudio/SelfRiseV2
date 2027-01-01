@@ -25,6 +25,10 @@ let mockCurtainUp = false;
 jest.mock('@/src/components/ui/launchCurtain', () => ({
   useLaunch: () => ({ curtainUp: mockCurtainUp }),
 }));
+let mockConsent = 'idle';
+jest.mock('@/src/services/startup', () => ({
+  useConsentState: () => mockConsent,
+}));
 jest.mock('@/src/components/achievements/TrophyWindow', () => ({
   TrophyWindow: 'TrophyWindow',
 }));
@@ -94,6 +98,7 @@ const enqueue = (
 beforeEach(() => {
   jest.useFakeTimers();
   mockCurtainUp = false;
+  mockConsent = 'idle';
   mockFlight = 0;
 });
 afterEach(() => {
@@ -115,6 +120,18 @@ it.each([
   enqueue(type, { tier: 'rare', payers: ['t1', 't2'] });
   const { payers } = view.UNSAFE_getByType(name as never).props;
   expect(payers).toEqual(['t1', 't2']);
+});
+
+it('no window opens under the privacy windows; it comes once they are answered', async () => {
+  mockConsent = 'asking';
+  const view = open();
+  enqueue('achievement');
+  await pass(3000);
+  expect(view.shows('TrophyWindow')).toBe(false);
+  mockConsent = 'idle';
+  view.rerender(app());
+  await pass(100);
+  expect(view.shows('TrophyWindow')).toBe(true);
 });
 
 it('it waits for the sunrise, in the queue all the time', async () => {

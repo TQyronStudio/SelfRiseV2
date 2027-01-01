@@ -204,6 +204,13 @@ function MyPanel({ bottomInset }) {
 function MyPanel({ bottomInset }) { … paddingBottom: bottomInset … }
 ```
 
+**Not before the consent is known (2027-01-01):** `AdBanner` also waits for `useAdsAllowed()`
+(`src/services/adsAllowed.ts`). Until then it used to request its first ad while the consent window was still up.
+`finalizeAdsAndDiagnostics()` sets it after `mobileAds().initialize()` from `AdsConsent.getConsentInfo().canRequestAds`
+(true outside the EEA and after any answer, a refusal included; an unreadable state counts as true), and the
+Privacy Settings form sets it again. `false` = a form is due and could not be shown: no banner until the next start asks.
+Tests: `adsAllowedBanner.test.tsx`, `adConsentService.test.ts`. Rewarded ads are only ever started by the user.
+
 Prefer `BottomSheet` for any new panel — it does this already. Test:
 `src/components/ads/__tests__/bannerGate.test.ts` (also checks that `BottomSheet`, both composers and
 `AdBanner` stay wired).
@@ -520,8 +527,8 @@ AdMob collects:
 - **Privacy Settings** — re-opens the UMP form (`showPrivacyOptionsForm()`), so users
   can change their consent later, as Google requires and the Privacy Policy promises.
   Shown **only** when `isPrivacyOptionsRequired()` is true (EEA/UK etc.); elsewhere
-  the form would not open. Checked after `awaitStartupComplete()`, because consent
-  info is only fresh after the startup consent step.
+  the form would not open. Checked after `awaitConsentComplete()`, because consent
+  info is only fresh after the startup consent step — on a first launch that is after the intro.
 
 **Consent mode** (UMP → Firebase Analytics) is **off** in the AdMob console (Petr's
 decision 2026-10-10): analytics runs on legitimate interest per the Privacy Policy.

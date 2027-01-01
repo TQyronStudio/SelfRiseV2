@@ -130,9 +130,9 @@ export function HelpSheet({
           {rules.map((id, i) => (
             <View key={id}>
               {i > 0 && <Divider style={styles.divider} />}
-              <AppText variant="titleSm">{t(`help.rules.${id}.title`, ruleParams(id, and))}</AppText>
+              <AppText variant="titleSm">{t(`help.rules.${id}.title`, ruleParams(id, and, t('common.locale')))}</AppText>
               <AppText variant="body" tone="muted" style={styles.text}>
-                {t(`help.rules.${id}.text`, ruleParams(id, and))}
+                {t(`help.rules.${id}.text`, ruleParams(id, and, t('common.locale')))}
               </AppText>
               <RulePicture id={id} style={styles.picture} />
             </View>

@@ -4,6 +4,7 @@
 - **3 kritická pravidla** — bez nich se vrací zamrzání na prvním spuštění
 - **Kontrakt `StartupStep`** (`prepare()` vs. `present()`) — jak přidat nové startovní okno
 - **Bariéra `awaitStartupComplete()`** — proč naše UI čeká na systémová okna
+- **První spuštění: nejdřív úvod, potom okna** (2027-01-01) — dvě bariéry a klidná chvíle
 - **App-ready gate** — proč se prompt nesmí spustit moc brzy
 - **Výjimka: opona** (E23) — první studený start dne; start čeká, až doběhne
 - **Inicializace databáze** — retry, idempotence migrací, force-quit bezpečnost
@@ -30,7 +31,8 @@ princip by se rozbil.
 
 **Startup Orchestrator** (od 2026-07-14, `src/services/startup/`) je obecný
 dirigent: drží frontu startovních oken a pouští je **striktně jedno po druhém**.
-Naše UI (úvod: uvítání a kroky) čeká za bariérou, dokud fronta nedoběhne.
+Naše UI čeká za bariérou, dokud fronta nedoběhne — kromě prvního spuštění, kde úvod jde první
+a okna až po něm (oddíl „První spuštění“ níže). Dvě věci naráz se nesmí sejít ani tam.
 `startupGate.ts` byl smazán.
 
 > ✅ **Ověřeno auditem 2026-07-20** (super audit Fáze 10) — všechna 3 kritická
@@ -107,7 +109,7 @@ navíc doporučuje Google.
 > Analytics **nevypíná**, takže Firebase sbírá anonymní údaje o používání už od
 > spuštění a `setAnalyticsCollectionEnabled(true)` je jen formalita. Pořadí výš tedy
 > chrání hlavně `app_open` a reklamní identifikátor (ten iOS bez ATT stejně nevydá).
-> Pro trychtýř prvního dne to nevadí — úvod startuje až za bariérou. Detaily:
+> Trychtýř prvního dne posílá události už během úvodu, tedy před okny — stejně jako dřív `first_open`. Detaily:
 > @technical-guides:Analytics.md
 
 ---
@@ -159,6 +161,54 @@ export const mujStep: StartupStep = {
 
 ---
 
+## První spuštění: nejdřív úvod, potom okna (2027-01-01)
+
+**Proč:** nezávislý průchod „očima nového člověka“ dal první minutě 4 z 10. Úplně první věcí v appce byly
+dvě systémové otázky o sledování a partnerech, dřív než člověk viděl, k čemu appka je. Apple dovoluje
+požádat o ATT kdykoliv před sledováním; Google jen chce znát souhlas **před první reklamou**.
+
+```
+úplně první setkání (COMPLETED ani SKIPPED ≠ 'true' a úvod ještě nedošel za uvítání, CURRENT_STEP ≤ 1):
+  opona + app-ready → awaitStartupComplete() se otevře → uvítání a kroky
+  → Home 5 s v klidu (ConsentAfterIntro) → ATT → UMP → runStartupSequence() doběhne
+  → analytics, app_open, Crashlytics, reklamy, teprve teď smí banner
+
+každé další spuštění (i to, kdy člověk appku zavřel dřív, než se okna zeptala, třeba uprostřed úvodu):
+  opona → ATT → UMP → awaitStartupComplete()  (jako vždy)
+```
+
+- Rozhoduje `introAhead()` (`src/services/startup/consentTiming.ts`); **nečitelné úložiště = staré pořadí**.
+- Dvě bariéry: `awaitStartupComplete()` = naše UI smí ven; `awaitConsentComplete()` = souhlas je známý
+  (čeká na ni řádek „Nastavení soukromí“ v Settings).
+- **Rozdělaný úvod = okna první.** Poslední krok („odškrtni to“) může viset celé dny a appka se při něm dá
+  používat; bez toho by se takový člověk otázky nedočkal nikdy a s ní ani reklamy, Crashlytics a `app_open`.
+- Stav souhlasu si UMP vyzvedne ze sítě už **během úvodu** (`fetchConsentInfoEarly`, nic neukazuje), aby formulář
+  nepřišel vteřiny po klidné chvíli přes něco, co si člověk mezitím otevřel.
+- Klidnou chvíli hlídá `src/components/startup/ConsentAfterIntro.tsx`: jen na záložkách, úvod hotový, žádný
+  sheet, okno, panel úrovně ani klávesnice a appka v popředí. Cokoliv z toho odpočet vrátí na začátek — okno tak nikdy nepřijde přes
+  stránku „How it all works“ ani přes přistání krystalu.
+- **Pojistka:** nepřijde-li úvod vůbec (chyba), zeptá se po 30 s (`NO_INTRO_MS`) — jinak by se reklamy a Crashlytics
+  nezapnuly nikdy (pravidlo 2).
+- Crashlytics se na prvním spuštění zapíná až po úvodu. Pád během úvodu zůstane v telefonu a odešle se, až se
+  sběr zapne.
+- Dokud se okna ptají (`useConsentState() === 'asking'`), fronta našich oken stojí (`ModalQueueOutlet`).
+- Banner čeká na `adsAllowed` (@technical-guides:AdMob.md).
+
+```typescript
+// ✅ CORRECT: co potřebuje SOUHLAS, čeká na druhou bariéru
+await awaitConsentComplete();
+const required = await isPrivacyOptionsRequired();
+
+// ❌ WRONG: na prvním spuštění se awaitStartupComplete() otevře dávno před souhlasem
+await awaitStartupComplete();
+const required = await isPrivacyOptionsRequired();
+```
+
+> 📝 **App Review:** recenzent Applu občas hlásí „nenašli jsme ATT prompt“. Do poznámek pro recenzi patří věta,
+> že se ukáže po úvodu, pár vteřin po příchodu na Home.
+
+---
+
 ## Bariéra: `awaitStartupComplete()`
 
 ```typescript
@@ -172,7 +222,7 @@ await autoStartTutorial();      // uvítání i kroky úvodu až tady
 - **Latching (s pamětí)** — kdo se přihlásí až po doběhnutí, dostane resolve
   okamžitě; nikdo signál nezmešká.
 - **Jediná instance** — `src/services/startup/index.ts` exportuje sdílený
-  singleton. `_layout.tsx` sekvenci **spouští**, `TutorialContext` na ni **čeká**.
+  singleton (`createStartupFlow` kolem orchestrátoru). `_layout.tsx` sekvenci **spouští**, `TutorialContext` na ni **čeká**.
   Obojí musí importovat tentýž modul, jinak se míjejí.
 - **Guard proti dvojímu spuštění** — `runStartupSequence()` je idempotentní;
   první volající běží, ostatní jen čekají (StrictMode / re-mount bezpečné).
@@ -328,6 +378,8 @@ je zabalený v transakci (rollback → další start začne čistě).
    zvedající se noc. A obráceně: opona za bariérou = splash visí, dokud uživatel neodpoví.
 9. **Druhé schování splashe / zapomenuté schování** — každá cesta (opona, bez opony,
    chyba databáze) splash schová právě jednou; nová startovní cesta musí taky.
+10. **Práce se souhlasem za `awaitStartupComplete()`** — na prvním spuštění se otevře před okny.
+    Patří za `awaitConsentComplete()` nebo za `runStartupSequence()`.
 
 ---
 
@@ -348,6 +400,12 @@ je zabalený v transakci (rollback → další start začne čistě).
 ✅ žádný krok se ani nezeptá, dokud opona neskončí; čekání na snímek až po ní
 ✅ sdílený orchestrátor má oponu ve své app-ready bráně (zapojení v index.ts)
 
+// src/services/startup/__tests__/consentTiming.test.ts, src/components/startup/__tests__/ConsentAfterIntro.test.tsx
+✅ první spuštění: appka hned, okna až na znamení, závislá práce až po odpovědi; jindy okna první
+✅ nečitelné úložiště = okna první; spustí se jen jednou
+✅ klidná chvíle: ne při úvodu, na jiné stránce, pod sheetem, oknem, panelem ani klávesnicí; odpočet začíná znovu
+✅ `adConsentStep.test.ts`: co se vyzvedlo během úvodu, se použije; neúspěch se zopakuje
+
 // src/services/database/__tests__/init.test.ts (6 testů)
 ✅ inicializace, všechny tabulky, WAL, foreign keys, stejná instance, zápis+čtení
 ```
@@ -367,7 +425,8 @@ nemá žádné nativní importy — pipeline i app-ready gate se injektují.
 - ATT flow + UMP souhlas (včetně „Manage options" / partneři)
 - Pořadí ATT → UMP → analytics → `app_open`
 - Zapnutí Crashlytics po consent flow (privacy-first pořadí)
-- Úvod (uvítání s jazykem/vzhledem, autostart + resume) za bariérou
+- Úvod (uvítání s jazykem/vzhledem, autostart + resume) za bariérou; na prvním spuštění PŘED okny o datech
+- Žádný banner, dokud není známá odpověď na okna
 - ModalQueue invariant: **jedno okno na obrazovce v jeden okamžik**
 - Fail-open princip: jeden rozbitý krok nikdy nesmí zablokovat spuštění appky
 - Opona: nikdy přes ATT/UMP/úvod, nikdy dvakrát za den, nikdy při prvním spuštění
@@ -376,10 +435,10 @@ nemá žádné nativní importy — pipeline i app-ready gate se injektují.
 
 ## Device scénáře (po každé změně startu)
 
-1. **Čistá instalace** → ATT → UMP (i „Manage options", i pomalé klikání) →
-   uvítání úvodu → kroky (dotaz na oznámení až v posledním kroku úvodu).
-   **Nikdy dvě okna přes sebe.**
-2. **Force-quit během ATT promptu** → další start pokračuje správně.
+1. **Čistá instalace** → uvítání úvodu → kroky (dotaz na oznámení na konci) → Home → asi 5 s klidu →
+   ATT → UMP (i „Manage options", i pomalé klikání) → banner. **Nikdy dvě okna přes sebe.** Kdo mezitím
+   něco otevře, dostane okna až po návratu na záložku.
+2. **Force-quit během ATT promptu, nebo dřív než se zeptal** → další start se zeptá před naším UI.
 3. **Letadlový režim** → UMP `prepare()` vyprší → fail-open, appka plně funkční
    offline (local-first).
 4. **Smazání + reinstalace** → čistý stav, žádný crash, tutoriál se spustí znovu.
@@ -393,7 +452,7 @@ nemá žádné nativní importy — pipeline i app-ready gate se injektují.
 
 **GOLDEN RULE**: *„Jedno okno v jeden okamžik, striktně za sebou. Timeout jen na
 přípravu — nikdy na uživatele. Nepodmíněná práce (reklamy, Crashlytics) běží vždy.
-Naše UI až za bariérou."*
+Naše UI až za bariérou — a poprvé nejdřív přivítat, potom se ptát."*
 
 ---
 

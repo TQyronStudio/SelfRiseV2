@@ -169,8 +169,11 @@ export function OnboardingEnding({
     wantsReminders: boolean | null,
     farewell: () => Promise<void>
   ) => Promise<void>;
-  /** "How it all works": ends onboarding and opens the page. */
-  onLearnMore: () => void;
+  /**
+   * "How it all works": ends onboarding and opens the page. The reminders are asked about
+   * first, or the curious would never hear of them (found 2027-01-01).
+   */
+  onLearnMore: (wantsReminders: boolean | null) => Promise<void>;
 }) {
   const { t } = useI18n();
   const { clock } = useClock();
@@ -252,11 +255,20 @@ export function OnboardingEnding({
   const asking = phase === 'remind';
   const askedAt = useRef(0);
   const [turning, setTurning] = useState(false);
+  /** Where the answer leads: to Home, or to the page somebody wanted to read. */
+  const reads = useRef(false);
   const page = useRef(new RNAnimated.Value(1)).current;
   const fadePage = (toValue: number, duration: number) =>
     RNAnimated.timing(page, { toValue, duration, useNativeDriver: true });
-  const ask = () => {
-    if (turning) return;
+  /** The question, or the way on where there is nothing to ask (a restart, reminders on). */
+  const goOn = (toRead: boolean) => {
+    if (turning || busy || facts === null) return;
+    reads.current = toRead;
+    birth.hurry();
+    if (facts.remindersOn) {
+      void finish(null);
+      return;
+    }
     setTurning(true);
     fadePage(0, TURN_MS).start(() => setPhase('remind'));
   };
@@ -281,7 +293,8 @@ export function OnboardingEnding({
     setBusy(true);
     birth.calm();
     try {
-      await onFinish(wantsReminders, farewell.play);
+      if (reads.current) await onLearnMore(wantsReminders);
+      else await onFinish(wantsReminders, farewell.play);
     } finally {
       // Still here only when the end could not be written: the question comes back.
       farewell.undo();
@@ -565,19 +578,12 @@ export function OnboardingEnding({
                 enabled={facts !== null}
                 quiet={!birth.born && !turning}
                 words={page}
-                onPress={() => {
-                  birth.hurry();
-                  // Reminders already on (a restart): nothing to ask.
-                  if (facts?.remindersOn) void finish(null);
-                  else ask();
-                }}
+                onPress={() => goOn(false)}
               />
               <RNAnimated.View style={{ opacity: page }}>
                 <QuietLink
                   label={t('onboarding.done.learnMore')}
-                  onPress={() => {
-                    if (!busy) onLearnMore();
-                  }}
+                  onPress={() => goOn(true)}
                 />
               </RNAnimated.View>
             </Fragment>

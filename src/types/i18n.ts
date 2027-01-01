@@ -1073,6 +1073,7 @@ export interface TranslationKeys {
     };
     gratitude: {
       hint: string;
+      private: string;
     };
     done: {
       title: string;
@@ -1170,6 +1171,12 @@ export interface TranslationKeys {
       line: string;
     };
     levelPanel: {
+      inLevel: string;
+      total: string;
+      reasonHarmony: string;
+      reasonCombo: string;
+      reasonChallenge: string;
+      reasonComeback: string;
       close: string;
       allLevels: string;
       multiplier: string;
@@ -1341,7 +1348,8 @@ export interface TranslationKeys {
       goalXp: { title: string; text: string };
       goalMilestones: { title: string; text: string };
       badge: { title: string; text: string };
-      chapters: { title: string; text: string };
+      crystal: { title: string; text: string };
+      combo: { title: string; text: string };
       made: { title: string; text: string };
       challengeXp: { title: string; text: string };
       rarity: { title: string; text: string };

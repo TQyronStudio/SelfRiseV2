@@ -30,6 +30,7 @@ import { OnboardingFlow } from '../src/components/onboarding';
 // Notification Lifecycle
 import { useNotificationLifecycle } from '../src/hooks/useNotificationLifecycle';
 import { useDayReturnTracking } from '../src/hooks/useDayReturnTracking';
+import { ConsentAfterIntro } from '../src/components/startup/ConsentAfterIntro';
 
 // Startup Orchestrator — runs the first-launch native modals (ATT → UMP) strictly
 // one-at-a-time so they never collide with each other or the onboarding/tutorial UI.
@@ -89,9 +90,10 @@ function LayoutContent() {
   // Startup sequence: run the first-launch native modals (ATT → UMP consent) strictly
   // one at a time, THEN the unconditional post-startup work. Analytics is enabled only
   // after the sequence (i.e. after ATT); ads + Crashlytics only after the consent flow —
-  // both orderings are satisfied because the sequence has finished here. The onboarding
-  // gate / tutorial wait on the same orchestrator (awaitStartupComplete), so no RN modal
-  // ever presents while a native modal is still up.
+  // both orderings are satisfied because the sequence has finished here. On a first launch
+  // the intro goes before the windows (consentTiming.ts), so this resolves after it. The
+  // tutorial waits on the same flow (awaitStartupComplete), so no RN modal ever presents
+  // while a native modal is still up.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -145,6 +147,8 @@ function LayoutContent() {
         {/* Layer 2b: a failed action's note — above the tab bar and the banner. */}
         <ProblemNoteLayer />
         <OnboardingFlow />
+        {/* A first launch: the privacy windows once the intro is over and Home is calm. */}
+        <ConsentAfterIntro />
         {/* Layer 4: the windows of the moment queue (one at a time) — above the
             onboarding (it waits for its trophy windows), under the sparks. */}
         <ModalQueueOutlet />

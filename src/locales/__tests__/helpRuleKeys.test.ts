@@ -78,7 +78,7 @@ describe('rules page and help sheet keys', () => {
             broken.push(`${id} (missing)`);
             continue;
           }
-          const values = ruleParams(id, and);
+          const values = ruleParams(id, and, locale.common.locale);
           for (const field of ['title', 'text']) {
             for (const [, value] of (entry[field] as string).matchAll(/\{\{(\w+)\}\}/g)) {
               if (values[value!] === undefined) broken.push(`${id}.${field}: {{${value}}}`);
@@ -88,8 +88,15 @@ describe('rules page and help sheet keys', () => {
         expect(broken).toEqual([]);
       });
 
+      it('writes the factor and the levels of a new crystal its own way', () => {
+        const { and } = locale.help.page;
+        const tag = locale.common.locale;
+        expect(ruleParams('combo', and, tag).factor).toBe(name === 'en' ? '2.5×' : '2,5×');
+        expect(ruleParams('crystal', and, tag).levels).toBe(`11, 21, 41, 61 ${and} 81`);
+      });
+
       it('lists the long streaks with its own "and"', () => {
-        expect(ruleParams('long', locale.help.page.and).days).toMatch(
+        expect(ruleParams('long', locale.help.page.and, locale.common.locale).days).toMatch(
           new RegExp(`, \\d+ ${locale.help.page.and} \\d+$`)
         );
       });

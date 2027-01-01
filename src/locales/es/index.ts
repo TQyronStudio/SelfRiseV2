@@ -75,7 +75,7 @@ const es: Partial<TranslationKeys> = {
     },
     hero: {
       encouragement: {
-        allDone: 'Todo hecho por hoy. ¡Qué orgullo!',
+        allDone: 'Todos los hábitos de hoy, hechos. ¡Qué orgullo!',
         freshStart: 'Un nuevo comienzo. Elige un pequeño paso.',
         remaining_one: 'Solo queda uno. Tú puedes.',
         remaining_other: 'Quedan {{count}}. Tú puedes.',
@@ -92,7 +92,7 @@ const es: Partial<TranslationKeys> = {
       nothingPlanned: 'Hoy no hay nada programado. Disfruta del día libre.',
     },
     sunrise: {
-      habits: 'Todo hecho por hoy.',
+      habits: 'Todos los hábitos de hoy, hechos.',
       journal: 'Las tres de hoy, hechas.',
     },
     subline: 'Un pequeño paso al día.',
@@ -145,7 +145,7 @@ const es: Partial<TranslationKeys> = {
       journal: {
         buildStreak: {
           title: 'Construye tu racha',
-          description: 'El diario regular desarrolla la atención plena. Comienza con solo 3 entradas hoy.',
+          description: 'Escribir con regularidad cultiva la atención plena. Tres entradas al día mantienen tu racha.',
           prompt: '¿Qué te hizo sonreír hoy?',
         },
         onFire: {
@@ -397,8 +397,8 @@ const es: Partial<TranslationKeys> = {
       legendComplete: '{{goal}}+ entradas',
       legendBonus: 'Día de bonificación',
       legendPartial: 'Empezado',
-      legendPaid: 'Salvado con un anuncio',
-      paidDay: 'Día congelado: salvado con un anuncio, la racha siguió',
+      legendPaid: 'Racha salvada',
+      paidDay: 'Día congelado: la racha se salvó y siguió',
     },
     historyPage: {
       previousDay: 'Día anterior',
@@ -1072,7 +1072,7 @@ const es: Partial<TranslationKeys> = {
       collectionReward: '+{{xp}} XP por el set completo',
       collectionComplete: 'Set completo · +{{xp}} XP',
       collectionNote: 'Toca un trofeo para ver cómo conseguirlo.',
-      loyalty: 'Camino de lealtad',
+      loyalty: 'Tus días con SelfRise',
       activeDays_one: 'día activo',
       activeDays_other: 'días activos',
       nextLoyalty_one: 'Falta 1 día activo para {{name}}',
@@ -1330,7 +1330,7 @@ const es: Partial<TranslationKeys> = {
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Subir de nivel',
-      description: 'Alcanza el nivel 10 «Principiante V» — te estás volviendo más fuerte'
+      description: 'Alcanza el nivel 10 «Principiante V»'
     },
     selfrise_expert: {
       name: 'Experto SelfRise',
@@ -1346,7 +1346,7 @@ const es: Partial<TranslationKeys> = {
     },
     trophy_collector_basic: {
       name: 'Coleccionista de trofeos',
-      description: 'Desbloquea 15 trofeos — estás construyendo una colección impresionante'
+      description: 'Desbloquea 15 trofeos'
     },
     trophy_collector_master: {
       name: 'Maestro de trofeos',
@@ -1415,6 +1415,12 @@ const es: Partial<TranslationKeys> = {
       line: 'Tu cristal tiene una forma nueva.\nLo hicieron tus pequeños pasos.',
     },
     levelPanel: {
+      inLevel: '{{xp}} de {{size}} XP',
+      total: 'En total',
+      reasonHarmony: 'Por {{count}} días con hábitos, diario y metas',
+      reasonCombo: 'Por {{count}} trofeos en un día',
+      reasonChallenge: 'Por completar el reto mensual',
+      reasonComeback: 'Por volver',
       close: 'Cerrar detalles del nivel',
       allLevels: 'Todos los niveles',
       multiplier: 'Multiplicador de {{factor}} XP',
@@ -1625,7 +1631,7 @@ const es: Partial<TranslationKeys> = {
       },
       bonus: {
         title: 'Escribir más tiene premio',
-        text: 'Las entradas 4, 8 y 13 del día suman +{{star}}, +{{flame}} y +{{crown}} XP. De la 4 a la 13 dan {{each}} XP cada una; a partir de la 14, nada más.',
+        text: 'Las entradas 4, 8 y 13 del día suman +{{star}}, +{{flame}} y +{{crown}} XP. De la 4 a la 13 dan {{each}} XP cada una.',
       },
       frozen: {
         title: 'Un día perdido congela la racha',
@@ -1641,7 +1647,7 @@ const es: Partial<TranslationKeys> = {
       },
       stars: {
         title: 'Estrellas por área',
-        text: 'Cada área tiene de 1 a 5 estrellas: más estrellas, reto más grande y mayor recompensa. Completar un reto suma una estrella a su área. Dos retos seguidos sin completar en la misma área restan una si el segundo termina por debajo del {{keepPercent}} %.',
+        text: 'Cada área tiene de 1 a 5 estrellas. Más estrellas significan un reto más grande y una recompensa mayor. Si completas un reto, su área gana una estrella. Si dejas dos seguidos sin completar, pierde una, salvo que llegues al {{keepPercent}} % en el segundo.',
       },
       warmUp: {
         title: 'Primero, calentamiento',
@@ -1667,9 +1673,13 @@ const es: Partial<TranslationKeys> = {
         title: 'Una insignia, en cada pantalla',
         text: 'Tus XP llegan a la insignia de nivel de arriba. Tócala para ver tu nivel, los XP de hoy y lo que falta para el siguiente.',
       },
-      chapters: {
-        title: 'Seis capítulos',
-        text: 'Los niveles se agrupan en seis capítulos, cada uno con su color. Cada capítulo nuevo se celebra: cinco veces en total.',
+      crystal: {
+        title: 'Tu cristal crece con tus niveles',
+        text: 'Con cada nivel se hace un poco más grande. En los niveles {{levels}} cambia de forma.',
+      },
+      combo: {
+        title: '{{count}} trofeos en un día = {{factor}} XP',
+        text: 'Consigue {{count}} trofeos en 24 horas y todo vale {{factor}} XP durante {{hours}} horas. Empieza solo, como máximo una vez cada {{cooldownDays}} días.',
       },
       made: {
         title: 'Un reto al mes, hecho para ti',
@@ -1841,6 +1851,7 @@ const es: Partial<TranslationKeys> = {
 
     gratitude: {
       hint: 'Unas pocas palabras bastan.',
+      private: 'Tus palabras se quedan en tu teléfono.',
     },
 
     done: {
@@ -1878,9 +1889,9 @@ const es: Partial<TranslationKeys> = {
     enablePrompt: 'Activa las notificaciones para recibir recordatorios.',
     settingsPrompt: 'Abre la configuración del sistema para activar las notificaciones.',
     afternoonReminder: 'Recordatorio vespertino',
-    afternoonDescription: 'Chequeo motivacional',
+    afternoonDescription: 'Un pequeño empujón a mitad del día',
     eveningReminder: 'Recordatorio nocturno',
-    eveningDescription: 'Recordatorio de tareas inteligente',
+    eveningDescription: 'Lo que te queda por hacer hoy',
     // Canales de notificación Android
     channels: {
       reminders: {

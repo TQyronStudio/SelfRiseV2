@@ -17,9 +17,9 @@ export interface GoalLook {
 }
 
 export const GOAL_CATEGORY_LOOK: Record<GoalCategory, GoalLook> = {
-  [GoalCategory.HEALTH]: { color: 'pink', icon: 'heart' },
+  [GoalCategory.HEALTH]: { color: 'pink', icon: 'fitness' },
   [GoalCategory.FINANCIAL]: { color: 'teal', icon: 'wallet' },
-  [GoalCategory.LEARNING]: { color: 'blue', icon: 'school' },
+  [GoalCategory.LEARNING]: { color: 'blue', icon: 'book' },
   [GoalCategory.CAREER]: { color: 'purple', icon: 'briefcase' },
   [GoalCategory.PERSONAL]: { color: 'orange', icon: 'person' },
   [GoalCategory.OTHER]: { color: 'green', icon: 'sparkles' },

@@ -324,6 +324,10 @@ setChallenge(null); setLoading(true);
 **Proč:** `MonthlyChallengeSection` načítá znovu po každé události; kdyby se karta při tom vyprázdnila,
 Home by poskočil při každém splněném návyku.
 
+**Karta říká, CO se počítá (2027-01-01):** pod názvem stojí požadavek (`words.requirement(0)`, „Days with progress on a
+goal“), ne obecný popis – „0 of 11“ bez něj nedávalo smysl. Popis zůstává v detailu. Warm-up na kartě nemá hvězdy:
+žádnou nedává a jedna z pěti vypadala jako špatné hodnocení.
+
 **Karta (Home):** měsíc v nadpisku, hvězdy, název (zahřívací s předponou), popis na 2 řádky, pruh
 (`challengeShare`), „46 of 62“ / Done a „Day 6 of 31“ (`challengeDay`). Stavy bez výzvy drží tvar
 karty (`ChallengeCardPlaceholder`):
@@ -1054,7 +1058,7 @@ výzvu nesplnitelnou). Range [1.20, 1.40], minima 0.60 (4⭐) / 0.70 (5⭐), **s
 ```typescript
 if (totalActiveDays < 20) {
   // 🌱 WARM-UP TREATMENT (< 20 aktivních dní)
-  category = randomFrom([HABITS, JOURNAL, GOALS])  // Náhodná variabilita
+  category = randomFrom([HABITS, JOURNAL])  // Náhodná variabilita; GOALS až po warm-upech
   template = randomFrom(templates.filter(t => t.minLevel === 1))
   title = "🌱 Warm-Up: " + template.title
   target = fixedBeginnerTarget * 0.7  // Extra konzervativní (70 % — N-3.8: guide dřív tvrdil 80 %)
@@ -1551,7 +1555,7 @@ Systém rozlišuje dva typy výzev podle aktivity uživatele:
 | Vlastnost | Warm-Up Challenge |
 |-----------|-------------------|
 | **Práh** | < 20 aktivních dní |
-| **Kategorie** | Náhodně: HABITS, JOURNAL, nebo GOALS |
+| **Kategorie** | Náhodně: HABITS nebo JOURNAL (GOALS ne – viz níže) |
 | **Šablona** | Náhodně z `minLevel = 1` šablon |
 | **Obtížnost** | Vždy 1⭐ (nejlehčí) |
 | **Scaling** | 70 % konzervativních fallback cílů (extra konzervativní) |
@@ -1566,14 +1570,18 @@ Systém rozlišuje dva typy výzev podle aktivity uživatele:
 
 **Náhodná variabilita (December 2025):**
 ```typescript
-// Kategorie - náhodný výběr ze 3 jednoduchých
-const beginnerCategories = [HABITS, JOURNAL, GOALS];
-const selected = beginnerCategories[Math.random() * 3];
+// Kategorie - náhodný výběr ze 2, které pohne každý nováček každý den
+const beginnerCategories = [HABITS, JOURNAL];
+const selected = beginnerCategories[Math.random() * 2];
 
 // Šablona - náhodný výběr z lehkých
 const beginnerTemplates = templates.filter(t => t.minLevel === 1);
 const selected = beginnerTemplates[Math.random() * count];
 ```
+
+**Proč ne GOALS (2027-01-01):** warm-up cílů chce dny s pokrokem v cíli, ale cíl, který úvod sám nabízí
+(„12 knih za rok“), se pohne jednou za měsíc; kdo cíl přeskočil, nemá v čem postupovat vůbec. Cíle přijdou s plnými
+výzvami. Test `monthlyChallenge.firstCategory.test.ts`. Už rozběhnutá výzva se nemění.
 
 #### **⭐ FULL CHALLENGE (≥ 20 dnů aktivity)**
 

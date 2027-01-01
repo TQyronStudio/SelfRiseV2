@@ -1,7 +1,7 @@
 /**
  * The four still pictures of the rules (E22; from the Design Lab's
  * HowItWorksConcept / labHelp, kolo 47–48): the make-up week, the journal's
- * bonus road, the harmony days and the six chapters. Shared by the "How SelfRise
+ * bonus road, the harmony days and the six crystals. Shared by the "How SelfRise
  * works" page and the help sheet, so a rule looks the same in both places.
  *
  * Decoration for a screen reader — the sentence carries the meaning; the caller
@@ -21,6 +21,7 @@ import type { RuleId } from '@/src/constants/helpTopics';
 import { LEVEL_TIERS } from '@/src/services/levels/levelsJourney';
 import { cellLook } from '@/src/components/habits/detail/dayLook';
 import type { DayKind } from '@/src/screens/habits/habitListLogic';
+import { LevelCrystal } from './Crystal';
 import { AppText, typeStyle } from './primitives';
 import { SignatureIcon, SignatureName } from './SignatureIcon';
 
@@ -28,7 +29,7 @@ const PICTURES: Partial<Record<RuleId, () => React.ReactElement>> = {
   makeUp: () => <MakeUpWeek />,
   bonus: () => <BonusRoad />,
   harmony: () => <HarmonyDays />,
-  chapters: () => <Chapters />,
+  crystal: () => <Crystals />,
 };
 
 /** The rule's picture, hidden from the screen reader — or nothing if it has none. */
@@ -159,35 +160,13 @@ function HarmonyDays() {
   );
 }
 
-/** The six chapters as the levels journey draws them, each as long as its levels. */
-function Chapters() {
-  const { mode } = useDesign();
-  const { t } = useI18n();
-  const ends = [LEVEL_TIERS[0]!, LEVEL_TIERS[LEVEL_TIERS.length - 1]!];
+/** The crystal of each chapter, fully grown, from the first level to the last. */
+function Crystals() {
   return (
-    <View>
-      <View style={styles.strip}>
-        {LEVEL_TIERS.map(part => (
-          <LinearGradient
-            key={part.id}
-            colors={tierTokens[part.id].fill}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={[styles.stripPart, { flex: part.to - part.from + 1 }]}
-          />
-        ))}
-      </View>
-      <View style={styles.stripLabels}>
-        {ends.map(part => (
-          <Text
-            key={part.id}
-            maxFontSizeMultiplier={1.3}
-            style={typeStyle('caption', tierTokens[part.id].text[mode])}
-          >
-            {t(`gamification.levels.overview.rarity.${part.id}`)}
-          </Text>
-        ))}
-      </View>
+    <View style={styles.crystals}>
+      {LEVEL_TIERS.map(part => (
+        <LevelCrystal key={part.id} level={part.to} size={44} />
+      ))}
     </View>
   );
 }
@@ -209,7 +188,5 @@ const styles = StyleSheet.create({
   roadDot: { width: 8, height: 8, borderRadius: radius.pill },
   segments: { flexDirection: 'row', gap: 4 },
   segment: { flex: 1, height: 6, borderRadius: radius.pill },
-  strip: { flexDirection: 'row', gap: 3 },
-  stripPart: { height: 8, borderRadius: radius.pill },
-  stripLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs },
+  crystals: { flexDirection: 'row', justifyContent: 'space-between' },
 });

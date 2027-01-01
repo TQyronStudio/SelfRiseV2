@@ -8,7 +8,7 @@ Nápověda má **dvě podoby a jediný zdroj textu** — pravidlo žije jednou p
 | Podoba | Kde | Odpovídá na |
 |---|---|---|
 | **Tiché „i“** (`HelpLink` → spodní okno) | u místa, kde pravidlo působí | „co je *tohle*?" — 1–2 pravidla |
-| **Stránka „Jak SelfRise funguje"** | `app/how-it-works.tsx` → `src/screens/help/HowItWorksScreen.tsx` | „jak to celé funguje?" — všech 17 pravidel |
+| **Stránka „Jak SelfRise funguje"** | `app/how-it-works.tsx` → `src/screens/help/HowItWorksScreen.tsx` | „jak to celé funguje?" — všech 18 pravidel |
 
 🚨 **Text se NIKDY nekopíruje.** Stránka i okno „i“ renderují ty samé klíče
 `help.rules.*` (seznam v `src/constants/helpTopics.ts`). Duplikát by znamenal
@@ -40,10 +40,12 @@ rozcestník** — hlavní akce zůstává jeho tlačítko.
 - Plátno, horní řádek s křížkem (`router.back()`), nadpis, úvodní věta, sedm oddílů
   jako `Surface` s ikonou v barvě oblasti, pravidla oddělená `Divider`, tichá patička.
 - **Čtyři tiché obrázky** (týden s nahrazeným dnem, cesta bonusů deníku, sedm dní
-  harmonie, šest kapitol úrovní) — skryté pro čtečku obrazovky, větu nese text.
+  harmonie, šest krystalů) — skryté pro čtečku obrazovky, větu nese text.
 - Žádný vlastní `StatusBar` — stránka je na plátně, kořenový stavový řádek podle
   režimu sedí (dřív trasa vnucovala světlý → bílé hodiny na světlé stránce).
-- Jen barvy z tokenů (`useDesign()`), kapitoly z `tier` tokenů s odstínem pro režim.
+- Jen barvy z tokenů (`useDesign()`); krystaly jsou `LevelCrystal` v plné velikosti své kapitoly.
+- **První oddíl jsou úrovně a krystal** (2027-01-01): na stránku se chodí z konce úvodu, kde se krystal právě zrodil,
+  a dřív tu o něm nebylo slovo. Zlatý krystal hotového dne se **záměrně nevysvětluje** (Petr: krásný bonus).
 
 ### `?section=<oddíl>` (D-10)
 
@@ -106,18 +108,18 @@ funguje" bobtnají, dokud je nikdo nečte.
 (test ho čte bez theme, i18n a navigace):
 
 ```typescript
-RULE_SECTIONS = [            // pořadí, v jakém je uživatel potká
+RULE_SECTIONS = [            // krystal první, pak v pořadí, v jakém je uživatel potká
+  { id: 'levels',     rules: ['crystal', 'badge'] },
   { id: 'habits',     rules: ['makeUp', 'habitXp'] },
   { id: 'journal',    rules: ['three', 'bonus', 'frozen', 'long'] },
   { id: 'goals',      rules: ['goalXp', 'goalMilestones', 'pace'] },
-  { id: 'levels',     rules: ['badge', 'chapters'] },
-  { id: 'multiplier', rules: ['harmony'] },
+  { id: 'multiplier', rules: ['harmony', 'combo'] },
   { id: 'challenge',  rules: ['made', 'stars', 'warmUp', 'challengeXp'] },
   { id: 'trophies',   rules: ['rarity'] },
 ]
 HELP_TOPICS = {              // témata „i“ (plán 7.10) → pravidla okna + oddíl stránky
   makeUp:     { rules: ['makeUp'],          section: 'habits' },
-  multiplier: { rules: ['harmony'],         section: 'multiplier' },
+  multiplier: { rules: ['harmony', 'combo'], section: 'multiplier' },
   journalDay: { rules: ['three', 'bonus'],  section: 'journal' },
   frozen:     { rules: ['frozen'],          section: 'journal' },
   pace:       { rules: ['pace'],            section: 'goals' },
@@ -127,7 +129,7 @@ HELP_TOPICS = {              // témata „i“ (plán 7.10) → pravidla okna +
 
 Texty: `help.page.{title,intro,footer,and,sections.<oddíl>}` a
 `help.rules.<id>.{title,text}`. `help.page.and` je spojka seznamu („7, 21 a 365")
-v jazyce uživatele.
+v jazyce uživatele; násobek píše `ruleParams(id, and, locale)` po jejím způsobu (2.5× / 2,5×).
 
 ### Testování
 

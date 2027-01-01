@@ -14,9 +14,9 @@ import { XPMultiplierService } from '@/src/services/xpMultiplierService';
 import { addAppEventListener } from '@/src/utils/appEvents';
 import { today as todayString } from '@/src/utils/date';
 import {
-  formatFactor,
   multiplierStatus,
   MultiplierStatus,
+  printFactor,
 } from '@/src/services/xpDisplay/multiplierDisplay';
 
 export interface MultiplierState {
@@ -114,7 +114,7 @@ export function useMultiplierState(): MultiplierState {
   }, [load]);
 
   const print = useCallback(
-    (factor: number) => formatFactor(factor, new Intl.NumberFormat(locale).format(1.5).charAt(1) || '.'),
+    (factor: number) => printFactor(factor, locale),
     [locale]
   );
 

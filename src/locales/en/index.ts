@@ -63,7 +63,7 @@ const en: TranslationKeys = {
     },
     hero: {
       encouragement: {
-        allDone: 'All done for today. Be proud of yourself.',
+        allDone: 'All habits done today. Be proud of yourself.',
         freshStart: 'A fresh start. Pick one small step.',
         remaining_one: 'One more to go. You’ve got this.',
         remaining_other: '{{count}} more to go. You’ve got this.',
@@ -80,7 +80,7 @@ const en: TranslationKeys = {
       nothingPlanned: 'Nothing planned today. Enjoy the free day.',
     },
     sunrise: {
-      habits: 'All done for today.',
+      habits: 'All habits done today.',
       journal: 'Today’s three are done.',
     },
     subline: 'One small step a day.',
@@ -138,7 +138,7 @@ const en: TranslationKeys = {
       journal: {
         buildStreak: {
           title: 'Build your streak',
-          description: 'Regular journaling builds mindfulness. Start with just 3 entries today.',
+          description: 'Regular writing builds mindfulness. Three entries a day keep a streak going.',
           prompt: 'What made you smile today?',
         },
         onFire: {
@@ -388,8 +388,8 @@ const en: TranslationKeys = {
       legendComplete: '{{goal}}+ entries',
       legendBonus: 'Bonus day',
       legendPartial: 'Started',
-      legendPaid: 'Saved with an ad',
-      paidDay: 'Frozen day — saved with an ad, the streak went on',
+      legendPaid: 'Streak saved',
+      paidDay: 'Frozen day — the streak was saved and went on',
     },
     historyPage: {
       previousDay: 'Previous day',
@@ -1022,7 +1022,7 @@ const en: TranslationKeys = {
       collectionReward: '+{{xp}} XP for the full set',
       collectionComplete: 'Set complete · +{{xp}} XP',
       collectionNote: 'Tap a trophy to see how to earn it.',
-      loyalty: 'Loyalty journey',
+      loyalty: 'Your days with SelfRise',
       activeDays_one: 'active day',
       activeDays_other: 'active days',
       nextLoyalty_one: '1 more active day to {{name}}',
@@ -1293,7 +1293,7 @@ const en: TranslationKeys = {
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Level Up',
-      description: 'Reach level 10 “Beginner V” — you are growing stronger'
+      description: 'Reach level 10 “Beginner V”'
     },
     selfrise_expert: {
       name: 'SelfRise Expert',
@@ -1309,7 +1309,7 @@ const en: TranslationKeys = {
     },
     trophy_collector_basic: {
       name: 'Trophy Collector',
-      description: 'Unlock 15 trophies — you are building an impressive collection'
+      description: 'Unlock 15 trophies'
     },
     trophy_collector_master: {
       name: 'Trophy Master',
@@ -1445,6 +1445,12 @@ const en: TranslationKeys = {
       line: 'Your crystal has a new shape.\nYour small steps grew it.',
     },
     levelPanel: {
+      inLevel: '{{xp}} of {{size}} XP',
+      total: 'In total',
+      reasonHarmony: 'For {{count}} days of habits, journal and goals',
+      reasonCombo: 'For {{count}} trophies within a day',
+      reasonChallenge: 'For the monthly challenge you finished',
+      reasonComeback: 'For coming back',
       close: 'Close level details',
       allLevels: 'All levels',
       multiplier: '{{factor}} XP multiplier',
@@ -1662,7 +1668,7 @@ const en: TranslationKeys = {
       },
       bonus: {
         title: 'Writing more pays a bonus',
-        text: 'Entries 4, 8 and 13 of a day add +{{star}}, +{{flame}} and +{{crown}} XP. Entries 4 to 13 earn {{each}} XP each; after the 13th, nothing more.',
+        text: 'Entries 4, 8 and 13 of a day add +{{star}}, +{{flame}} and +{{crown}} XP. Entries 4 to 13 earn {{each}} XP each.',
       },
       frozen: {
         title: 'A missed day freezes the streak',
@@ -1678,7 +1684,7 @@ const en: TranslationKeys = {
       },
       stars: {
         title: 'Stars per area',
-        text: 'Each area has 1 to 5 stars, and more stars mean a bigger challenge and a bigger reward. Finishing adds a star to its area. Two unfinished challenges in a row in the same area take one away when the second ends under {{keepPercent}}%.',
+        text: 'Each area has 1 to 5 stars. More stars mean a bigger challenge and a bigger reward. Finish one and its area gains a star. Leave two in a row unfinished and it loses one, unless you got to {{keepPercent}}% in the second.',
       },
       warmUp: {
         title: 'Warm-ups first',
@@ -1704,9 +1710,13 @@ const en: TranslationKeys = {
         title: 'One badge, every screen',
         text: 'Your XP lands in the level badge at the top. Tap it to see your level, today’s XP and what is left to the next one.',
       },
-      chapters: {
-        title: 'Six chapters',
-        text: 'Levels come in six chapters, each with its own colour. A new chapter is celebrated — five times in all.',
+      crystal: {
+        title: 'Your crystal grows with your levels',
+        text: 'Every level makes it a little bigger. At levels {{levels}} it takes on a new shape.',
+      },
+      combo: {
+        title: '{{count}} trophies in a day = {{factor}} XP',
+        text: 'Earn {{count}} trophies within 24 hours and everything pays {{factor}} XP for {{hours}} hours. It starts by itself, at most once in {{cooldownDays}} days.',
       },
       made: {
         title: 'One challenge a month, made for you',
@@ -1894,6 +1904,7 @@ const en: TranslationKeys = {
     // after a real check, or the honest "later" variant without rewards.
     gratitude: {
       hint: 'A few words are enough.',
+      private: 'Your words stay on your phone.',
     },
 
     done: {
@@ -1931,9 +1942,9 @@ const en: TranslationKeys = {
     enablePrompt: 'Enable notifications to receive reminders.',
     settingsPrompt: 'Open system settings to enable notifications.',
     afternoonReminder: 'Afternoon reminder',
-    afternoonDescription: 'Motivational check-in',
+    afternoonDescription: 'A short nudge halfway through the day',
     eveningReminder: 'Evening reminder',
-    eveningDescription: 'Smart task reminder',
+    eveningDescription: 'What is still open today',
     // Android notification channels
     channels: {
       reminders: {

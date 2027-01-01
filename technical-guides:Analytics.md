@@ -242,7 +242,7 @@ sledovat v Realtime. Po testu vrátit na `false`. Testovací data pak v GA4 odfi
 **Co NEDĚLAT**:
 - `analytics_auto_collection_enabled: false` v `firebase.json` — vypnulo by sběr i pro
   ostré uživatele do konce souhlasových oken, `first_open` by přišel až po nich a
-  zmizel by odpad na ATT/souhlasu, který trychtýř měří (kandidát č. 1 vlny B).
+  zmizel by celý trychtýř prvního spuštění (kandidát č. 1 vlny B).
 - Vypínat sběr nativně podle EAS profilu — Petrův iPhone běží na profilu `preview`,
   který používají i testeři; přišli by o analytiku také.
 - Vlastní bundle ID + Firebase aplikace pro vývoj je čisté řešení, ale velký zásah
@@ -258,8 +258,10 @@ model zařízení `sdk_gphone64_arm64`, obrazovku `DevLauncherViewController`).
 - **Sběr Firebase Analytics běží od prvního spuštění** (v ostrých buildech; vývojové
   relace viz výše). `firebase.json` automatický
   sběr nevypíná, takže `setAnalyticsCollectionEnabled(true)` v
-  `initAnalyticsAfterConsent()` je jen formalita. Úvod ale startuje až za bariérou
-  souhlasových oken, takže časování žádný krok trychtýře neztratí.
+  `initAnalyticsAfterConsent()` je jen formalita. **Od 2027-01-01 jde na prvním spuštění úvod PŘED
+  souhlasovými okny** (@technical-guides:Startup-Orchestrator.md), takže kroky trychtýře odcházejí před nimi. Opírají
+  se o oprávněný zájem jako dosud. `onb_start` teď zachytí i lidi, kteří dřív odešli na oknech — **čísla před a po
+  tomhle vydání proto nejdou srovnat přímo**. Náš `app_open` přijde na prvním spuštění až po úvodu.
 - **Consent mode v AdMob je vypnutý** (rozhodnutí Petra 2026-10-10). Analytika tak
   běží i u lidí z EU, kteří odmítli personalizované reklamy — v souladu s Privacy
   Policy, která základní analytiku opírá o **oprávněný zájem**

@@ -75,7 +75,7 @@ const de: Partial<TranslationKeys> = {
     },
     hero: {
       encouragement: {
-        allDone: 'Für heute alles erledigt. Sei stolz auf dich.',
+        allDone: 'Alle Routinen für heute erledigt. Sei stolz auf dich.',
         freshStart: 'Ein neuer Anfang. Wähle einen kleinen Schritt.',
         remaining_one: 'Noch eine. Du schaffst das.',
         remaining_other: 'Noch {{count}}. Du schaffst das.',
@@ -92,7 +92,7 @@ const de: Partial<TranslationKeys> = {
       nothingPlanned: 'Heute ist nichts geplant. Genieß den freien Tag.',
     },
     sunrise: {
-      habits: 'Für heute alles erledigt.',
+      habits: 'Alle Routinen für heute geschafft.',
       journal: 'Drei für heute geschafft.',
     },
     subline: 'Ein kleiner Schritt pro Tag.',
@@ -145,7 +145,7 @@ const de: Partial<TranslationKeys> = {
       journal: {
         buildStreak: {
           title: 'Bau deine Serie auf',
-          description: 'Regelmäßiges Tagebuchschreiben fördert Achtsamkeit. Beginne heute mit nur 3 Einträgen.',
+          description: 'Regelmäßiges Schreiben fördert Achtsamkeit. Drei Einträge am Tag halten deine Serie.',
           prompt: 'Was hat dich heute zum Lächeln gebracht?',
         },
         onFire: {
@@ -397,8 +397,8 @@ const de: Partial<TranslationKeys> = {
       legendComplete: '{{goal}}+ Einträge',
       legendBonus: 'Bonustag',
       legendPartial: 'Begonnen',
-      legendPaid: 'Mit Werbung gerettet',
-      paidDay: 'Eingefrorener Tag – mit Werbung gerettet, die Serie lief weiter',
+      legendPaid: 'Serie gerettet',
+      paidDay: 'Eingefrorener Tag – die Serie wurde gerettet und lief weiter',
     },
     historyPage: {
       previousDay: 'Vorheriger Tag',
@@ -1072,7 +1072,7 @@ const de: Partial<TranslationKeys> = {
       collectionReward: '+{{xp}} XP für das ganze Set',
       collectionComplete: 'Set komplett · +{{xp}} XP',
       collectionNote: 'Tippe auf eine Trophäe, um zu sehen, wie du sie bekommst.',
-      loyalty: 'Treue-Weg',
+      loyalty: 'Deine Tage mit SelfRise',
       activeDays_one: 'aktiver Tag',
       activeDays_other: 'aktive Tage',
       nextLoyalty_one: 'Noch 1 aktiver Tag bis {{name}}',
@@ -1330,7 +1330,7 @@ const de: Partial<TranslationKeys> = {
     // MASTERY ACHIEVEMENTS (9 achievements)
     level_up: {
       name: 'Levelaufstieg',
-      description: 'Erreiche Level 10 „Anfänger V“ – du wirst stärker'
+      description: 'Erreiche Level 10 „Anfänger V“'
     },
     selfrise_expert: {
       name: 'SelfRise-Experte',
@@ -1346,7 +1346,7 @@ const de: Partial<TranslationKeys> = {
     },
     trophy_collector_basic: {
       name: 'Trophäen-Sammler',
-      description: 'Schalte 15 Trophäen frei – du baust eine beeindruckende Sammlung auf'
+      description: 'Schalte 15 Trophäen frei'
     },
     trophy_collector_master: {
       name: 'Trophäen-Meister',
@@ -1415,6 +1415,12 @@ const de: Partial<TranslationKeys> = {
       line: 'Dein Kristall hat eine neue Form.\nDas waren deine kleinen Schritte.',
     },
     levelPanel: {
+      inLevel: '{{xp}} von {{size}} XP',
+      total: 'Insgesamt',
+      reasonHarmony: 'Für {{count}} Tage mit Routinen, Tagebuch und Zielen',
+      reasonCombo: 'Für {{count}} Trophäen an einem Tag',
+      reasonChallenge: 'Für die geschaffte Monats-Herausforderung',
+      reasonComeback: 'Weil du wieder da bist',
       close: 'Level-Details schließen',
       allLevels: 'Alle Level',
       multiplier: '{{factor}} XP-Multiplikator',
@@ -1626,7 +1632,7 @@ const de: Partial<TranslationKeys> = {
       },
       bonus: {
         title: 'Mehr schreiben bringt einen Bonus',
-        text: 'Die Einträge 4, 8 und 13 eines Tages bringen +{{star}}, +{{flame}} und +{{crown}} XP. Die Einträge 4 bis 13 bringen je {{each}} XP, nach dem 13. nichts mehr.',
+        text: 'Die Einträge 4, 8 und 13 eines Tages bringen +{{star}}, +{{flame}} und +{{crown}} XP. Die Einträge 4 bis 13 bringen je {{each}} XP.',
       },
       frozen: {
         title: 'Ein verpasster Tag friert die Serie ein',
@@ -1642,7 +1648,7 @@ const de: Partial<TranslationKeys> = {
       },
       stars: {
         title: 'Sterne pro Bereich',
-        text: 'Jeder Bereich hat 1 bis 5 Sterne; mehr Sterne heißen eine größere Herausforderung und eine größere Belohnung. Geschafft gibt es einen Stern dazu. Zwei nicht geschaffte Herausforderungen eines Bereichs in Folge kosten einen, wenn die zweite unter {{keepPercent}} % endet.',
+        text: 'Jeder Bereich hat 1 bis 5 Sterne. Mehr Sterne heißen eine größere Herausforderung und eine größere Belohnung. Schaffst du eine, bekommt ihr Bereich einen Stern dazu. Bleiben zwei in Folge offen, verliert er einen – außer du hast bei der zweiten {{keepPercent}} % erreicht.',
       },
       warmUp: {
         title: 'Erst Aufwärmen',
@@ -1668,9 +1674,13 @@ const de: Partial<TranslationKeys> = {
         title: 'Ein Abzeichen, auf jedem Bildschirm',
         text: 'Deine XP landen im Level-Abzeichen oben. Tipp darauf, um dein Level, die XP von heute und den Rest bis zum nächsten zu sehen.',
       },
-      chapters: {
-        title: 'Sechs Kapitel',
-        text: 'Die Level sind in sechs Kapitel mit eigener Farbe geteilt. Ein neues Kapitel wird gefeiert – insgesamt fünfmal.',
+      crystal: {
+        title: 'Dein Kristall wächst mit deinen Leveln',
+        text: 'Mit jedem Level wird er ein Stück größer. Bei Level {{levels}} bekommt er eine neue Form.',
+      },
+      combo: {
+        title: '{{count}} Trophäen an einem Tag = {{factor}} XP',
+        text: 'Hol dir {{count}} Trophäen in 24 Stunden, und {{hours}} Stunden lang bringt alles {{factor}} XP. Das startet von selbst, höchstens einmal in {{cooldownDays}} Tagen.',
       },
       made: {
         title: 'Eine Herausforderung im Monat, für dich gemacht',
@@ -1842,6 +1852,7 @@ const de: Partial<TranslationKeys> = {
 
     gratitude: {
       hint: 'Ein paar Worte genügen.',
+      private: 'Deine Worte bleiben auf deinem Handy.',
     },
 
     done: {
@@ -1879,9 +1890,9 @@ const de: Partial<TranslationKeys> = {
     enablePrompt: 'Aktiviere Mitteilungen, um Erinnerungen zu erhalten.',
     settingsPrompt: 'Öffne die Systemeinstellungen, um Mitteilungen zu aktivieren.',
     afternoonReminder: 'Nachmittag',
-    afternoonDescription: 'Check-in',
+    afternoonDescription: 'Ein kurzer Anstoß mitten am Tag',
     eveningReminder: 'Abend',
-    eveningDescription: 'Erinnerung',
+    eveningDescription: 'Was heute noch offen ist',
     // Android-Benachrichtigungskanäle
     channels: {
       reminders: {

@@ -996,6 +996,8 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
+    // As tall as its row: a field as tall as its letters cut the dot of a "j" off.
+    alignSelf: 'stretch',
     marginLeft: space.sm,
     paddingVertical: 0,
   },
