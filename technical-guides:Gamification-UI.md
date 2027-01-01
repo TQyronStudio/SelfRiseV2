@@ -256,7 +256,8 @@ await slunceDohraje(); enqueue(…);   // XP bez okna ve frontě za 2 s vyletí 
   řekne se jen ta; čeká-li za ním okno kapitoly, řekne ji ono. Vzatá zpět mezitím nemá nic. ❌ Přehrát ji hned: návyk, který
   dokončil měsíc a svými 25 XP přešel přes úroveň, zahrál fanfáru pod oknem měsíce a štítek nikdo neviděl.
 - **Tiché oznámení čeká na štítek** (`useNoteTurn`): vyjíždí ze stejného místa a zakrylo by ho. Pořadí u odznaku je
-  **okno → jeho XP → štítek → oznámení**. Panel úrovně jde zatím otevřít, oznámení ho zavře, až když opravdu přijde.
+  **okno → jeho XP → štítek → oznámení**. Panel úrovně jde zatím otevřít a oznámení počká i na něj. Po oznámení se dlužný
+  štítek ozve až za 0,3 s (`tellAfterNote`): zmizelo-li, protože se otvírá sheet nebo stránka, počká na návrat odznaku.
 - **Okno při otevření zavře klávesnici.** Než na něj přišla řada, mohl uživatel začít psát a klávesy by stály přes jeho
   tlačítko. Okno, které ještě čeká na své světlo (cíl, ⭐🔥👑), ji zavře podruhé, až když opravdu přijde (`useMomentWindow`).
 - **Otevřené okno už nic nezavře.** Na každé se ptá jednou.
@@ -264,7 +265,7 @@ await slunceDohraje(); enqueue(…);   // XP bez okna ve frontě za 2 s vyletí 
   odpovídá první, na „přijde okno?“ (tichá oznámení, zlato krystalu) druhé.
 - **Hlava fronty se během čekání nemění.** XP pozná zavřené okno podle toho, že se hlava vyměnila (`releasedKind`).
 - Testy: `stage.test.ts`, `modalQueueOutlet.test.tsx`, `dayDoneSunrise.test.tsx`, `xpDisplayLevels.test.tsx` (kdy XP letí,
-  jedno slovo za víc úrovní, štítek až po okně, dvě trofeje), `useNoteTurn.test.ts`, `trophyPayers.test.tsx`, `trophyWindowXp.test.tsx`, `chapterWindow.test.tsx` a `windowXp.test.ts` (úroveň v okně kapitoly).
+  jedno slovo za víc úrovní, štítek až po okně, dvě trofeje), `useNoteTurn.test.ts`, `badgeNotes.test.tsx`, `trophyPayers.test.tsx`, `trophyWindowXp.test.tsx`, `chapterWindow.test.tsx` a `windowXp.test.ts` (úroveň v okně kapitoly).
 
 ### 🎯 FUNDAMENTAL PRINCIPLE
 **Centralizovaná fronta s prioritou: Pouze JEDEN `<Modal visible={true}>` v jakýkoli moment. Fronta automaticky řadí podle priority.**

@@ -544,6 +544,8 @@ describe('a level reached where nobody sees its tag', () => {
     expect(badge).toMatchObject({ level: 15, tagKey: 0 });
     expect(feel).not.toHaveBeenCalled();
     act(() => notes.noteDone(null));
+    expect(notes.badgeBusy()).toBe(300); // the note behind it lets the tag go first
+    await pass(300);
     expect(badge.tagKey).toBe(1);
     expect(feel).toHaveBeenCalledTimes(1);
     view.unmount();

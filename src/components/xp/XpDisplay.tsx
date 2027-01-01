@@ -395,6 +395,15 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   }, []);
   /** What covered the badge is gone: a level reached meanwhile has its word, or with the higher one on its way. */
   const tellOwed = useCallback(() => tellLevel(ledgerTotal({ ...ledger.current, held: [] })), [tellLevel]);
+  /**
+   * After a note. It may be going because a sheet or another page opens, and the badge hides only
+   * a moment later: then the word stays owed until it is back.
+   */
+  const tellAfterNote = useCallback(() => {
+    if (levelNow.current <= toldLevel.current) return;
+    tagUntil.current = Date.now() + AFTER_NOTE_MS; // the next note lets it go first
+    later(tellOwed, AFTER_NOTE_MS);
+  }, [later, tellOwed]);
   /** For how long no note may come: XP of a closed window fly, the tag is out (useNoteTurn). */
   const badgeBusy = useCallback(() => {
     const tag = tagUntil.current - Date.now();
@@ -774,7 +783,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       noteOut.current = false;
       setNotes(prev => prev.slice(1));
       if (head?.kind === 'plain') {
-        tellOwed();
+        tellAfterNote();
         reconcileRef.current();
         return; // a plain note holds no XP and is no trophy
       }
@@ -790,10 +799,10 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
       }
       DeviceEventEmitter.emit('achievementCelebrationClosed');
       pumpRef.current();
-      tellOwed();
+      tellAfterNote();
       reconcileRef.current();
     },
-    [tellOwed]
+    [tellAfterNote]
   );
   useEffect(() => listenTrophyNotes(note => showTrophyNote(note)), [showTrophyNote]);
   const pendingRef = useRef(pendingHoldKinds(queuedTypes));
@@ -1071,10 +1080,13 @@ export function LevelBadgeLayer() {
   }, [visible, fade]);
 
   // E9: the level panel grows out of the badge (tabs only, nothing open, no moment).
-  const noteComes = useNoteTurn(visible && note && !windowUp ? note.id : null, badgeBusy, noteOut);
+  // A note waits for an open panel: it used to shut it under the user's eyes.
+  const [panelOut, setPanelOut] = useState(false);
+  const noteComes = useNoteTurn(visible && note && !windowUp && !panelOut ? note.id : null, badgeBusy, noteOut);
   const moment: 'quiet' | 'big' | null = windowUp ? 'big' : noteComes ? 'quiet' : null;
   const openNote = useCallback(() => noteTap.current?.(), [noteTap]);
   const panel = useLevelPanel({ closeKey: segments.join('/'), covered: covered || !visible, moment, openNote });
+  useEffect(() => setPanelOut(panel.shown), [panel.shown]);
   // Home's crystal and level line are the same thing as the badge: they open its panel.
   const openFromPage = useRef(panel.openFromPage);
   openFromPage.current = panel.openFromPage;
@@ -1412,6 +1424,7 @@ const TAG_READ_MS = 1200;
 const TAG_OUT_MS = 300 + 700 + 1700;
 /** Slid back again: its place is free for a note. */
 const TAG_GONE_MS = TAG_OUT_MS + 260;
+const AFTER_NOTE_MS = 300;
 
 /** Reduced motion: a dissolve is no motion. `last` = the value at which it is gone again. */
 function fadesInAndOut(after: number, stays: number, last: number) {
