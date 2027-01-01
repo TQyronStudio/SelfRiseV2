@@ -47,8 +47,12 @@ export function dayDoneVerdict(input: {
 
 /** The whole scene, in ms. */
 export const SUNRISE_MS = 2600;
-/** How fast it gives way when a window or a sheet opens over the screen. */
+/** How fast it gives way when a sheet opens over the screen. */
 export const SUNRISE_YIELD_MS = 180;
+/** What waits for it (the gold of Home's crystal) waits this long for its first picture at most. */
+export const SUNRISE_STARTS_WITHIN_MS = 1500;
+/** Longer than any of them, from the tap on: a scene that got stuck is over by then. */
+export const SUNRISE_OVER_BY_MS = SUNRISE_MS + SUNRISE_STARTS_WITHIN_MS + 1000;
 
 /** When each part moves: [start, end] in ms. */
 export const SUNRISE_TIMELINE = {

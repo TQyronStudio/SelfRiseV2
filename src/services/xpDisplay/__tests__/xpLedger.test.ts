@@ -5,6 +5,7 @@ import { XPSourceType } from '@/src/types/gamification';
 import {
   displayedXP,
   expireHeld,
+  heldFor,
   HOLD_FALLBACK_MS,
   holdKindOf,
   landFlight,
@@ -12,7 +13,6 @@ import {
   LedgerState,
   receiveGain,
   releaseHeld,
-  splitGain,
   syncLedger,
 } from '../xpLedger';
 
@@ -99,6 +99,44 @@ describe('receiveGain()', () => {
     expect(t.held).toHaveLength(1);
   });
 
+  it('lets it cancel what has not set off yet, and leaves alone what is in the air', () => {
+    const log = {
+      amount: 35,
+      source: XPSourceType.GOAL_PROGRESS,
+      sourceId: 'g1',
+    };
+    const undo = { ...log, amount: -35 };
+    const s = receiveGain(syncLedger(1000), log, 0, true);
+    const waiting = new Set(s.flights.map(f => f.id));
+    const undone = receiveGain(s, undo, 100, true, waiting);
+    expect(undone.flights).toEqual([]);
+    expect(undone.shown).toBe(1000);
+    // Its sparks fly already: they land, and the badge gives the XP back.
+    const flown = receiveGain(s, undo, 100, true);
+    expect(flown.flights).toHaveLength(1);
+    expect(flown.shown).toBe(965);
+    // The milestone it paid stays paid, and another goal's log is not its business.
+    let more = receiveGain(
+      s,
+      { ...log, amount: 50, source: XPSourceType.GOAL_MILESTONE },
+      0,
+      false
+    );
+    more = receiveGain(more, { ...log, sourceId: 'g2' }, 0, true);
+    more = receiveGain(
+      more,
+      undo,
+      100,
+      true,
+      new Set(more.flights.map(f => f.id))
+    );
+    expect(more.flights.map(f => [f.amount, f.sourceId])).toEqual([
+      [50, 'g1'],
+      [35, 'g2'],
+    ]);
+    expect(ledgerTotal(more)).toBe(1085);
+  });
+
   it('sends nothing for XP taken back — the ring only shrinks, never drawn below 0', () => {
     const s = receiveGain(
       syncLedger(10),
@@ -143,24 +181,97 @@ describe('what is held, and how much', () => {
     ).toBeNull();
   });
 
-  it('splits a ⭐🔥👑 entry: the base flies, the milestone part waits — from the amount credited', () => {
-    // 20 base + 25 milestone, credited ×2 by a running multiplier = 90.
-    const gain = {
-      amount: 90,
-      source: XPSourceType.JOURNAL_BONUS_MILESTONE,
-      metadata: { baseXp: 20, milestoneXp: 25 },
-    };
-    expect(splitGain(gain)).toEqual({ now: 40, held: 50, kind: 'bonusEntry' });
+  it('holds a challenge milestone whose step has finished the month: its window names it', () => {
+    expect(
+      holdKindOf({
+        amount: 150,
+        source: XPSourceType.MONTHLY_CHALLENGE,
+        metadata: {
+          type: 'monthly_challenge_milestone',
+          finishesChallenge: true,
+        },
+      })
+    ).toBe('challenge');
   });
 
-  it('lets a milestone source without the split fly whole', () => {
-    expect(
-      splitGain({ amount: 30, source: XPSourceType.JOURNAL_BONUS_MILESTONE })
-    ).toEqual({
-      now: 30,
-      held: 0,
-      kind: null,
-    });
+  it('keeps a ⭐🔥👑 entry whole for its window: none of it flies as the window opens', () => {
+    const gain = {
+      amount: 66,
+      source: XPSourceType.JOURNAL_BONUS_MILESTONE,
+      metadata: { baseXp: 8, milestoneXp: 25 },
+    };
+    const s = receiveGain(syncLedger(0), gain, 0, true);
+    expect(s.flights).toEqual([]);
+    expect(heldFor(s, 'bonusEntry')).toBe(66);
+  });
+});
+
+describe('the log that finishes its goal', () => {
+  const log = (amount: number, source: XPSourceType, id = 'g1') => ({
+    amount,
+    source,
+    sourceId: id,
+    metadata: { finishesGoal: true },
+  });
+  const finished = [
+    log(70, XPSourceType.GOAL_PROGRESS),
+    log(100, XPSourceType.GOAL_MILESTONE),
+    { ...log(500, XPSourceType.GOAL_COMPLETION), metadata: undefined },
+  ].reduce((s, gain) => receiveGain(s, gain, 0, true), syncLedger(1000));
+
+  it('waits with the reward, and all of it is the number of the window', () => {
+    expect(finished.flights).toEqual([]);
+    expect(heldFor(finished, 'goal')).toBe(670);
+    expect(heldFor(finished, 'trophy')).toBe(0);
+    expect(ledgerTotal(finished)).toBe(1670);
+    const released = releaseHeld(finished, 'goal');
+    expect(heldFor(released, 'goal')).toBe(0);
+    expect(released.flights.map(f => f.from)).toEqual(Array(3).fill('moment'));
+  });
+
+  it('two goals finished one right after the other: each window sends off its own', () => {
+    const both = receiveGain(
+      finished,
+      log(35, XPSourceType.GOAL_PROGRESS, 'g2'),
+      0,
+      true
+    );
+    const first = releaseHeld(both, 'goal', 'g1');
+    expect(first.flights.map(f => f.sourceId)).toEqual(['g1', 'g1', 'g1']);
+    expect(heldFor(first, 'goal')).toBe(35);
+    expect(releaseHeld(first, 'goal', 'g2').held).toEqual([]);
+  });
+
+  it('any other log flies at once', () => {
+    const plain = {
+      ...log(70, XPSourceType.GOAL_PROGRESS),
+      metadata: undefined,
+    };
+    const s = receiveGain(finished, plain, 0, true);
+    expect(s.flights.map(f => f.amount)).toEqual([70]);
+  });
+
+  it('two goals finished at once: each window counts its own', () => {
+    const both = receiveGain(
+      finished,
+      log(35, XPSourceType.GOAL_PROGRESS, 'g2'),
+      0,
+      true
+    );
+    expect(heldFor(both, 'goal', 'g1')).toBe(670);
+    expect(heldFor(both, 'goal', 'g2')).toBe(35);
+  });
+
+  it('taken back before its window, only the milestone it paid is left', () => {
+    let s = finished;
+    for (const [amount, source] of [
+      [-70, XPSourceType.GOAL_PROGRESS],
+      [-500, XPSourceType.GOAL_COMPLETION],
+    ] as const) {
+      s = receiveGain(s, { amount, source, sourceId: 'g1' }, 10, false);
+    }
+    expect(heldFor(s, 'goal')).toBe(100);
+    expect(s.shown).toBe(1000);
   });
 });
 

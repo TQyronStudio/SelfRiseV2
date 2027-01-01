@@ -6,7 +6,6 @@ import { DayOfWeek } from '@/src/types/common';
 import { Habit, HabitCompletion } from '@/src/types/habit';
 import {
   dayStatuses,
-  doneFirst,
   dotLook,
   doneToday,
   keptRate,
@@ -15,8 +14,10 @@ import {
   makeupLinks,
   sameCardProps,
   pausedDays,
+  ringOrder,
   scheduleLabel,
   splitHabits,
+  weekDayWords,
   weekFractions,
   weekOf,
 } from '../habitListLogic';
@@ -137,7 +138,58 @@ describe('weekFractions()', () => {
       ['2026-11-23', { kind: 'missed' as const }],
       ['2026-11-25', { kind: 'done' as const }],
     ]);
-    expect(weekFractions([a, b], WEEK).slice(0, 3)).toEqual([0.5, 0, 0.5]);
+    // Tuesday had no plan: the bonus done on it does not make it a missed day.
+    expect(weekFractions([a, b], WEEK).slice(0, 3)).toEqual([0.5, null, 0.5]);
+  });
+  it('tells a missed day from one with nothing planned', () => {
+    const only = new Map([['2026-11-23', { kind: 'missed' as const }]]);
+    expect(weekFractions([only], WEEK).slice(0, 2)).toEqual([0, null]);
+  });
+});
+
+describe('weekDayWords()', () => {
+  const [monday, tuesday] = WEEK as [string, string];
+  const words = (
+    locale: string,
+    date: string,
+    fraction: number | null,
+    [done, planned] = [2, 5]
+  ) =>
+    weekDayWords({ date, fraction }, { date: TODAY, done, planned }, ((
+      key: string,
+      o?: object
+    ) =>
+      key === 'common.locale'
+        ? locale
+        : [key, ...Object.values(o ?? {})].join(' ')) as never);
+  it('says the date the way each language does', () => {
+    expect(words('en-US', monday, 0.75)).toBe('Monday, November 23, 75%');
+    expect(words('de-DE', monday, 0.75)).toBe(
+      'Montag, 23. November, 75\u00A0%'
+    );
+    expect(words('es-ES', monday, 0.75)).toBe(
+      'lunes, 23 de noviembre, 75\u00A0%'
+    );
+  });
+  it('a missed day has its 0 %, a day with nothing planned has none', () => {
+    expect(words('en-US', monday, 0)).toBe('Monday, November 23, 0%');
+    expect(words('en-US', tuesday, null)).toBe(
+      'Tuesday, November 24, home.stats.restDay'
+    );
+    expect(words('en-US', WEEK[6]!, null)).toBe(
+      'Sunday, November 29, home.stats.restDay'
+    );
+  });
+  it('a day to come is only named', () => {
+    expect(words('en-US', WEEK[6]!, 0)).toBe('Sunday, November 29');
+  });
+  it('today says how many, and never "0 of 0"', () => {
+    expect(words('en-US', TODAY, 0.4)).toBe(
+      'common.dates.today, habits.list.doneOf 2 5'
+    );
+    expect(words('en-US', TODAY, null, [0, 0])).toBe(
+      'common.dates.today, home.stats.restDay'
+    );
   });
 });
 
@@ -278,17 +330,38 @@ describe('planStreaks() — the streak in planned days (E6)', () => {
   };
 
   it('a Mon/Wed/Fri habit kept all week has a streak of 3, not 1', () => {
-    const { days, map } = statusMap(['done', 'none', 'done', 'none', 'done', 'none', 'none']);
+    const { days, map } = statusMap([
+      'done',
+      'none',
+      'done',
+      'none',
+      'done',
+      'none',
+      'none',
+    ]);
     expect(planStreaks(days, map)).toEqual({ current: 3, best: 3 });
   });
 
   it('a rescued day keeps the streak, a missed one ends it', () => {
-    const { days, map } = statusMap(['done', 'covered', 'makeup', 'done', 'missed', 'done']);
+    const { days, map } = statusMap([
+      'done',
+      'covered',
+      'makeup',
+      'done',
+      'missed',
+      'done',
+    ]);
     expect(planStreaks(days, map)).toEqual({ current: 1, best: 3 });
   });
 
   it('today still open, a pause and a bonus day never break it', () => {
-    const { days, map } = statusMap(['done', 'paused', 'bonus', 'done', 'todayOpen']);
+    const { days, map } = statusMap([
+      'done',
+      'paused',
+      'bonus',
+      'done',
+      'todayOpen',
+    ]);
     expect(planStreaks(days, map)).toEqual({ current: 2, best: 2 });
   });
 });
@@ -324,21 +397,71 @@ describe('scheduleLabel', () => {
   it('every day says so', () => {
     const habit = {
       ...base,
-      scheduledDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
+      scheduledDays: [
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday',
+      ],
     } as Habit;
-    expect(scheduleLabel(habit, '2026-11-25', 'en-US', 'Every day')).toBe('Every day');
+    expect(scheduleLabel(habit, '2026-11-25', 'en-US', 'Every day')).toBe(
+      'Every day'
+    );
   });
   it('other days in week order, whatever order they were stored in', () => {
-    const habit = { ...base, scheduledDays: ['friday', 'monday', 'wednesday'] } as Habit;
-    expect(scheduleLabel(habit, '2026-11-25', 'en-US', 'Every day')).toBe('Mon · Wed · Fri');
+    const habit = {
+      ...base,
+      scheduledDays: ['friday', 'monday', 'wednesday'],
+    } as Habit;
+    expect(scheduleLabel(habit, '2026-11-25', 'en-US', 'Every day')).toBe(
+      'Mon · Wed · Fri'
+    );
   });
 });
 
 // Design review 2026-12-13: one of three done lit the MIDDLE piece of the bar.
-describe('doneFirst', () => {
-  it('puts done items first and keeps each group in its order', () => {
-    const done = new Set(['b', 'd']);
-    expect(doneFirst(['a', 'b', 'c', 'd'], x => done.has(x))).toEqual(['b', 'd', 'a', 'c']);
-    expect(doneFirst([], () => true)).toEqual([]);
+describe('ringOrder()', () => {
+  const plan = ['a', 'b', 'c', 'd'].map((id, order) => habit({ id, order }));
+  const tick = (
+    habitId: string,
+    minute: number,
+    over: Partial<HabitCompletion> = {}
+  ) =>
+    done(TODAY, {
+      habitId,
+      completedAt: new Date(2026, 10, 25, 9, minute),
+      ...over,
+    });
+  const order = (completions: HabitCompletion[]) =>
+    ringOrder(plan, completions, TODAY).map(
+      p => `${p.habit.id}${p.done ? '+' : ''}`
+    );
+
+  it('lights the pieces in the order of the ticks, so a lit piece keeps its place', () => {
+    expect(order([])).toEqual(['a', 'b', 'c', 'd']);
+    expect(order([tick('c', 1)])).toEqual(['c+', 'a', 'b', 'd']);
+    // Ticked later, it comes after the first one, although it stands before it on the list.
+    expect(order([tick('a', 5), tick('c', 1)])).toEqual(['c+', 'a+', 'b', 'd']);
+    expect(order([tick('a', 5), tick('c', 1), tick('b', 9)])).toEqual([
+      'c+',
+      'a+',
+      'b+',
+      'd',
+    ]);
+  });
+
+  it('knows only the ticks of today, and falls back to when the record was made', () => {
+    expect(
+      order([
+        done('2026-11-24', { habitId: 'a' }),
+        tick('b', 1, { completed: false }),
+        done(TODAY, { habitId: 'd', createdAt: new Date(2026, 10, 25, 8, 0) }),
+        tick('c', 1),
+      ])
+    ).toEqual(['d+', 'c+', 'a', 'b']);
+    expect(ringOrder([], [tick('a', 1)], TODAY)).toEqual([]);
   });
 });

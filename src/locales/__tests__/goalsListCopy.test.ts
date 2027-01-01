@@ -20,11 +20,13 @@ const KEYS = [
   'goals.card.other',
   'goals.log.undo',
   'goals.log.logged',
-  'goals.log.milestone',
+  'goals.log.milestone25',
+  'goals.log.milestone50',
+  'goals.log.milestone75',
   'goals.log.noXpLeft',
   'goals.deadlines.next',
 ];
-const PARAMS = { count: 6, date: '31 Dec', amount: '+1 book', percent: 50, title: 'Read' };
+const PARAMS = { count: 6, date: '31 Dec', amount: '+1 book', title: 'Read' };
 
 describe.each(LANGS)('Goals list texts in %s', lang => {
   const t = fixed(lang);
@@ -32,6 +34,11 @@ describe.each(LANGS)('Goals list texts in %s', lang => {
     const text = t(key, PARAMS);
     expect(text).not.toBe(key);
     expect(text).not.toMatch(/\{\{|\}\}/);
+  });
+  it('a quarter, a half and three quarters are said in words: the number is above them', () => {
+    for (const percent of [25, 50, 75]) {
+      expect(t(`goals.log.milestone${percent}`)).not.toMatch(/\d|%/);
+    }
   });
   it('days left: today, one, many', () => {
     const zero = t('goals.pace.daysLeft', { count: 0 });

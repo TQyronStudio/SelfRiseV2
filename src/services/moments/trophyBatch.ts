@@ -12,6 +12,7 @@
  *   credited as usual — the badge is hidden during onboarding and its sparks fly
  *   once the ending closes.
  */
+import { creditedXp } from '../levels/levelsJourney';
 import { momentFor, MomentTrophy, TrophyMoment } from './moments';
 
 /** The trophies the onboarding ending can show, in the order it shows them. */
@@ -27,4 +28,9 @@ export function routeTrophyBatch<T extends MomentTrophy>(
   // Two windows must never meet, and the ending is where onboarding celebrates.
   if (onboardingActive) return null;
   return momentFor(unique);
+}
+
+/** The number of that moment: the same XP that flies into the badge, not the catalogue. */
+export function trophyBatchXp(credited: number, shown: readonly MomentTrophy[]): number {
+  return creditedXp(credited, shown.reduce((sum, item) => sum + item.xp, 0));
 }

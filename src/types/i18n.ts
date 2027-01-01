@@ -173,7 +173,12 @@ export interface TranslationKeys {
   habits: {
     list: {
       subline: string;
-      week: string;
+      ofPlan: string;
+      left_one: string;
+      left_other: string;
+      onlyLeft: string;
+      allDone: string;
+      freeDay: string;
       doneOf_one: string;
       doneOf_other: string;
       bonusSection: string;
@@ -346,6 +351,7 @@ export interface TranslationKeys {
       dailyComplete: string;
       entriesNeeded_one: string;
       entriesNeeded_other: string;
+      ofDay: string;
     };
     // --- BONUS MILESTONE SYSTEM ---
     // Bonus count milestones: 1st, 5th, 10th bonus entries
@@ -529,7 +535,9 @@ export interface TranslationKeys {
       otherDate: string;
       undo: string;
       logged: string;
-      milestone: string;
+      milestone25: string;
+      milestone50: string;
+      milestone75: string;
       noXpLeft: string;
     };
     deadlines: {
@@ -669,15 +677,14 @@ export interface TranslationKeys {
     completion: {
       doneIn_one: string;
       doneIn_other: string;
+      steps_one: string;
+      steps_other: string;
       continue: string;
       title: string;
       statusComplete: string;
       statusCompleted: string;
       message1: string;
       message2: string;
-      message3: string;
-      message4: string;
-      message5: string;
       noBonusYoung: string;
       noBonusLimit: string;
     };

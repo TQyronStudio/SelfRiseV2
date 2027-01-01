@@ -5,7 +5,7 @@
  *
  * - A milestone (25/50/75 %) is a quiet note at the level badge; the milestones
  *   of one write are one note with their XP summed, and none when the same write
- *   completed the challenge (foldMilestones).
+ *   completed the challenge (foldMilestones): then the window has a line for them.
  * - Challenge complete: ONE window with the month's own crystal (MonthCrystal.tsx):
  *   the stars of the challenge light it up one by one. The new star arrives after
  *   that inside it (before: a second window half a second later), the third
@@ -35,10 +35,11 @@ import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { amethyst, radius, space } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
-import { XP_MULTIPLIERS } from '@/src/constants/gamification';
+import { CHALLENGE_MILESTONES, XP_MULTIPLIERS } from '@/src/constants/gamification';
 import { MonthlyChallengeService } from '@/src/services/monthlyChallengeService';
-import { monthReward } from '@/src/services/monthlyStreak';
+import { monthBoost, monthReward } from '@/src/services/monthlyStreak';
 import { clearMonthRecap } from '@/src/services/monthRecapStore';
+import { windowXp } from '@/src/services/xpDisplay/windowXp';
 import {
   doneWindowStars,
   formatRequirementValue,
@@ -51,7 +52,7 @@ import { MonthlyChallenge, MonthlyChallengeFailureResult } from '@/src/types/gam
 import { Frame, FRAME_TAKES, PrimaryButton, useFrameRoom, useMomentWindow } from '@/src/components/moments/MomentWindows';
 import { HabitLightLayer } from '@/src/components/home/HabitLightLayer';
 import { AppText, Divider, Ring, typeStyle } from '@/src/components/ui';
-import { isWarmUp, monthName, monthTitle, useChallengeWords } from './challengeWords';
+import { isWarmUp, milestoneWords, monthName, monthTitle, useChallengeWords } from './challengeWords';
 import { MonthCrystal, monthCrystalScale, starId, starSendsAt, useMonthBirth } from './MonthCrystal';
 
 /** When the star changes inside a window (ms after it opened). */
@@ -218,8 +219,14 @@ export function ChallengeDoneWindow({
     completion.starOutcome
   );
   const months = Math.max(1, Number(completion['monthlyStreak']) || 1);
-  // The same rule the tracker paid with (monthlyStreak.ts).
+  // The same rules the tracker paid with (monthlyStreak.ts): the end of the month, and what the
+  // last step crossed on its way there (a small target goes from 50 % right to the end).
   const reward = monthReward(challenge.baseXPReward, months);
+  const crossed = CHALLENGE_MILESTONES.filter(m => completion.milestonesNow?.includes(m.at));
+  const crossedXp = crossed.reduce((sum, m) => sum + m.xp, 0);
+  // What was really credited and leaves from the button: a running 2× is not in the rules.
+  const [credited] = useState(() => windowXp('challenge', reward.total + crossedXp));
+  const boost = monthBoost(reward.total + crossedXp, credited);
   const xp = (value: number) => `${value.toLocaleString(locale)} XP`;
   const month = monthTitle(challenge.startDate, locale);
   const title = t('monthlyChallenge.moments.monthDone', { month });
@@ -231,7 +238,7 @@ export function ChallengeDoneWindow({
   );
   const { close, buttonRef, scrimStyle, cardStyle } = useMomentWindow(
     onClose,
-    `${title}. ${words.title}. ${xp(reward.total)}`,
+    `${title}. ${words.title}. ${xp(credited)}`,
     // The crystal plays 'challengeDone' with its flash.
     null,
     // Its XP waits for this window and leaves from "Continue".
@@ -318,13 +325,31 @@ export function ChallengeDoneWindow({
               <AppText variant="numberSm">{`+${xp(reward.streakBonus)}`}</AppText>
             </View>
           )}
+          {crossedXp > 0 && (
+            <View style={styles.row}>
+              <AppText variant="label" tone="muted" style={styles.flexText}>
+                {milestoneWords(t, crossed.map(m => m.at))}
+              </AppText>
+              <AppText variant="numberSm">{`+${xp(crossedXp)}`}</AppText>
+            </View>
+          )}
+          {boost && (
+            <View style={styles.row}>
+              <AppText variant="label" tone="muted" style={styles.flexText}>
+                {t('gamification.multiplier.factorTag', {
+                  factor: new Intl.NumberFormat(locale).format(boost.factor),
+                })}
+              </AppText>
+              <AppText variant="numberSm">{`+${xp(boost.extra)}`}</AppText>
+            </View>
+          )}
           <Divider style={styles.divider} />
           <View style={styles.row}>
             <AppText variant="bodyStrong" style={styles.flexText}>
               {t('monthlyChallenge.moments.total')}
             </AppText>
             <AppText variant="title" tone="reward">
-              {xp(reward.total)}
+              {xp(credited)}
             </AppText>
           </View>
         </View>

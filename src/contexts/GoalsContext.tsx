@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useReducer, useEffect, useMemo, ReactNode } from 'react';
 import { Goal, GoalProgress, GoalStats, CreateGoalInput, UpdateGoalInput, AddGoalProgressInput, LoggedGoalProgress } from '../types/goal';
 import { getGoalStorageImpl } from '../config/featureFlags';
+import { today } from '../utils/date';
+import { valueAfter } from '../utils/goalCalculations';
 import { AchievementService } from '../services/achievementService';
 import { isTutorialRestarted, isTutorialActive } from './TutorialContext';
 
@@ -39,6 +41,7 @@ type GoalsAction =
   | { type: 'ADD_GOAL'; payload: Goal }
   | { type: 'UPDATE_GOAL'; payload: Goal }
   | { type: 'DELETE_GOAL'; payload: string }
+  | { type: 'LOG_AHEAD'; payload: AddGoalProgressInput }
   | { type: 'ADD_PROGRESS'; payload: GoalProgress }
   | { type: 'DELETE_PROGRESS'; payload: string }
   | { type: 'UPDATE_GOAL_STATS'; payload: GoalStats }
@@ -82,6 +85,18 @@ function goalsReducer(state: GoalsState, action: GoalsAction): GoalsState {
         progress: state.progress.filter(progress => progress.goalId !== action.payload),
         stats: state.stats.filter(stat => stat.goalId !== action.payload),
       };
+    case 'LOG_AHEAD': {
+      // Only the value: whether it completes the goal is the storage's to say.
+      const { goalId, progressType, value } = action.payload;
+      return {
+        ...state,
+        goals: state.goals.map(goal =>
+          goal.id === goalId
+            ? { ...goal, currentValue: valueAfter(goal.currentValue, progressType, value) }
+            : goal
+        ),
+      };
+    }
     case 'ADD_PROGRESS':
       return { ...state, progress: [...state.progress, action.payload] };
     case 'DELETE_PROGRESS':
@@ -229,34 +244,38 @@ export function GoalsProvider({ children }: { children: ReactNode }) {
     try {
       setLoading(true);
       setError(null);
-      
-      // Just add the progress - storage will handle goal updates
+      // Shown now, stored in a moment: the number, the bar and its light answer the tap, and the
+      // XP come after what they are for. A log for an earlier day waits — a newer reading may
+      // stand over it (the storage replays the entries by date).
+      if (input.date === today()) dispatch({ type: 'LOG_AHEAD', payload: input });
+
+      // The storage handles the goal's value, status, XP and milestones.
       const newProgress = await goalStorage.addProgress(input);
-      
-      // Add progress to state immediately
+      // Before this resolves: the next log in the queue starts from the goal as it is stored,
+      // and nothing older comes over it later. The entry IS stored — a failed read is no error.
+      const storedGoal = await goalStorage.getById(input.goalId).catch(() => null);
       dispatch({ type: 'ADD_PROGRESS', payload: newProgress });
-      
-      // Refresh the specific goal and stats in background
+      if (storedGoal) dispatch({ type: 'UPDATE_GOAL', payload: storedGoal });
+
+      // The stats in the background: nothing on the card waits for them.
       setTimeout(async () => {
         try {
-          const [updatedGoal, updatedStats] = await Promise.all([
-            goalStorage.getById(input.goalId),
-            goalStorage.getGoalStats(input.goalId)
-          ]);
-          
-          if (updatedGoal) {
-            console.log(`📋 Updating goal in context: ${updatedGoal.title}`);
-            console.log(`   Status: ${updatedGoal.status}, Completed: ${updatedGoal.completedDate}`);
-            dispatch({ type: 'UPDATE_GOAL', payload: updatedGoal });
-            dispatch({ type: 'UPDATE_GOAL_STATS', payload: updatedStats });
-          }
+          // Not read above: once more, or the card of a finished goal would never learn of it.
+          const missed = storedGoal ? null : await goalStorage.getById(input.goalId);
+          if (missed) dispatch({ type: 'UPDATE_GOAL', payload: missed });
+          dispatch({ type: 'UPDATE_GOAL_STATS', payload: await goalStorage.getGoalStats(input.goalId) });
         } catch (error) {
-          console.error('Failed to update goal after progress:', error);
+          console.error('Failed to update goal stats after progress:', error);
         }
       }, 0);
-      
+
       return newProgress;
     } catch (error) {
+      // Not stored: what was shown ahead goes back.
+      const goal =
+        (await goalStorage.getById(input.goalId).catch(() => null)) ??
+        state.goals.find(g => g.id === input.goalId);
+      if (goal) dispatch({ type: 'UPDATE_GOAL', payload: goal });
       const errorMessage = error instanceof Error ? error.message : 'Failed to add progress';
       setError(errorMessage);
       throw new Error(errorMessage);

@@ -12,12 +12,40 @@ import { goalDate, paceOf } from '@/src/utils/goalCalculations';
 
 /**
  * A finished goal: first its bar (GoalTrack) or the ring of its detail (Ring) fills up in front
- * of the user, both in 700 ms, and only then its window opens over it.
+ * of the user, both in 700 ms, and only then its window opens over it. The rest is for a slow
+ * phone, which draws the log a while after it is stored, and for a look at the full bar.
  */
-export const BAR_FIRST_MS = 850;
+export const BAR_FIRST_MS = 950;
 
 /** The milestone notches on a goal's track (their XP is the storage's). */
 export const GOAL_MILESTONES = [25, 50, 75] as const;
+
+/**
+ * A log that passes a milestone sends a light along the bar (GoalTrack) to its notch. It sets
+ * off with the filling of the bar and arrives LIGHT_MS after the log, when the bar has got
+ * there too. The firm touch and the sentence "50 % — milestone reached" come with it.
+ */
+export const LIGHT_AFTER_MS = 60;
+export const LIGHT_MS = 640;
+/** Over 1: it gathers speed on its way. */
+export const LIGHT_PULL = 1.6;
+/** How far the light has got (0…1) after the share `t` of its time. */
+export const lightEase = (t: number) => Math.pow(t, LIGHT_PULL);
+
+/**
+ * Where the light runs when a goal goes from one share to another: to the last notch the log
+ * has passed, to the very end when it finished the goal, nowhere (null) when it passed nothing.
+ */
+export function lightTarget(from: number, to: number): number | null {
+  if (from < 1 && to >= 1) return 1;
+  const passed = GOAL_MILESTONES.map(percent => percent / 100).filter(at => from < at && to >= at);
+  return passed[passed.length - 1] ?? null;
+}
+
+/** When the light passes the share `at` on its way to `to` (ms after the log). */
+export function lightPassesAt(at: number, to: number): number {
+  return LIGHT_AFTER_MS + (LIGHT_MS - LIGHT_AFTER_MS) * Math.pow(at / to, 1 / LIGHT_PULL);
+}
 
 // ---------------------------------------------------------------------------
 // Numbers
@@ -122,13 +150,6 @@ export function typeKey(prev: string, key: string): string {
 // ---------------------------------------------------------------------------
 
 export type LogMode = 'add' | 'subtract' | 'set';
-
-/** The goal's value after a log — what the sheet previews (never below 0). */
-export function valueAfter(current: number, mode: LogMode, amount: number): number {
-  if (mode === 'add') return current + amount;
-  if (mode === 'subtract') return Math.max(0, current - amount);
-  return amount;
-}
 
 export type LogAmountError = 'valueRequired' | 'valueTooLarge';
 

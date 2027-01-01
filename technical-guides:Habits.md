@@ -383,13 +383,41 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
 - Pravidla jsou čistá funkce `src/screens/habits/habitListLogic.ts` (s testem): **nic nepočítá po svém**,
   jen čte výsledek `getHabitCompletionsWithConversion()` a historii rozvrhu a pauz.
 - Překrývající se páry mají každý vlastní dráhu závorek (P22); pod tečkami písmeno dne (P23).
-- Týden nahoře = podíl splněného plánu za den (zachráněný den se počítá jako splněný, bonus mimo plán),
-  sedm kroužků v **jednom** plátně.
-- Karta „Dnes“: počet splněných plánovaných, segmenty se plní **zleva** (splněné první, `doneFirst`),
-  a **„+N XP“ jen za návyky** – `GamificationService.getTodayHabitXP()`
+- **Týden a dnešek = jedna karta** (premium 11.12 N1, 2026-12-29, `WeekStrip.tsx`, rozměry `weekStripLogic.ts`, testy).
+  Šest malých kroužků = podíl splněného plánu za den (zachráněný den se počítá jako splněný, bonus mimo plán). Dnešek je
+  mezi nimi **otevřený**: velký kruh s jedním dílkem za každý plánovaný návyk v jeho barvě, uvnitř počet a „z 5“.
+  ```ts
+  // ✅ CORRECT – dílky v pořadí, v jakém byly odškrtnuté: co jednou svítí, zůstane na místě i ve své barvě
+  ringOrder(sections.planned, completions, today)
+  // ❌ WRONG – splněné první v pořadí seznamu: odškrtnutí horního návyku přebarví všechny dílky za ním
+  [...planned.filter(isDone), ...planned.filter(h => !isDone(h))]
+  ```
+  **Proč:** dřív to byly dvě karty pod sebou a slovo „Dnes“ třikrát; nad ohybem se vešel jeden návyk, teď tři.
+  - **S posledním návykem se kruh zavře v čistém vzduchu, teprve pak vyjde slunce** (`useDayClose.ts`, test). Mezery se
+    zavřou do `RING_CLOSED_MS` (480 ms); že slunce potřebuje 100 ms na první obrázek, ví `celebrateDay` samo.
+    ```ts
+    // ✅ CORRECT – úsvit leží přes horní část obrazovky, přesně tam, kde je kruh: řekni, kdy je celý
+    void celebrateDay('habits', Date.now() + RING_CLOSED_MS);
+    // ❌ WRONG – obojí naráz: kruh se zavíral za sluncem a nikdo to neviděl
+    void celebrateDay('habits');
+    // ❌ WRONG – vlastní časovač: okno téhož ťuknutí o slunci neví a otevře se před ním
+    setTimeout(() => void celebrateDay('habits'), RING_CLOSED_MS);
+    ```
+    Kruh odrolovaný mimo stránku nebo omezený pohyb → slunce hned. Odškrtnutí vzaté zpět ho odvolá (`dayTakenBack`).
+  - Při mnoha návycích se dílky zužují a konce řežou rovně (`pieceGap`). Prázdný dílek je tmavší než jiné dráhy
+    (12 % barvy textu): dá se spočítat. Návyk odškrtnutý zpátky uprostřed posune ty za ním o místo – jejich barva přejde,
+    neskočí (`useTint`). Den bez plánu: tichý prázdný kruh s lístkem, ne „0 z 0“; minulý den bez plánu nemá podíl vůbec.
+  - Pod kroužky jeden řádek: kolik zbývá → „Zbývá jen Ranní běh“ (poslední z několika, `onlyLeft`, jeden řádek) → všechno
+    hotové / volný den, vpravo „+N XP“. Slova `habits.list.*` (test `habitsListCopy.test.ts`).
+  - Všechny kroužky jsou v **jednom** plátně, drží se spodního okraje: písmena nad nimi rostou s písmem telefonu.
+  - Čtečka čte každý den celou větou (`weekDayWords`): „pondělí 23. listopadu, 75 %“, „Dnes, 2 z 5 splněno“, den bez plánu
+    „den volna“.
+  - „z 5“ pod číslem má vlastní podklad v barvě karty se zaoblenými spodními rohy: s větším písmem a dvěma číslicemi
+    („von 12“) sahá až ke kruhu, bez podkladu se písmena mísila s dílkem a hranatý roh ho ukousl.
+- **„+N XP“ jen za návyky** – `GamificationService.getTodayHabitXP()`
   (denní záznam, zdroje `habit_*`; obnovuje se při `xpGained` a s novým dnem). Číslo drží `XpTodayChip` sám: ve stavu seznamu
   překreslilo po každém odškrtnutí celou stránku podruhé (2026-12-24).
-- Sekce: Dnes (plánované; nadpis bez počtu – ten už nese karta), **Bonus** (aktivní, dnes neplánované;
+- Sekce: dnešní plánované návyky (**bez nadpisu**, „dnes“ říká karta hned nad nimi), **Bonus** (aktivní, dnes neplánované;
   karta bez štítku „Bonus“ – říká to nadpis sekce), **Pozastavené** („Pozastaveno N dní –
   nikdy se nepočítá jako vynechané“; pauza od dneška = „dnes“; i pozastavený má „⋯“).
 - **Série návyku se na kartě nekreslí:** `calculateCurrentStreak` počítá kalendářní dny za sebou, takže

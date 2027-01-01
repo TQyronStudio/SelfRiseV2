@@ -86,11 +86,23 @@ nejhorší zásek JavaScriptu 4456 → 529 ms, ztracený čas obrazu 1200–2200
 - **Co běží při odškrtnutí, jede na `Animated` z React Native s nativním ovladačem** (`CheckButton`, záře karty
   návyku, řádek na Domů). Zápis Reactu uprostřed animace Reanimatedu vrátí pohledu na jeden snímek starší hodnotu
   a kolečko probliklo; nativní ovladač je proti tomu chráněný. Omezený pohyb ošetři ručně (`useReducedMotion`).
+- **🚨 Bez pohybu stojí nový stav rovnou ve vykreslení, které ho přineslo** – nikdy `setValue` v efektu:
+  ```typescript
+  // ✅ CORRECT
+  opacity: reducedMotion ? (done ? 1 : 0) : fade
+  // ❌ WRONG
+  useEffect(() => { if (reducedMotion) { fade.setValue(done ? 1 : 0); return; } … }, [done]);
+  ```
+  **Proč:** `setValue` je na obrazovce hned, ale React se o něm dozví až za 48 ms. Zápis, který přijde mezitím, vrátí starou
+  hodnotu: číslo cíle bliklo 6 → 5 → 6 i s pruhem a fajfka návyku přišla 35 ms po své kartě (natočeno 2026-12-29).
+  Hlídá `oneStep.test.ts` v celé appce.
 - **Změna jedním krokem se umí ztratit.** Omezený pohyb dělá z každého `withTiming`/`withSpring` jediný krok, stejně jako
   prosté `x.value = 1`. Zapisuje-li ve stejné chvíli React, vrátí pohledu starou hodnotu a další snímek, který by ji
   opravil, už nepřijde. Drží se do příštího zápisu Reactu, třeba minuty (2026-12-24: s omezeným pohybem chyběl po
   návratu z Trofejí odznak úrovně). Co se mění spolu se zápisem Reactu a nic po něm nenásleduje, nech prolnout i při
   omezeném pohybu: `withTiming(x, { duration: 180, reduceMotion: ReduceMotion.Never })`. Prolnutí není pohyb.
+  **Sled ho potřebuje v každém článku i u sebe** (`withSequence(ReduceMotion.Never, withDelay(…, ReduceMotion.Never))`):
+  bez něj skočí rovnou na konec, takže co má přijít a zase odejít, není vidět vůbec (štítek LEVEL UP, 2026-12-29).
   Podle zdrojového kódu to tak má i nejnovější verze knihovny (4.9.0). Novou animaci proto vždy zkus s omezeným pohybem.
 - **Ztratit se umí i konec krátkého prolnutí (2026-12-28).** React si hodnotu opíše, když zápis připravuje, a vrátí ji
   pohledu, až když ho provede. Staví-li se zrovna celá stránka, je mezi tím i přes 100 ms: odznak úrovně po otevření
@@ -194,12 +206,13 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 |---|---|
 | `AppText`, `typeStyle()`, `toneColor()` | každý text; strop zvětšení písma podle varianty; `accessibilityLabel` pro text s ikonou. `maxScale` = nižší strop (popisky spodní lišty 1,3), `fit` = jeden řádek, který se radši trochu zmenší (do 0,75), než aby skončil „…“, `wordFit` = slovo se nikdy nerozdělí mezi písmeny (sekce „Největší systémové písmo“) |
 | `TextProbe` (+ `wordFitLogic.ts`) | neviditelná jednořádková kopie textu, která nahlásí svou šířku – rozhodnutí o rozložení dřív, než se slovo rozláme (E27) |
-| `Surface` | karta (povrch, okraj, stín, volitelný přechod) |
+| `Surface` | karta (povrch, okraj, stín, volitelný přechod). Mění-li výšku, dostane `layout`: tentýž přechod jako obal, který posouvá karty pod ní, jinak její hrana skočí v jednom snímku (vzor: karta cíle, `technical-guides:Goals.md`) |
 | `PressableScale` | každé ťuknutí: stisk na nativním ovladači + okamžik `feel` (`'tap'` výchozí = jemné ťuknutí z laboratoře, `'press'` pevnější, `null` když si ho volá sám). `hitSlop` = dotyková plocha kolem malé kresby, aby každý cíl měl aspoň 44 pt (ikona 32 pt → `hitSlop={6}`, 36 pt → `4`); mezi sousedy nejvýš polovina mezery, jinak jeden čip krade ťuknutí druhému |
 | `Rise` | nájezd ve svém okně společné časové osy (`IntroProvider`, `useIntroWindow`). **Hraje jednou** (R-32): stránka, která spala za jinou záložkou, je po návratu prostě zpátky (nebezpečná zóna 23) |
 | `Arrive` (`Arrive.tsx`) | něco přijede: zdola (části formuláře, nový zápis), ze strany (další měsíc), z ničeho (odznáček, kroužek „zpět“). **Jediný způsob, jak smí věc při objevení měnit místo nebo velikost** – viz „Příjezd bez `entering`“ |
 | `LaunchProvider`, `LaunchCurtainLayer`, `useLaunch` (`launchCurtain.tsx`) | opona při spuštění (E23): hodiny spuštění v kořeni appky, Domov je čte přes `IntroProvider clock`; okna fronty čekají, dokud je opona nahoře. Import přímo ze souboru (ne z `index`). Pravidla startu: `technical-guides:Startup-Orchestrator.md`, „Výjimka: opona“ |
-| `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree). `RollingNumber`: na `Text` jde **základní** `lineHeight` (systém ho zvětší sám), na `View` (okno sloupce, krok pásu) výška už zvětšená – dvojí zvětšení posadilo číslice pod řádek (E27) |
+| `AnimatedNumber`, `RollingNumber` | čísla, která se plní / odvalují; jen tabulkové číslice (Figtree). `RollingNumber`: na `Text` jde **základní** `lineHeight` (systém ho zvětší sám), na `View` (okno sloupce, krok pásu) výška už zvětšená – dvojí zvětšení posadilo číslice pod řádek (E27). **Odvalí se jen číslo stejného tvaru** (`canRoll`): přibude-li číslice nebo se změní slovo („91 %“ → „100 %“, „1 zápis“ → „2 zápisy“), staré zmizí (120 ms) a nové se objeví (200 ms). `align` říká, který okraj u toho stojí: `left` (výchozí), `center` uvnitř kruhu, `right` u pravého kraje |
+| `Unfold` (`Unfold.tsx`) | něco přibude **doprostřed** stránky: rozevře se do své výšky a co je pod tím, rovnoměrně ustoupí. `still` = bylo to tam od začátku, nic se nehýbe. Obsah leží **mimo tok** krabice (`position: 'absolute'`): v krabici s nulovou výškou ho Yoga změří jako nulu a nikdy se neotevře (vidět jen na simulátoru) |
 | `ProgressBar` | pruh, výplň se posouvá (`translateX`), konce se nemačkají |
 | `DayArc`, `MiniArc` | oblouk dne se sluncem; smyčky jen když `ambient` = 1. Slunce se v klidu kreslí 30× za sekundu (`SPIN_FRAMES`): hodnoty běží dál, plátno dostane jen každý nový dílek otáčky. `children` = co se uvnitř vznáší (krystal na Home), leží mezi dotykovou vrstvou značek a bublinou se jménem. Kde má oblouk střed a poloměr, říká `dayArcGeometry(width)` – nikdy to nepočítej podruhé |
 | `LevelCrystal`, `CrystalStill`, `CrystalRing` (`Crystal.tsx`) | krystal úrovně jako obrázek a prsten vzácných trofejí. `unlit` = kapitola, která teprve čeká: týž krystal bez světla, ve tmě ztlumený, na bílé z čirého ledu (tmavý by tam přebil i ty dosažené); podobu určuje jediná matice `unlitMatrix` (`crystalUniforms.ts`) pro obrázky i živý krystal. Živý krystal je `src/components/crystal/FloatingCrystal.tsx` (`technical-guides:Home.md`, pravidla 6 a 7); jeho barvy jsou data kresby v `crystalData.ts`, ne tokeny |
@@ -219,6 +232,7 @@ V komponentě: `const { c, mode } = useDesign();` (`src/contexts/ThemeContext.ts
 | `useDragToClose`, `DetailScroll` (+ `dragToCloseLogic.ts`) | zavírání tažením: po puštění zavřít, nebo vrátit celé (E4) |
 | `useOverlayCover`, `useOverlayCovered`, `useOverlayBack` (`overlayRegistry.ts`) | „něco je otevřeno“ pro panel úrovně; Android zpět jen na zaměřené obrazovce (E4) |
 | `DayDoneSunriseLayer`, `celebrateDay()` (`src/components/moments/DayDoneSunrise.tsx`) | východ slunce hotového dne; barvy `sunrise` v tokenech, pravidla `technical-guides:Home.md`, pravidlo 3 |
+| `stage.ts`, `useWindowTurn` (`src/components/moments/`) | kdo má obrazovku: světlo → slunce → okno → jeho XP a štítek úrovně → další okno (`technical-guides:Gamification-UI.md`, „Okno se zařadí hned, otevře se, až je na řadě“) |
 | `useWindowMotion`, `PrimaryButton`, `windowStyles` (`windowFrame.tsx`) | rám oken oslav: příjezd, oznámení čtečce, odchod vždy ohlášený (E4; okna E8, E10, E18) |
 | `Frame`, `useFrameRoom` (`src/components/moments/MomentWindows.tsx`) | společná karta oken z fronty momentů, **pravidlo „Okno a tlačítko“** níže |
 | `Ring` (`Ring.tsx`) | kroužek s procenty. První plnění počká, až stránka stojí; každá další změna odpoví hned a do 700 ms (`RING_CHANGE_MS`), protože okno splněného cíle se otevírá přes plný kroužek |
@@ -268,6 +282,65 @@ Skia v telefonu bere seznam v shaderu jako jednu položku a vyhodí chybu, i kdy
   jako barvy nebo smíchají na hranách.
 - Shader jde vyzkoušet bez telefonu: `canvaskit-wasm` v testu (`medalShine.test.ts`).
 - Barvy světla, stínu a hrany trofejí jsou v tokenu `rarity.*.cut`.
+
+### Světlo a jeho dopad (2026-12-29, `lightClock.ts`, `Bloom.tsx`)
+
+Appka má jeden motiv pro „tohle se počítá“: **světlo doletí na místo, místo odpoví.** Návyk → krystal (Home), zápis →
+dílek dne (Deník), zápis u cíle → zářez na pruhu, splněný cíl → kruh v jeho okně.
+
+```tsx
+// ✅ CORRECT – jedny nativní hodiny (hodnota = ms od startu); dráha světla i všechno, co rozsvítí, se z nich jen odečítá
+useEffect(() => runLightClock(clock, SCENE_MS), [clock]);
+opacity: along(clock, [LANDS, LANDS + 50], [0, 1]);           // rozsvícení
+transform: [{ scale: swell(clock, LANDS, 1.6) }];             // poskočení
+<Bloom clock={clock} at={LANDS} color={color} />              // jedna vlna
+<RollingNumber text="+125 XP" on={{ clock, at: REWARD }} />   // číslo se odvalí
+
+// ❌ WRONG
+Animated.timing(v, { toValue: 1, delay: LANDS, useNativeDriver: true });   // zpoždění hlídá JavaScript
+Animated.sequence([letí, svítí]);                                          // druhá část začne, až se JavaScript uvolní
+runLightClock(letu, 620); runLightClock(karty, 1200);                      // dvoje hodiny: rozejdou se
+```
+
+**Proč:** v okamžiku dopadu má JavaScript nejvíc práce – ukládá zápis a počítá XP. `delay` i `sequence` v `Animated`
+z React Native přes něj jdou i s nativním ovladačem: karta odpovídala o 150 ms později, než světlo dopadlo, a „+000 XP“
+stálo 0,7 s, než se odvalilo.
+- 🚨 **Jedny, ne „spuštěné zároveň“.** Na iOS jde každé spuštění na hlavní vlákno samo a čas se mu počítá od prvního
+  snímku. Co se mezi dvě spuštění vejde (zavírá se okno, klávesnice), o to se rozejdou: bod na cestě svítil dřív, než
+  k němu světlo dorazilo (nalezeno na nahrávce 2026-12-29). Letí-li světlo ve vrstvě a odpovídá karta, dostanou stejnou
+  `Animated.Value` (`clock` v letu, `habitLights.ts`); natahuje ji ten, kdo odpovídá.
+- **Číslo na hodinách** (`RollingNumber` s `on`) se odvalí z toho, co tam stálo, poprvé od nuly. Když světlo skončí a číslo se
+  změní bez něj, naváže obyčejná pružina ze stejného místa.
+- `SCENE_MS` musí být delší než poslední věc na hodinách. Co po konci hodin nedojelo, tam zůstane stát (`clockRollMs`, test).
+- **V takové scéně nic ze Skie, co na obrazovce ještě nebylo.** Pro každý nový druh kresby (přechod, záře) si Skia připraví
+  shader na hlavním vlákně při prvním nakreslení; okno splněného cíle kvůli tomu uprostřed oslavy stálo. Obyčejné vrstvy
+  (`transform`, `opacity`, `boxShadow`) nic nepřipravují. Vzor: `GoalRing.tsx`.
+- Omezený pohyb: hodiny se nenatahují, stojí rovnou na konci. Nativní ovladač ho sám nehlídá.
+- Dotek a zvuk spouští časovač na stejný okamžik; zvuk o `lastNote()` dřív, aby na dopad padl jeho poslední tón.
+- Hodiny umí říct, že skončily: `runLightClock(clock, ms, over)`. Jen na úklid (odebrat, co už není vidět), nikdy na
+  další pohyb.
+
+#### 🚨 Dopad má obrazovku pro sebe (2026-12-29, `src/services/xpDisplay/xpWait.ts`)
+
+```ts
+// ✅ CORRECT – kdo pošle světlo, řekne, do kdy je vidět jen to, co rozsvítilo; „+N XP“ i jiskry počkají
+holdXpUntil(landing + LOOK_MS);
+
+// ❌ WRONG – světlo dopadá, a ve stejné chvíli vyskočí „+20 XP“, rozletí se jiskry a stránka pod tím poskočí
+feel('saved'); showXp(); openRoad();
+```
+**Proč:** když se na jedno ťuknutí stane všechno najednou, není vidět nic. Nezávislý kritik to jmenoval jako hlavní
+rozdíl proti špičce: „tři odpovědi ve stejném snímku“.
+
+- **950 ms od ťuknutí** patří světlu a tomu, co rozsvítí (`BAR_FIRST_MS` = let 460 + pohled 490, `LOOK_MS`). Teprve potom
+  okno, „+N XP“ s jiskrami a všechno, co mění rozložení stránky.
+- Jeden společný okamžik pro všechna XP, ne pro každý zisk zvlášť: jiskry nesou hodnoty kroužku od svého startu, takže
+  musí vyletět v pořadí, v jakém XP přišla. Víc než 2 s dopředu = přetočené hodiny, neplatí.
+- **Končí-li krok oknem, jeho XP nečeká na čas, ale na tlačítko okna** (`xpLedger`, `windowXp.ts`,
+  `technical-guides:Gamification-UI.md`): v 950 ms se okno otevírá a jiskry by letěly pod ním.
+- Slaví-li den slunce, přijde až po dopadu (`celebrateDay(druh, kdy)`) a na ně čeká zbytek: okna fronty (`useWindowTurn`), série
+  a bonusová cesta v Deníku (`useDayDone`).
+- Bez světla (omezený pohyb, mimo obrazovku) nečeká nic.
 
 ## Příjezd bez `entering` (2026-12-28)
 
@@ -435,7 +508,9 @@ vlastního textu se s ním zužuje a není co měřit).
 
 ## Slovník pocitů
 
-- Okamžiky a jejich vzory: `src/constants/feel.ts` (`FEEL`), zvukové jen `SOUND_MOMENTS`.
+- Okamžiky a jejich vzory: `src/constants/feel.ts` (`FEEL`), zvukové jen `SOUND_MOMENTS`. Milník cíle
+  (`goalMilestone`) je bez zvuku, ale znatelně těžší než běžný zápis. Světlo i dotek přijdou při každém překročení
+  zářezu, věta a XP jen poprvé.
 - Přehrání: `feel('<okamžik>')` ze `src/services/feelService.ts` — vibrace přes `hapticsService`
   (vypínač „Haptic feedback“), zvuk přes `expo-audio` (jeden přehrávač na zvuk, hlasitost 0,5, chyba
   zvuku nikdy neshodí okamžik). Ťuknutí, které se neuloží (předchozí se ještě zapisuje), nesmí nic přehrát: `isBusy`.
@@ -515,6 +590,14 @@ vlastního textu se s ním zužuje a není co měřit).
     `LinearTransition` (250 ms) na kartě s `overflow: 'hidden'`, a teprve pak nový obsah (zpoždění 150 ms). Najednou
     přes sebe prosvítají dva obsahy a barvy lezou z karty. Vzor: `TileGrid`, `ChoiceCard`, `CardMore`
     (`onboarding/parts.tsx`, `technical-guides:Tutorial.md`).
+29. **Jedno číslo ve dvou písmech** („3“ bezpatkové a „/5“ patkové) → počet i to, k čemu patří, mají stejné písmo;
+    lišit se smí jen velikost a barva. Hlídá `src/design/__tests__/oneNumber.test.ts`.
+30. **`delay`, `sequence` nebo druhé hodiny u něčeho, co má padnout na jiný pohyb** → přijde pozdě nebo dřív, právě
+    když je appka zaneprázdněná. Všechno na jedny hodiny (`lightClock`, oddíl „Světlo a jeho dopad“).
+31. **Víc odpovědí ve stejném snímku** (dopad světla + XP + posun stránky) → každá zabije ostatní. Pořadí a `holdXpUntil`
+    v oddílu „Dopad má obrazovku pro sebe“.
+32. **Větu, která se mění nad místem dopadu, nechat měnit výšku** → místo se posune, zatímco k němu světlo letí. Drž
+    výšku nejvyšší z vět (`Sentence` v `TodayCard.tsx`).
 
 ## Testování
 
@@ -534,10 +617,15 @@ vlastního textu se s ním zužuje a není co měřit).
 | `src/services/__tests__/feelService.test.ts` | přehrávač: vzor v čase, jeden přehrávač na zvuk, příprava předem, tiknutí, vypínače, chyba zvuku |
 | `src/components/ui/__tests__/rollingNumberLogic.test.ts` | sloupce číslic a okraje celého čísla |
 | `src/design/__tests__/springs.test.ts` | každá pružina říká svou hmotnost |
+| `src/components/ui/__tests__/lightClock.test.ts`, `rollingNumberClock.test.tsx` | světlo a jeho dopad na jedněch hodinách, bez zpoždění přes JavaScript; číslo dojede do konce hodin |
+| `src/services/xpDisplay/__tests__/xpWait.test.ts` | „+N XP“ počká, až je vidět, co světlo rozsvítilo; přetočené hodiny ho nezdrží |
+| `src/components/ui/__tests__/unfold.test.tsx` | co přibude doprostřed stránky, rozevře se; co tam bylo, stojí |
+| `src/design/__tests__/oneNumber.test.ts` | jedno číslo má jedno písmo |
 | `src/components/ui/__tests__/introTimeline.test.tsx` | nástup stránky hraje jednou, návrat na záložku nic nepřehraje |
 | `src/components/ui/__tests__/pageEdge.test.tsx`, `pageTopBar.test.tsx` | slova se pod horním okrajem rozplynou; pruh pod hodinami patří stránce, žádná routa si ho nekreslí |
 | `src/components/ui/__tests__/keyboardLift.test.tsx`, `useFieldReveal.test.tsx` | tlačítko na klávesnici a pole nad ním, na obou systémech, ať přijde klávesnice kdykoli; rostoucí popis; prázdná klávesnice iPadu |
-| `src/components/xp/__tests__/levelBadgeLayer.test.tsx` | odznak úrovně mizí a vrací se na nativním ovladači |
+| `src/design/__tests__/oneStep.test.ts`, `ui/__tests__/checkButton.test.tsx` | bez pohybu stojí stav rovnou ve vykreslení, žádný `setValue` v efektu |
+| `src/components/xp/__tests__/levelBadgeLayer.test.tsx` | odznak úrovně mizí a vrací se na nativním ovladači; štítek LEVEL UP a „−N XP“ se s omezeným pohybem prolnou |
 | `src/locales/__tests__/sentenceCase.test.ts` | anglické texty jen s velkým prvním písmenem |
 | `src/design/__tests__/noKeyboardInsets.test.ts` | žádný posuvník nenechává místo pro klávesy na iOS |
 | `src/components/ui/__tests__/arrive.test.tsx` | co přijíždí, dojede přesně na místo; v celé appce se nic nehýbe přes `entering` |

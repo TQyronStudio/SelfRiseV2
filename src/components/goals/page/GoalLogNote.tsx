@@ -6,8 +6,9 @@
  *     the log back (the XP it returns leaves from here). The ring is only the
  *     picture — the note's time is kept by useGoalActions (it ends the note even
  *     when no ring is on screen).
- *   - GoalLogCaption: only the news the motion cannot say — a milestone reached,
- *     or that this goal's XP return tomorrow.
+ *   - GoalLogCaption: only the news the motion cannot say — a milestone reached
+ *     (once the light is in its notch: its line is there from the start, so nothing
+ *     moves then), or that this goal's XP return tomorrow.
  * The plain "+1 logged" is not written anywhere: the tapped button's check says
  * it (and VoiceOver hears the whole sentence, useGoalActions).
  */
@@ -32,6 +33,11 @@ import { AppText, Arrive, PressableScale } from '@/src/components/ui';
 
 const SIZE = 40;
 const STROKE = 2.5;
+
+/** The card opens for the caption and closes after it in this time (cardGlide in GoalCard). */
+export const CARD_GLIDE_MS = 220;
+/** By then its edge is past the caption's line on the way down, and reaches it on the way up. */
+const EDGE_AT_LINE_MS = 120;
 
 export function UndoRing({ note, color }: { note: GoalLogNote; color: string }) {
   const { c } = useDesign();
@@ -111,27 +117,25 @@ export function GoalLogCaption({ note }: { note: GoalLogNote }) {
   const { t } = useI18n();
   if (note.milestone === null && !note.noXp) return null;
   return (
-    <Animated.View
-      key={note.key}
-      entering={FadeIn.duration(220)}
-      exiting={FadeOut.duration(160)}
-      style={styles.caption}
-    >
+    <Animated.View key={note.key} exiting={FadeOut.duration(EDGE_AT_LINE_MS)} style={styles.caption}>
       {note.milestone !== null && (
-        <View style={styles.captionLine}>
+        <Animated.View
+          entering={FadeIn.delay(Math.max(note.lightMs, EDGE_AT_LINE_MS)).duration(220)}
+          style={styles.captionLine}
+        >
           <Ionicons name="sparkles" size={14} color={c.reward} />
           <AppText variant="label" style={styles.captionText}>
-            {t('goals.log.milestone', { percent: note.milestone })}
+            {t(`goals.log.milestone${note.milestone}`)}
           </AppText>
-        </View>
+        </Animated.View>
       )}
       {note.noXp && (
-        <View style={styles.captionLine}>
+        <Animated.View entering={FadeIn.delay(EDGE_AT_LINE_MS).duration(220)} style={styles.captionLine}>
           <Ionicons name="moon-outline" size={14} color={c.textMuted} />
           <AppText variant="caption" tone="muted" style={styles.captionText}>
             {t('goals.log.noXpLeft')}
           </AppText>
-        </View>
+        </Animated.View>
       )}
     </Animated.View>
   );

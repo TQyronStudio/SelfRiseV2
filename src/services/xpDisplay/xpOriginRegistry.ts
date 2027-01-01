@@ -90,15 +90,25 @@ export function resetXpOrigins(): void {
 // ---------------------------------------------------------------------------
 
 const MOMENT_ORIGIN_MAX_AGE_MS = 3000;
-const momentOrigins = new Map<string, { point: XpOriginPoint; at: number }>();
+interface MomentOrigin {
+  point: XpOriginPoint;
+  /** Only what this one brought leaves: two goals may be finished one right after the other. */
+  sourceId?: string | undefined;
+}
+const momentOrigins = new Map<string, MomentOrigin & { at: number }>();
 
-export function registerMomentOrigin(kind: string, point: XpOriginPoint, now: number = Date.now()): void {
-  momentOrigins.set(kind, { point, at: now });
+export function registerMomentOrigin(
+  kind: string,
+  point: XpOriginPoint,
+  sourceId?: string,
+  now: number = Date.now()
+): void {
+  momentOrigins.set(kind, { point, sourceId, at: now });
 }
 
-export function takeMomentOrigin(kind: string, now: number = Date.now()): XpOriginPoint | null {
+export function takeMomentOrigin(kind: string, now: number = Date.now()): MomentOrigin | null {
   const record = momentOrigins.get(kind);
   momentOrigins.delete(kind);
   if (!record || now - record.at > MOMENT_ORIGIN_MAX_AGE_MS) return null;
-  return record.point;
+  return { point: record.point, sourceId: record.sourceId };
 }

@@ -10,8 +10,9 @@
  *
  * - A gain flies at once (from where the action was, or from the centre), or is
  *   HELD for its moment — the XP of a trophy, a finished challenge, a finished
- *   goal, a journal streak reward, and the milestone part of a ⭐🔥👑 entry — and
- *   flies when the user acknowledges that moment.
+ *   goal, a journal streak reward, a ⭐🔥👑 entry — and flies when the user
+ *   acknowledges that moment. All the XP of the action waits, not only the reward:
+ *   sparks would set off under the window that is just opening.
  * - Safety: a held gain whose moment is not queued or on screen within 2 s flies
  *   from the centre anyway (e.g. a trophy suppressed during onboarding). Nothing
  *   stays held forever.
@@ -88,13 +89,19 @@ export function holdKindOf(gain: XpGain): HoldKind | null {
       return 'trophy';
     case XPSourceType.GOAL_COMPLETION:
       return 'goal';
+    case XPSourceType.GOAL_PROGRESS:
+    case XPSourceType.GOAL_MILESTONE:
+      // The log that finished its goal (SQLiteGoalStorage says so).
+      return gain.metadata?.finishesGoal === true ? 'goal' : null;
     case XPSourceType.JOURNAL_STREAK_MILESTONE:
       return 'streak';
     case XPSourceType.JOURNAL_BONUS_MILESTONE:
       return 'bonusEntry';
     case XPSourceType.MONTHLY_CHALLENGE:
-      // Only the finished challenge has a window; a milestone flies at once.
-      return gain.metadata?.type === 'monthly_challenge_milestone'
+      // Only the finished challenge has a window; a milestone flies at once — unless the same
+      // write has finished the month (MonthlyProgressTracker says so): then the window tells it.
+      return gain.metadata?.type === 'monthly_challenge_milestone' &&
+        gain.metadata.finishesChallenge !== true
         ? null
         : 'challenge';
     default:
@@ -102,90 +109,78 @@ export function holdKindOf(gain: XpGain): HoldKind | null {
   }
 }
 
-/**
- * How much of a gain flies now and how much waits. A ⭐🔥👑 entry is ONE
- * transaction carrying `baseXp` and `milestoneXp` (amounts before any
- * multiplier): the base flies from the Add button, the milestone part waits for
- * its moment — split in the same proportion from the amount really credited.
- */
-export function splitGain(gain: XpGain): {
-  now: number;
-  held: number;
-  kind: HoldKind | null;
-} {
-  if (gain.amount <= 0) return { now: gain.amount, held: 0, kind: null };
-  const kind = holdKindOf(gain);
-  if (!kind) return { now: gain.amount, held: 0, kind: null };
-  if (kind === 'bonusEntry') {
-    const base = Number(gain.metadata?.baseXp ?? 0);
-    const milestone = Number(gain.metadata?.milestoneXp ?? 0);
-    if (!(milestone > 0) || !(base + milestone > 0)) {
-      return { now: gain.amount, held: 0, kind: null };
-    }
-    const held = Math.round((gain.amount * milestone) / (base + milestone));
-    return { now: gain.amount - held, held, kind };
-  }
-  return { now: 0, held: gain.amount, kind };
+/** A window's own XP. `sourceId` (a goal): only what this one brought. */
+const ofWindow = (kind: HoldKind, sourceId?: string) => (held: Held) =>
+  held.kind === kind && (sourceId === undefined || held.sourceId === sourceId);
+
+/** What leaves from the button of a moment's window as it closes (releaseHeld). */
+export function heldFor(
+  state: LedgerState,
+  kind: HoldKind,
+  sourceId?: string
+): number {
+  return state.held
+    .filter(ofWindow(kind, sourceId))
+    .reduce((sum, h) => sum + h.amount, 0);
 }
+
+const NONE: ReadonlySet<number> = new Set();
 
 /**
  * A gain arrives (an `xpGained` event). `hasOrigin`: the screen registered where
  * the action happened (xpOriginRegistry) — otherwise the spark starts at the centre.
+ * `waiting`: the flights that have not set off yet.
  */
 export function receiveGain(
   state: LedgerState,
   gain: XpGain,
   now: number,
-  hasOrigin: boolean
+  hasOrigin: boolean,
+  waiting: ReadonlySet<number> = NONE
 ): LedgerState {
   if (gain.amount <= 0) {
     // Taken back: no flight. First it cancels XP of the same thing that is still
     // held (a goal completed and un-completed before its window was seen — no
-    // dip of the badge, no ghost flight later); the rest shrinks the ring. Not
+    // dip of the badge, no ghost flight later) or has not set off yet (a log
+    // undone before its XP came out); the rest shrinks the ring. Not
     // clamped: a check undone while its spark still flies may take `shown` below
     // zero for a moment — the books balance, the badge draws displayedXP().
     let remaining = -gain.amount;
-    const held: Held[] = [];
-    for (const h of state.held) {
-      if (
-        remaining > 0 &&
-        gain.sourceId !== undefined &&
-        h.sourceId === gain.sourceId &&
-        h.source === gain.source
-      ) {
-        const take = Math.min(h.amount, remaining);
+    const without = <T extends Held | Flight>(
+      list: T[],
+      unseen: (item: T) => boolean
+    ): T[] =>
+      list.flatMap(item => {
+        const same =
+          gain.sourceId !== undefined &&
+          item.sourceId === gain.sourceId &&
+          item.source === gain.source;
+        if (remaining <= 0 || !same || !unseen(item)) return [item];
+        const take = Math.min(item.amount, remaining);
         remaining -= take;
-        if (h.amount - take > 0) held.push({ ...h, amount: h.amount - take });
-      } else {
-        held.push(h);
-      }
-    }
-    return { ...state, held, shown: state.shown - remaining };
+        return item.amount > take
+          ? [{ ...item, amount: item.amount - take }]
+          : [];
+      });
+    const held = without(state.held, () => true);
+    const flights = without(state.flights, flight => waiting.has(flight.id));
+    return { ...state, held, flights, shown: state.shown - remaining };
   }
-  const split = splitGain(gain);
-  let { nextId } = state;
-  const flights = [...state.flights];
-  const held = [...state.held];
-  if (split.now > 0) {
-    flights.push({
-      id: nextId++,
-      amount: split.now,
-      from: hasOrigin ? 'action' : 'center',
-      source: gain.source,
-      sourceId: gain.sourceId,
-    });
-  }
-  if (split.held > 0 && split.kind) {
-    held.push({
-      id: nextId++,
-      amount: split.held,
-      kind: split.kind,
-      at: now,
-      source: gain.source,
-      sourceId: gain.sourceId,
-    });
-  }
-  return { ...state, flights, held, nextId };
+  const kind = holdKindOf(gain);
+  const { source, sourceId, amount } = gain;
+  const own = { id: state.nextId, amount, source, sourceId };
+  return {
+    ...state,
+    nextId: state.nextId + 1,
+    ...(kind
+      ? { held: [...state.held, { ...own, kind, at: now }] }
+      : {
+          flights: [
+            ...state.flights,
+            { ...own, from: hasOrigin ? 'action' : 'center' },
+          ],
+        }),
+  };
 }
 
 /** A spark hit the badge: its XP joins the shown amount. */
@@ -200,8 +195,12 @@ export function landFlight(state: LedgerState, flightId: number): LedgerState {
 }
 
 /** The user acknowledged a moment: its held XP flies from the moment's button. */
-export function releaseHeld(state: LedgerState, kind: HoldKind): LedgerState {
-  const releasing = state.held.filter(h => h.kind === kind);
+export function releaseHeld(
+  state: LedgerState,
+  kind: HoldKind,
+  sourceId?: string
+): LedgerState {
+  const releasing = state.held.filter(ofWindow(kind, sourceId));
   if (releasing.length === 0) return state;
   let { nextId } = state;
   const flights = [
@@ -217,7 +216,7 @@ export function releaseHeld(state: LedgerState, kind: HoldKind): LedgerState {
   return {
     ...state,
     flights,
-    held: state.held.filter(h => h.kind !== kind),
+    held: state.held.filter(h => !releasing.includes(h)),
     nextId,
   };
 }

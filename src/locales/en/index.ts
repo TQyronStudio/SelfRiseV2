@@ -266,7 +266,12 @@ const en: TranslationKeys = {
     // New look (migration E5)
     list: {
       subline: 'Small steps, kept.',
-      week: 'This week',
+      ofPlan: 'of {{total}}',
+      left_one: '{{count}} to go today',
+      left_other: '{{count}} to go today',
+      onlyLeft: 'Only {{habit}} left',
+      allDone: 'Every habit kept',
+      freeDay: 'A free day',
       doneOf_one: '{{count}} of {{total}} done',
       doneOf_other: '{{count}} of {{total}} done',
       bonusSection: 'Bonus — not on today’s plan',
@@ -440,20 +445,21 @@ const en: TranslationKeys = {
     statistics: 'Statistics',
     // Daily Progress Display
     progress: {
-      bonusAmazing: 'Every extra entry is a bonus.',
+      bonusAmazing: 'The rest is a bonus',
       waitsForFlame: 'Waiting for the flame',
-      dailyComplete: 'Today’s three are done — your streak grows.',
-      entriesNeeded_one: '{{count}} more entry needed',
-      entriesNeeded_other: '{{count}} more entries needed',
+      dailyComplete: 'Your streak grows',
+      entriesNeeded_one: '{{count}} to go today',
+      entriesNeeded_other: '{{count}} to go today',
+      ofDay: '{{count}} of {{total}} today',
     },
     // --- BONUS MILESTONE SYSTEM ---
     // Bonus count milestones: 1st, 5th, 10th bonus entries
     bonusMilestone1_title: 'First bonus entry!',
-    bonusMilestone1_text: 'Amazing! You’ve written your first bonus entry today! Keep going!',
+    bonusMilestone1_text: 'A star for the fourth entry today. The flame waits at the eighth.',
     bonusMilestone5_title: 'Fifth bonus entry!',
-    bonusMilestone5_text: 'Incredible! You’ve written 5 bonus entries today. You’re on fire!',
+    bonusMilestone5_text: 'A flame for the eighth entry today. The crown waits at the thirteenth.',
     bonusMilestone10_title: 'Tenth bonus entry!',
-    bonusMilestone10_text: 'Legendary! You’ve written 10 bonus entries today. You are a journaling champion!',
+    bonusMilestone10_text: 'A crown for the thirteenth entry today. You have every milestone of the day.',
     // Pro hlavní 'SelfRise Streak'
     streakMilestone_generic_title: 'Another milestone!',
     streakMilestone_generic_text: 'Congratulations on reaching {{days}} days in a row!',
@@ -677,7 +683,9 @@ const en: TranslationKeys = {
       otherDate: 'Other date',
       undo: 'Undo',
       logged: '{{amount}} logged',
-      milestone: '{{percent}}% — milestone reached',
+      milestone25: 'A quarter of the way',
+      milestone50: 'Halfway there',
+      milestone75: 'Three quarters done',
       noXpLeft: 'Saved. XP for this goal returns tomorrow.',
     },
     deadlines: {
@@ -853,19 +861,18 @@ const en: TranslationKeys = {
 
     // Goal Completion Modal
     completion: {
-      doneIn_one: 'reached in {{count}} day',
-      doneIn_other: 'reached in {{count}} days',
+      doneIn_one: 'reached in {{count}} day',
+      doneIn_other: 'reached in {{count}} days',
+      steps_one: '{{count}} step, the first on {{date}}.',
+      steps_other: '{{count}} steps, the first on {{date}}.',
       noBonusYoung: 'The completion bonus comes once a goal is a week old. Your progress XP stays yours.',
       noBonusLimit: 'Three completion bonuses a day are the most. This goal counts all the same.',
       continue: 'Continue',
       title: 'Goal completed!',
       statusComplete: 'Complete',
       statusCompleted: 'Completed',
-      message1: 'Congratulations! You’ve achieved your goal!',
-      message2: 'Amazing work! Goal completed successfully!',
-      message3: 'Fantastic! You’ve reached your target!',
-      message4: 'Well done! Your dedication paid off!',
-      message5: 'Excellent! Another goal conquered!',
+      message1: 'You said you would, and you did.',
+      message2: 'This one is yours for good.',
     },
   },
 

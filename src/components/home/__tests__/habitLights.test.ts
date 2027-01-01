@@ -1,5 +1,5 @@
 /** The light from a tile to the crystal (technical-guides:Home.md, rule 8). */
-import { createHabitLights, FADE_MS, FLIGHT_MS, type HabitLights, lightPath, PATIENCE_MS } from '../habitLights';
+import { createHabitLights, FADE_MS, FLIGHT_MS, type HabitLights, lightPath, LINGERS_MS, PATIENCE_MS } from '../habitLights';
 
 const way = { from: { x: 60, y: 700 }, to: { x: 200, y: 400 }, color: '#123456' };
 
@@ -20,6 +20,21 @@ describe('its way', () => {
     const { x, y } = lightPath(way.from, way.to, 0);
     const piece = (i: number) => Math.hypot(x[i]! - x[i - 1]!, y[i]! - y[i - 1]!);
     expect(piece(x.length - 1)).toBeGreaterThan(piece(1) * 2);
+  });
+
+  it('swings into a bar in its direction, and does not run past its beginning', () => {
+    const [from, to] = [{ x: 307, y: 367 }, { x: 45, y: 325 }];
+    const { x, y } = lightPath(from, to, 0, { x: to.x - 56, y: to.y + 22 });
+    expect([x[0], y[0]]).toEqual([307, 367]);
+    expect(x.at(-1)).toBeCloseTo(45);
+    expect(y.at(-1)).toBeCloseTo(325);
+    // The last piece: to the right and up. Without it the light came from the right and turned.
+    expect(x.at(-1)! - x.at(-2)!).toBeGreaterThan(0);
+    expect(y.at(-1)! - y.at(-2)!).toBeLessThan(0);
+    const plain = lightPath(from, to, 0).x;
+    expect(plain.at(-1)! - plain.at(-2)!).toBeLessThan(0);
+    // It never leaves the screen on its left.
+    expect(Math.min(...x)).toBeGreaterThan(25);
   });
 
   it('leaves outwards; right under the crystal to both sides in turn', () => {
@@ -54,9 +69,10 @@ describe('the crystal’s side', () => {
     jest.advanceTimersByTime(1);
     expect(lights.waiting().size).toBe(0);
     expect(heard).toHaveBeenCalledTimes(2);
-    // The tail is still arriving.
+    // The tail is still arriving, and on a busy phone the light itself.
+    jest.advanceTimersByTime(FADE_MS + LINGERS_MS - 1);
     expect(lights.flights()).toHaveLength(1);
-    jest.advanceTimersByTime(FADE_MS);
+    jest.advanceTimersByTime(1);
     expect(lights.flights()).toHaveLength(0);
   });
 

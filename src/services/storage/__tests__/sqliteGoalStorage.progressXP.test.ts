@@ -36,6 +36,10 @@ function xpCalls(mock: jest.Mock, source: XPSourceType): Array<[number, any]> {
   return mock.mock.calls.filter(([, opts]) => opts.source === source);
 }
 
+/** The sources of what waits for the window of the goal just finished (xpLedger). */
+const forTheWindow = () =>
+  addXPMock.mock.calls.filter(([, opts]) => opts.metadata?.finishesGoal).map(([, opts]) => opts.source);
+
 async function createGoal(targetValue: number): Promise<string> {
   const goal = await storage.create({
     title: `Goal ${Math.random().toString(36).slice(2)}`,
@@ -378,11 +382,33 @@ describe('addProgress reports its real XP and the milestones it paid', () => {
     expect(logged.milestoneReached).toBe(75);
     // Still over the limit: the waiting reward is not announced with every log.
     expect((await addProgress(id, 1)).milestoneReached).toBeNull();
-    // The next day it is paid, and says so.
+    // The next day it is paid: its XP show, and no milestone is named — it was reached yesterday.
     left = 3;
     const nextDay = await addProgress(id, 1);
     expect(nextDay.milestonesPaid).toEqual([75]);
-    expect(nextDay.milestoneReached).toBe(75);
+    expect(nextDay.milestoneReached).toBeNull();
+  });
+
+  test('the log that finishes the goal names no quarter it passed: it has its own window', async () => {
+    addXPMock.mockImplementation(async (amount: number) => ({ success: true, xpGained: amount }));
+    const id = await createGoal(100);
+    await addProgress(id, 60);
+    const last = await addProgress(id, 40);
+    expect(last.milestonesPaid).toEqual([75]);
+    expect(last.milestoneReached).toBeNull();
+  });
+
+  test('all the XP of the log that finishes the goal is marked for its window, no other', async () => {
+    const id = await createGoal(100);
+    await addProgress(id, 60); // 25 % and 50 % on the way
+    expect(forTheWindow()).toEqual([]);
+    await addProgress(id, 40); // the last quarter and the end
+    expect(forTheWindow()).toEqual([XPSourceType.GOAL_PROGRESS, XPSourceType.GOAL_MILESTONE]);
+    // Finished already: more of it opens no window.
+    addXPMock.mockClear();
+    await addProgress(id, 5);
+    expect(xpCalls(addXPMock, XPSourceType.GOAL_PROGRESS)).toHaveLength(1);
+    expect(forTheWindow()).toEqual([]);
   });
 
   test('a milestone paid once is not reported again', async () => {
@@ -477,7 +503,9 @@ describe('measure goals (E16)', () => {
     const id = await weightGoal(84.6, 78);
     const half = await reading(id, 81.3); // 50 % of the way
     expect(half.milestonesPaid).toEqual([25, 50]);
+    expect(forTheWindow()).toEqual([]);
     await reading(id, 78);
+    expect(forTheWindow()).toEqual([XPSourceType.GOAL_PROGRESS, XPSourceType.GOAL_MILESTONE]);
     const goal = (await storage.getById(id))!;
     expect(goal.status).toBe(GoalStatus.COMPLETED);
     expect(goal.currentValue).toBe(78);

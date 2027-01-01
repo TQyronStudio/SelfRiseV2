@@ -593,7 +593,8 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
 - **Psaní i úprava = jeden sheet** nad klávesnicí (`EntryComposer`): typ, otázka, „+N XP“. **Platný text sheet
   zavře HNED a ukládá se až po dojezdu jeho animace** (Petr 2026-11-25: čekání na databázi, XP a přepočet série
   při otevřeném sheetu bylo „trhavé“). Neúspěšné uložení → sheet se znovu otevře s textem + pruh `ProblemNote`
-  (`common.errors.gratitude.failedToSave`). Uložený zápis je cítit (`feel('saved')`); třetí a milníkový mají vlastní oslavu.
+  (`common.errors.gratitude.failedToSave`). „Přidat“ je cítit lehce hned (`feel('press')`), nový zápis pevně až s dopadem
+  svého světla (`feel('saved')`, oddíl níže); třetí a milníkový mají vlastní oslavu.
 - **Rozepsaná slova se neztratí (2026-12-25, `entryDraft.ts`, testy):** ťuknutí vedle okna, zpět i odchod ze
   stránky je schovají i s typem a příští okno je vrátí; zahodí je jen uložení nebo Zrušit. Drží se v paměti, ne v úložišti.
   Úprava se porovnává s textem **v úložišti** (`stored`), ne s textem, se kterým se okno po neúspěchu otevřelo.
@@ -607,8 +608,22 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
   (`finishedHere`) – jinak se rozzáří až po návratu. Okno
   `celebration_daily_complete` i `CelebrationModal` zanikly. Okno série a okno ⭐🔥👑 zůstávají (E10).
   Po třetím záznamu stránka **nedoroluje** k novému záznamu (jinak by oslava na kartě Dnes proběhla mimo
-  obrazovku – Petr 2026-11-25 „nic nevyskočilo“); u ostatních záznamů ano.
+  obrazovku – Petr 2026-11-25 „nic nevyskočilo“). Ani po 4., 8. a 13.: posouvala se za oknem a hvězda, kterou
+  světlo právě rozsvítilo, po jeho zavření nebyla vidět (2026-12-29).
+- **Kam doletělo světlo, tam stránka zůstane stát** (2026-12-29, `cameAsLight` v `JournalPage.tsx`, test), u každého
+  záznamu. Dlaždice pro další zápis jsou hned pod kartou. Dřív stránka po prvním zápisu odjela k seznamu: na malém
+  telefonu zmizela karta dne i dlaždice a druhý a třetí zápis neměly kam letět. K novému záznamu doroluje jen ten, který
+  světlo nemá (omezený pohyb, karta mimo obrazovku), a úprava. Jen ten také v seznamu dvakrát rozzáří svou kartu (`fresh`):
+  po světle by zářila pod okrajem obrazovky.
+- **Obě dlaždice zápisu jsou stejně vysoké** (`flexGrow` v `JournalBlocks.tsx`): německá nápověda má o řádek víc.
+- **Okno ⭐ 🔥 👑 říká, který zápis to byl a co přijde dál** (`journal.bonusMilestone1/5/10_text`: „Hvězda za čtvrtý zápis
+  dne. Plamen čeká u osmého.“), neopakuje nadpis. Čísla hlídá `journalCopy.test.ts` podle `nextMilestone`.
+- **Jedna krátká věta pod počtem** (`dayStatusKey`): kolik dnes zbývá → „Tvoje série roste“ → od čtvrtého „Zbytek je
+  bonus“. Na nejužším telefonu vedle plamene na jeden řádek a jinými slovy než východ slunce nad ní (test
+  `journalCopy.test.ts`). **Den zůstává 3/3**, co je navíc, má zlatý odznáček „+1“: „4/3“ není počet. Čtečka čte „3 ze 3 dnes,
+  +1“ (`journal.progress.ofDay`).
 - Zamrzlá karta Dnes říká, že den čeká na plamen (`journal.progress.waitsForFlame`), ne „chybí 3 zápisy“.
+- **Nový zápis letí do dne jako světlo** – samostatný oddíl hned pod tímhle.
 - **R-14:** zamrzlá série zamkne dlaždice **dřív, než uživatel začne psát**; zahřátí je přímo v Deníku
   (`WarmUpControls` + `useStreakWarmUp`, stejné jako Home). **Pojistka v ukládání zůstává**
   (`src/screens/journal/journalWritingGate.ts`, beze změny přenesená z `GratitudeInput`): dluh → nic se
@@ -616,6 +631,64 @@ záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešn�
 - Reklamní pruh se schová, když je nahoře klávesnice (P30). `?quickAction=addGratitude|addSelfPraise` otevře sheet.
 - Nápověda: tiché „i“ `journalDay` (u „Dnes“) a `frozen` (u zamrzlé série); čísla z konstant
   (`XP_REWARDS.JOURNAL`, `MAX_DEBT_DAYS` – limit dluhu, který používá i úložiště).
+
+### 🚨 Nový zápis letí do dne jako světlo (premium 11.12 N3, 2026-12-29)
+Po „Přidat“ se sheet zavírá a z tlačítka vyletí světlo v barvě zápisu do jeho místa na kartě Dnes: do jednoho ze
+tří dílků, od čtvrtého zápisu na bod bonusové cesty (za 👑 vždy na poslední). Do dílku vpluje zleva a zdola, ve směru, kterým
+se dílek plní (`into`); na cestu dopadne už zlaté (`turns`). Dílek se za světlem plní, bod se rozsvítí, poskočí a pošle jednu vlnu.
+
+```ts
+// ✅ CORRECT – kolik karta ukáže, říká světlo; oslavu dne spustí jen zápis, který je opravdu uložený
+const count = entryLights.shown(stored);
+const sure = Math.min(stored, count);
+completedTheDay(prev.current, sure);
+
+// ❌ WRONG – počet rovnou z databáze: rychlá databáze ukáže zápis dřív, než světlo doletí, pomalá až dlouho po něm
+const count = stored;
+setTimeout(() => setCount(stored), FLIGHT_MS);   // a časovač se rozejde s tím, co je vidět
+```
+**Proč:** zápis má být **vidět, kam patří**. Dřív se okno zavřelo a číslo na kartě se někdy později změnilo samo.
+
+- **Soubory** (`src/components/journal/`): `useEntryLight.ts` (odkud kam, kdy světlo není, co na něj čeká),
+  `entryLights.ts` (kolik karta počítá, bez Reactu), `TodayCard.tsx` (`ArrivingFill`, `RoadSpot`). Světlo samo kreslí
+  vrstva z Home (`HabitLightLayer`, `technical-guides:Home.md`, pravidlo 8) s vlastností `toTheEnd`: na tenkém dílku
+  musí svítit až do konce, krystal ho naopak pohltí.
+- **Co čeká na dopad:** pevný dotek a věta pro čtečku („2 ze 3 dnes“, `dayCountWords`; `whenThere`). O `LOOK_MS` (490 ms)
+  déle, až je vidět, co světlo rozsvítilo, čeká východ slunce třetího zápisu a okno ⭐ 🔥 👑 (`seenAt()`) a „+N XP“ s jiskrami (`holdXpUntil`,
+  `technical-guides:Design-System.md`, „Dopad má obrazovku pro sebe“). Okno je ve
+  frontě hned a drží ho jen `opening` (`momentOpening.ts`); `setTimeout(() => enqueue(…))` by pustil trofej před něj.
+- **XP hvězdného záznamu čeká celé na okno** a odletí z jeho tlačítka; okno ukazuje celý záznam („+33 XP“, stejně jako
+  slíbil sheet), s běžícím 2× skutečně připsaných 66 (`windowXp`, `technical-guides:Gamification-UI.md`).
+- **Třetí zápis: jedno po druhém** (`useDayDone.ts`, test): světlo dopadne (lehký dotek `lastPiece`, bez zvuku: ten má
+  slunce) → dílek se doplní a s jeho koncem zezelenají i oba před ním → slunce (`celebrateDay('journal', seenAt())`) → když
+  taje, poskočí série i nejdelší série → po něm se rozevře bonusová cesta (`Unfold`) a přijde okno série, má-li přijít.
+  Slunce nehraje (podruhé za den) → všechno po `LOOK_MS`. Kdo z Deníku odejde, najde po návratu hotový stav.
+  - Barva dílku je vlastnost přechodu a mění se v jednom snímku. První dva proto zůstanou modré a přes ně se na hodinách
+    světla prolne zelená (`turning`, `TURNS_MS` 240 ms, konec `GREEN_BY_MS`); teprve pod ní se přebarví.
+  ```ts
+  // ✅ CORRECT – co se drží, platí už ve stejném průchodu, ve kterém přibyl zápis
+  // (další zápis čekání nezruší, den pod třemi zápisy ano)
+  const waits = done ? 'streak' : count < JOURNAL_DAILY_GOAL ? null : last.waits;
+  const card = last.count !== count ? { count, waits } : last;
+  // ❌ WRONG – nastavit stav a dál číst starý: série poskočí s dopadem světla, za sluncem, kde ji nikdo nevidí
+  if (last.count !== count) setCard({ count, waits }); return { streakWaits: last.waits === 'streak' };
+  ```
+- 🚨 **Nic nad dílky a cestou nesmí při zápisu změnit výšku.** Světlo letí tam, kde místo stálo, když vyletělo. Věta pod
+  počtem si drží výšku nejvyšší z vět dne (`Sentence`), protože s velkým písmem má jedna o řádek víc než druhá.
+- **O půlnoci** se světlo i čekání zahodí (`day` v `useEntryLight`): zápis odeslaný včera a uložený dnes by držel včerejší počet.
+- **Neuložený zápis místo vrátí** (`entryLights.drop()`), i když ho odmítne pojistka dluhu. Smazaný zápis uvolní místo a
+  další ho dostane s novým světlem.
+- **Bez světla:** omezený pohyb, nebo je karta odrolovaná mimo stránku. Pak nic nečeká a zápis prostě platí.
+- **Let, dopad i všechno, co rozsvítí, visí na jedněch hodinách** (`clock` v `coming()` je `clock` toho světla,
+  `lightClock`, `technical-guides:Design-System.md`, „Světlo a jeho dopad“). Karta je natáhne, když světlo vyletí, a
+  nikdy je nezastaví: světlo na nich letí taky. Při dopadu má JavaScript plno práce s ukládáním.
+  **I číslo dne** se odvalí na nich (`rolling` v `TodayCard.tsx`), jinak by přišlo až po světle. Jen přechod na víc
+  číslic (+9 → +10) počká, až zápis karta započítá, a číslo se vymění celé (`canRoll`).
+- Výplň dílku čeká kousek za jeho krajem (`OUTSIDE`); přesně na kraji z ní byl vidět jeden bod.
+- Testy: `entryLights.test.ts` (rychlá i pomalá databáze, neuložený a smazaný zápis), `useEntryLight.test.tsx` (kam letí, kdy
+  ne, co čeká), `TodayCard.test.tsx` (číslo s dopadem světla, drží se výška věty, zelená se světlem, cesta až po slunci),
+  `useDayDone.test.tsx` (pořadí po třetím zápisu), `journalPage.test.tsx` (kde stránka zůstane, dotek, co řekne čtečka),
+  `EntryComposer.test.tsx` (vyletí z „Přidat“ před uložením, úprava nikdy).
 
 ### 📅 Historie deníku jako kalendář (E13, 2026-11-25)
 `app/journal-history.tsx` → `src/components/journal/JournalHistoryPage.tsx`, pravidla
@@ -674,7 +747,8 @@ což dávalo „frozen for 2 days. Watch 1 ads“). Dny ukazuje řada vloček. T
 
 ### ⏱️ Okno série se rozhoduje podle série PO dnešním zápisu (2026-11-24)
 
-Okno se zařadí až po východu slunce (`await afterSunrise()`), jinak ho utne v půlce.
+Okno se zařadí hned; že počká na východ slunce, hlídá fronta (`technical-guides:Gamification-UI.md`, „Okno se zařadí hned,
+otevře se, až je na řadě“). Vlastní čekání před zařazením by nechalo XP série bez okna a po 2 s by vyletěly samy.
 
 ```typescript
 // ✅ CORRECT (app/(tabs)/journal.tsx): refreshStats() vrací čerstvou sérii
@@ -726,7 +800,9 @@ const { enqueue: enqueueModal } = useModalQueue();
 enqueueModal({
   type: 'celebration_bonus_milestone',            // ⭐ 🔥 👑 at entries 4 / 8 / 13
   priority: ModalPriority.ACTIVITY_CELEBRATION,  // Priority 1 - highest
-  props: { bonusCount, xpAmount },
+  // opening = when it may cover the card: the entry's light is there and was seen
+  // xpAmount = the whole entry by the rules; the window shows what was credited (windowXp)
+  props: { bonusCount, xpAmount, opening: { at: entryLights.seenAt(), off: false } },
 });
 // R-13 (E12, 2026-11-25): the day's THIRD entry has no window any more — the
 // Today card turns green and glows once in place (TodayCard, completedTheDay).

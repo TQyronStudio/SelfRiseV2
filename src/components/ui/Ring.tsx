@@ -76,7 +76,11 @@ export function Ring({ fraction, color }: { fraction: number; color: string }) {
         />
       </Canvas>
       <View style={[StyleSheet.absoluteFill, styles.center]}>
-        <RollingNumber text={`${percentOf(fraction)}`} variant="numberMd" />
+        <RollingNumber
+          text={`${percentOf(fraction)}`}
+          variant="numberMd"
+          align="center"
+        />
         <AppText variant="caption" tone="muted" style={styles.percent}>
           %
         </AppText>
@@ -91,6 +95,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   percent: {
-    marginTop: -4,
+    // Close to the number, yet out of reach of its rolling digits.
+    marginTop: -2,
   },
 });

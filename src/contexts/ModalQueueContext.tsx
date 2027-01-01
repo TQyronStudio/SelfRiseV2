@@ -23,6 +23,7 @@ import { insertModal } from './modalQueueOrdering';
 import { useLaunch } from '../components/ui/launchCurtain';
 import { DeviceEventEmitter, View, StyleSheet, Platform } from 'react-native';
 import { WINDOW_LAYER_Z } from './windowLayer';
+import { useWindowTurn } from '../components/moments/useWindowTurn';
 import { TrophyWindow } from '../components/achievements/TrophyWindow';
 import {
   BonusEntryWindow,
@@ -198,7 +199,12 @@ export function ModalQueueOutlet() {
   // E23: a window queued at launch waits for the curtain to finish — it opens
   // (and plays its entrance) in front of the user, not unseen under the night.
   const { curtainUp } = useLaunch();
-  if (!currentModal || curtainUp) return null;
+  // What its tap has set off goes first: a light that lands, the finished day's sunrise.
+  const opens = useWindowTurn(
+    curtainUp ? null : (currentModal?.id ?? null),
+    currentModal?.props['opening'] !== undefined
+  );
+  if (!currentModal || !opens) return null;
   // Above the onboarding takeover (zIndex / elevation 9999 — onboarding's sky and
   // its ask card): React Native stacks by zIndex (iOS) / elevation (Android), not
   // by sibling order. Onboarding opens no trophy window (they wait for its
@@ -239,7 +245,13 @@ const ModalRenderer: React.FC<ModalRendererProps> = ({ currentModal, onClose }) 
 
     case 'celebration_bonus_milestone':
       return (
-        <BonusEntryWindow key={id} bonusCount={props.bonusCount} xp={props.xpAmount ?? 0} onClose={onClose} />
+        <BonusEntryWindow
+          key={id}
+          bonusCount={props.bonusCount}
+          xp={props.xpAmount ?? 0}
+          opening={props.opening}
+          onClose={onClose}
+        />
       );
 
     // --- New chapter (a tier begins; may carry the trophies of its action) ---

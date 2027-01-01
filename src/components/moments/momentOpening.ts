@@ -8,8 +8,13 @@ import { useEffect, useRef, useState } from 'react';
 export interface MomentOpening {
   /** Date.now() of its opening. */
   at: number;
-  /** Called off meanwhile (Undo): it leaves the queue without ever opening. */
-  off: boolean;
+  /**
+   * Called off meanwhile (Undo): once what it is about has really been taken back (true), it
+   * leaves the queue without ever opening. Not sooner: its XP are held as long as it is in the
+   * queue, and would set off just before they are taken back. False = it still holds, or the
+   * Undo failed: the window opens after all.
+   */
+  off: Promise<boolean> | null;
 }
 
 /** False while the window still waits. */
@@ -24,11 +29,25 @@ export function useOpened(
   closeRef.current = onClose;
   useEffect(() => {
     if (open || !opening) return undefined;
+    let here = true;
     const id = setTimeout(
-      () => (opening.off ? closeRef.current() : setOpen(true)),
+      () => {
+        if (!opening.off) {
+          setOpen(true);
+          return;
+        }
+        void opening.off.then(takenBack => {
+          if (!here) return;
+          if (takenBack) closeRef.current();
+          else setOpen(true);
+        });
+      },
       Math.max(0, opening.at - Date.now())
     );
-    return () => clearTimeout(id);
+    return () => {
+      here = false;
+      clearTimeout(id);
+    };
   }, [open, opening]);
   return open;
 }

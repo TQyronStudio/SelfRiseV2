@@ -24,6 +24,8 @@ const CONVERTED: readonly string[] = [
   'src/components/ui/primitives.tsx',
   'src/components/ui/RollingNumber.tsx',
   'src/components/ui/rollingNumberLogic.ts',
+  'src/components/ui/lightClock.ts',
+  'src/components/ui/Bloom.tsx',
   'src/components/ui/StreakFlame.tsx',
   'src/components/ui/SignatureIcon.tsx',
   'src/components/ui/Ring.tsx',
@@ -52,6 +54,7 @@ const CONVERTED: readonly string[] = [
   'src/components/habits/list/HabitCard.tsx',
   'src/components/habits/list/PausedHabitCard.tsx',
   'src/components/habits/list/WeekStrip.tsx',
+  'src/components/habits/list/weekStripLogic.ts',
   'src/components/habits/list/HabitActionsSheet.tsx',
   // E6 – habit detail and in-place help
   'src/components/habits/detail/HabitDetail.tsx',
@@ -75,6 +78,8 @@ const CONVERTED: readonly string[] = [
   'src/screens/levels/LevelsJourneyScreen.tsx',
   // E10 – the other celebration windows
   'src/components/moments/MomentWindows.tsx',
+  'src/components/moments/GoalRing.tsx',
+  'src/components/moments/goalRingLogic.ts',
   'src/services/moments/chapterShown.ts',
   // E11 – Home
   'src/hooks/useStreakWarmUp.ts',
@@ -95,6 +100,8 @@ const CONVERTED: readonly string[] = [
   // E12 – Journal
   'src/components/journal/JournalPage.tsx',
   'src/components/journal/TodayCard.tsx',
+  'src/components/journal/entryLights.ts',
+  'src/components/journal/useEntryLight.ts',
   'src/components/journal/JournalBlocks.tsx',
   'src/components/journal/EntryCard.tsx',
   'src/components/journal/EntryComposer.tsx',
@@ -111,6 +118,7 @@ const CONVERTED: readonly string[] = [
   'src/screens/goals/GoalsScreen.tsx',
   'src/components/goals/page/GoalsPage.tsx',
   'src/components/goals/page/GoalCard.tsx',
+  'src/components/goals/page/GoalTrack.tsx',
   'src/components/goals/page/GoalLogSheet.tsx',
   'src/components/goals/page/GoalActionsSheet.tsx',
   'src/components/goals/page/GoalsReorderView.tsx',

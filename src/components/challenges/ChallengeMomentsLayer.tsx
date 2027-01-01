@@ -13,6 +13,7 @@ import { foldMilestones, MilestoneEvent } from '@/src/services/monthlyChallengeR
 import { addAppEventListener } from '@/src/utils/appEvents';
 import { MonthlyChallengeFailureResult } from '@/src/types/gamification';
 import { useMomentNotes } from '@/src/components/xp/XpDisplay';
+import { milestoneWords } from './challengeWords';
 
 /** Milestone events of one write arrive within a few ms; this gathers them. */
 const MILESTONE_GATHER_MS = 250;
@@ -68,17 +69,10 @@ export function ChallengeMomentsLayer() {
       gathered.current = null;
       const note = batch ? foldMilestones(batch.events) : null;
       if (!batch || !note) return;
-      const [a, b, c] = note.percents;
-      const title =
-        note.percents.length >= 3
-          ? t('monthlyChallenge.moments.milestonesThree', { first: a, second: b, third: c })
-          : note.percents.length === 2
-            ? t('monthlyChallenge.moments.milestonesTwo', { first: a, second: b })
-            : t('monthlyChallenge.moments.milestoneNote', { percent: a });
       showPlainNote({
         icon: 'flag',
         overline: t('monthlyChallenge.card.overline', { month: batch.month }),
-        title,
+        title: milestoneWords(t, note.percents),
         xp: note.xp,
       });
     };

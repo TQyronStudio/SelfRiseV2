@@ -2,11 +2,13 @@
  * The Habits list in the new look (migration E5, pilot of the conversion; from
  * the Design Lab's HabitsConcept). Top to bottom:
  *   1. the date, the title and a quiet line;
- *   2. THE WEEK — seven rings, how much of each day's plan was kept;
- *   3. TODAY — the count, "+N XP" from habits today, one segment per habit;
- *   4. today's habits — cards with a mini week and the check;
- *   5. BONUS — habits not on today's plan (a check is bonus XP or a make-up);
- *   6. PAUSED — quiet, with Resume and "⋯".
+ *   2. THE WEEK WITH TODAY OPEN IN IT — seven rings, how much of each day's plan was
+ *      kept; today's is large, a piece per habit; under them what is left and "+N XP"
+ *      from habits today;
+ *   3. today's habits — cards with a mini week and the check (no heading: the card
+ *      right above says "today");
+ *   4. BONUS — habits not on today's plan (a check is bonus XP or a make-up);
+ *   5. PAUSED — quiet, with Resume and "⋯".
  * The "⋯" sheet holds the old list's four row buttons (R-4c).
  *
  * Data and actions are the app's own (data map: design-migration-datamaps.md, E5):
@@ -20,7 +22,6 @@
  */
 import React, {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -50,9 +51,7 @@ import {
   DetailRect,
   IntroProvider,
   PageEdge,
-  ProgressBar,
   Rise,
-  RollingNumber,
   ScrollCard,
   ScrollFrameProvider,
   Surface,
@@ -63,20 +62,21 @@ import {
 import { XpTodayChip } from '@/src/components/xp/XpTodayChip';
 import {
   dayStatuses,
-  doneFirst,
   doneToday,
   pausedDays,
+  ringOrder,
   scheduleLabel,
   splitHabits,
+  weekDayWords,
   weekFractions,
   weekOf,
 } from '@/src/screens/habits/habitListLogic';
-import { finishedHere } from '@/src/screens/home/homeHeroLogic';
-import { celebrateDay, dayTakenBack } from '@/src/components/moments/DayDoneSunrise';
 import { HabitActionsSheet } from './HabitActionsSheet';
 import { HabitCard } from './HabitCard';
 import { PausedHabitCard } from './PausedHabitCard';
+import { useDayClose } from './useDayClose';
 import { WeekDay, WeekStrip } from './WeekStrip';
+import type { DayPiece } from './weekStripLogic';
 
 const SCREEN_PADDING = space.xl;
 
@@ -177,35 +177,43 @@ function HabitsListContent({
     return out;
   }, [habits, completions, days, today, getHabitCompletionsWithConversion]);
 
+  const pieces: DayPiece[] = useMemo(
+    () =>
+      ringOrder(sections.planned, completions, today).map(({ habit, done }) => ({
+        color: c.habit[habit.color],
+        done,
+      })),
+    [sections, completions, today, c]
+  );
+  const plannedDone = pieces.filter(piece => piece.done).length;
+  const left = pieces.length - plannedDone;
+  // The last one of several has a name: "Only Morning Walk left".
+  const lastOne =
+    left === 1 && plannedDone > 0
+      ? sections.planned.find(habit => !doneToday(habit.id, completions, today))
+      : undefined;
+
   const weekDays: WeekDay[] = useMemo(() => {
     const fractions = weekFractions([...weeks.values()], days);
-    return days.map((day, i) => ({
-      key: day,
-      letter: letters[i] ?? '',
-      date: parseDate(day).getDate(),
-      fraction: fractions[i] ?? 0,
-      isToday: day === today,
-      future: day > today,
-    }));
-  }, [weeks, days, letters, today]);
+    const now = { date: today, done: plannedDone, planned: pieces.length };
+    return days.map((day, i) => {
+      const fraction = fractions[i] ?? null;
+      return {
+        key: day,
+        letter: letters[i] ?? '',
+        date: parseDate(day).getDate(),
+        fraction,
+        isToday: day === today,
+        future: day > today,
+        label: weekDayWords({ date: day, fraction }, now, t),
+      };
+    });
+  }, [weeks, days, letters, today, t, plannedDone, pieces.length]);
 
-  const plannedDone = sections.planned.filter(h =>
-    doneToday(h.id, completions, today)
-  ).length;
-
-  // The day finished by a check made HERE (Home.md rule 3: hidden tabs are frozen,
-  // a day finished on Home arrives here only on coming back — not ours to celebrate).
-  const plannedTotal = sections.planned.length;
-  const prevDay = useRef<{ done: number; planned: number } | null>(null);
-  const actedAt = useRef<number | null>(null);
-  useEffect(() => {
-    if (finishedHere(prevDay.current, plannedDone, plannedTotal, actedAt.current, Date.now())) {
-      void celebrateDay('habits');
-    } else if (plannedDone < plannedTotal) {
-      dayTakenBack('habits');
-    }
-    prevDay.current = { done: plannedDone, planned: plannedTotal };
-  }, [plannedDone, plannedTotal]);
+  // The day finished by a check made HERE: the ring closes, then the sun rises.
+  const pageRef = useRef<View>(null);
+  const weekRef = useRef<View>(null);
+  const acted = useDayClose(plannedDone, pieces.length, weekRef, pageRef);
 
   // Onboarding: step 4 names one habit, and only its check pulses. When that
   // habit is unknown (no id, or deleted), every unticked check pulses — as before.
@@ -229,11 +237,11 @@ function HabitsListContent({
   const toggle = useCallback((id: string, kind: 'planned' | 'bonus') => {
     if (inFlight.current.has(id)) return;
     inFlight.current.add(id);
-    if (kind === 'planned') actedAt.current = Date.now();
+    if (kind === 'planned') acted();
     latest.current
       .onToggleCompletion(id, latest.current.today, kind === 'bonus')
       .finally(() => inFlight.current.delete(id));
-  }, []);
+  }, [acted]);
   // Where each card is, so its detail grows out of it (DetailFrame).
   const cardRefs = useRef(new Map<string, View | null>());
   const openFromCard = useCallback((id: string) => {
@@ -365,7 +373,7 @@ function HabitsListContent({
 
   return (
     <ScrollFrameProvider value={frame}>
-      <View style={styles.flex}>
+      <View ref={pageRef} collapsable={false} style={styles.flex}>
         <RNAnimated.ScrollView
           ref={scrollRef}
           style={styles.flex}
@@ -394,65 +402,34 @@ function HabitsListContent({
             </AppText>
           </Rise>
 
-          {/* The week */}
+          {/* The week, with today open in it */}
           <ScrollCard variant="hero">
             <Rise window={timeline.hero} scaleFrom={0.97}>
-              <Surface style={styles.weekCard}>
-                <AppText
-                  variant="overline"
-                  tone="primary"
-                  style={styles.weekLabel}
-                >
-                  {t('habits.list.week')}
-                </AppText>
-                <WeekStrip days={weekDays} />
-              </Surface>
-            </Rise>
-          </ScrollCard>
-
-          {/* Today */}
-          <ScrollCard>
-            <Rise window={sectionWindow(0)}>
-              <Surface style={styles.todayCard}>
-                <View style={styles.todayRow}>
-                  <View style={styles.todayCount}>
-                    <RollingNumber text={`${plannedDone}`} variant="number" />
-                    <AppText variant="title" tone="faint" style={styles.todayOf}>
-                      /{planned.length}
-                    </AppText>
-                  </View>
-                  <View style={styles.todayText}>
-                    <AppText variant="overline" tone="primary">
-                      {t('common.dates.today')}
-                    </AppText>
-                    <AppText
-                      variant="label"
-                      tone="muted"
-                      style={styles.todayDone}
-                    >
-                      {t('habits.list.doneOf', {
-                        count: plannedDone,
-                        total: planned.length,
-                      })}
-                    </AppText>
-                  </View>
+              <Surface style={styles.dayCard}>
+                <View ref={weekRef} collapsable={false}>
+                  <WeekStrip
+                    days={weekDays}
+                    pieces={pieces}
+                    of={t('habits.list.ofPlan', { total: pieces.length })}
+                  />
+                </View>
+                <View style={styles.dayLine}>
+                  <AppText
+                    variant="label"
+                    tone={planned.length > 0 && left === 0 ? 'success' : 'muted'}
+                    {...(lastOne ? { numberOfLines: 1 } : null)}
+                    style={styles.flex}
+                  >
+                    {planned.length === 0
+                      ? t('habits.list.freeDay')
+                      : left === 0
+                        ? t('habits.list.allDone')
+                        : lastOne
+                          ? t('habits.list.onlyLeft', { habit: lastOne.name })
+                          : t('habits.list.left', { count: left })}
+                  </AppText>
                   <XpTodayChip of="habits" />
                 </View>
-                {planned.length > 0 && (
-                  <View style={styles.segments}>
-                    {/* Done habits first, so the bar fills from the left and each
-                        piece keeps its habit's colour (design review 2026-12-13). */}
-                    {doneFirst(planned, habit => doneToday(habit.id, completions, today)).map(habit => (
-                      <ProgressBar
-                        key={habit.id}
-                        progress={doneToday(habit.id, completions, today) ? 1 : 0}
-                        colors={[c.habit[habit.color], c.habit[habit.color]]}
-                        height={8}
-                        style={styles.flex}
-                      />
-                    ))}
-                  </View>
-                )}
               </Surface>
             </Rise>
           </ScrollCard>
@@ -460,8 +437,7 @@ function HabitsListContent({
           {/* Today's habits */}
           {planned.length > 0 && (
             <ScrollCard>
-              <Rise window={sectionWindow(1)}>
-                <SectionTitle title={t('common.dates.today')} />
+              <Rise window={sectionWindow(0)} style={styles.planned}>
                 {planned.map(habit => renderCard(habit, 'planned'))}
               </Rise>
             </ScrollCard>
@@ -470,7 +446,7 @@ function HabitsListContent({
           {/* Bonus */}
           {bonus.length > 0 && (
             <ScrollCard>
-              <Rise window={sectionWindow(2)}>
+              <Rise window={sectionWindow(1)}>
                 <SectionTitle title={t('habits.list.bonusSection')} gold />
                 <AppText variant="caption" tone="muted" style={styles.bonusHint}>
                   {t('habits.list.bonusHint')}
@@ -483,7 +459,7 @@ function HabitsListContent({
           {/* Paused */}
           {paused.length > 0 && (
             <ScrollCard>
-              <Rise window={sectionWindow(3)}>
+              <Rise window={sectionWindow(2)}>
                 <SectionTitle title={t('habits.calendar.legendPaused')} />
                 {paused.map(habit => (
                   <PausedHabitCard
@@ -527,11 +503,9 @@ function HabitsListContent({
 
 function SectionTitle({
   title,
-  trailing,
   gold,
 }: {
   title: string;
-  trailing?: string;
   gold?: boolean;
 }) {
   const { c } = useDesign();
@@ -548,7 +522,6 @@ function SectionTitle({
       <AppText variant="title" style={styles.flex} numberOfLines={2}>
         {title}
       </AppText>
-      {trailing && <RollingNumber text={trailing} tone="muted" />}
     </View>
   );
 }
@@ -563,39 +536,22 @@ const styles = StyleSheet.create({
   subline: {
     marginTop: 2,
   },
-  weekCard: {
+  dayCard: {
     marginTop: space.xxl,
+    paddingTop: space.lg,
+    paddingBottom: space.lg,
     paddingHorizontal: space.md,
   },
-  weekLabel: {
-    marginLeft: space.sm,
-  },
-  todayCard: {
-    marginTop: space.lg,
-  },
-  todayRow: {
+  // Under the rings; as high as the XP chip, which comes with the first tick.
+  dayLine: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 28,
+    marginTop: space.md,
+    paddingHorizontal: space.sm,
   },
-  todayCount: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-  },
-  todayOf: {
-    marginLeft: 2,
-    marginBottom: 4,
-  },
-  todayText: {
-    flex: 1,
-    marginLeft: space.lg,
-  },
-  todayDone: {
-    marginTop: 2,
-  },
-  segments: {
-    flexDirection: 'row',
-    gap: 6,
-    marginTop: space.lg,
+  planned: {
+    marginTop: space.xs,
   },
   sectionTitle: {
     flexDirection: 'row',

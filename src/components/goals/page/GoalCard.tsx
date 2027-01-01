@@ -1,11 +1,10 @@
 /**
  * A goal card in the new look (migration E14, from the Design Lab's goalParts
- * GoalCard / GoalTrack / PaceChip). Top to bottom:
+ * GoalCard / PaceChip). Top to bottom:
  *   - the goal's icon and colour (its category, goalLook), name, "Health · by 31 Dec"
  *     and "⋯" (detail / edit / delete — the old card's four buttons, R-4c);
  *   - the value, "/ target unit", the percent (numbers roll only on a change, P44);
- *   - the track: fill, the 25 / 50 / 75 % notches (lit once reached), and a tick
- *     where the plan line is today;
+ *   - the track (GoalTrack): fill, the 25 / 50 / 75 % notches, today's place on the plan;
  *   - the pace in words (goalCalculations.paceOf — one rule, P37): on pace / N days
  *     ahead / N days behind (warm, never red) / deadline passed, and the days left;
  *   - one-tap amounts (quickAmounts from the target) and "Other" (the log sheet);
@@ -14,17 +13,12 @@
  *     end, and a milestone / "XP tomorrow" line appears under it when it applies.
  * Memoised: a log re-renders only its own card (P42); it reads no data context.
  */
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Animated as RNAnimated,
-  Easing as RNEasing,
-  StyleSheet,
-  View,
-} from 'react-native';
+import React, { memo, useEffect, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
+  LinearTransition,
   ReduceMotion,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDelay,
   withSequence,
@@ -54,17 +48,22 @@ import {
   formatGoalAmount,
   unitFor,
   formatGoalNumber,
-  GOAL_MILESTONES,
   unitGoesFirst,
 } from '@/src/screens/goals/goalsPageLogic';
 import type { GoalLogNote } from '@/src/hooks/useGoalActions';
-import { GoalLogCaption, UndoRing } from './GoalLogNote';
+import { CARD_GLIDE_MS, GoalLogCaption, UndoRing } from './GoalLogNote';
+import { GoalTrack } from './GoalTrack';
 import { formatPercent } from '@/src/utils/percent';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /** How long a tapped amount shows its check. */
 const CHECK_MS = 650;
+/**
+ * A line comes under the buttons and goes again (GoalLogCaption): the card's frame opens and
+ * closes with it, and the cards under it (GoalsPage) move with the frame — one transition.
+ */
+export const cardGlide = () => LinearTransition.duration(CARD_GLIDE_MS);
 
 /** The card's actions — one stable object from the page (P42). */
 export interface GoalCardActions {
@@ -118,115 +117,6 @@ export function PaceChip({ pace }: { pace: Pace }) {
 }
 
 // ---------------------------------------------------------------------------
-// Progress track: fill, milestone notches, today's plan tick
-// ---------------------------------------------------------------------------
-
-const TRACK_HEIGHT = 12;
-
-export function GoalTrack({
-  fraction,
-  expected,
-  color,
-  height = TRACK_HEIGHT,
-}: {
-  fraction: number;
-  /** The plan line today (0..1), null = no tick. */
-  expected: number | null;
-  color: string;
-  height?: number;
-}) {
-  const { c } = useDesign();
-  const filled = Math.min(1, fraction);
-  // Native driver: a log fills this while React commits and sparks fly.
-  const [trackWidth, setTrackWidth] = useState(0);
-  const fill = useRef(new RNAnimated.Value(filled)).current;
-  const first = useRef(true);
-  // React Native's own Animated does not follow the system switch by itself.
-  const reducedMotion = useReducedMotion();
-  useEffect(() => {
-    if (trackWidth === 0) return;
-    if (first.current || reducedMotion) {
-      // Opening the page: the bar stands where it is (P44).
-      first.current = false;
-      fill.setValue(filled);
-      return;
-    }
-    RNAnimated.timing(fill, {
-      toValue: filled,
-      duration: 700,
-      easing: RNEasing.out(RNEasing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [filled, fill, trackWidth, reducedMotion]);
-  const translateX = useMemo(
-    () => fill.interpolate({ inputRange: [0, 1], outputRange: [-trackWidth, 0] }),
-    [fill, trackWidth]
-  );
-
-  return (
-    <View style={{ height: height + 14, justifyContent: 'center' }}>
-      <View
-        style={[styles.track, { height, borderRadius: height / 2, backgroundColor: c.track }]}
-        onLayout={e => setTrackWidth(e.nativeEvent.layout.width)}
-      >
-        {trackWidth > 0 && (
-          <RNAnimated.View
-            style={[
-              StyleSheet.absoluteFill,
-              { backgroundColor: color, borderRadius: height / 2, transform: [{ translateX }] },
-            ]}
-          />
-        )}
-      </View>
-      {GOAL_MILESTONES.map(m => (
-        <Notch key={m} percent={m} reached={filled * 100 >= m} color={color} />
-      ))}
-      {expected !== null && (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.planTick,
-            { left: `${expected * 100}%`, backgroundColor: c.text, height: height + 12 },
-          ]}
-        />
-      )}
-    </View>
-  );
-}
-
-function Notch({ percent, reached, color }: { percent: number; reached: boolean; color: string }) {
-  const { c } = useDesign();
-  const pop = useRef(new RNAnimated.Value(1)).current;
-  const was = useRef(reached);
-  const reducedMotion = useReducedMotion();
-  useEffect(() => {
-    if (reached && !was.current && !reducedMotion) {
-      RNAnimated.sequence([
-        RNAnimated.spring(pop, { toValue: 1.8, damping: 6, stiffness: 300, useNativeDriver: true }),
-        RNAnimated.spring(pop, { toValue: 1, damping: 10, stiffness: 200, useNativeDriver: true }),
-      ]).start();
-    }
-    was.current = reached;
-  }, [reached, pop, reducedMotion]);
-  return (
-    <RNAnimated.View
-      pointerEvents="none"
-      style={[
-        styles.notch,
-        {
-          left: `${percent}%`,
-          backgroundColor: reached ? c.surface : c.track,
-          borderColor: c.surface,
-          transform: [{ scale: pop }],
-        },
-      ]}
-    >
-      <View style={[styles.notchDot, { backgroundColor: reached ? color : c.textFaint }]} />
-    </RNAnimated.View>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // Goal card
 // ---------------------------------------------------------------------------
 
@@ -235,8 +125,11 @@ interface GoalCardProps {
   today: DateString;
   /** Just created or edited: glows twice in its colour as it arrives. */
   fresh: boolean;
-  /** Just reached: the bar fills up, the row under it stays (nothing jumps), and logs nothing more. */
-  finishing: boolean;
+  /**
+   * Just reached: the goal as it was before (useFinishing). The bar fills up, the rows under it
+   * stay as they were and log nothing more: "Completed" is the window's news.
+   */
+  finishing: Goal | null;
   actions: GoalCardActions;
   /** This goal's last log, while it can be taken back (null on every other card). */
   note: GoalLogNote | null;
@@ -248,10 +141,11 @@ function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCard
   const locale = t('common.locale');
   const look = goalLook(goal.category);
   const color = c.habit[look.color];
-  const pace = paceOf(goal, today);
+  const now = paceOf(goal, today);
+  const done = now.state === 'done';
+  const pace = finishing ? paceOf(finishing, today) : now;
   const fraction = fractionOf(goal);
   const percent = percentOf(fraction);
-  const done = pace.state === 'done';
   const unit = goal.unit.trim();
   const unitFirst = unitGoesFirst(unit, locale);
   // A measure goal logs a reading (E16): one wide button, no amounts.
@@ -301,7 +195,7 @@ function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCard
         else if (name.startsWith('quick:')) actions.quick(goal, Number(name.slice(6)));
       }}
     >
-      <Surface style={styles.card}>
+      <Surface layout={cardGlide()} style={styles.card}>
         <Animated.View
           pointerEvents="none"
           style={[
@@ -353,6 +247,7 @@ function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCard
             variant="label"
             tone="muted"
             rollIn={false}
+            align="right"
             style={styles.percent}
           />
         </View>
@@ -377,7 +272,7 @@ function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCard
                 color={color}
                 goalId={goal.id}
                 checkKey={note?.mode === 'add' && note.value === amount ? note.key : null}
-                disabled={finishing}
+                disabled={finishing !== null}
                 onPress={() => actions.quick(goal, amount)}
               />
             ))}
@@ -389,7 +284,7 @@ function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCard
                 wide
                 goalId={goal.id}
                 checkKey={note?.key ?? null}
-                disabled={finishing}
+                disabled={finishing !== null}
                 onPress={() => actions.other(goal)}
               />
             ) : (
@@ -398,7 +293,7 @@ function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCard
                 icon="keypad-outline"
                 color={c.textMuted}
                 quiet
-                disabled={finishing}
+                disabled={finishing !== null}
                 onPress={() => actions.other(goal)}
               />
             )}
@@ -539,30 +434,6 @@ const styles = StyleSheet.create({
   },
   percent: {
     fontFamily: fonts.semibold,
-  },
-  track: {
-    overflow: 'hidden',
-  },
-  notch: {
-    position: 'absolute',
-    width: 14,
-    height: 14,
-    marginLeft: -7,
-    borderRadius: radius.pill,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notchDot: {
-    width: 6,
-    height: 6,
-    borderRadius: radius.pill,
-  },
-  planTick: {
-    position: 'absolute',
-    width: 2,
-    marginLeft: -1,
-    borderRadius: radius.xs,
   },
   paceRow: {
     flexDirection: 'row',

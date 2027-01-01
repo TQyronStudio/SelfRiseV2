@@ -1,14 +1,22 @@
 /**
  * The intro's sky (sky.tsx): the sun sets while somebody types, for the keyboard lets it
  * shine through its keys, and what stands above the button is counted from it.
+ * Without motion everything stands in its place in the render that brings it.
  */
 import React from 'react';
-import { Animated, Dimensions, Keyboard, StyleSheet } from 'react-native';
+import { Animated, Dimensions, Keyboard, StyleSheet, Text } from 'react-native';
 import { act, render, renderHook, screen } from '@testing-library/react-native';
-import { Sky, sunOver, useKeyboardTop } from '../sky';
+import { DaySlots } from '../parts';
+import { Sky, StepIn, sunOver, useKeyboardTop } from '../sky';
 
 jest.unmock('react-native');
-jest.mock('react-native-reanimated', () => ({ useReducedMotion: () => false }));
+let mockStill = false;
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: { View: 'AnimatedView' },
+  Easing: {},
+  useReducedMotion: () => mockStill,
+}));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -17,6 +25,10 @@ jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('@/src/components/ui', () => ({
   PressableScale: 'PressableScale',
   typeStyle: () => ({}),
+}));
+jest.mock('@/src/components/ui/touchTravel', () => ({ TOUCH_TRAVEL: {} }));
+jest.mock('@/src/hooks/useI18n', () => ({
+  useI18n: () => ({ t: (key: string) => key }),
 }));
 
 let heard: Record<string, (e: unknown) => void> = {};
@@ -132,5 +144,70 @@ describe('the sun', () => {
     render(<Sky stage={2} nudged />);
     // What is kept free above the button is what really looks out above it: 10 stand under it.
     expect(to[0]).toEqual(['spring', sunOver(2, 812) + 10]);
+  });
+});
+
+describe('without motion', () => {
+  beforeEach(() => {
+    mockStill = true;
+  });
+  afterEach(() => {
+    mockStill = false;
+  });
+  /** What moves of all that is on screen: its size, how much it is seen and where it stands. */
+  const standing = () =>
+    screen
+      .UNSAFE_getAllByType(Animated.View)
+      .map(view => StyleSheet.flatten(view.props.style));
+
+  it('the sun and each step stand in their places at once', () => {
+    const steps = jest.spyOn(Animated.Value.prototype, 'setValue');
+    const spring = jest.spyOn(Animated, 'spring');
+    const timing = jest.spyOn(Animated, 'timing');
+    const page = (nudged: boolean) => (
+      <>
+        <Sky stage={1} nudged={nudged} />
+        <StepIn when={nudged}>
+          <Text>card</Text>
+        </StepIn>
+      </>
+    );
+    const sun = () =>
+      standing().find(style => style.borderRadius === 95)!.transform;
+    const step = () => standing().at(-1)!.opacity;
+    const { rerender } = render(page(false));
+    const before = steps.mock.calls.length;
+    expect(sun()).toEqual([{ translateY: -20 }]);
+    expect(step()).toBe(0);
+    rerender(page(true));
+    expect(sun()).toEqual([{ translateY: -28 }]);
+    expect(step()).toBe(1);
+    expect(steps.mock.calls.length).toBe(before);
+    expect(spring).not.toHaveBeenCalled();
+    // Only the stars and the colours of the sky dissolve.
+    expect(new Set(timing.mock.calls.map(([, to]) => to.duration))).toEqual(
+      new Set([900])
+    );
+  });
+
+  it('a slot just filled has its size from the start', () => {
+    const steps = jest.spyOn(Animated.Value.prototype, 'setValue');
+    const spring = jest.spyOn(Animated, 'spring');
+    render(
+      <DaySlots
+        current={2}
+        day={{
+          habit: { icon: 'repeat', color: '#2F6FED' },
+          goal: null,
+          gratitude: false,
+        }}
+      />
+    );
+    const sizes = standing().map(style =>
+      Number(JSON.stringify(style.transform[0].scale))
+    );
+    expect(sizes).toEqual([1, 1, 1, 1, 1]);
+    expect(steps).not.toHaveBeenCalled();
+    expect(spring).not.toHaveBeenCalled();
   });
 });

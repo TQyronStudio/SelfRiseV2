@@ -2,6 +2,7 @@
  * The journal day's rules for the Journal screen (migration E12) — pure, tested
  * in __tests__/journalDayLogic.test.ts. The XP side is src/utils/journalXp.ts.
  */
+import type { TFunction } from 'i18next';
 import { JOURNAL_DAILY_GOAL, journalMilestoneAt, JournalMilestone } from '@/src/utils/journalXp';
 
 /** Bonus-road positions after the daily three (4…13). */
@@ -37,6 +38,14 @@ export function nextMilestone(
 export function roadProgress(count: number): number {
   const filled = Math.min(Math.max(count, JOURNAL_DAILY_GOAL), ROAD_LAST);
   return (filled - JOURNAL_DAILY_GOAL) / (ROAD_LAST - JOURNAL_DAILY_GOAL);
+}
+
+/** The day's count for a screen reader: "2 of 3 today", "3 of 3 today, +1". */
+export function dayCountWords(t: TFunction, count: number): string {
+  const ofDay = Math.min(count, JOURNAL_DAILY_GOAL);
+  const over = count - ofDay;
+  const words = t('journal.progress.ofDay', { count: ofDay, total: JOURNAL_DAILY_GOAL });
+  return over > 0 ? `${words}, +${over}` : words;
 }
 
 /** The status line under the day's count. */

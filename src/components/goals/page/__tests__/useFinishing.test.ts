@@ -16,12 +16,12 @@ function open(goals: Goal[]) {
   const hook = renderHook(
     (list: Goal[]) => {
       const finishing = useFinishing(list);
-      said.push([...finishing].join());
+      said.push([...finishing.keys()].join());
       return finishing;
     },
     { initialProps: goals }
   );
-  return { ...hook, said, now: () => [...hook.result.current] };
+  return { ...hook, said, now: () => [...hook.result.current.keys()] };
 }
 
 beforeEach(() => jest.useFakeTimers());
@@ -37,6 +37,40 @@ it('keeps a goal just reached in its place until its window is there', () => {
   act(() => jest.advanceTimersByTime(20));
   expect(page.now()).toEqual([]);
   expect(FINISHING_MS).toBeGreaterThan(BAR_FIRST_MS);
+});
+
+it('holds a goal logged to its end from the tap, and its time runs once it is stored', () => {
+  const at = (currentValue: number, status = ACTIVE) =>
+    ({ ...goal('a', status), currentValue, targetValue: 12 }) as Goal;
+  const page = open([at(11)]);
+  // Shown ahead: at the end of its bar, not stored as completed yet.
+  page.rerender([at(12)]);
+  expect(page.now()).toEqual(['a']);
+  // A slow phone: the window has not come yet.
+  act(() => jest.advanceTimersByTime(FINISHING_MS * 2));
+  expect(page.now()).toEqual(['a']);
+  page.rerender([at(12, COMPLETED)]);
+  act(() => jest.advanceTimersByTime(FINISHING_MS - 10));
+  expect(page.now()).toEqual(['a']);
+  act(() => jest.advanceTimersByTime(20));
+  expect(page.now()).toEqual([]);
+  // It could not be stored: nothing to hold.
+  page.rerender([at(11)]);
+  page.rerender([at(12)]);
+  page.rerender([at(11)]);
+  expect(page.now()).toEqual([]);
+});
+
+it('knows the goal as it was before the log, from the tap until the window', () => {
+  const at = (currentValue: number, status = ACTIVE) =>
+    ({ ...goal('a', status), currentValue, targetValue: 12 }) as Goal;
+  const before = at(11);
+  const page = open([at(10)]);
+  page.rerender([before]);
+  page.rerender([at(12)]);
+  expect(page.result.current.get('a')).toBe(before);
+  page.rerender([at(12, COMPLETED)]);
+  expect(page.result.current.get('a')).toBe(before);
 });
 
 it('shows no frame with the card gone', () => {

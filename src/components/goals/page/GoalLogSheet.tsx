@@ -30,6 +30,7 @@ import {
   percentOf,
   goalSpan,
   quickAmounts,
+  valueAfter,
 } from '@/src/utils/goalCalculations';
 import { subtractDays } from '@/src/utils/date';
 import { useToday } from '@/src/hooks/useToday';
@@ -55,7 +56,6 @@ import {
   LogMode,
   typeKey,
   unitGoesFirst,
-  valueAfter,
   unitFor,
   withGoalUnit,
 } from '@/src/screens/goals/goalsPageLogic';

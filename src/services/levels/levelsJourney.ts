@@ -31,6 +31,14 @@ export function wholeXp(have: number, missing: number): { have: number; missing:
   return { have: Math.floor(Math.max(0, have)), missing: Math.ceil(Math.max(0, missing)) };
 }
 
+/**
+ * The XP a moment names (a window, a note, the record of a month): what was really credited —
+ * a running multiplier, the limits — in whole points. By the rules only when nobody knows.
+ */
+export function creditedXp(credited: number | undefined, byRules: number): number {
+  return wholeXp(credited || 0, 0).have || byRules;
+}
+
 export interface LevelTier {
   id: TierId;
   from: number;

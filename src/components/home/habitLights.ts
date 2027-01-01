@@ -7,6 +7,8 @@
  * is "waiting": it is done everywhere, only the crystal does not know yet. A small store of
  * its own, so that neither the start nor the landing renders the whole page.
  */
+import type { Animated } from 'react-native';
+
 export interface Point {
   x: number;
   y: number;
@@ -16,6 +18,11 @@ export interface Point {
 export const FLIGHT_MS = 460;
 /** The light sinks into the crystal; the tail arrives. */
 export const FADE_MS = 160;
+/**
+ * Its views stay so much longer. On a busy phone the native driver starts later than the timers
+ * here, and the light went out in the air (2026-12-29). At the end of its clock it is dark by itself.
+ */
+export const LINGERS_MS = 400;
 /** A light nobody has drawn by now (the tab was left at that very moment) is taken for landed. */
 export const PATIENCE_MS = 1500;
 /** How far sideways the way bends. */
@@ -24,16 +31,34 @@ const BOW = 26;
 const PULL = 1.45;
 const STEPS = 16;
 
-export interface Flight {
-  key: number;
-  id: string;
+export interface LightWay {
   from: Point;
   to: Point;
   color: string;
+  /** It swings in from here: a light that goes on along a bar comes in the bar's direction. */
+  into?: Point | undefined;
+  /** The colour of what it lights: it takes it on in its last moments. */
+  turns?: string | undefined;
+  /**
+   * The clock (lightClock) it flies on together with what it lights, which also runs it. Two
+   * clocks started at once drift apart on a busy phone: the point was lit before its light came.
+   * None = one of its own.
+   */
+  clock?: Animated.Value | undefined;
+}
+
+export interface Flight extends LightWay {
+  key: number;
+  id: string;
 }
 
 /** The way in `STEPS` pieces, evenly in time: up from the tile, then drawn to the crystal. */
-export function lightPath(from: Point, to: Point, key: number): { at: number[]; x: number[]; y: number[] } {
+export function lightPath(
+  from: Point,
+  to: Point,
+  key: number,
+  into?: Point
+): { at: number[]; x: number[]; y: number[] } {
   // Outwards, away from the crystal's side; right under it the lights take turns.
   const side = Math.abs(to.x - from.x) > BOW ? Math.sign(from.x - to.x) : key % 2 ? 1 : -1;
   const bend = { x: from.x + side * BOW, y: from.y + (to.y - from.y) * 0.5 };
@@ -41,10 +66,14 @@ export function lightPath(from: Point, to: Point, key: number): { at: number[]; 
   for (let i = 0; i <= STEPS; i++) {
     const t = i / STEPS;
     const e = Math.pow(t, PULL);
-    const mix = (a: number, b: number, c: number) => (1 - e) * (1 - e) * a + 2 * (1 - e) * e * b + e * e * c;
+    const u = 1 - e;
+    const mix = (of: (p: Point) => number) =>
+      into
+        ? u * u * u * of(from) + 3 * u * u * e * of(bend) + 3 * u * e * e * of(into) + e * e * e * of(to)
+        : u * u * of(from) + 2 * u * e * of(bend) + e * e * of(to);
     way.at.push(t);
-    way.x.push(mix(from.x, bend.x, to.x));
-    way.y.push(mix(from.y, bend.y, to.y));
+    way.x.push(mix(p => p.x));
+    way.y.push(mix(p => p.y));
   }
   return way;
 }
@@ -56,7 +85,7 @@ export interface HabitLights {
   /** What is in the air, for the drawing. The same list until it changes. */
   flights: () => readonly Flight[];
   /** Call it BEFORE the habit is marked done, so the crystal never sees it too early. */
-  launch: (id: string, way: { from: Point; to: Point; color: string }) => void;
+  launch: (id: string, way: LightWay) => void;
   /**
    * It is on screen: only now its time runs. A busy phone draws it a good while after the
    * tap, and counted from there the light went out above its tile (2026-12-24).
@@ -128,7 +157,7 @@ export function createHabitLights(): HabitLights {
       // Timers, not the end of the animation: whatever happens to the drawing, the crystal
       // always learns about the habit.
       later(FLIGHT_MS, () => land(key));
-      later(FLIGHT_MS + FADE_MS, () => forget(key));
+      later(FLIGHT_MS + FADE_MS + LINGERS_MS, () => forget(key));
     },
     clear: () => {
       timers.forEach(clearTimeout);

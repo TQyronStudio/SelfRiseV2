@@ -19,6 +19,7 @@ import { generateUUID } from '../utils/uuid';
 import { FEATURE_FLAGS, getGratitudeStorageImpl } from '../config/featureFlags';
 import { sqliteChallengeStorage } from './storage/SQLiteChallengeStorage';
 import { monthReward } from './monthlyStreak';
+import { creditedXp } from './levels/levelsJourney';
 import { DERIVED_TRACKING_KEYS, completionPercent } from './monthlyChallengeRules';
 import {
   BALANCE_MIN_ACTIVE_DAYS,
@@ -552,7 +553,10 @@ export class MonthlyProgressTracker {
 
           // Check for challenge completion
           if (currentProgress.completionPercentage >= 100 && !currentProgress.isCompleted) {
-            await this.completeMonthlyChallenge(challenge.id);
+            await this.completeMonthlyChallenge(
+              challenge.id,
+              milestoneResults.filter(m => m.celebrationTriggered)
+            );
           }
         } else {
           // Snapshot/active-days bookkeeping ran, but derived values are unchanged
@@ -1698,13 +1702,21 @@ export class MonthlyProgressTracker {
           };
 
           // Award XP bonus
+          let credited = xpBonus;
           if (xpBonus > 0) {
-            await GamificationService.addXP(xpBonus, {
+            const paid = await GamificationService.addXP(xpBonus, {
               source: XPSourceType.MONTHLY_CHALLENGE,
               sourceId: challengeId,
               description: `Monthly challenge milestone ${milestone}%`,
-              metadata: { milestone, type: 'monthly_challenge_milestone' }
+              metadata: {
+                milestone,
+                type: 'monthly_challenge_milestone',
+                // The same write finishes the month: its window tells of this milestone, too, and
+                // the XP wait for it (xpLedger).
+                ...(progress.completionPercentage >= 100 ? { finishesChallenge: true } : null),
+              }
             });
+            credited = creditedXp(paid?.xpGained, xpBonus);
           }
 
           const result: MilestoneResult = {
@@ -1712,7 +1724,8 @@ export class MonthlyProgressTracker {
             reached: true,
             previouslyReached: false,
             celebrationTriggered: true,
-            xpAwarded: xpBonus,
+            // The note names what flew into the badge (a running multiplier too).
+            xpAwarded: credited,
             timestamp: new Date(),
             requirements: { ...progress.progress }
           };
@@ -1808,7 +1821,11 @@ export class MonthlyProgressTracker {
   /**
    * Complete monthly challenge and integrate with star rating system
    */
-  private static async completeMonthlyChallenge(challengeId: string): Promise<void> {
+  private static async completeMonthlyChallenge(
+    challengeId: string,
+    /** Crossed by the same write: a small target goes from 50 % right to the end. */
+    milestones: MilestoneResult[]
+  ): Promise<void> {
     try {
       const progress = await this.getChallengeProgress(challengeId);
       const challenge = await this.getChallengeById(challengeId);
@@ -1836,10 +1853,8 @@ export class MonthlyProgressTracker {
       const { streakBonus, total: totalXP } = monthReward(baseXPReward, streak);
       progress.currentStreak = streak;
 
-      progress.xpEarned = totalXP;
-
       // Award XP
-      await GamificationService.addXP(totalXP, {
+      const paid = await GamificationService.addXP(totalXP, {
         source: XPSourceType.MONTHLY_CHALLENGE,
         sourceId: challengeId,
         description: `Monthly challenge completed: ${challenge?.title}`,
@@ -1850,6 +1865,12 @@ export class MonthlyProgressTracker {
           streak
         }
       });
+      // The record of the month (the shelf in Trophies) says what its window says: the XP really
+      // credited, a running multiplier too.
+      progress.xpEarned = milestones.reduce(
+        (sum, m) => sum + m.xpAwarded,
+        creditedXp(paid?.xpGained, totalXP)
+      );
 
       // Update star rating for this category
       // IMPORTANT: Warm-up challenges don't award stars (isWarmUp flag)
@@ -1905,6 +1926,7 @@ export class MonthlyProgressTracker {
         baseXP: baseXPReward,
         streakBonus,
         totalXPEarned: totalXP,
+        milestonesNow: milestones.map(m => m.milestone),
         // Completion statistics
         completionPercentage: progress.completionPercentage,
         requirementsCompleted,

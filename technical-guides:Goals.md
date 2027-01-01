@@ -178,8 +178,8 @@ uvnitř okna tvorby)**, „+“.
 `formatGoalAmount` / `withGoalUnit`** (`goalsPageLogic.ts`) – v angličtině jde znak měny před číslo
 („$2,750 / $5,000“, „+$1“, „−$50“; `unitGoesFirst`), jinde a u ostatních jednotek za číslo („5.000 $“,
 „12 knih“); platí pro kartu, detail, zápis, splněné, okno splnění, tvorbu (`paceHint` má jen `{{amount}}`)
-a šablony v úvodu; pruh se zářezy 25/50/75 % (rozsvítí
-se při dosažení procenta – vyplacení milníku je věc úložiště) a ryskou plánu dnes; čip tempa + „zbývá N dní“
+a šablony v úvodu; pruh (`GoalTrack`) se zářezy 25/50/75 % (rozsvítí je světlo zápisu, oddíl níže –
+vyplacení milníku je věc úložiště) a ryskou plánu dnes; čip tempa + „zbývá N dní“
 (`paceOf`); rychlé částky (`quickAmounts`) a „Jiné“; po zápisu potvrzení v kartě (níže). Karta je `memo`
 a nečte datový kontext (P42).
 Na iOS přístupná karta skryje svá tlačítka → částky, „Jiné“ a „⋯“ jsou **akce karty** pro VoiceOver
@@ -190,12 +190,25 @@ nová jednotka v překladech ho tam musí dostat (hlídá test). Vlastní slovo 
 ✅ CORRECT: `useGoalActions.log` – stav cíle **před** zápisem z úložiště → `addProgress` (XP, denní strop,
 milníky, dokončení – vše úložiště) → stav **po** z úložiště → dokončil-li zápis cíl, okno `goal_completion`
 přes frontu + značka `goal_completion_celebrations_shown`.
-**Každý** zápis je cítit hned (`feel('saved')`), i ten, který cíl dokončí: jeho okno přijde až za chvíli. Dokončení má okno s jednou z pěti gratulací podle cíle
+**Každý** uložený zápis je cítit (`feel('saved')`), i ten, který cíl dokončí: jeho okno přijde až za chvíli. Jediná výjimka je
+zápis přes milník: pevně až se světlem (`goalMilestone`, oddíl níže). Dokončení má okno s fakty o cíli (oddíl níže) a větou podle cíle
 (`goalMessage.ts`, test). Historie u cíle s pevnou hodnotou píše „Nastaveno na 8 knih“, ne „= 8 books“.
 ❌ WRONG: porovnat se stavem z objektu karty – dvě rychlá ťuknutí by jedno dokončení oslavila dvakrát.
 **Proč:** cíl dokončený jedním ťuknutím se jinak nikdy neoslaví (bod 5 E14) a karta drží starý objekt.
 
 - Zápisy jdou **jeden po druhém v pořadí ťuknutí** (fronta ve stránce) – dvě ťuknutí = dva zápisy.
+- **Karta odpoví na ťuknutí hned, úložiště ji dožene** (2026-12-29, `LOG_AHEAD` v `GoalsContext.addProgress`). Dřív číslo
+  čekalo na zápis, XP i milníky: „+70 XP“ vyskočilo dřív než to, za co je.
+  ```ts
+  // ✅ CORRECT – hodnota je vidět hned; stav (dokončeno?) říká jen úložiště a jeho cíl nakonec platí
+  if (input.date === today()) dispatch({ type: 'LOG_AHEAD', payload: input });
+  const newProgress = await goalStorage.addProgress(input);
+  // ❌ WRONG – načíst cíl až po návratu (setTimeout): přepíše číslo druhého rychlého ťuknutí na starší
+  ```
+  - Neuloží-li se zápis, číslo se vrátí. Zápis za **dřívější den** na úložiště čeká: může nad ním stát novější stav.
+  - Od ťuknutí se počítá i světlo, těžší dotek a otevření okna (`cardMoves` v `useGoalActions`), ne od uložení.
+  - `useFinishing` proto drží kartu od chvíle, kdy je na konci pruhu, a odpočítává až od uložení. Testy
+    `goalsLogAhead.test.tsx`, `useGoalActions.test.tsx`, `useFinishing.test.ts`.
 - **Potvrzení je V KARTĚ, ne lišta dole** (2026-12-11, Petr: „bílé okénko dole nepůsobí prémiově“).
   `useGoalActions` vrací `note: GoalLogNote` (klíč, `shownAt`, `goalId`, `mode` + `value`, částka, milník,
   `noXp`, věta, `undo`); `GoalsPage` ho dá **jen kartě jeho cíle** (ostatním `null` – `memo` drží, P42).
@@ -219,14 +232,59 @@ přes frontu + značka `goal_completion_celebrations_shown`.
   Splněných a okno překrylo stránku, takže cíl nikdo neviděl dojít do konce.
   ```ts
   // ✅ CORRECT – okno je ve frontě hned, ale otevře se, až je plno
-  enqueue({ type: 'goal_completion', …, props: { goal, opening: { at: Date.now() + BAR_FIRST_MS, off: false } } });
+  enqueue({ type: 'goal_completion', …, props: { goal, opening: { at: Date.now() + BAR_FIRST_MS, off: null } } });
   // ❌ WRONG – setTimeout(() => enqueue(…)): trofej ze stejného zápisu by okno předběhla a držené XP by odletělo samo
   ```
-  - `BAR_FIRST_MS` = 850 ms; pruh karty i kroužek detailu se po změně plní 700 ms a začínají **hned**. Pomalý rozběh
+  - `BAR_FIRST_MS` = 950 ms od ťuknutí; pruh karty i kroužek detailu se po změně plní 700 ms a začínají **hned**. Zbytek je
+    rezerva pro pomalejší telefon, který změnu nakreslí o chvíli později, a pohled na plný pruh. Pomalý rozběh
     (200 + 900 ms) má kroužek jen při otevření stránky (`Ring.tsx`); s ním ho okno zakrylo na 85 % (2026-12-29, test).
-  - `useOpened` (`momentOpening.ts`) drží okno zavřené do svého času; „Zpět“ do té doby ho **odvolá** (`opening.off`).
-  - `useFinishing` nechá kartu mezi aktivními, dokud nad stránkou nestojí okno (`FINISHING_MS`).
+  - `useOpened` (`momentOpening.ts`) drží okno zavřené do svého času; „Zpět“ do té doby ho **odvolá**: `opening.off` je
+    slib, že se zápis opravdu vzal zpět. Do té doby okno zůstává ve frontě (jinak by jeho XP vyletělo těsně před tím, než se
+    odečte), pak z ní odejde bez otevření. Nepovedlo-li se to, nebo je cíl hotový i bez zápisu, okno se otevře.
+  - `useFinishing` nechá kartu mezi aktivními, dokud nad stránkou nestojí okno (`FINISHING_MS`). Vrací cíle **tak, jak byly
+    před posledním zápisem**, a podle nich stojí i horní karta (počty, nejbližší termín). V detailu drží na místě
+    řádky o tempu i tlačítko zápisu: hýbe se jen kroužek a čísla, jinak stránka pod okem dvakrát poskočila.
+  - „Zpět“ u staršího zápisu odvolá i okno, které mezitím objednal novější: cíl bez toho zápisu hotový není. Dotek milníku
+    přitom odvolá jen svůj, nikdy ne ten od jiného zápisu.
   - Platí pro zápis v kartě, v detailu i pro snížení cílové hodnoty v úpravě.
+- **Rám karty se hýbe s kartami pod ní** (2026-12-29, `cardGlide()` v `GoalCard.tsx`, test `GoalCard.test.tsx`). Řádek pod
+  tlačítky kartu otevře a zase zavře.
+  ```tsx
+  // ✅ CORRECT – jeden přechod pro obal, který posouvá karty pod ní, i pro její vlastní rám
+  <Animated.View layout={cardGlide()}><GoalCard>…<Surface layout={cardGlide()}>
+  // ❌ WRONG – přechod jen na obalu: hrana karty skočí v jednom snímku a mezera pod ní se dohání 220 ms
+  <Animated.View layout={cardGlide()}><GoalCard>…<Surface>
+  ```
+  Slova řádku se ukážou, až je rám otevřený, a zmizí dřív, než k nim hrana dojede (`EDGE_AT_LINE_MS`): karta je neořezává.
+- **Milník: světlo doběhne k zářezu** (premium 11.12 N4, 2026-12-29). Zápis, který překročí 25, 50 nebo 75 %, pošle po
+  pruhu světlo přes všechno, co už je hotové. Zářez zůstane tmavý, dokud u něj není, pak se rozsvítí, poskočí a pošle
+  jednu vlnu; s ním přijde těžší dotek a věta („Polovina je za tebou“, `goals.log.milestone25/50/75` – slovy, číslo stojí
+  hned nad ní). Zápis přes víc zářezů rozsvítí jeden po druhém. „+N XP“ počká, až je zářez vidět (`holdXpUntil`,
+  `technical-guides:Design-System.md`, „Dopad má obrazovku pro sebe“).
+  ```ts
+  // ✅ CORRECT – světlo, zářezy i vlna visí na jedněch hodinách (lightClock), zářez ví, kdy k němu světlo dojde
+  along(light.clock, [light.at, light.at + 50], [0, 1]);
+  // ❌ WRONG – zpoždění hlídá JavaScript a ten zrovna ukládá zápis: zářez odpoví o 150 ms pozdě
+  Animated.timing(pop, { toValue: 1, delay: LIGHT_MS, useNativeDriver: true });
+  ```
+  - Kam a jak dlouho: `lightTarget`, `lightPassesAt`, `LIGHT_MS` v `goalsPageLogic.ts` (testy); kreslí `GoalTrack.tsx` (test).
+  - Těžší dotek i věta přijdou se světlem (`cardMoves`, `lightMs` v `GoalLogNote` = kolik z cesty ještě zbývá, když se
+    zápis uloží). „Zpět“, novější milník, neuložený zápis i odchod dotek odvolají.
+  - Zápis, který cíl **dokončí**, pošle světlo až na konec pruhu; hned po něm se otevře okno. Všechno jeho XP (zápis,
+    cestou zaplacené milníky, odměna) čeká na okno a odletí z jeho tlačítka: `addProgress` je značí `finishesGoal`,
+    drží je `xpLedger`. Přeskočený milník se nejmenuje.
+  - Omezený pohyb: žádné světlo a nic nečeká.
+- **V okně „Cíl splněn“ se uzavře kruh** (`GoalRing.tsx`, časy `goalRingLogic.ts`, N2, 2026-12-29). Světlo jednou oběhne
+  kruh přes zářezy 25/50/75 %; kde ho uzavře, zářezy zmizí, znak cíle se vyplní barvou, odejde vlna a zazní zvuk.
+  Teprve potom naskočí a odvalí se XP. „Pokračovat“ jde celou dobu a zavřené okno už nic nepřehraje.
+  - Zvuk začíná o tolik dřív, aby jeho **poslední tón** padl na uzavření (`RING_FEEL_MS`, test).
+  - Kruh je z obyčejných vrstev, **ne ze Skie** (test): ta si pro každý nový druh kresby připravuje shader na hlavním
+    vlákně, když ho poprvé kreslí. Uprostřed scény proto stálo celé okno (2026-12-29).
+  - Světlo jede po kruhu v barvě cíle (28 %), ne prázdnem.
+  - Pod názvem stojí, co to stálo: „12 knih · splněno za 66 dní“ a pod tím **„14 kroků, první 24. října“** (`goalMessage.ts`,
+    test). Fakt o tomhle jednom cíli je víc než pochvala, která by seděla na každý. Počítají se zápisy cíle kromě odečtů.
+    Není-li co říct (jeden zápis, všechno v den splnění, cíl měřený v krocích), stojí tam jedna ze dvou vět pravdivých
+    o každém cíli, pro tentýž cíl vždy stejná. Čtečka dostane název, fakta i XP najednou.
 - **Úprava cíle i návyku posílá klávesnici pryč zároveň se svým panelem** (`dismiss`, `composerClose.test.ts`); jinak stála
   nad stránkou ještě chvíli po „Uložit“.
 - „Zpět“ = existující `deleteProgress` (vrácení XP i přepočet; dokončení se vrátí, milníky zůstanou
@@ -244,13 +302,15 @@ přes frontu + značka `goal_completion_celebrations_shown`.
 - **Potvrzení po zápisu říká jen to, co úložiště opravdu udělalo** (E14c): `addProgress` vrací
   `LoggedGoalProgress` – zápis + `xpAwarded` (skutečné XP) + `milestonesPaid` (milníky vyplacené
   **tímto** zápisem) + `milestoneReached` (milník, který hláška jmenuje). Věta: „+1 zapsáno“, k tomu
-  „· 75 % – milník dosažen“, nebo
+  „· Polovina je za tebou“, nebo
   „· Uloženo. XP za tenhle cíl zase zítra.“ (přičtení s `xpAwarded === 0` = vyčerpané 3 XP za den;
   `null` = neznámo → nic netvrdí). Pravidlo `logNoteParts` v `goalsPageLogic.ts` (test).
   ❌ WRONG: odvozovat „bez XP“ z toho, že nepřišla událost `xpGained` (P49).
   ❌ WRONG: jmenovat nejvyšší **vyplacený** milník. Skok 0 → 75 % jedním zápisem spotřebuje 3 XP místa dne
   (zápis, 25 %, 50 %), odměna za 75 % počká na další zápis – a hláška tvrdila „50 %“. `milestoneToName()`
-  (`goalCalculations.ts`) jmenuje nejvyšší **dosažený**; čekající odměnu znovu nehlásí, dokud se nevyplatí.
+  (`goalCalculations.ts`, test `milestoneToName.test.ts`) jmenuje nejvyšší milník, který **tenhle zápis překročil** – ten,
+  ke kterému běží světlo – ať je zaplacený, nebo čeká. Čekající odměna se další den vyplatí beze slov: jsou vidět její XP,
+  ale ten zápis k žádnému zářezu nedošel. Zápis, který cíl dokončí, nejmenuje nic; má svoje okno.
 - **„Zpět“ vrací přesně to, co zápis dostal** (`goal_progress.xp_awarded`, sloupec přidán 2026-11-25
   migrací `ALTER TABLE … ADD COLUMN xp_awarded INTEGER` – staré zápisy NULL = staré chování). Čtvrté
   ťuknutí dne + „Zpět“ tak nic neodečte. Pomocná `awardedXP()` v `SQLiteGoalStorage.ts`; testy
@@ -529,8 +589,9 @@ XP_REWARDS = {
 (`SQLiteGoalStorage.payCompletion` – volá ho zápis, přepočet i úprava cíle) a **skutečně připsanou částku**
 (včetně násobiče) uloží do `goals.completion_xp`. Zrušení dokončení (`reverseCompletion`) vrátí přesně
 ji (`subtractXP` s `metadata.exactAmount`) a sloupec vynuluje – i jiný den, i když se mezitím změnil
-počet zápisů. Okno „Cíl splněn“ ukazuje `goal.completionXp`; detail u 100 % ukazuje vyplacené, nebo co
-by dokončení dnes dalším zápisem vyneslo.
+počet zápisů. Okno „Cíl splněn“ ukazuje `goal.completionXp` i s tím, co připsal poslední zápis (`windowXp('goal', xp, goal.id)`:
+jen tenhle cíl, dva mohou být dokončené hned po sobě);
+detail u 100 % ukazuje vyplacenou odměnu, nebo co by dokončení dnes dalším zápisem vyneslo.
 ❌ WRONG: odměnu podle velikosti čísla (dřív `target ≥ 10 000` – 10 000 Kč není desetkrát víc práce než
 1 000 Kč) nebo vrácení přepočtem (počet zápisů se mezi dokončením a zrušením mění).
 **Proč:** jinak by šlo XP vyrábět i ztrácet úpravami a mazáním.
@@ -556,7 +617,8 @@ Zablokované dokončení cíl **dokončí**, vyplatí 0 a uloží `completion_xp
 Měsíční výzva „Goal Finisher" ho přesto započítá (pokud je cíl týden starý – limit 3 denně
 se týká jen bonusu): `payCompletion` pošle trackeru odložený ping (500 ms – stav cíle se uloží až po
 výplatě) a výzva čte dokončené cíle z úložiště (E32, `technical-guides:Monthly-Challenges.md`).
-Okno „Cíl splněn“ místo „+0 XP“ klidně řekne proč (`goals.completion.noBonusYoung` / `noBonusLimit`);
+Okno „Cíl splněn“ ukáže XP samotného zápisu a pod ním klidně řekne, proč bonus není (`goals.completion.noBonusYoung` /
+`noBonusLimit`); dřív z jeho tlačítka vyletělo XP, o kterém okno nemluvilo;
 detail u 100 % ukazuje u mladého cíle „XP od {datum}“ (`goals.detail.bonusFrom`). Nápověda „Mezníky“
 pravidlo uvádí.
 

@@ -3,7 +3,11 @@
  * thing the user really made, the sound that meets the flash, and nobody has to wait for it.
  */
 import { act, renderHook } from '@testing-library/react-native';
-import { FADE_MS, FLIGHT_MS } from '@/src/components/home/habitLights';
+import {
+  FADE_MS,
+  FLIGHT_MS,
+  LINGERS_MS,
+} from '@/src/components/home/habitLights';
 import { feel } from '@/src/services/feelService';
 import type { FeelMoment } from '@/src/constants/feel';
 import { ENDING_PACE } from '@/src/components/onboarding/EndingCrystal';
@@ -99,6 +103,7 @@ it('takes a light from each thing they made, one after another, and then flares 
   expect(ticks()).toHaveLength(2);
   pass(FADE_MS + 30);
   expect(result.current).toMatchObject({ flared: false, born: false });
+  pass(LINGERS_MS);
   expect(result.current.lights.flights()).toHaveLength(0);
 });
 

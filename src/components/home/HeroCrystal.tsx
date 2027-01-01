@@ -41,6 +41,7 @@ import { emitAppEvent } from '@/src/utils/appEvents';
 import { handover, homeShown } from '@/src/components/crystal/crystalHandover';
 import { crystalMiddle } from '@/src/components/crystal/crystalMotion';
 import { FloatingCrystal } from '@/src/components/crystal/FloatingCrystal';
+import { windowOpen } from '@/src/components/moments/stage';
 import { AppText, PressableScale } from '@/src/components/ui';
 import { useKnownXp, useMomentNotes } from '@/src/components/xp/XpDisplay';
 import type { HabitLights } from './habitLights';
@@ -62,17 +63,17 @@ const openPanel = () => emitAppEvent('openLevelPanel', undefined);
 
 /** False while a window of the moment queue covers Home, and until it has closed. */
 function useInView(): boolean {
-  const { windowUp } = useMomentNotes();
-  const [clear, setClear] = useState(!windowUp);
+  const covered = useSyncExternalStore(windowOpen.subscribe, windowOpen.get);
+  const [clear, setClear] = useState(!covered);
   useEffect(() => {
-    if (windowUp) {
+    if (covered) {
       setClear(false);
       return undefined;
     }
     const id = setTimeout(() => setClear(true), AFTER_WINDOW_MS);
     return () => clearTimeout(id);
-  }, [windowUp]);
-  return clear && !windowUp;
+  }, [covered]);
+  return clear && !covered;
 }
 
 /** True once `on` has held for this long. */
@@ -127,6 +128,8 @@ export const HeroCrystal = memo(function HeroCrystal({
   // The intro lies over Home, or its crystal is just flying here to become this one.
   const intro = useSyncExternalStore(handover.subscribe, handover.phase);
   const inView = useInView() && intro === 'free';
+  // On the screen, or waiting there for the sunrise to melt away.
+  const { windowUp: windowComes } = useMomentNotes();
   const waiting = useSyncExternalStore(lights.subscribe, lights.waiting);
   const done = doneIds.filter(id => !waiting.has(id)).length;
   const now: Look = {
@@ -154,8 +157,17 @@ export const HeroCrystal = memo(function HeroCrystal({
     // Its window may have been there already: XP of a trophy land only after it.
     const windowFirst =
       newChapter && !waited && !chapterShownLately(now.level!);
-    const wait = goldFirst || windowFirst;
-    seen.current = wait && before !== null ? { ...now, level: before } : now;
+    const wait = goldFirst || windowFirst || windowComes;
+    seen.current =
+      wait && before !== null
+        ? {
+            ...now,
+            level: before,
+            // The light of the check still comes in under the sunrise; the gold would only
+            // begin before the window opens.
+            gold: now.gold && (seen.current.gold || !windowComes),
+          }
+        : now;
   }
   // Behind a window the crystal keeps its look; what changed meanwhile (a new chapter, the
   // gold) plays when the user can see it.

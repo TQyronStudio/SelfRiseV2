@@ -101,6 +101,8 @@ export interface MonthlyChallengeCompletedPayload {
   // E18: what the "challenge complete" window shows
   challenge?: MonthlyChallenge | undefined;
   starOutcome?: ChallengeStarOutcome | undefined;
+  /** The milestones (%) the finishing write itself crossed: no note tells of them. */
+  milestonesNow?: number[] | undefined;
   /** The 1.5× completion multiplier was switched on by THIS completion (not one already running, not on cooldown). */
   multiplierActivated?: boolean | undefined;
   [key: string]: any;

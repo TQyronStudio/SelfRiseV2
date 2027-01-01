@@ -341,12 +341,19 @@ interface SurfaceProps {
   style?: StyleProp<ViewStyle>;
   /** Optional soft vertical gradient (only the screen's hero gets one). */
   gradient?: readonly [string, string];
+  /**
+   * For a card whose height changes: the same transition as the wrapper that moves the cards
+   * under it. Without it the card's edge jumps in one frame and the cards follow later.
+   */
+  layout?: React.ComponentProps<typeof Animated.View>['layout'];
 }
 
-export function Surface({ children, style, gradient }: SurfaceProps) {
+export function Surface({ children, style, gradient, layout }: SurfaceProps) {
   const { c } = useDesign();
+  const Card = layout ? Animated.View : View;
   return (
-    <View
+    <Card
+      {...(layout ? { layout } : null)}
       style={[
         {
           backgroundColor: c.surface,
@@ -370,7 +377,7 @@ export function Surface({ children, style, gradient }: SurfaceProps) {
         />
       )}
       {children}
-    </View>
+    </Card>
   );
 }
 
@@ -1332,12 +1339,9 @@ export function CheckButton({
   if (done && litTone !== tone) setLitTone(tone);
 
   useEffect(() => {
+    if (reducedMotion) return;
     // In with a bounce, out without one: the rebound below zero lit the empty ring
     // once more, faintly, after every un-tick.
-    if (reducedMotion) {
-      p.setValue(done ? 1 : 0);
-      return;
-    }
     RNAnimated.spring(p, {
       toValue: done ? 1 : 0,
       ...motion.checkSpring,
@@ -1346,7 +1350,7 @@ export function CheckButton({
     }).start();
   }, [done, p, reducedMotion]);
 
-  const { fillStyle, tickStyle } = useMemo(() => {
+  const moving = useMemo(() => {
     const opacity = p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: 'clamp' });
     return {
       fillStyle: {
@@ -1356,6 +1360,9 @@ export function CheckButton({
       tickStyle: { opacity, transform: [{ scale: p }] },
     };
   }, [p]);
+  // Without motion the check stands in the render that brings it, not in an effect after it.
+  const still = { opacity: done ? 1 : 0 };
+  const { fillStyle, tickStyle } = reducedMotion ? { fillStyle: still, tickStyle: still } : moving;
 
   return (
     <PressableScale

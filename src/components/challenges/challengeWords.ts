@@ -4,6 +4,7 @@
  * in the CURRENT language (Monthly-Challenges.md → i18n Coverage).
  */
 import { useEffect, useMemo, useState } from 'react';
+import type { TFunction } from 'i18next';
 import { useI18n } from '@/src/hooks/useI18n';
 import {
   getChallengeDescription,
@@ -36,6 +37,16 @@ export function monthName(date: string, locale: string): string {
 export function monthTitle(date: string, locale: string): string {
   const name = monthName(date, locale);
   return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+}
+
+/** "50% and 75% of the way" — the milestones one step has crossed. */
+export function milestoneWords(t: TFunction, percents: readonly number[]): string {
+  const [a, b, c] = percents;
+  if (percents.length >= 3)
+    return t('monthlyChallenge.moments.milestonesThree', { first: a, second: b, third: c });
+  return percents.length === 2
+    ? t('monthlyChallenge.moments.milestonesTwo', { first: a, second: b })
+    : t('monthlyChallenge.moments.milestoneNote', { percent: a });
 }
 
 /**

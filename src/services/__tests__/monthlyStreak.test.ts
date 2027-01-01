@@ -15,6 +15,7 @@
 import { DeviceEventEmitter } from 'react-native';
 import {
   completedMonthsInRowBefore,
+  monthBoost,
   monthReward,
   monthStreakBonusShare,
   previousMonth,
@@ -191,7 +192,8 @@ describe('completing a challenge pays the month-streak bonus', () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  const complete = () => (MonthlyProgressTracker as any).completeMonthlyChallenge('c1');
+  const complete = (milestones: object[] = []) =>
+    (MonthlyProgressTracker as any).completeMonthlyChallenge('c1', milestones);
   const completionEvent = () =>
     mockEmit.mock.calls.find(([name]) => name === 'monthly_challenge_completed')?.[1];
 
@@ -228,6 +230,30 @@ describe('completing a challenge pays the month-streak bonus', () => {
     await complete();
     expect(addXPSpy).toHaveBeenCalledWith(5250, expect.anything());
     expect(completionEvent()).toMatchObject({ streakBonus: 250, monthlyStreak: 2 });
+  });
+
+  it('the record of the month keeps what was really credited (a running 2×)', async () => {
+    arrange(0, 7500);
+    addXPSpy.mockResolvedValue({ success: true, xpGained: 15000 });
+    await complete();
+    expect(MonthlyChallengeService.archiveCompletedChallenge).toHaveBeenCalledWith(
+      'c1',
+      expect.objectContaining({ xpEarned: 15000 })
+    );
+  });
+
+  it('what the last step crossed on the way belongs to the window and to the record', async () => {
+    arrange(0, 7500);
+    addXPSpy.mockResolvedValue({ success: true, xpGained: 15000 });
+    await complete([{ milestone: 75, xpAwarded: 300 }]);
+    expect(completionEvent()).toMatchObject({ milestonesNow: [75] });
+    expect(MonthlyChallengeService.archiveCompletedChallenge).toHaveBeenCalledWith(
+      'c1',
+      expect.objectContaining({ xpEarned: 15300 })
+    );
+    mockEmit.mockClear();
+    await complete();
+    expect(completionEvent()).toMatchObject({ milestonesNow: [] });
   });
 
   // E18: the "challenge complete" window tells the star change and the 1.5×
@@ -283,6 +309,41 @@ describe('challenge milestones pay exactly what the screen says', () => {
     const busy = { dailyConsistency: 1, daysActive: 30 };
     expect([pay(25, busy), pay(50, busy), pay(75, busy)]).toEqual([50, 100, 150]);
   });
+
+  it('the note names what was really credited, by the rules only when nobody knows', async () => {
+    const reach = async (paid: object) => {
+      jest.spyOn(GamificationService, 'addXP').mockResolvedValueOnce(paid as any);
+      const told = await (MonthlyProgressTracker as any).checkMilestoneProgress('c1', {
+        completionPercentage: 30,
+        milestonesReached: { 25: { reached: false }, 50: { reached: false }, 75: { reached: false } },
+        progress: {},
+      });
+      return told[0].xpAwarded;
+    };
+    expect(await reach({ success: true, xpGained: 100 })).toBe(100);
+    expect(await reach({ success: true })).toBe(50);
+    jest.restoreAllMocks();
+  });
+
+  it('only a milestone whose step also finishes the month is left for its window', async () => {
+    const marks = async (completionPercentage: number) => {
+      const paid = jest.spyOn(GamificationService, 'addXP').mockResolvedValue({ success: true } as any);
+      await (MonthlyProgressTracker as any).checkMilestoneProgress('c1', {
+        completionPercentage,
+        milestonesReached: { 25: { reached: true }, 50: { reached: true }, 75: { reached: false } },
+        progress: {},
+      });
+      const [, options] = paid.mock.calls[0]!;
+      jest.restoreAllMocks();
+      return options!.metadata;
+    };
+    expect(await marks(80)).toEqual({ milestone: 75, type: 'monthly_challenge_milestone' });
+    expect(await marks(100)).toEqual({
+      milestone: 75,
+      type: 'monthly_challenge_milestone',
+      finishesChallenge: true,
+    });
+  });
 });
 
 // E17: the challenge detail names these numbers before they happen; they come
@@ -309,5 +370,14 @@ describe('the challenge detail promises what the services do', () => {
       total: 13200,
     });
     expect(monthReward(7500, 1).total).toBe(7500);
+  });
+
+  it('a running multiplier is a line of its own, so the lines add up to what was credited', () => {
+    expect(monthBoost(7500, 15000)).toEqual({ factor: 2, extra: 7500 });
+    // 525 × 1.5 = 787.5, shown whole; the factor stays 1.5.
+    expect(monthBoost(525, 787)).toEqual({ factor: 1.5, extra: 262 });
+    expect(monthBoost(13200, 33000)).toEqual({ factor: 2.5, extra: 19800 });
+    // Nothing runs, or the reward comes from the rules: no such line.
+    expect(monthBoost(7500, 7500)).toBeNull();
   });
 });

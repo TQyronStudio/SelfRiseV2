@@ -10,8 +10,9 @@
  * keeps it to once per day and kind (memory + storage).
  *
  * One host, in app/_layout.tsx right under the level badge: the badge stays
- * readable and the XP sparks land in it over the dawn. It never takes a touch. A
- * window of the moment queue, or a sheet opened meanwhile, is stronger: it gives way.
+ * readable and the XP sparks land in it over the dawn. It never takes a touch. A sheet
+ * opened meanwhile is stronger: it gives way. The windows of the same tap wait for it, from
+ * the call of `celebrateDay` on (stage.ts, useWindowTurn).
  * Reduce motion: the finished scene, still, only fades in and out.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -41,7 +42,6 @@ import {
   vec,
 } from '@shopify/react-native-skia';
 import { useDesign } from '@/src/contexts/ThemeContext';
-import { useModalQueue } from '@/src/contexts/ModalQueueContext';
 import { useTutorial } from '@/src/contexts/TutorialContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fixed, space, sunrise, type, withAlpha } from '@/src/design/tokens';
@@ -49,13 +49,15 @@ import { feel } from '@/src/services/feelService';
 import { today } from '@/src/utils/date';
 import { AppText, useOverlayCovered } from '@/src/components/ui';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
-import { afterSunrise as whenMelted, setSunriseUp } from './sunriseWait';
+import { setSunriseUp, sunriseComes, windowOpen } from './stage';
 import {
   DayDoneKind,
   DayDoneRecord,
   dayDoneVerdict,
   parseDayDoneRecord,
   SUNRISE_MS,
+  SUNRISE_OVER_BY_MS,
+  SUNRISE_STARTS_WITHIN_MS,
   SUNRISE_TIMELINE as T,
   SUNRISE_YIELD_MS,
   sunriseAt,
@@ -64,13 +66,15 @@ import {
 } from './dayDoneLogic';
 
 const STORAGE_KEY = 'day_done_celebrated';
-/** What waits for the sunrise (the gold of Home's crystal) waits this long for its first picture at most. */
-const STARTS_WITHIN_MS = 1500;
+/** Asked for, it needs about so long for its first picture. */
+const FIRST_PICTURE_MS = 100;
+/** No caller asks for it further ahead; a clock set back meanwhile must not keep it away. */
+const AHEAD_AT_MOST_MS = 1000;
 
 let record: DayDoneRecord = {};
 let loading: Promise<void> | null = null;
 let host: {
-  play: (kind: DayDoneKind) => Promise<boolean>;
+  play: (kind: DayDoneKind, at: number) => Promise<boolean>;
   takeBack: (kind: DayDoneKind) => void;
 } | null = null;
 
@@ -86,26 +90,29 @@ function loadRecord(): Promise<void> {
 
 /**
  * The day was just finished by an action on the caller's screen. Once per day and kind.
- * Resolves to true when the sunrise starts on the screen, to false when none plays
- * (Home's crystal turns to gold as it melts away).
+ * `at` (Date.now()): the first picture comes then — what the tap has set off there, a ring that
+ * closes, a light that lands, is seen first. Resolves to true when the sunrise starts on the
+ * screen, to false when none plays (Home's crystal turns to gold as it melts away).
  */
-export function celebrateDay(kind: DayDoneKind): Promise<boolean> {
-  return loadRecord().then(() => host?.play(kind) ?? false);
+export async function celebrateDay(kind: DayDoneKind, at = 0): Promise<boolean> {
+  const settled = sunriseComes();
+  try {
+    await loadRecord();
+    return (await host?.play(kind, at)) ?? false;
+  } finally {
+    settled();
+  }
 }
 
-/** Longer than any sunrise: a window that waits for it comes even if the scene got stuck. */
-const MELTED_WITHIN_MS = SUNRISE_MS + STARTS_WITHIN_MS + 500;
-
-/** Resolves once no sunrise is up: for a window of the same action (sunriseWait). */
-export const afterSunrise = () => whenMelted(MELTED_WITHIN_MS);
-
-/** The day is not finished any more (a check taken back): a sunrise still up melts away. */
+/**
+ * The day is not finished any more (a check taken back): a sunrise on its way does not come,
+ * one that is up melts away.
+ */
 export function dayTakenBack(kind: DayDoneKind): void {
   host?.takeBack(kind);
 }
 
 export function DayDoneSunriseLayer() {
-  const { queueLength } = useModalQueue();
   const { state: tutorial } = useTutorial();
   const covered = useOverlayCovered();
   const [playing, setPlaying] = useState<{
@@ -118,17 +125,41 @@ export function DayDoneSunriseLayer() {
   const up = useRef(playing);
   up.current = playing;
 
-  const windowOpen = queueLength > 0;
-  const now = useRef({ windowOpen, onboarding: tutorial.isActive });
-  now.current = { windowOpen, onboarding: tutorial.isActive };
+  const onboarding = useRef(tutorial.isActive);
+  onboarding.current = tutorial.isActive;
 
   useEffect(() => {
     void loadRecord();
-    const play = async (kind: DayDoneKind): Promise<boolean> => {
-      const day = today();
-      const verdict = dayDoneVerdict({ record, kind, today: day, ...now.current });
+    /** On their way here; false = called off. */
+    const due = new Map<DayDoneKind, (plays: boolean) => void>();
+    const itsTime = (kind: DayDoneKind, ms: number): Promise<boolean> => {
+      due.get(kind)?.(false);
+      if (ms <= 0) return Promise.resolve(true);
+      return new Promise(resolve => {
+        const end = (plays: boolean) => {
+          clearTimeout(id);
+          due.delete(kind);
+          resolve(plays);
+        };
+        const id = setTimeout(() => end(true), Math.min(ms, AHEAD_AT_MOST_MS));
+        due.set(kind, end);
+      });
+    };
+    const verdictOf = (kind: DayDoneKind) =>
+      dayDoneVerdict({
+        record,
+        kind,
+        today: today(),
+        onboarding: onboarding.current,
+        windowOpen: windowOpen.get(),
+      });
+    const play = async (kind: DayDoneKind, at: number): Promise<boolean> => {
+      // Known at once: nobody waits for a sunrise that will not come.
+      if (verdictOf(kind) === 'ignore') return false;
+      if (!(await itsTime(kind, at - FIRST_PICTURE_MS - Date.now()))) return false;
+      const verdict = verdictOf(kind);
       if (verdict === 'ignore') return false;
-      record = { ...record, [kind]: day };
+      record = { ...record, [kind]: today() };
       AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(record)).catch(() => {});
       if (verdict !== 'play') return false;
       setYielding(false);
@@ -143,12 +174,13 @@ export function DayDoneSunriseLayer() {
             started();
           },
         });
-        setTimeout(started, STARTS_WITHIN_MS);
+        setTimeout(started, SUNRISE_STARTS_WITHIN_MS);
       });
     };
     const mine = {
       play,
       takeBack: (kind: DayDoneKind) => {
+        due.get(kind)?.(false);
         if (up.current?.kind === kind) setYielding(true);
       },
     };
@@ -158,23 +190,29 @@ export function DayDoneSunriseLayer() {
     };
   }, []);
 
-  // A window queued, or a sheet opened, while the sun is up. A sheet still closing
-  // when the scene starts (the journal's composer) is not one: only a new cover counts.
+  // A sheet opened while the sun is up. One still closing when the scene starts (the
+  // journal's composer) is not one: only a new cover counts.
   const wasCovered = useRef(covered);
   useEffect(() => {
     const opened = covered && !wasCovered.current;
     wasCovered.current = covered;
-    if (playing && (windowOpen || opened)) setYielding(true);
-  }, [playing, windowOpen, covered]);
-
-  // Whatever waited for the sun to melt away may go on.
-  const onScreen = playing !== null;
-  useEffect(() => setSunriseUp(onScreen), [onScreen]);
+    if (playing && opened) setYielding(true);
+  }, [playing, covered]);
 
   const gone = useCallback(
     (id: number) => setPlaying(prev => (prev?.id === id ? null : prev)),
     []
   );
+
+  // Whatever waits for the sun to melt away may go on then — also when the scene was never
+  // drawn: its clock would not start, and it would never end.
+  const onScreen = playing?.id ?? null;
+  useEffect(() => {
+    setSunriseUp(onScreen !== null);
+    if (onScreen === null) return undefined;
+    const id = setTimeout(() => gone(onScreen), SUNRISE_OVER_BY_MS);
+    return () => clearTimeout(id);
+  }, [onScreen, gone]);
 
   if (!playing) return null;
   return (

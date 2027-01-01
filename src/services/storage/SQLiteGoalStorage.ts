@@ -514,6 +514,12 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         completedDate: updatedGoal.completedDate || undefined
       });
 
+      const isCompleted = updatedGoal.status === GoalStatus.COMPLETED;
+      const wasCompleted = goal.status === GoalStatus.COMPLETED;
+      const justCompleted = isCompleted && !wasCompleted;
+      // All the XP of the log that finishes the goal leaves from the goal's window (xpLedger).
+      const inWindow = justCompleted ? { metadata: { finishesGoal: true } } : {};
+
       // Handle XP for goal progress
       let xpResult: { success?: boolean; xpGained?: number } | undefined;
       if (input.progressType === 'subtract' && input.value > 0) {
@@ -527,7 +533,8 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         xpResult = await GamificationService.addXP(XP_REWARDS.GOALS.PROGRESS_ENTRY, {
           source: XPSourceType.GOAL_PROGRESS,
           description: `Goal progress: ${goal.title} (+${input.value})`,
-          sourceId: input.goalId
+          sourceId: input.goalId,
+          ...inWindow,
         });
         console.log(`🎯 Goal positive progress: ${goal.title} (+${input.value}, +${XP_REWARDS.GOALS.PROGRESS_ENTRY} XP)`);
       } else if (
@@ -541,7 +548,8 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         xpResult = await GamificationService.addXP(XP_REWARDS.GOALS.PROGRESS_ENTRY, {
           source: XPSourceType.GOAL_PROGRESS,
           description: `Goal reading closer: ${goal.title} (${input.value})`,
-          sourceId: input.goalId
+          sourceId: input.goalId,
+          ...inWindow,
         });
       }
       // 🚨 Remember what this entry REALLY got (2026-11-25, replaces the
@@ -601,7 +609,8 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
             const xpResult = await GamificationService.addXP(milestone.xp, {
               source: XPSourceType.GOAL_MILESTONE,
               description: `Goal ${milestone.label} milestone: ${goal.title}`,
-              sourceId: goal.id
+              sourceId: goal.id,
+              ...inWindow,
             });
 
             if (!xpResult.success) {
@@ -626,9 +635,6 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
       }
 
       // Check for goal completion
-      const isCompleted = updatedGoal.status === GoalStatus.COMPLETED;
-      const wasCompleted = goal.status === GoalStatus.COMPLETED;
-      const justCompleted = isCompleted && !wasCompleted;
       // N-5.2: subtract below target un-completes (updateGoalValue downgraded
       // the status) — the completion XP must be reversed, same as the
       // recalculateGoalValue path after entry deletion
@@ -652,7 +658,12 @@ export class SQLiteGoalStorage implements EntityStorage<Goal> {
         ...newProgress,
         xpAwarded,
         milestonesPaid,
-        milestoneReached: milestoneToName(milestonesPaid, milestonesDeferred, previousCompletionPercentage),
+        milestoneReached: milestoneToName(
+          milestonesPaid,
+          milestonesDeferred,
+          previousCompletionPercentage,
+          newCompletionPercentage
+        ),
       };
     } catch (error) {
       console.error(`❌ SQLite addProgress error (${input.goalId}):`, error);

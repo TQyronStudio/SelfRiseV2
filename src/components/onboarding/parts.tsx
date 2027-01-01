@@ -131,17 +131,13 @@ function SlotMark({
   /** Filled by the step just finished: it lands as this screen appears. */
   arrive: boolean;
 }) {
-  const landing = arrive && color !== null;
   const reducedMotion = useReducedMotion();
+  const landing = arrive && color !== null && !reducedMotion;
   const pop = useRef(new RNAnimated.Value(landing ? 0.4 : 1)).current;
   useEffect(() => {
     if (!landing) return;
-    if (reducedMotion) {
-      pop.setValue(1);
-      return;
-    }
     RNAnimated.spring(pop, { toValue: 1, damping: 9, stiffness: 220, useNativeDriver: true }).start();
-  }, [landing, pop, reducedMotion]);
+  }, [landing, pop]);
   return (
     <RNAnimated.View
       style={[

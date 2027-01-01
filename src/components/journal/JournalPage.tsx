@@ -8,7 +8,8 @@
  *      warm-up right here (R-14, the shared useStreakWarmUp — no copy of it);
  *   5. the daily inspiration, always above today's entries;
  *   6. today's entries, 1..N, "⋯" = edit / delete.
- * Writing and editing is one sheet (EntryComposer). XP is the storage's; the
+ * Writing and editing is one sheet (EntryComposer); a new entry flies from it to its place
+ * on the Today card as a light (useEntryLight). XP is the storage's; the
  * save path keeps its debt gate (journalWritingGate). A failed save keeps the
  * sheet open with the text and shows a calm note (7.9).
  */
@@ -20,6 +21,7 @@ import React, {
   useState,
 } from 'react';
 import {
+  AccessibilityInfo,
   Animated as RNAnimated,
   ScrollView,
   StyleSheet,
@@ -43,8 +45,9 @@ import { Gratitude } from '@/src/types/gratitude';
 import { parseDate } from '@/src/utils/date';
 import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
+import { dayCountWords } from '@/src/screens/journal/journalDayLogic';
 import { blockingDebtDays } from '@/src/screens/journal/journalWritingGate';
-import { JOURNAL_DAILY_GOAL, journalMilestoneXp } from '@/src/utils/journalXp';
+import { JOURNAL_DAILY_GOAL, journalMilestoneAt } from '@/src/utils/journalXp';
 import {
   AppText,
   Arrive,
@@ -66,12 +69,14 @@ import {
   useProblemNote,
   useScrollRest,
 } from '@/src/components/ui';
+import { HabitLightLayer } from '@/src/components/home/HabitLightLayer';
 import { WarmUpControls } from '@/src/components/home/JournalStreakCard';
 import { EmptyDay, QuoteCard, WriteTile } from './JournalBlocks';
-import { EntryActionsSheet, EntryCard, EntryType } from './EntryCard';
+import { EntryActionsSheet, EntryCard, EntryType, typeLook } from './EntryCard';
 import { ComposerMode, EntryComposer } from './EntryComposer';
 import { keepDraft } from './entryDraft';
 import { TodayCard } from './TodayCard';
+import { useEntryLight } from './useEntryLight';
 
 const SCREEN_PADDING = space.xl;
 
@@ -79,8 +84,11 @@ interface JournalPageProps {
   bottomInset: number;
   /** A quick action from Home asked to write (null = nothing to open). */
   openWrite: { type: EntryType; key: number } | null;
-  /** A new entry was stored; `count` = today's entries after it. */
-  onAdded: (count: number) => void;
+  /**
+   * A new entry was stored; `count` = today's entries after it. `seenAt` (Date.now()): only
+   * then may a window cover the page — the entry's light has to come to the Today card first.
+   */
+  onAdded: (count: number, seenAt: number) => void;
 }
 
 export function JournalPage(props: JournalPageProps) {
@@ -143,13 +151,16 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openWrite?.key]);
 
-  // A new or edited entry: bring its card into view once it is there — except
-  // the day's third entry: then the Today card at the top completes the day
-  // (R-13), and scrolling away would hide that moment.
+  // A new or edited entry: bring its card into view once it is there — except where the
+  // Today card at the top has the moment: the finished day (R-13), a ⭐ 🔥 👑, and every
+  // entry that came to its place there as a light. The next one is written right under it,
+  // and scrolled away the card would have no place for the next light to fly to.
   const scrollToFresh = useRef(true);
   const scrollRef = useRef<ScrollView>(null);
   useScrollToTopOnReselect(scrollRef);
+  const screenRef = useRef<View>(null);
   const pageRef = useRef<View>(null);
+  const { entryLights, spots, send, whenThere } = useEntryLight(screenRef, pageRef, today, c.reward);
   const entryRefs = useRef(new Map<string, View | null>());
   useEffect(() => {
     if (!freshId || !scrollToFresh.current) return undefined;
@@ -191,19 +202,29 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
       // The authoritative gate (the tiles are only UX on top of it).
       if ((await blockingDebtDays()) > 0) {
         showProblem({ message: t('journal.writingLocked') });
+        entryLights.drop();
         keepDraft(null, type, text);
         await actions.refreshStats();
         return;
       }
       const entry = await actions.createGratitude({ content: text, date: today, type });
-      scrollToFresh.current = count + 1 !== JOURNAL_DAILY_GOAL;
-      setFreshId(entry.id);
       // The day's third entry has the sunrise, the 4th, 8th and 13th their window.
       const place = count + 1;
-      if (place !== JOURNAL_DAILY_GOAL && journalMilestoneXp(place) === 0) feel('saved');
-      onAdded(place);
+      const plain = place !== JOURNAL_DAILY_GOAL && !journalMilestoneAt(place);
+      const cameAsLight = entryLights.coming(place)?.place === place;
+      scrollToFresh.current = plain && !cameAsLight;
+      // What came as a light was answered where it landed; its card is mostly below the screen.
+      if (!cameAsLight) setFreshId(entry.id);
+      whenThere(() => {
+        if (!plain) return;
+        feel('saved');
+        // The card says it with motion; VoiceOver / TalkBack hear the day's count.
+        AccessibilityInfo.announceForAccessibility(dayCountWords(t, place));
+      });
+      onAdded(place, entryLights.seenAt());
     } catch (error) {
       console.error('Journal entry not saved:', error);
+      entryLights.drop();
       reopen(t('common.errors.gratitude.failedToSave'));
     }
   };
@@ -240,7 +261,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
     flame.state === 'warming' ? days : Math.min(progress?.paid ?? 0, days);
 
   return (
-    <View style={[styles.flex, { backgroundColor: c.canvas }]}>
+    <View ref={screenRef} collapsable={false} style={[styles.flex, { backgroundColor: c.canvas }]}>
       <TopRow>
         <RoundButton
           icon="calendar-outline"
@@ -297,6 +318,8 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
                 <Rise window={timeline.hero} scaleFrom={0.97}>
                   <TodayCard
                     count={count}
+                    entryLights={entryLights}
+                    spots={spots}
                     streak={streak?.currentStreak ?? 0}
                     longest={streak?.longestStreak ?? 0}
                     flame={flame.state}
@@ -394,6 +417,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
                       text={t('journal.entryCount', { count })}
                       variant="label"
                       tone="muted"
+                      align="right"
                     />
                   </View>
                   {count === 0 ? (
@@ -441,6 +465,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
             nextPosition={count + 1}
             bottomInset={bottomInset}
             onClosed={() => setComposer(null)}
+            onSend={(type, from) => send(count + 1, typeLook(c, type).fill, from)}
             onSave={(type, text) => void save(composer, type, text)}
           />
         )}
@@ -493,6 +518,8 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
           />
         )}
       </HelpHost>
+      {/* Over the sheet the light leaves from. */}
+      <HabitLightLayer lights={entryLights.lights} toTheEnd />
     </View>
   );
 }

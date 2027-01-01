@@ -29,8 +29,10 @@ jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
 jest.mock('@/src/components/ui', () => ({ typeStyle: () => ({}) }));
 jest.mock('@/src/components/crystal/ChapterCrystal', () => ({}));
 jest.mock('@/src/components/crystal/RoadPart', () => ({}));
+jest.mock('../GoalRing', () => ({}));
 jest.mock('@/src/services/feelService', () => ({ feel: jest.fn() }));
 jest.mock('@/src/hooks/useI18n', () => ({ useI18n: jest.fn() }));
+jest.mock('@/src/hooks/useGoalsData', () => ({ useGoalsData: jest.fn() }));
 jest.mock('@/src/contexts/ThemeContext', () => ({
   useDesign: () => ({ c: { surface: '#FFFFFF', border: '#EEEEEE' } }),
 }));

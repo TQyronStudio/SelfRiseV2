@@ -21,11 +21,16 @@ describe.each(LANGS)('E10 texts in %s', lang => {
     ['gamification.multiplier.activatedLine', { factor: '2×' }],
     ['goals.completion.doneIn', { count: 1 }],
     ['goals.completion.doneIn', { count: 42 }],
+    ['goals.completion.steps', { count: 14, date: 'October 24' }],
   ] as [string, object][])('%s renders', (key, o) => {
     const text = t(key, o);
     expect(text).not.toBe(key);
     expect(text).not.toMatch(/[{}]/);
   });
+});
+
+it.each(LANGS)('in %s the days a goal took never part from their number at the end of a line', lang => {
+  expect(fixed(lang)('goals.completion.doneIn', { count: 60 })).toMatch(/\u00a060\u00a0/);
 });
 
 it('milestone titles carry no emoji', () => {

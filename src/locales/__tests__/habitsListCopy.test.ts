@@ -11,7 +11,12 @@ const fixed = (lang: string) =>
 
 const CASES: [key: string, options: object][] = [
   ['habits.list.subline', {}],
-  ['habits.list.week', {}],
+  ['habits.list.ofPlan', { total: 5 }],
+  ['habits.list.left', { count: 1 }],
+  ['habits.list.left', { count: 4 }],
+  ['habits.list.onlyLeft', { habit: 'Morning Walk' }],
+  ['habits.list.allDone', {}],
+  ['habits.list.freeDay', {}],
   ['habits.list.doneOf', { count: 1, total: 5 }],
   ['habits.list.doneOf', { count: 3, total: 5 }],
   ['habits.list.bonusSection', {}],
@@ -37,6 +42,13 @@ describe.each(LANGS)('Habits list texts in %s', lang => {
     expect(text).not.toBe(key);
     expect(text).not.toMatch(/[{}]/);
     expect(text.trim().length).toBeGreaterThan(0);
+  });
+
+  it('says a finished day in other words than the sunrise that stands right above it', () => {
+    const card = t('habits.list.allDone').replace(/[.!¡]/g, '');
+    const sunrise = t('home.sunrise.habits').replace(/[.!¡]/g, '');
+    expect(sunrise).not.toContain(card);
+    expect(card).not.toContain(sunrise);
   });
 
   it('says "today" for a pause that starts today, the count otherwise', () => {

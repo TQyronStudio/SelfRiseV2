@@ -13,12 +13,15 @@
  * - MULTIPLIER (harmony): the factor and hours from XP_MULTIPLIERS; no bonus tile.
  * - GOAL DONE and ⭐🔥👑: one window each.
  * A window whose XP was held (goal, streak, bonus entry, trophies) registers its
- * button as the point the XP leaves from as it closes (registerMomentOrigin).
+ * button as the point the XP leaves from as it closes (registerMomentOrigin). Its
+ * number is what leaves (windowXp), asked once: as it closes, the books move on.
  */
 import React, { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Animated as RNAnimated,
   BackHandler,
+  Keyboard,
   ScrollView,
   StyleSheet,
   Text,
@@ -40,14 +43,16 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useDesign } from '@/src/contexts/ThemeContext';
+import { useGoalsData } from '@/src/hooks/useGoalsData';
 import { useI18n } from '@/src/hooks/useI18n';
-import { fixed, fonts, onHabitColor, radius, space, tier as tierTokens, TierId, withAlpha } from '@/src/design/tokens';
+import { fixed, fonts, radius, space, tier as tierTokens, TierId, withAlpha } from '@/src/design/tokens';
 import { feel } from '@/src/services/feelService';
 import { FeelMoment } from '@/src/constants/feel';
 import { XP_MULTIPLIERS } from '@/src/constants/gamification';
 import { getHabitIonicon } from '@/src/constants/habitIcons';
 import { goalLook } from '@/src/constants/goalLook';
 import { registerMomentOrigin } from '@/src/services/xpDisplay/xpOriginRegistry';
+import { windowLevel, windowXp } from '@/src/services/xpDisplay/windowXp';
 import { HoldKind } from '@/src/services/xpDisplay/xpLedger';
 import { LEVEL_TIERS } from '@/src/services/levels/levelsJourney';
 import { rankTitle } from '@/src/services/levels/rankTitle';
@@ -58,9 +63,20 @@ import { formatGoalAmount } from '@/src/screens/goals/goalsPageLogic';
 import { daysBetween, formatDateToString } from '@/src/utils/date';
 import { CHAPTER_FEEL_MS, CHAPTER_FLASH_MS, ChapterCrystal } from '@/src/components/crystal/ChapterCrystal';
 import { RoadPart } from '@/src/components/crystal/RoadPart';
-import { goalMessageNumber } from './goalMessage';
+import { goalMessage } from './goalMessage';
+import { GoalRing, useRingClock } from './GoalRing';
+import { RING_FEEL_MS, RING_REWARD_MS } from './goalRingLogic';
 import { type MomentOpening, useOpened } from './momentOpening';
-import { AppText, PressableScale, SignatureIcon, StreakFlame, typeStyle } from '@/src/components/ui';
+import {
+  along,
+  AppText,
+  PressableScale,
+  RollingNumber,
+  type RollMoment,
+  SignatureIcon,
+  StreakFlame,
+  typeStyle,
+} from '@/src/components/ui';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { goalCompletionBlock } from '@/src/services/gamification/goalCompletionGuard';
 
@@ -77,8 +93,8 @@ const ROAD_GEM = 28;
 
 /**
  * Entrance, exit and the button's point: `close()` registers the button as the
- * point the held XP of `hold` leaves from, plays the exit and reports closed —
- * also if the animation is cut short (the queue must move on).
+ * point the held XP of `hold` leaves from (`holdId`: only what this goal brought), plays the
+ * exit and reports closed — also if the animation is cut short (the queue must move on).
  * `moment` null = the window plays its sound and touch itself, when its picture gets there;
  * `onLeave` tells it to stop (also on Android back).
  */
@@ -88,7 +104,8 @@ export function useMomentWindow(
   moment: FeelMoment | null,
   hold?: HoldKind,
   feelAfterMs = 0,
-  onLeave?: () => void
+  onLeave?: () => void,
+  holdId?: string
 ) {
   const p = useSharedValue(0);
   const leaving = useRef(false);
@@ -98,6 +115,8 @@ export function useMomentWindow(
   const buttonRef = useRef<View>(null);
   useEffect(() => {
     p.value = withSpring(1, { damping: 16, stiffness: 170, mass: 0.9 });
+    // It may have let a light arrive first: the keys of a composer opened meanwhile go.
+    Keyboard.dismiss();
     AccessibilityInfo.announceForAccessibility(announcement);
     // The feel lands with the picture: a window that grows something first says when.
     if (moment && feelAfterMs > 0) landing.current = setTimeout(() => feel(moment), feelAfterMs);
@@ -130,11 +149,11 @@ export function useMomentWindow(
     const node = buttonRef.current;
     if (hold && node) {
       node.measureInWindow((x, y, w, h) => {
-        registerMomentOrigin(hold, { x: x + w / 2, y: y + h / 2 });
+        registerMomentOrigin(hold, { x: x + w / 2, y: y + h / 2 }, holdId);
         go();
       });
     } else go();
-  }, [p, onClose, hold, onLeave]);
+  }, [p, onClose, hold, holdId, onLeave]);
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
@@ -265,16 +284,29 @@ export function Emblem({ ringColor, children }: { ringColor: string; children: R
   );
 }
 
-function Reward({ xp }: { xp: number }) {
+function Reward({ xp, on }: { xp: number; /** When it comes and rolls up; without it, it is there. */ on?: RollMoment }) {
   const { c } = useDesign();
   const { t } = useI18n();
+  const text = t('achievements.card.xpReward', { xp });
+  const comes = useMemo(
+    () =>
+      on && {
+        opacity: along(on.clock, [on.at, on.at + 120], [0, 1]),
+        transform: [{ scale: along(on.clock, [on.at, on.at + 280], [0.6, 1], Easing.out(Easing.back(2))) }],
+      },
+    [on]
+  );
   return (
-    <View style={[styles.reward, { backgroundColor: c.rewardSoft }]}>
+    <RNAnimated.View style={[styles.reward, { backgroundColor: c.rewardSoft }, comes]}>
       <Ionicons name="sparkles" size={14} color={c.rewardText} />
-      <AppText variant="bodyStrong" tone="reward" style={styles.rewardText}>
-        {t('achievements.card.xpReward', { xp })}
-      </AppText>
-    </View>
+      {on ? (
+        <RollingNumber text={text} variant="bodyStrong" tone="reward" on={on} style={styles.rewardText} />
+      ) : (
+        <AppText variant="bodyStrong" tone="reward" style={styles.rewardText}>
+          {text}
+        </AppText>
+      )}
+    </RNAnimated.View>
   );
 }
 
@@ -283,7 +315,7 @@ function Reward({ xp }: { xp: number }) {
 // ---------------------------------------------------------------------------
 
 export function ChapterWindow({
-  level,
+  level: given,
   tierId,
   also = [],
   xp = 0,
@@ -298,6 +330,12 @@ export function ChapterWindow({
 }) {
   const { c, mode } = useDesign();
   const { t } = useI18n();
+  // With trophies inside, the badge gets to it only once their XP have left the button: unless a
+  // finished month before it has already taken the badge further.
+  const [level] = useState(() => {
+    const shown = windowLevel(given);
+    return also.length > 0 ? Math.max(given, shown) : shown;
+  });
   const look = tierTokens[tierId];
   const name = t(`gamification.levels.overview.rarity.${tierId}`);
   const levelLine = `${t('onboarding.done.statLevel', { level })} · ${rankTitle(level, t)}`;
@@ -384,7 +422,7 @@ export function ChapterWindow({
 export function StreakWindow({ days, onClose }: { days: number; onClose: () => void }) {
   const { t } = useI18n();
   const words = useMemo(() => getJournalStreakMilestoneTexts(days), [days]);
-  const xp = getJournalStreakReward(days);
+  const [xp] = useState(() => windowXp('streak', getJournalStreakReward(days)));
   const daysText = t('journal.streakMoment.days', { count: days });
   const { close, buttonRef, scrimStyle, cardStyle } = useMomentWindow(
     onClose,
@@ -478,13 +516,27 @@ function GoalDone({ goal, xp, onClose }: { goal: Goal; xp: number; onClose: () =
   // The goal's own icon and colour (its category, E14) — the same as on its card.
   const look = goalLook(goal.category);
   const color = c.habit[look.color];
-  const days = Math.max(1, daysBetween(goal.startDate, goal.completedDate ?? formatDateToString(new Date())));
-  const message = useMemo(() => t(`goals.completion.message${goalMessageNumber(goal.id)}`), [t, goal.id]);
+  const done = goal.completedDate ?? formatDateToString(new Date());
+  const days = Math.max(1, daysBetween(goal.startDate, done));
+  // What it took: more than any praise under it. The log that finished it is among the entries.
+  const { progress } = useGoalsData();
+  const facts = `${formatGoalAmount(goal.targetValue, goal.unit, locale)} · ${t('goals.completion.doneIn', { count: days })}`;
+  const message = goalMessage(goal, done, progress, t);
+  // With what the finishing log itself brought, and that alone when there is no bonus.
+  const [earned] = useState(() => windowXp('goal', xp, goal.id));
+  const reducedMotion = useReducedMotion();
+  const clock = useRingClock();
+  const reward = useMemo(() => ({ clock, at: RING_REWARD_MS }), [clock]);
   const { close, buttonRef, scrimStyle, cardStyle } = useMomentWindow(
     onClose,
-    `${t('goals.completion.title')}. ${goal.title}`,
+    `${t('goals.completion.title')} ${goal.title}. ${facts}. ${message}${
+      earned > 0 ? ` ${t('achievements.card.xpReward', { xp: earned })}` : ''
+    }`,
     'goalDone',
-    'goal'
+    'goal',
+    reducedMotion ? 0 : RING_FEEL_MS,
+    undefined,
+    goal.id
   );
   return (
     <Frame
@@ -492,30 +544,25 @@ function GoalDone({ goal, xp, onClose }: { goal: Goal; xp: number; onClose: () =
       cardStyle={cardStyle}
       button={<PrimaryButton label={t('goals.completion.continue')} onPress={close} buttonRef={buttonRef} />}
     >
-      <Emblem ringColor={color}>
-        <LinearGradient colors={[withAlpha(color, 0.2), color]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.medal}>
-          <Ionicons name={look.icon} size={42} color={onHabitColor(color)} />
-        </LinearGradient>
-      </Emblem>
+      <GoalRing icon={look.icon} color={color} clock={clock} />
       <AppText variant="overline" tone="reward" style={styles.centered}>
         {t('goals.completion.title')}
       </AppText>
       <AppText variant="title" style={[styles.centered, styles.gapXs]}>
         {goal.title}
       </AppText>
+      <AppText variant="label" style={[styles.centered, styles.gapXs]}>
+        {facts}
+      </AppText>
       <AppText variant="body" tone="muted" style={[styles.centered, styles.gapSm]}>
         {message}
       </AppText>
-      <AppText variant="caption" tone="faint" style={[styles.centered, styles.gapXs]}>
-        {`${formatGoalAmount(goal.targetValue, goal.unit, locale)} · ${t('goals.completion.doneIn', { count: days })}`}
-      </AppText>
-      {xp > 0 ? (
-        <Reward xp={xp} />
-      ) : (
+      {earned > 0 && <Reward xp={earned} on={reward} />}
+      {xp === 0 && (
         // No bonus (goalCompletionGuard): say why, calmly — the goal is still a win.
         <AppText variant="caption" tone="muted" style={[styles.centered, styles.gapSm]}>
           {t(
-            goalCompletionBlock(goal.createdAt, goal.completedDate ?? formatDateToString(new Date()), 0) === 'too_young'
+            goalCompletionBlock(goal.createdAt, done, 0) === 'too_young'
               ? 'goals.completion.noBonusYoung'
               : 'goals.completion.noBonusLimit'
           )}
@@ -531,18 +578,25 @@ function GoalDone({ goal, xp, onClose }: { goal: Goal; xp: number; onClose: () =
 
 const RAYS = 12;
 
-export function BonusEntryWindow({
-  bonusCount,
-  xp,
-  onClose,
-}: {
+interface BonusEntryProps {
   /** 1 = ⭐, 5 = 🔥, 10 = 👑 */
   bonusCount: number;
   xp: number;
   onClose: () => void;
-}) {
+}
+
+/** Opens over the page once the entry's light has lit its star there (`opening`). */
+export function BonusEntryWindow({
+  opening,
+  ...window
+}: BonusEntryProps & { opening?: MomentOpening }) {
+  return useOpened(opening, window.onClose) ? <BonusEntry {...window} /> : null;
+}
+
+function BonusEntry({ bonusCount, xp: byRules, onClose }: BonusEntryProps) {
   const { c } = useDesign();
   const { t } = useI18n();
+  const [xp] = useState(() => windowXp('bonusEntry', byRules));
   const icon = bonusCount >= 10 ? 'crown' : bonusCount >= 5 ? 'flame' : 'star';
   const burst = useSharedValue(0);
   useEffect(() => {

@@ -63,6 +63,7 @@ import {
   SeriesPoint,
 } from '@/src/screens/goals/goalDetailLogic';
 import { PaceChip } from '../page/GoalCard';
+import { useFinishing } from '../page/useFinishing';
 import { GoalLogSheet } from '../page/GoalLogSheet';
 import { GoalLogCaption, UndoRing } from '../page/GoalLogNote';
 import { GoalComposer } from '../composer/GoalComposer';
@@ -97,6 +98,11 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   const { goals, progress } = useGoalsData();
   const goalActions = useGoalActions();
   const goal = goals.find(g => g.id === goalId);
+  const pace = goal ? paceOf(goal, today) : null;
+  // Just reached: only its ring and numbers move until the window stands over the page. The
+  // facts of the running goal and the button stay so long; without them the page jumped twice.
+  const running = useFinishing(goals).get(goalId);
+  const finishing = running !== undefined;
   // One array per change of the context's progress (not per render): the chart's
   // series and paths stay memoised while a finger slides along it.
   const entries = useMemo(() => progress.filter(p => p.goalId === goalId), [progress, goalId]);
@@ -106,7 +112,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState<GoalProgress | null>(null);
 
-  if (!goal) {
+  if (!goal || !pace) {
     // Deleted, or not loaded yet: only the way back.
     return (
       <View style={styles.flex}>
@@ -117,7 +123,6 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
 
   const look = goalLook(goal.category);
   const color = c.habit[look.color];
-  const pace = paceOf(goal, today);
   const fraction = fractionOf(goal);
   const done = pace.state === 'done';
   const unit = goal.unit.trim();
@@ -128,12 +133,15 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
     Math.abs(delta) < 1e-9 ? null : `${delta < 0 ? '−' : '+'}${withUnit(Math.abs(delta))}`;
   const short = (date: DateString) => shortDate(date, today, locale);
 
+  // "Completed" is the window's news.
+  const told = running ? paceOf(running, today) : pace;
   const facts: { icon: IoniconName; text: string }[] = [];
-  if (pace.daysLeft !== null) facts.push({ icon: 'calendar-outline', text: t('goals.pace.daysLeft', { count: pace.daysLeft }) });
-  if (pace.neededPerWeek !== null)
-    facts.push({ icon: 'flag-outline', text: t('goals.detail.neededPerWeek', { amount: withUnit(pace.neededPerWeek) }) });
-  if (!done) facts.push({ icon: 'speedometer-outline', text: t('goals.detail.yourPerWeek', { amount: withUnit(pace.yourPerWeek) }) });
-  if (pace.projected) facts.push({ icon: 'flag', text: t('goals.detail.finish', { date: short(pace.projected) }) });
+  if (told.daysLeft !== null) facts.push({ icon: 'calendar-outline', text: t('goals.pace.daysLeft', { count: told.daysLeft }) });
+  if (told.neededPerWeek !== null)
+    facts.push({ icon: 'flag-outline', text: t('goals.detail.neededPerWeek', { amount: withUnit(told.neededPerWeek) }) });
+  if (told.state !== 'done')
+    facts.push({ icon: 'speedometer-outline', text: t('goals.detail.yourPerWeek', { amount: withUnit(told.yourPerWeek) }) });
+  if (told.projected) facts.push({ icon: 'flag', text: t('goals.detail.finish', { date: short(told.projected) }) });
 
   // A measure goal (E16): its readings, each with the change from the one before.
   const measure = goal.kind === 'measure';
@@ -200,8 +208,8 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
                   : `${t('goals.detailsCard.target')}: ${withUnit(goal.targetValue)}`}
               </AppText>
               <View style={styles.paceRow}>
-                <PaceChip pace={pace} />
-                {pace.state !== 'none' && (
+                <PaceChip pace={told} />
+                {told.state !== 'none' && (
                   <View style={styles.paceHelp}>
                     <HelpLink topic="pace" bottomInset={bottomInset} />
                   </View>
@@ -222,9 +230,9 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
             </View>
           )}
 
-          {!done && (
+          {(!done || finishing) && (
             <PressableScale
-              onPress={() => setLogging(true)}
+              onPress={() => !finishing && setLogging(true)}
               feel="tap"
               accessibilityLabel={logLabel}
               style={styles.logButton}

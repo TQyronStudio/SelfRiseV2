@@ -34,6 +34,25 @@ export function splitMargins(flat: TextStyle): {
   return { rowMargins, ownText: ownText as TextStyle };
 }
 
+const isDigit = (ch: string | undefined) =>
+  ch !== undefined && /[0-9]/.test(ch);
+
+/**
+ * Whether one text can roll into the other: digit for digit, everything else the same. With a
+ * digit more the new column would stand there as a 0 or a 1 before the others have turned:
+ * "91%" went to "100%" over "191%" and "151%".
+ */
+export function canRoll(from: string, to: string): boolean {
+  const before = Array.from(from);
+  const after = Array.from(to);
+  return (
+    before.length === after.length &&
+    before.every(
+      (ch, i) => ch === after[i] || (isDigit(ch) && isDigit(after[i]))
+    )
+  );
+}
+
 /**
  * The columns of a text: digits roll, everything else stands. Keys count from the
  * right, so "145" → "170" keeps the hundreds' column (it does not remount), and
@@ -46,9 +65,12 @@ export function rollColumns(text: string) {
     .map((ch, i) => ({ ch, keyFromRight: chars.length - 1 - i }))
     .reverse()
     .map(col => {
-      const isDigit = /[0-9]/.test(col.ch);
-      const order = isDigit ? digitIndexFromRight++ : -1;
-      return { ...col, isDigit, order };
+      const digit = isDigit(col.ch);
+      return {
+        ...col,
+        isDigit: digit,
+        order: digit ? digitIndexFromRight++ : -1,
+      };
     })
     .reverse();
 }

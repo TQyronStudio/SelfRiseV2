@@ -6,38 +6,47 @@
  *
  * R-13: the third entry completes the day HERE — the segments turn green, the
  * card glows once, the sunrise with its haptic (DayDoneSunrise) — instead of a
- * "congratulations" window.
- * Only a real third entry on the focused screen (completedTheDay), never the
- * entries arriving after launch. The rules: src/screens/journal/journalDayLogic.ts.
+ * "congratulations" window. What it brings, the streak and the road, comes after
+ * the sunrise (useDayDone). The rules: src/screens/journal/journalDayLogic.ts.
+ *
+ * A new entry comes as a light from the writing sheet (useEntryLight): the card counts it when
+ * the light is there (entryLights), and tells it where its places are (`spots`). In a segment
+ * the light runs on ahead of the filling; a point of the road swells and sends one wave. Both
+ * are wound up as the light sets off, on one clock with it (lightClock): JavaScript is busy
+ * storing the entry just as it lands.
+ *
+ * 🚨 Nothing above the segments and the road may change its height as an entry comes: the light
+ * flies to where its place stood when it set off (Sentence).
  */
-import React, { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
+import { Animated as RNAnimated, Easing as RNEasing, StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   Easing,
   FadeIn,
   useAnimatedStyle,
   useSharedValue,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useIsFocused } from '@react-navigation/native';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
-import { fonts, radius, space } from '@/src/design/tokens';
-import { celebrateDay } from '@/src/components/moments/DayDoneSunrise';
+import { fixed, fonts, motion, radius, space, withAlpha } from '@/src/design/tokens';
 import { journalMilestoneAt, JOURNAL_DAILY_GOAL } from '@/src/utils/journalXp';
 import {
-  completedTheDay,
+  dayCountWords,
   dayStatusKey,
   nextMilestone,
   ROAD_FIRST,
   ROAD_LAST,
   roadProgress,
 } from '@/src/screens/journal/journalDayLogic';
-import { feel } from '@/src/services/feelService';
 import {
+  along,
   AppText,
+  Arrive,
+  Bloom,
   Divider,
   FlameState,
   HelpLink,
@@ -46,15 +55,41 @@ import {
   ProgressBar,
   RestSignal,
   RollingNumber,
+  runLightClock,
   SignatureIcon,
   StreakFlame,
   Surface,
+  swell,
+  Unfold,
 } from '@/src/components/ui';
+import { canRoll } from '@/src/components/ui/rollingNumberLogic';
+import { FLIGHT_MS } from '@/src/components/home/habitLights';
+import { type EntryLights, LOOK_MS } from './entryLights';
+import { useDayDone, useHeld } from './useDayDone';
+import type { DaySpots } from './useEntryLight';
 
 const HEAD_HEIGHT = 20;
+const SEGMENT_HEIGHT = 10;
+const SEGMENT_GAP = 6;
+/** The light in a segment: the spark that flew here (HabitLightLayer), and its shine behind it. */
+const SPARK = 12;
+const SHINE = 34;
+/** The filling waits so far outside its segment: right at the edge a pixel of it shows. */
+const OUTSIDE = 2;
+/** The light has landed, and what it has lit has settled. */
+const SCENE_MS = FLIGHT_MS + motion.fill;
+/** The third light comes to the end of its segment, and the two before it turn green with it: by the dawn. */
+const GREEN_BY_MS = FLIGHT_MS + LOOK_MS;
+const TURNS_MS = 240;
+const filling = RNEasing.out(RNEasing.cubic);
 
 interface TodayCardProps {
+  /** Today's entries, as stored. */
   count: number;
+  /** A new entry on its way here: what the card counts meanwhile. */
+  entryLights: EntryLights;
+  /** Filled in here: where each place of the day is drawn. */
+  spots: DaySpots;
   streak: number;
   longest: number;
   flame: FlameState;
@@ -69,7 +104,9 @@ interface TodayCardProps {
 }
 
 export function TodayCard({
-  count,
+  count: stored,
+  entryLights,
+  spots,
   streak,
   longest,
   flame,
@@ -85,34 +122,47 @@ export function TodayCard({
   const { c } = useDesign();
   const { t } = useI18n();
   const focused = useIsFocused();
+  const count = useSyncExternalStore(entryLights.subscribe, () => entryLights.shown(stored));
+  useEffect(() => entryLights.settle(stored), [entryLights, stored]);
+  const coming = useSyncExternalStore(entryLights.subscribe, () => entryLights.coming(stored));
+  const clock = coming?.clock ?? null;
+  // Never stopped, whatever the card shows meanwhile: the light is flying on it too.
+  useEffect(() => {
+    if (clock) runLightClock(clock, SCENE_MS);
+  }, [clock]);
+  const [segmentWidth, setSegmentWidth] = useState(0);
   const complete = count >= JOURNAL_DAILY_GOAL;
 
-  // The third entry completes the day here, in place: one glow, one haptic.
-  const glow = useSharedValue(0);
-  const prev = useRef<number | null>(null);
-  useEffect(() => {
-    if (completedTheDay(prev.current, count) && focused) {
-      // No sunrise the second time in a day (an entry deleted and written again): the
-      // entry is felt like any other.
-      void celebrateDay('journal').then(played => {
-        if (!played) feel('saved');
-      });
-      glow.value = withSequence(
-        withTiming(1, { duration: 360, easing: Easing.out(Easing.cubic) }),
-        withTiming(0, { duration: 1100, easing: Easing.inOut(Easing.cubic) })
-      );
-    }
-    prev.current = count;
-    // `focused` is read, not followed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count, glow]);
+  const { glow, streakWaits, roadWaits } = useDayDone(count, stored, focused, entryLights.seenAt);
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
+  const days = useHeld(streak, streakWaits);
+  const best = useHeld(longest, streakWaits);
+  // What comes while the card is on screen opens; what was there before it just stands.
+  const [here, setHere] = useState(false);
+  useEffect(() => setHere(true), []);
 
-  const status = dayStatusKey(count);
-  const statusText = frozen
-    ? // Writing is locked: "3 more entries needed" would ask for the impossible.
-      t('journal.progress.waitsForFlame')
-    : 'count' in status ? t(status.key, { count: status.count }) : t(status.key);
+  /**
+   * A number of the card, and the moment it rolls: as the light that brings it lands. `first`:
+   * the entry that brings the number itself; there is none to roll from.
+   */
+  const rolling = (text: (entries: number) => string, first = 0) => {
+    if (clock && coming && count <= coming.place && coming.place > first) {
+      const next = text(coming.place);
+      // With a digit more it waits for JavaScript, and is swapped then (RollingNumber).
+      if (canRoll(text(coming.place - 1), next)) {
+        return { text: next, on: { clock, at: FLIGHT_MS } };
+      }
+    }
+    return { text: text(count) };
+  };
+
+  const says = (entries: number) => {
+    const status = dayStatusKey(entries);
+    return 'count' in status ? t(status.key, { count: status.count }) : t(status.key);
+  };
+  const over = Math.max(0, count - JOURNAL_DAILY_GOAL);
+  // Under the cover that turns them green (below), the first two keep their colour until then.
+  const turning = coming?.place === JOURNAL_DAILY_GOAL ? clock : null;
 
   return (
     <Surface style={styles.card}>
@@ -131,25 +181,39 @@ export function TodayCard({
               <HelpLink topic="journalDay" bottomInset={bottomInset} />
             </View>
           </View>
-          <View style={styles.countRow}>
-            <RollingNumber text={`${count}`} variant="number" />
+          <View
+            accessible
+            accessibilityLabel={dayCountWords(t, count)}
+            style={styles.countRow}
+          >
+            {/* The day stays three of three, what is over it has the chip: "4/3" is no count. */}
+            <RollingNumber
+              {...rolling(entries => `${Math.min(entries, JOURNAL_DAILY_GOAL)}`)}
+              variant="number"
+            />
             <AppText variant="title" tone="faint" style={styles.of}>
               {`/${JOURNAL_DAILY_GOAL}`}
             </AppText>
-            {count > JOURNAL_DAILY_GOAL && (
-              <View style={[styles.plusChip, { backgroundColor: c.rewardSoft }]}>
-                <RollingNumber
-                  text={`+${count - JOURNAL_DAILY_GOAL}`}
-                  variant="caption"
-                  tone="reward"
-                  style={styles.bold}
-                />
-              </View>
+            {over > 0 && (
+              <Arrive from="nothing" duration={220} still={!here}>
+                <View style={[styles.plusChip, { backgroundColor: c.rewardSoft }]}>
+                  <RollingNumber
+                    {...rolling(entries => `+${entries - JOURNAL_DAILY_GOAL}`, ROAD_FIRST)}
+                    variant="caption"
+                    tone="reward"
+                    rollIn={false}
+                    style={styles.bold}
+                  />
+                </View>
+              </Arrive>
             )}
           </View>
-          <AppText variant="label" tone={complete ? 'success' : 'muted'} style={styles.status}>
-            {statusText}
-          </AppText>
+          <Sentence
+            // Writing is locked: "3 to go today" would ask for the impossible.
+            text={frozen ? t('journal.progress.waitsForFlame') : says(count)}
+            tone={complete ? 'success' : 'muted'}
+            others={[0, JOURNAL_DAILY_GOAL, ROAD_FIRST].map(says)}
+          />
         </View>
         <View style={styles.streakBox}>
           <StreakFlame
@@ -161,8 +225,9 @@ export function TodayCard({
           />
           <View style={styles.streakText}>
             <RollingNumber
-              text={`${streak}`}
+              text={`${days}`}
               variant="number"
+              align="right"
               style={frozen ? { color: c.ice } : undefined}
             />
             <AppText variant="caption" style={{ color: frozen ? c.ice : c.textMuted }}>
@@ -172,22 +237,69 @@ export function TodayCard({
         </View>
       </View>
 
-      <View style={styles.segments}>
+      <View
+        style={styles.segments}
+        onLayout={e =>
+          setSegmentWidth(
+            (e.nativeEvent.layout.width - (JOURNAL_DAILY_GOAL - 1) * SEGMENT_GAP) / JOURNAL_DAILY_GOAL
+          )
+        }
+      >
         {Array.from({ length: JOURNAL_DAILY_GOAL }, (_, i) => (
-          <ProgressBar
+          <View
             key={i}
-            progress={count > i ? 1 : 0}
-            colors={complete ? [c.success, c.success] : c.primaryGradient}
-            height={10}
+            ref={node => {
+              spots.current.set(i + 1, node);
+            }}
+            collapsable={false}
             style={styles.flex}
-          />
+          >
+            <ProgressBar
+              progress={count > i ? 1 : 0}
+              colors={
+                complete && !(turning && streakWaits && i < JOURNAL_DAILY_GOAL - 1)
+                  ? [c.success, c.success]
+                  : c.primaryGradient
+              }
+              height={SEGMENT_HEIGHT}
+            />
+            {turning && i < JOURNAL_DAILY_GOAL - 1 && (
+              <RNAnimated.View
+                pointerEvents="none"
+                style={[
+                  StyleSheet.absoluteFill,
+                  styles.arriving,
+                  {
+                    backgroundColor: c.success,
+                    opacity: along(turning, [GREEN_BY_MS - TURNS_MS, GREEN_BY_MS], [0, 1]),
+                  },
+                ]}
+              />
+            )}
+            {clock && coming?.place === i + 1 && (
+              <ArrivingFill
+                clock={clock}
+                width={segmentWidth}
+                light={coming.color}
+                colors={
+                  complete || coming.place === JOURNAL_DAILY_GOAL
+                    ? [c.success, c.success]
+                    : c.primaryGradient
+                }
+              />
+            )}
+          </View>
         ))}
       </View>
 
-      {complete && <BonusRoad count={count} />}
+      {complete && !roadWaits && (
+        <Unfold still={!here}>
+          <BonusRoad count={count} spots={spots} clock={clock} coming={coming?.place ?? null} />
+        </Unfold>
+      )}
 
       <AppText variant="caption" tone="faint" style={styles.longest}>
-        {`${t('journal.longestStreak')} · ${longest}`}
+        {`${t('journal.longestStreak')} · ${best}`}
       </AppText>
 
       <Divider style={styles.divider} />
@@ -218,8 +330,116 @@ export function TodayCard({
   );
 }
 
+/**
+ * The sentence under the day's count. Its place is as high as the highest of the day's sentences:
+ * with large text one has a line more than another, and as the entry came, the segment its light
+ * was landing on moved by that line.
+ */
+function Sentence({
+  text,
+  tone,
+  others,
+}: {
+  text: string;
+  tone: 'success' | 'muted';
+  others: string[];
+}) {
+  return (
+    <View style={styles.sentence}>
+      {others.map((other, i) => (
+        <View
+          key={i}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={styles.reserved}
+        >
+          <AppText variant="label">{other}</AppText>
+        </View>
+      ))}
+      <AppText variant="label" tone={tone} style={styles.flex}>
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
+/** The light runs on through its segment, which fills up behind it. This covers the ProgressBar,
+ *  which does the same once JavaScript knows of the entry. */
+function ArrivingFill({
+  clock,
+  width,
+  light,
+  colors,
+}: {
+  clock: RNAnimated.Value;
+  width: number;
+  light: string;
+  colors: readonly [string, string];
+}) {
+  const runs = [FLIGHT_MS, SCENE_MS] as const;
+  const goesOut = along(clock, [FLIGHT_MS + motion.fill * 0.35, SCENE_MS], [1, 0]);
+  return (
+    <>
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.arriving]}>
+        <RNAnimated.View
+          style={[
+            StyleSheet.absoluteFill,
+            { transform: [{ translateX: along(clock, runs, [-width - OUTSIDE, 0], filling) }] },
+          ]}
+        >
+          <LinearGradient
+            colors={colors}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={[styles.flex, styles.arriving]}
+          />
+          <RNAnimated.View style={[styles.shine, { opacity: goesOut }]}>
+            <LinearGradient
+              colors={[withAlpha(fixed.white, 0), withAlpha(fixed.white, 0.8)]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.flex}
+            />
+          </RNAnimated.View>
+        </RNAnimated.View>
+      </View>
+      <RNAnimated.View
+        pointerEvents="none"
+        style={[
+          styles.spark,
+          {
+            boxShadow: `0px 0px 14px 4px ${withAlpha(light, 0.75)}`,
+            opacity: RNAnimated.multiply(goesOut, along(clock, [FLIGHT_MS - 1, FLIGHT_MS], [0, 1])),
+            transform: [
+              {
+                translateX: along(
+                  clock,
+                  runs,
+                  [(SEGMENT_HEIGHT - SPARK) / 2, width - (SEGMENT_HEIGHT + SPARK) / 2],
+                  filling
+                ),
+              },
+            ],
+          },
+        ]}
+      />
+    </>
+  );
+}
+
 /** Positions 4–13 after the daily three: ⭐ at 4, 🔥 at 8, 👑 at 13. */
-function BonusRoad({ count }: { count: number }) {
+function BonusRoad({
+  count,
+  spots,
+  clock,
+  coming,
+}: {
+  count: number;
+  spots: DaySpots;
+  /** Of the light on its way, and the place it goes to. */
+  clock: RNAnimated.Value | null;
+  coming: number | null;
+}) {
   const { c } = useDesign();
   const { t } = useI18n();
   const positions = Array.from(
@@ -257,40 +477,71 @@ function BonusRoad({ count }: { count: number }) {
         <View style={[styles.roadTrack, { backgroundColor: c.track }]} />
         <RoadFill progress={roadProgress(count)} color={c.reward} />
         <View style={styles.roadNodes}>
-          {positions.map(pos => {
-            const kind = journalMilestoneAt(pos);
-            const reached = count >= pos;
-            return kind ? (
-              <View
-                key={pos}
-                style={[
-                  styles.roadMilestone,
-                  {
-                    backgroundColor: reached ? c.rewardSoft : c.surface,
-                    borderColor: reached ? c.reward : c.track,
-                  },
-                ]}
-              >
-                <View style={{ opacity: reached ? 1 : 0.45 }}>
-                  <SignatureIcon name={kind} size={15} />
-                </View>
-              </View>
-            ) : (
-              <View
-                key={pos}
-                style={[
-                  styles.roadDot,
-                  {
-                    backgroundColor: reached ? c.reward : c.surface,
-                    borderColor: reached ? c.reward : c.track,
-                  },
-                ]}
-              />
-            );
-          })}
+          {positions.map(pos => (
+            <RoadSpot
+              key={pos}
+              kind={journalMilestoneAt(pos)}
+              reached={count >= pos}
+              // Past the last point every further light comes to it.
+              clock={coming !== null && Math.min(coming, ROAD_LAST) === pos ? clock : null}
+              spot={node => {
+                spots.current.set(pos, node);
+              }}
+            />
+          ))}
         </View>
       </View>
     </Animated.View>
+  );
+}
+
+/** A point of the road. As its light comes in (`clock`), it lights up, swells and sends one wave. */
+function RoadSpot({
+  kind,
+  reached,
+  clock,
+  spot,
+}: {
+  kind: ReturnType<typeof journalMilestoneAt>;
+  reached: boolean;
+  clock: RNAnimated.Value | null;
+  spot: (node: View | null) => void;
+}) {
+  const { c } = useDesign();
+  const face = (lit: boolean) =>
+    kind ? (
+      <View
+        style={[
+          styles.roadMilestone,
+          { backgroundColor: lit ? c.rewardSoft : c.surface, borderColor: lit ? c.reward : c.track },
+        ]}
+      >
+        <View style={{ opacity: lit ? 1 : 0.45 }}>
+          <SignatureIcon name={kind} size={15} />
+        </View>
+      </View>
+    ) : (
+      <View
+        style={[
+          styles.roadDot,
+          { backgroundColor: lit ? c.reward : c.surface, borderColor: lit ? c.reward : c.track },
+        ]}
+      />
+    );
+  return (
+    <View ref={spot} collapsable={false} style={styles.roadSpot}>
+      {clock && <Bloom clock={clock} at={FLIGHT_MS} color={c.reward} />}
+      <RNAnimated.View style={clock && { transform: [{ scale: swell(clock, FLIGHT_MS, 1.6) }] }}>
+        {face(reached)}
+        {clock && (
+          <RNAnimated.View
+            style={[StyleSheet.absoluteFill, { opacity: along(clock, [FLIGHT_MS, FLIGHT_MS + 50], [0, 1]) }]}
+          >
+            {face(true)}
+          </RNAnimated.View>
+        )}
+      </RNAnimated.View>
+    </View>
   );
 }
 
@@ -344,6 +595,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   of: {
+    // One number, one typeface.
+    fontFamily: fonts.semibold,
     marginLeft: 2,
     marginBottom: 4,
   },
@@ -354,8 +607,15 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: radius.pill,
   },
-  status: {
+  sentence: {
+    flexDirection: 'row',
     marginTop: 2,
+  },
+  // As wide as the sentence, and beside it takes no room.
+  reserved: {
+    width: '100%',
+    marginRight: '-100%',
+    opacity: 0,
   },
   // One line with today's count: both numbers start right under the headline.
   streakBox: {
@@ -368,8 +628,27 @@ const styles = StyleSheet.create({
   },
   segments: {
     flexDirection: 'row',
-    gap: 6,
+    gap: SEGMENT_GAP,
     marginTop: space.lg,
+  },
+  arriving: {
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
+  shine: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: 0,
+    width: SHINE,
+  },
+  spark: {
+    position: 'absolute',
+    top: (SEGMENT_HEIGHT - SPARK) / 2,
+    width: SPARK,
+    height: SPARK,
+    borderRadius: radius.pill,
+    backgroundColor: fixed.white,
   },
   longest: {
     marginTop: space.md,
@@ -422,6 +701,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  roadSpot: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   roadDot: {
     width: 10,

@@ -60,10 +60,14 @@ describe('xpOriginRegistry', () => {
 describe('moment origins (E8)', () => {
   const { registerMomentOrigin, takeMomentOrigin } = require('../xpOriginRegistry');
   it('gives the Continue point once, and only while fresh', () => {
-    registerMomentOrigin('trophy', { x: 1, y: 2 }, 1000);
-    expect(takeMomentOrigin('trophy', 1500)).toEqual({ x: 1, y: 2 });
+    registerMomentOrigin('trophy', { x: 1, y: 2 }, undefined, 1000);
+    expect(takeMomentOrigin('trophy', 1500)).toEqual({ point: { x: 1, y: 2 } });
     expect(takeMomentOrigin('trophy', 1500)).toBeNull();
-    registerMomentOrigin('trophy', { x: 1, y: 2 }, 1000);
+    registerMomentOrigin('trophy', { x: 1, y: 2 }, undefined, 1000);
     expect(takeMomentOrigin('trophy', 9000)).toBeNull();
+  });
+  it('says whose XP leave from it', () => {
+    registerMomentOrigin('goal', { x: 1, y: 2 }, 'g1');
+    expect(takeMomentOrigin('goal')).toEqual({ point: { x: 1, y: 2 }, sourceId: 'g1' });
   });
 });

@@ -238,10 +238,7 @@ export function Sky({
   }, [sunless, shine, reducedMotion]);
 
   useEffect(() => {
-    if (reducedMotion) {
-      rise.setValue(target);
-      return;
-    }
+    if (reducedMotion) return;
     if (typing) {
       // With the keyboard, not after it.
       RNAnimated.timing(rise, {
@@ -268,7 +265,8 @@ export function Sky({
     }).start();
   }, [stage, stars]);
 
-  const translateY = useMemo(() => RNAnimated.multiply(rise, -1), [rise]);
+  const rises = useMemo(() => RNAnimated.multiply(rise, -1), [rise]);
+  const translateY = reducedMotion ? -target : rises;
   const sun = 190;
 
   return (
@@ -406,13 +404,9 @@ export function StepIn({
   children: React.ReactNode;
 }) {
   const reducedMotion = useReducedMotion();
-  const p = useRef(new RNAnimated.Value(reducedMotion && when ? 1 : 0)).current;
+  const p = useRef(new RNAnimated.Value(0)).current;
   useEffect(() => {
-    if (!when) return undefined;
-    if (reducedMotion) {
-      p.setValue(1);
-      return undefined;
-    }
+    if (!when || reducedMotion) return undefined;
     const rise = RNAnimated.timing(p, {
       toValue: 1,
       duration: 380,
@@ -428,7 +422,9 @@ export function StepIn({
     [p]
   );
   return (
-    <RNAnimated.View style={{ opacity: p, transform: [{ translateY }] }}>
+    <RNAnimated.View
+      style={reducedMotion ? { opacity: when ? 1 : 0 } : { opacity: p, transform: [{ translateY }] }}
+    >
       {children}
     </RNAnimated.View>
   );

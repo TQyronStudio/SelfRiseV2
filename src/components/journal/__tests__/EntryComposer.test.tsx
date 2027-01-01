@@ -1,6 +1,7 @@
 /**
  * What was typed must survive a sheet closed by accident (2026-12-25: a tap beside the
- * writing sheet threw the text away). Only Cancel and a save end it.
+ * writing sheet threw the text away). Only Cancel and a save end it. A new entry leaves the
+ * sheet as a light, before it is stored (useEntryLight).
  */
 import React from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
@@ -14,7 +15,12 @@ jest.mock('@/src/contexts/ThemeContext', () => ({
 }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: () => null }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
-jest.mock('@/src/services/feelService', () => ({ feel: () => undefined }));
+const mockFeel = jest.fn();
+jest.mock('@/src/services/feelService', () => ({ feel: (moment: string) => mockFeel(moment) }));
+const mockXpOrigin = jest.fn();
+jest.mock('@/src/services/xpDisplay/xpOriginRegistry', () => ({
+  registerXpOrigin: (...args: unknown[]) => mockXpOrigin(...args),
+}));
 jest.mock('../EntryCard', () => ({ typeLook: () => ({ icon: 'heart', fg: '#000', fill: '#000', soft: '#000' }) }));
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native');
@@ -60,10 +66,18 @@ jest.mock('@/src/components/ui', () => {
 const NEW: ComposerMode = { kind: 'new', type: 'gratitude' };
 const EDIT: ComposerMode = { kind: 'edit', id: 'e1', type: 'gratitude', text: 'As it was' };
 const onSave = jest.fn();
+const onSend = jest.fn();
 const onClosed = jest.fn();
 const open = (mode: ComposerMode) => {
   const screen = render(
-    <EntryComposer mode={mode} nextPosition={1} bottomInset={0} onClosed={onClosed} onSave={onSave} />
+    <EntryComposer
+      mode={mode}
+      nextPosition={1}
+      bottomInset={0}
+      onClosed={onClosed}
+      onSend={onSend}
+      onSave={onSave}
+    />
   );
   const field = screen.UNSAFE_getByType(require('react-native').TextInput);
   return { ...screen, field };
@@ -131,4 +145,41 @@ it('words of self-praise come back as self-praise, whichever tile was tapped', (
   const again = open(NEW);
   fireEvent.press(again.getByLabelText('common.add'));
   expect(onSave).toHaveBeenCalledWith('self-praise', 'I did not give up');
+});
+
+describe('the light of a new entry', () => {
+  const { View } = jest.requireActual('react-native');
+  const measure = jest.fn((done: (...box: number[]) => void) => done(280, 400, 90, 46));
+  /** Every view of the sheet lies there: only the Add button is ever measured. */
+  const lying = (screen: ReturnType<typeof open>) =>
+    screen.UNSAFE_getAllByType(View).forEach((view: { instance: object | null }) => {
+      if (view.instance) Object.assign(view.instance, { measureInWindow: measure });
+    });
+
+  it('leaves from the middle of Add, before the entry is stored', () => {
+    const sheet = open(NEW);
+    fireEvent.changeText(sheet.field, 'Done well');
+    lying(sheet);
+    fireEvent.press(sheet.getByLabelText('common.add'));
+    expect(onSend).toHaveBeenCalledWith('gratitude', { x: 325, y: 423 });
+    expect(mockXpOrigin).toHaveBeenCalledWith({ source: 'journal' }, { x: 325, y: 423 });
+    expect(onSend.mock.invocationCallOrder[0]!).toBeLessThan(onSave.mock.invocationCallOrder[0]!);
+    // Felt lightly now: the firm answer comes with the light.
+    expect(mockFeel.mock.calls).toEqual([['press']]);
+  });
+
+  it('does not leave with an edit, nor with words that are too short', () => {
+    const edit = open(EDIT);
+    fireEvent.changeText(edit.field, 'As it should be');
+    lying(edit);
+    fireEvent.press(edit.getByLabelText('common.save'));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const short = open(NEW);
+    fireEvent.changeText(short.field, 'ab');
+    lying(short);
+    fireEvent.press(short.getByLabelText('common.add'));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSend).not.toHaveBeenCalled();
+    expect(mockFeel.mock.calls).toEqual([['press'], ['invalid']]);
+  });
 });

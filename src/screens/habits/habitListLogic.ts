@@ -13,6 +13,7 @@
  * identity: ● done or the extra day that rescued one · ○ the rescued day ·
  * ★ bonus · × missed · ━ paused · thin ring = planned / today still open.
  */
+import type { TFunction } from 'i18next';
 import { DateString } from '@/src/types/common';
 import { Habit, HabitCompletion } from '@/src/types/habit';
 import {
@@ -26,6 +27,7 @@ import {
   isHabitPausedOnDate,
   wasScheduledOnDate,
 } from '@/src/utils/habitImmutability';
+import { formatPercent } from '@/src/utils/percent';
 
 export type DayKind =
   | 'done'
@@ -162,12 +164,13 @@ const KEPT_KINDS: ReadonlySet<DayKind> = new Set(['done', 'covered']);
 
 /**
  * The week strip: for each day, how much of that day's plan was kept (0…1) over
- * all habits — a rescued day counts as kept, a bonus is not on the plan.
+ * all habits — a rescued day counts as kept, a bonus is not on the plan. Null =
+ * nothing was planned: a free day is not a missed one.
  */
 export function weekFractions(
   perHabit: Map<DateString, DayStatus>[],
   days: DateString[]
-): number[] {
+): (number | null)[] {
   return days.map(day => {
     let planned = 0;
     let kept = 0;
@@ -176,8 +179,36 @@ export function weekFractions(
       if (kind && PLANNED_KINDS.has(kind)) planned++;
       if (kind && KEPT_KINDS.has(kind)) kept++;
     }
-    return planned === 0 ? 0 : kept / planned;
+    return planned === 0 ? null : kept / planned;
   });
+}
+
+/** A day of the week strip in words, for a screen reader. */
+export function weekDayWords(
+  day: { date: DateString; fraction: number | null },
+  /** Today's planned habits. */
+  now: { date: DateString; done: number; planned: number },
+  t: TFunction
+): string {
+  const locale = t('common.locale');
+  if (day.date === now.date) {
+    const { done, planned } = now;
+    return `${t('common.dates.today')}, ${
+      planned === 0
+        ? t('home.stats.restDay')
+        : t('habits.list.doneOf', { count: done, total: planned })
+    }`;
+  }
+  // With the month: only the weekday and the number gave "28 Monday" in English.
+  const name = parseDate(day.date).toLocaleDateString(locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  if (day.fraction === null) return `${name}, ${t('home.stats.restDay')}`;
+  return day.date > now.date
+    ? name
+    : `${name}, ${formatPercent(Math.round(day.fraction * 100), locale)}`;
 }
 
 export interface MakeupLink {
@@ -373,7 +404,10 @@ export function keptRate(
 }
 
 /** The month grid: the month's days and how many empty cells precede day 1 (weeks start Monday). */
-export function monthLayout(year: number, month: number): {
+export function monthLayout(
+  year: number,
+  month: number
+): {
   days: DateString[];
   lead: number;
 } {
@@ -387,9 +421,27 @@ export function monthLayout(year: number, month: number): {
 }
 
 /**
- * Today's pieces in the Habits progress bar: done habits first, each in its
- * own order — the bar fills from the left (design review 2026-12-13).
+ * Today's habits as the pieces of the day's ring (WeekStrip): the done ones first, in the
+ * order they were ticked — a piece once lit keeps its place and its colour, and the next tick
+ * lights the next one — then the rest in the user's order.
  */
-export function doneFirst<T>(items: readonly T[], isDone: (item: T) => boolean): T[] {
-  return [...items.filter(isDone), ...items.filter(item => !isDone(item))];
+export function ringOrder(
+  planned: readonly Habit[],
+  completions: readonly HabitCompletion[],
+  today: DateString
+): { habit: Habit; done: boolean }[] {
+  const ticked = new Map<string, number>();
+  for (const c of completions) {
+    if (c.date === today && c.completed)
+      ticked.set(c.habitId, new Date(c.completedAt ?? c.createdAt).getTime());
+  }
+  const done = planned
+    .filter(habit => ticked.has(habit.id))
+    .sort((a, b) => ticked.get(a.id)! - ticked.get(b.id)!);
+  return [
+    ...done.map(habit => ({ habit, done: true })),
+    ...planned
+      .filter(habit => !ticked.has(habit.id))
+      .map(habit => ({ habit, done: false })),
+  ];
 }

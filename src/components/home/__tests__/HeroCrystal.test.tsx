@@ -14,6 +14,7 @@ import {
   resetChapterClaims,
 } from '@/src/services/moments/chapterShown';
 import { handover } from '@/src/components/crystal/crystalHandover';
+import { windowOpen } from '@/src/components/moments/stage';
 import { createHabitLights, FLIGHT_MS, type HabitLights } from '../habitLights';
 import { HeroCrystal, LevelLine } from '../HeroCrystal';
 
@@ -39,6 +40,7 @@ jest.mock('react-native-reanimated', () => ({
 }));
 
 let mockXp: number | null = 0;
+/** A window is in the queue; whether it is open, too, says the stage. */
 let mockWindowUp = false;
 jest.mock('@/src/components/xp/XpDisplay', () => ({
   useKnownXp: () => mockXp,
@@ -61,6 +63,11 @@ const hero = (over: Partial<typeof day> = {}) => (
   <HeroCrystal radius={120} cx={++turn} cy={200} {...day} {...over} lights={lights} running={value} entrance={value} />
 );
 const drawn = () => mockCrystal.mock.calls.at(-1)?.[0];
+/** A window opens at once, and leaves the queue as it closes. */
+const windowIs = (up: boolean) => {
+  mockWindowUp = up;
+  act(() => windowOpen.set(up));
+};
 /** A light leaves the tile of this habit and is on screen. */
 const launch = (id: string) =>
   act(() => {
@@ -72,7 +79,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockCrystal.mockClear();
   mockXp = getXPRequiredForLevel(10);
-  mockWindowUp = false;
+  windowIs(false);
   lights = createHabitLights();
   handover.set('free');
   resetChapterClaims();
@@ -85,7 +92,7 @@ it('keeps its look behind a window and shows what changed when the window is gon
 
   // The window opens in the same moment as what it is about: not one render may show it.
   mockCrystal.mockClear();
-  mockWindowUp = true;
+  windowIs(true);
   mockXp = getXPRequiredForLevel(11);
   view.rerender(hero({ doneIds: ['a', 'b', 'c'] }));
   view.rerender(hero({ doneIds: ['a', 'b', 'c', 'd'], gold: true }));
@@ -96,12 +103,45 @@ it('keeps its look behind a window and shows what changed when the window is gon
     expect(props).toMatchObject({ stage: 0, day: 0.5, done: 2, gold: false, paused: true });
   }
 
-  mockWindowUp = false;
+  windowIs(false);
   view.rerender(hero({ doneIds: ['a', 'b', 'c', 'd'], gold: true }));
   act(() => jest.advanceTimersByTime(80));
   expect(drawn()).toMatchObject({ stage: 0, gold: false, paused: true });
   act(() => jest.advanceTimersByTime(40));
   expect(drawn()).toMatchObject({ stage: 1, day: 1, done: 4, gold: true, paused: false });
+});
+
+it('under the sunrise a window waits for, it floats on and takes the last light; the gold and the level come after the window', () => {
+  const all = { doneIds: ['a', 'b', 'c', 'd'], gold: false };
+  mockXp = getXPRequiredForLevel(5) - 20;
+  const view = render(hero({ doneIds: ['a', 'b', 'c'] }));
+  launch('d');
+  mockWindowUp = true;
+  view.rerender(hero(all));
+  act(() => jest.advanceTimersByTime(FLIGHT_MS));
+  expect(drawn()).toMatchObject({ day: 1, done: 4, level: 4, gold: false, paused: false });
+  mockXp = getXPRequiredForLevel(5);
+  view.rerender(hero({ ...all, gold: true }));
+  expect(drawn()).toMatchObject({ level: 4, gold: false, paused: false });
+  // The sun has melted away.
+  windowIs(true);
+  view.rerender(hero({ ...all, gold: true }));
+  act(() => jest.advanceTimersByTime(3000));
+  expect(drawn()).toMatchObject({ level: 4, gold: false, paused: true });
+  windowIs(false);
+  view.rerender(hero({ ...all, gold: true }));
+  act(() => jest.advanceTimersByTime(120));
+  expect(drawn()).toMatchObject({ level: 5, gold: true, paused: false });
+});
+
+it('a day finished before stays in gold while a window waits', () => {
+  const golden = { doneIds: ['a', 'b', 'c', 'd'], gold: true };
+  const view = render(hero(golden));
+  mockWindowUp = true;
+  view.rerender(hero(golden));
+  expect(drawn()).toMatchObject({ gold: true });
+  view.rerender(hero({ doneIds: ['a', 'b', 'c'], gold: false }));
+  expect(drawn()).toMatchObject({ gold: false });
 });
 
 it('lets the window of a new chapter go first, even when its XP land a moment before it opens', () => {
@@ -110,11 +150,11 @@ it('lets the window of a new chapter go first, even when its XP land a moment be
   view.rerender(hero());
   act(() => jest.advanceTimersByTime(300));
   expect(drawn()).toMatchObject({ stage: 0, level: 10 });
-  mockWindowUp = true;
+  windowIs(true);
   view.rerender(hero());
   act(() => jest.advanceTimersByTime(4000));
   expect(drawn()).toMatchObject({ stage: 0, level: 10, paused: true });
-  mockWindowUp = false;
+  windowIs(false);
   view.rerender(hero());
   act(() => jest.advanceTimersByTime(120));
   expect(drawn()).toMatchObject({ stage: 1, level: 11, paused: false });
@@ -134,10 +174,10 @@ it('turns into the new chapter by itself when no window comes, but not before on
 it('does not wait again when the chapter came with trophies: its window has been there already', () => {
   const view = render(hero());
   claimChapter(11);
-  mockWindowUp = true;
+  windowIs(true);
   view.rerender(hero());
   act(() => jest.advanceTimersByTime(4000));
-  mockWindowUp = false;
+  windowIs(false);
   view.rerender(hero());
   act(() => jest.advanceTimersByTime(1000));
   // The trophies' XP leave from the window's button and land only now.
@@ -234,7 +274,7 @@ it('shines calmly on a day with nothing planned', () => {
 
 it('waits for the XP instead of showing level 1, even behind a window', () => {
   mockXp = null;
-  mockWindowUp = true;
+  windowIs(true);
   const view = render(hero());
   expect(mockCrystal).not.toHaveBeenCalled();
   mockXp = getXPRequiredForLevel(11);

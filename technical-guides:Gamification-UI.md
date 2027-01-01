@@ -194,7 +194,14 @@ jsou odstraněné; hlídá to `src/services/__tests__/levelMilestonePromises.tes
 **Okna oslav v novém vzhledu (E10, 2026-11-25)** – `src/components/moments/MomentWindows.tsx`, `View` ve vrstvě oken:
 - **Nová kapitola** (`level_up`) jen při vstupu do nového stupně (`tierEntered`: 11/21/41/61/81) – ostatní úrovně okno
   nemají (odznak + štítek LEVEL UP). **Úroveň, která otevře kapitolu, štítek ani jeho zvuk nemá** (`tagKey`, `tierEntered`):
-  odznak jen blýskne a řekne to okno – jedna akce, jeden moment (R-29). **Spojení s trofejemi (L-8):** když XP dávky trofejí otevře kapitolu
+  odznak jen blýskne a řekne to okno – jedna akce, jeden moment (R-29). **Přeskočí-li jedna odměna víc úrovní** (měsíční
+  výzva, 16 → 23), mají **jedno slovo dohromady**: štítek s tou poslední (dokud letí jiskry, které přinesou další, odznak
+  mlčí: `ringXp`), nebo okno kapitoly. Dokud to okno čeká ve frontě, mlčí odznak taky (`queued`). ❌ Štítek za každou
+  úroveň: ukázal by číslo té poslední a přehrál zvuk, ačkoliv totéž říká okno.
+- **Okno kapitoly jmenuje úroveň, kterou ukazuje odznak** (`windowLevel` ve `windowXp.ts`), a ptá se jednou, při otevření.
+  Úroveň z události platí, jen když odznak na stránce není nebo ještě nedošel do téže kapitoly. Okno s trofejemi uvnitř říká
+  tu z události (jeho XP teprve poletí), ale nikdy míň než odznak: splněný měsíc z téhož ťuknutí má okno dřív a posune ho. **Proč:** mezi zařazením a otevřením přiletí další XP; okno hlásilo 21 a odznak 23.
+- **Spojení s trofejemi (L-8):** když XP dávky trofejí otevře kapitolu
   (`chapterOfAction`), `AchievementContext` zařadí JEDNO okno kapitoly s trofejemi uvnitř. Kapitolu si **zabírá**
   podle její **vstupní úrovně** (`claimChapter` v `chapterShown.ts` – události `levelUp` chodí po jedné úrovni, skok
   10 → 12 otevírá kapitolu na 11); posluchač `levelUp` v `XpAnimationContext` čeká 1,6 s (`CHAPTER_WAIT_MS`: jiskry doletí do odznaku za 1,3–1,6 s, okno se otevře na jeho záblesk) a pak si ji zkusí zabrat
@@ -208,7 +215,8 @@ jsou odstraněné; hlídá to `src/services/__tests__/levelMilestonePromises.tes
 - **Násobič harmonie** – nové okno (čísla z `XP_MULTIPLIERS`, žádná dlaždice bonusu); násobič výzvy dál staré okno do E18.
 - **Splněný cíl** a **⭐🔥👑** – jedno okno, XP po „Continue“.
 - Okno s přidrženým XP zaregistruje bod svého tlačítka (`registerMomentOrigin`), XP odtud vyletí; `level_up` uvolňuje
-  přidržené XP trofejí (`heldMoments`).
+  přidržené XP trofejí (`heldMoments`), **jen když je má uvnitř**. Kapitola bez trofejí nepouští nic: odletělo by XP trofeje,
+  jejíž okno teprve přijde.
 
 **Vrstva oken (E8, 2026-11-24):** frontu kreslí `<ModalQueueOutlet/>` v `app/_layout.tsx` (vrstva 4 – nad úvodem,
 pod jiskrami XP), ne sám `ModalQueueProvider`. Okno trofeje je `View` (`TrophyWindow`); ostatní okna jsou zatím RN
@@ -220,6 +228,34 @@ Zátěžový test fronty: `src/contexts/__tests__/momentQueueStress.test.ts`.
 zavření. Hlídá `windowLayerAboveOnboarding.test.ts` (projde všechny zIndexy v `src/components/onboarding`).
 **Tiché oznámení končí právě jednou** – i když zmizí dřív, než doběhne animace (ťuk → Síň trofejí, sheet, okno):
 jinak by zůstalo ve frontě, XP přidržené, srovnání pozastavené a později by se přehrálo znovu.
+
+### 🚨 Okno se zařadí hned, otevře se, až je na řadě (2026-12-29, `stage.ts`, `useWindowTurn.ts`)
+Jedno ťuknutí umí rozsvítit dílek, dokončit den a přinést okno. Pořadí je vždycky stejné: **ťuknutí → světlo dopadne a je
+vidět, co rozsvítilo → východ slunce → okno.** A jdou-li okna dvě za sebou: **okno → jeho XP doletí do odznaku (a štítek
+LEVEL UP jde přečíst) → druhé okno.**
+```typescript
+// ✅ CORRECT – zařadit hned; ModalQueueOutlet ho otevře, až nikdo jiný z téhož ťuknutí nemá obrazovku
+enqueue({ type: 'celebration_streak_milestone', … });
+
+// ❌ WRONG – čekat před zařazením
+await slunceDohraje(); enqueue(…);   // XP bez okna ve frontě za 2 s vyletí samo a okno trofeje zatím slunce utne
+```
+**Proč:** poslední návyk dne, který dokončil i měsíční výzvu, otevřel okno do půlky východu slunce a slunce zmizelo.
+
+- Čeká se na dopad světla (`xpWait()`) a na slunce, od zavolání `celebrateDay` do konce (`sunriseHolds()`). Okno s vlastním
+  `opening` (cíl, ⭐🔥👑) ví o svém světle samo. Nejdéle `SUNRISE_OVER_BY_MS` (5,1 s): okno přijde vždycky.
+- **Na XP zavřeného okna čeká i to další** (`badgePlays()` / `badgeLeft()`): 1,4–1,9 s podle počtu jisker, a přinesou-li
+  úroveň, ještě 1,5 s od ní, aby šel přečíst její štítek. Řekne to vrstva XP (`XpDisplay`), jen když je odznak vidět;
+  s omezeným pohybem jiskry neletí a čeká se jen na štítek. ❌ Otevřít další hned po „Pokračovat“: 25 200 XP za měsíc letělo
+  schovaných za novou kapitolou, odznak přeskočil sedm úrovní pod zatmavením a štítek zakrylo další okno dřív, než vyjel.
+- **Okno při otevření zavře klávesnici.** Než na něj přišla řada, mohl uživatel začít psát a klávesy by stály přes jeho
+  tlačítko. Okno, které ještě čeká na své světlo (cíl, ⭐🔥👑), ji zavře podruhé, až když opravdu přijde (`useMomentWindow`).
+- **Otevřené okno už nic nezavře.** Na každé se ptá jednou.
+- **`windowOpen` = okno je vidět, `windowUp` = je vidět, nebo čeká.** Na „zakrývá něco obrazovku?“ (slunce, krystal na Home)
+  odpovídá první, na „přijde okno?“ (tichá oznámení, zlato krystalu) druhé.
+- **Hlava fronty se během čekání nemění.** XP pozná zavřené okno podle toho, že se hlava vyměnila (`releasedKind`).
+- Testy: `stage.test.ts`, `modalQueueOutlet.test.tsx`, `dayDoneSunrise.test.tsx`, `xpDisplayLevels.test.tsx` (kdy XP letí,
+  jedno slovo za víc úrovní), `chapterWindow.test.tsx` a `windowXp.test.ts` (úroveň v okně kapitoly).
 
 ### 🎯 FUNDAMENTAL PRINCIPLE
 **Centralizovaná fronta s prioritou: Pouze JEDEN `<Modal visible={true}>` v jakýkoli moment. Fronta automaticky řadí podle priority.**
@@ -265,7 +301,7 @@ enqueueModal({
 ```
 Uživatel napíše 10. zápis dne (👑) → XP otevře novou kapitolu úrovní a odemkne epickou trofej:
 
-1. 👑 okno milníku deníku (ACTIVITY_CELEBRATION) → zavře
+1. 👑 okno milníku deníku (ACTIVITY_CELEBRATION) → zavře, jeho XP doletí do odznaku
 2. JEDNO okno kapitoly s trofejí uvnitř (L-8) → zavře
    – posluchač levelUp tutéž kapitolu podruhé neotevře (`claimChapter`, kdo dřív, ten ukáže)
 
@@ -342,9 +378,17 @@ záporný jen ubere kroužek). Tak se ukáže i XP připsané bez události (tro
 **3. Bod původu registruje obrazovka TĚSNĚ před akcí** (`registerXpOrigin({source, sourceId}, střed)`) – dnes
 zaškrtávátko návyku. Bez bodu jiskry letí ze středu obrazovky. Měřit přesně ovládací prvek, ne řádek (P12).
 
-**4. XP momentu se přidrží a rozletí, až se zavře jeho okno** (trofej, dokončený cíl / výzva, série deníku,
-milníková část ⭐🔥👑 – `heldMoments.holdKindOfModal`); není-li okno do 2 s ve frontě (`queuedTypes`), rozletí se ze
-středu. Výjimka: XP série drží, dokud její okno čeká na východ slunce (`sunriseHoldsWindow`). Nic nezůstane přidržené navždy.
+**4. XP momentu se přidrží a rozletí, až se zavře jeho okno** (trofej, dokončená výzva i s milníkem, který přešel týž
+zápis, dokončený cíl i se zápisem, který ho dokončil, série deníku, celý záznam ⭐🔥👑 – `xpLedger.holdKindOf`); není-li
+okno do 2 s ve frontě (`queuedTypes`), rozletí se ze středu. Okno, které teprve čeká, až přijde na řadu (oddíl fronty výš),
+ve frontě je. Nic nezůstane přidržené navždy.
+```typescript
+// ✅ CORRECT – okno cíle řekne, čí XP pouští (useMomentWindow, holdId = goal.id)
+registerMomentOrigin('goal', button, goal.id);   // → releaseHeld(ledger, 'goal', goal.id)
+// ❌ WRONG – pustit všechno přidržené téhož druhu
+releaseHeld(ledger, 'goal');
+```
+**Proč:** dva cíle dokončené do vteřiny po sobě: z prvního okna by odletělo XP obou a druhé by o svém mluvilo naprázdno.
 
 **5. Když odznak není vidět, nic neletí – lety počkají.** Odznak je jen na pěti záložkách, ne během úvodu a ne pod
 otevřeným sheetem nebo detailem (`useOverlayCovered`). **XP z úvodu už neletí** (2026-12-27): závěr úvodu je ukázal a rozsvítil
@@ -394,7 +438,9 @@ předem) a jedna `useAnimatedReaction` ohlásí dopady. Nový efekt jiskry = ř�
 - `shownXp` má vlastní kontext (`useShownXp`) a `LevelBadge` je `memo` – číslo XP čte jen otevřený panel, stránka
   úrovní a krystal s řádkem úrovně na Home; jinak se plátno odznaku stavělo znovu 2–3× na každé ťuknutí.
   `useKnownXp()` vrací `null`, dokud XP po startu není načtené (`useShownXp()` v té chvíli 0).
-- XP se píše jen celé (`wholeXp` v `levelsJourney.ts`, test). Součet umí mít půlky: násobič 2,5× × 25 XP = 62,5.
+- XP se píše jen celé (`wholeXp` v `levelsJourney.ts`, test). Součet umí mít půlky: násobič 2,5× × 25 XP = 62,5. Čísla
+  momentů (okna, oznámení, záznam měsíce) jdou přes `creditedXp(připsáno, podlePravidel)` tamtéž: s 1,5× by hvězda hlásila
+  „+37.5 XP“.
 - Odznak mizí a vrací se **prolnutím na nativním ovladači** (`Animated` z React Native), i při omezeném pohybu. Přes
   Reanimated se mu dvakrát ztratil konec: s omezeným pohybem po návratu z Trofejí chyběl (2026-12-24) a nad stránkou
   úrovní zůstal stát napůl průhledný, protože se stránka ještě stavěla, když prolnutí končilo (2026-12-28). Proč:
@@ -411,10 +457,31 @@ průsvitný). Zisk se zlatou jiskřičkou, ztráta šedě bez ikony. Jiskry vyl�
 // ❌ WRONG:  pop přímo v bodě původu – pod palcem a na zbarvené kartě nečitelný
 ```
 
+**Čeká na dopad světla (2026-12-29, `xpWait.ts`):** pošle-li stránka světlo (nový zápis v Deníku, zápis cíle přes milník),
+„+N XP“ vyskočí, až je vidět, co rozsvítilo (950 ms od ťuknutí). `pump()` se zeptá `xpWait()` a zkusí to znovu. Vzít zpět
+jde i zisk, který ještě nevyletěl: kniha ho zruší, místo aby se ukázalo „−N XP“ a pak „+N XP“ (`receiveGain`, `waiting`).
+Celé pravidlo: `technical-guides:Design-System.md`, „Dopad má obrazovku pro sebe“.
+
+**🚨 Přijde-li po kroku okno, všechno XP kroku čeká na jeho tlačítko (2026-12-29, `windowXp.ts`).** Dokončený cíl, záznam
+⭐ 🔥 👑, výročí série: XP drží kniha (`holdKindOf`) a číslo v okně je přesně to, co po „Pokračovat“ odletí. Totéž číslo
+má okno splněné výzvy (`technical-guides:Monthly-Challenges.md`, „Čísla v okně splnění“).
+```typescript
+// ✅ CORRECT – jednou, při otevření: co je pro okno opravdu připsané (běžící 2×, denní stropy)
+const [xp] = useState(() => windowXp('bonusEntry', byRules));
+// ❌ WRONG – konstanta z pravidel: s 2× okno hlásilo „+25 XP“ a připsalo se 50
+const xp = journalMilestoneXp(count);
+```
+**Proč:** „+70 XP“ s jiskrami vyletělo ve chvíli, kdy světlo teprve běželo po pruhu a okno se otevíralo: zakrylo štítek
+„Splněno“ a dolétlo pod zatmavením. Jeden krok = jedno číslo. Zeptat se znovu nejde: při zavírání už XP letí a kniha
+nedrží nic.
+
 **Vzhled:** „+N XP“ u místa zisku (`achievements.card.xpReward`, záporné `gamification.xp.amountLost`), po 420 ms
 se rozpadne v 5–12 jisker (podle částky) po obloucích do kroužku; každý zásah = záblesk v místě dopadu, puls,
 odskok. Nová úroveň = kroužek se uzavře, záblesk, číslo se přeroluje, štítek `gamification.badge.levelUpTag`
 (DE „LEVEL UP“, ES „NUEVO NIVEL“). Staré okno nové úrovně (fronta) zatím zůstává – sloučí ho E8/E10.
+**S omezeným pohybem se štítek i „−N XP“ prolnou** (`fadesInAndOut`, `ReduceMotion.Never`). **Proč:** sled
+`withSequence(withDelay(…))` skočí s omezeným pohybem rovnou na konec, takže ani jedno nebylo nikdy vidět.
+Hlídá `levelBadgeLayer.test.tsx`.
 
 **Krystal úrovně (E33, 2026-12-23; živý od 2026-12-24):** motiv loga uvnitř appky. Šest kapitol úrovní = šest krystalů,
 každá kapitola v něm nechá úlomky své barvy; uvnitř kapitoly s každou úrovní povyroste (`crystalStage.ts`, test).
@@ -515,7 +582,7 @@ technical-guides:Gamification-Events.md):
 - Okno se řadí přes `ModalQueueContext` (`enqueue`), nikdy se nekreslí přímo.
 
 **Test:** `src/contexts/__tests__/levelUpChapter.test.tsx` (nová kapitola ano, běžná úroveň ne, průvodce ne,
-podruhé ne, úklid posluchače).
+podruhé ne, úroveň po skoku přes víc úrovní, úklid posluchače); co okno jmenuje: `moments/__tests__/chapterWindow.test.tsx`.
 
 ---
 

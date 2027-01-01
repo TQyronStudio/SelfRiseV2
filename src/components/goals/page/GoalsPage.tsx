@@ -12,12 +12,12 @@
  * This page draws, holds its sheets and shows the note it is given.
  */
 import React, { useMemo, useRef, useState } from 'react';
-import { Animated as RNAnimated, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { LinearTransition } from 'react-native-reanimated';
+import { Animated as RNAnimated, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useI18n } from '@/src/hooks/useI18n';
-import { onHabitColor, radius, space } from '@/src/design/tokens';
+import { fonts, onHabitColor, radius, space, type } from '@/src/design/tokens';
 import { goalLook } from '@/src/constants/goalLook';
 import { AddGoalProgressInput, Goal, GoalStatus } from '@/src/types/goal';
 import type { GoalLogNote } from '@/src/hooks/useGoalActions';
@@ -48,7 +48,7 @@ import {
   LogMode,
   overviewOf,
 } from '@/src/screens/goals/goalsPageLogic';
-import { GoalCard, GoalCardActions } from './GoalCard';
+import { cardGlide, GoalCard, GoalCardActions } from './GoalCard';
 import { GoalLogSheet } from './GoalLogSheet';
 import { GoalActionsSheet } from './GoalActionsSheet';
 import { useFinishing } from './useFinishing';
@@ -106,7 +106,12 @@ function GoalsContent({
     () => goals.filter(g => g.status === GoalStatus.COMPLETED && !finishing.has(g.id)),
     [goals, finishing]
   );
-  const overview = useMemo(() => overviewOf(goals, today), [goals, today]);
+  // The card over them keeps still as well: its numbers and deadlines change behind the window.
+  const before = useMemo(
+    () => goals.map(goal => finishing.get(goal.id) ?? goal),
+    [goals, finishing]
+  );
+  const overview = useMemo(() => overviewOf(before, today), [before, today]);
 
   const [logFor, setLogFor] = useState<Goal | null>(null);
   const [actionsFor, setActionsFor] = useState<Goal | null>(null);
@@ -205,7 +210,7 @@ function GoalsContent({
                         )}
                         <Stat value={overview.completed} label={t('goals.dashboard.completedGoals')} />
                       </View>
-                      <DeadlineLine goals={active} today={today} />
+                      <DeadlineLine goals={before} today={today} />
                     </Surface>
                   </Rise>
                 </ScrollCard>
@@ -218,13 +223,19 @@ function GoalsContent({
                         <AppText variant="title" style={styles.flex}>
                           {t('goals.sections.activeGoals')}
                         </AppText>
-                        <RollingNumber text={`${active.length}`} variant="label" tone="muted" rollIn={false} />
+                        <RollingNumber
+                          text={`${active.length}`}
+                          variant="label"
+                          tone="muted"
+                          rollIn={false}
+                          align="right"
+                        />
                       </View>
                       {active.map(goal => (
                         <Animated.View
                           key={goal.id}
                           // A card that grows a note line pushes the ones below smoothly.
-                          layout={LinearTransition.duration(220)}
+                          layout={cardGlide()}
                           style={styles.cardGap}
                         >
                           <Arrive duration={300} still={freshId !== goal.id}>
@@ -232,7 +243,7 @@ function GoalsContent({
                               goal={goal}
                               today={today}
                               fresh={freshId === goal.id}
-                              finishing={finishing.has(goal.id)}
+                              finishing={finishing.get(goal.id) ?? null}
                               actions={cardActions}
                               note={note?.goalId === goal.id ? note : null}
                             />
@@ -308,7 +319,7 @@ function Stat({
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value}${suffix ?? ''} ${label}`}>
       <View style={styles.statValue}>
-        <RollingNumber text={`${value}`} variant="number" tone={tone} rollIn={false} />
+        <RollingNumber text={`${value}`} variant="number" tone={tone} rollIn={false} align="center" />
         {suffix ? (
           <AppText variant="title" tone="faint" style={styles.statSuffix}>
             {suffix}
@@ -323,6 +334,8 @@ function Stat({
 }
 
 const LANE_H = 30;
+/** From the axis' tick to the month under it. */
+const MONTH_TOP = 10;
 
 /** Today on the left, the farthest deadline on the right; a dot per goal. */
 function DeadlineLine({ goals, today }: { goals: Goal[]; today: DateString }) {
@@ -330,6 +343,9 @@ function DeadlineLine({ goals, today }: { goals: Goal[]; today: DateString }) {
   const { t } = useI18n();
   const locale = t('common.locale');
   const [width, setWidth] = useState(0);
+  const { fontScale } = useWindowDimensions();
+  // As much room as the months take at the reader's text size.
+  const monthH = type.caption.lineHeight * Math.min(Math.max(1, fontScale), type.caption.maxScale);
   const layout = useMemo(() => deadlineLayout(goals, today, width), [goals, today, width]);
   if (layout.dots.length === 0) return null;
   const lanes = Math.max(1, layout.lanes);
@@ -349,7 +365,7 @@ function DeadlineLine({ goals, today }: { goals: Goal[]; today: DateString }) {
         {t('goals.dashboard.deadlines')}
       </AppText>
       <View
-        style={{ height: LANE_H * lanes + 26, marginTop: space.md }}
+        style={{ height: LANE_H * lanes + MONTH_TOP + monthH, marginTop: space.md }}
         onLayout={e => setWidth(e.nativeEvent.layout.width)}
       >
         {width > 0 && (
@@ -469,10 +485,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: { textAlign: 'center' },
   overviewCard: { marginTop: space.xxl },
-  overview: { flexDirection: 'row', alignItems: 'center' },
+  // The numbers in one line, also when a label takes two.
+  overview: { flexDirection: 'row', alignItems: 'flex-start' },
   stat: { flex: 1, alignItems: 'center' },
   statValue: { flexDirection: 'row', alignItems: 'flex-end' },
-  statSuffix: { marginBottom: 4 },
+  // One number, one typeface.
+  statSuffix: { fontFamily: fonts.semibold, marginBottom: 4 },
   statDivider: {
     width: StyleSheet.hairlineWidth,
     alignSelf: 'stretch',

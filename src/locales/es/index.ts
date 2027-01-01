@@ -276,7 +276,12 @@ const es: Partial<TranslationKeys> = {
     // New look (migration E5)
     list: {
       subline: 'Pequeños pasos que perduran.',
-      week: 'Esta semana',
+      ofPlan: 'de {{total}}',
+      left_one: 'Hoy te falta {{count}}',
+      left_other: 'Hoy te faltan {{count}}',
+      onlyLeft: 'Solo falta {{habit}}',
+      allDone: 'Todos los hábitos completados',
+      freeDay: 'Hoy es día libre',
       doneOf_one: '{{count}} de {{total}} completado',
       doneOf_other: '{{count}} de {{total}} completados',
       bonusSection: 'Bonificación — fuera del plan de hoy',
@@ -445,19 +450,20 @@ const es: Partial<TranslationKeys> = {
     statistics: 'Estadísticas',
     // Daily Progress Display
     progress: {
-      bonusAmazing: 'Cada entrada extra es una bonificación.',
+      bonusAmazing: 'Lo demás es extra',
       waitsForFlame: 'Esperando a la llama',
-      dailyComplete: 'Las tres de hoy, hechas: tu racha crece.',
-      entriesNeeded_one: '{{count}} entrada más requerida',
-      entriesNeeded_other: '{{count}} entradas más requeridas',
+      dailyComplete: 'Tu racha crece',
+      entriesNeeded_one: 'Hoy te falta {{count}}',
+      entriesNeeded_other: 'Hoy te faltan {{count}}',
+      ofDay: '{{count}} de {{total}} hoy',
     },
     // --- BONUS MILESTONE SYSTEM ---
-    bonusMilestone1_title: '¡Primera Entrada Bonus!',
-    bonusMilestone1_text: '¡Increíble! ¡Has escrito tu primera entrada bonus hoy! ¡Sigue así!',
-    bonusMilestone5_title: '¡Quinta Entrada Bonus!',
-    bonusMilestone5_text: '¡Increíble! Has escrito 5 entradas bonus hoy. ¡Estás en llamas!',
-    bonusMilestone10_title: '¡Décima Entrada Bonus!',
-    bonusMilestone10_text: '¡Legendario! Has escrito 10 entradas bonus hoy. ¡Eres un campeón del diario!',
+    bonusMilestone1_title: '¡Primera entrada bonus!',
+    bonusMilestone1_text: 'Una estrella por la cuarta entrada de hoy. La llama espera en la octava.',
+    bonusMilestone5_title: '¡Quinta entrada bonus!',
+    bonusMilestone5_text: 'Una llama por la octava entrada de hoy. La corona espera en la decimotercera.',
+    bonusMilestone10_title: '¡Décima entrada bonus!',
+    bonusMilestone10_text: 'Una corona por la decimotercera entrada de hoy. Ya tienes todos los hitos del día.',
     // Pro hlavní 'SelfRise Streak'
     streakMilestone_generic_title: '¡Otro Hito!',
     streakMilestone_generic_text: '¡Felicidades por alcanzar {{days}} días seguidos!',
@@ -680,7 +686,9 @@ const es: Partial<TranslationKeys> = {
       otherDate: 'Otra fecha',
       undo: 'Deshacer',
       logged: 'Registrado: {{amount}}',
-      milestone: '{{percent}} % — hito alcanzado',
+      milestone25: 'Ya llevas una cuarta parte',
+      milestone50: 'Ya llevas la mitad',
+      milestone75: 'Ya llevas tres cuartas partes',
       noXpLeft: 'Guardado. Mañana vuelves a ganar XP con esta meta.',
     },
     deadlines: {
@@ -837,19 +845,18 @@ const es: Partial<TranslationKeys> = {
 
     // Goal Completion Modal
     completion: {
-      doneIn_one: 'alcanzada en {{count}} día',
-      doneIn_other: 'alcanzada en {{count}} días',
+      doneIn_one: 'alcanzada en {{count}} día',
+      doneIn_other: 'alcanzada en {{count}} días',
+      steps_one: '{{count}} paso, el primero el {{date}}.',
+      steps_other: '{{count}} pasos, el primero el {{date}}.',
       noBonusYoung: 'El bonus de finalización llega cuando la meta cumple una semana. Tus XP de progreso siguen siendo tuyos.',
       noBonusLimit: 'Como máximo hay tres bonus de finalización al día. Esta meta cuenta igual.',
       continue: 'Continuar',
       title: '¡Meta Completada!',
       statusComplete: 'Completada',
       statusCompleted: 'Completada',
-      message1: '¡Felicidades! ¡Has alcanzado tu meta!',
-      message2: '¡Trabajo increíble! ¡Meta completada con éxito!',
-      message3: '¡Fantástico! ¡Has llegado a tu objetivo!',
-      message4: '¡Bien hecho! ¡Tu dedicación dio frutos!',
-      message5: '¡Excelente! ¡Otra meta conquistada!',
+      message1: 'Te lo propusiste y lo lograste.',
+      message2: 'Esto ya no te lo quita nadie.',
     },
   } as any,
 
@@ -1405,7 +1412,7 @@ const es: Partial<TranslationKeys> = {
   gamification: {
     chapter: {
       overline: 'Nuevo capítulo',
-      line: 'Tu cristal tiene una forma nueva.\nTus pequeños pasos lo han hecho crecer.',
+      line: 'Tu cristal tiene una forma nueva.\nLo hicieron tus pequeños pasos.',
     },
     levelPanel: {
       close: 'Cerrar detalles del nivel',

@@ -102,19 +102,20 @@ oslavu nespustí (`src/screens/home/homeHeroLogic.ts`, `finishedTheDay`, test).
 je), proto platí přísnější: **den dokončilo zaškrtnutí udělané na Home** (`finishedHere`,
 `HOME_ACT_WINDOW_MS` = 4 s, test). Jinak by oslava i vibrace proběhly podruhé.
 
-**Odškrtnutí vzaté zpět během východu slunce:** volající zavolá `dayTakenBack('habits')` a slunce hned vybledne; „Pro dnešek
-hotovo“ by jinak svítilo nad nehotovým dnem. Oslava dne je tím vyčerpaná.
+**Odškrtnutí vzaté zpět:** volající zavolá `dayTakenBack('habits')`; „Pro dnešek hotovo“ by jinak svítilo nad nehotovým dnem.
+Slunce, které je teprve na cestě, nepřijde a nepočítá se: kdo návyk zase odškrtne, uvidí ho. To, které už svítí, hned
+vybledne a oslava dne je tím vyčerpaná.
 
 **Východ slunce hotového dne (`src/components/moments/DayDoneSunrise.tsx`, 2026-12-23):** jediný vstup je
-`celebrateDay('habits' | 'journal')`. Vrstva v `app/_layout.tsx` (nad obrazovkami, pod odznakem úrovně) na
+`celebrateDay('habits' | 'journal', at?)`; `at` = kdy má být vidět první obrázek (dopadlo světlo, zavřel se kruh). Vrstva v `app/_layout.tsx` (nad obrazovkami, pod odznakem úrovně) na
 2,6 s rozední horní část obrazovky; dotyky nebere. **`feel('dayDone')` hraje jen ona**, obrazovky ho
 u hotového dne nevolají. Kdo volá, sám ručí za to, že den dokončila akce na jeho obrazovce: Home
 a Návyky přes `finishedHere`, Deník přes `completedTheDay`. Oslava je jednou za den a druh (paměť +
 `day_done_celebrated`), takže odškrtnutí zpět a znovu už nic nepřehraje; místní rozzáření oblouku
-zůstává. Zvuk zazní **s prvním nakresleným obrázkem**, ne dřív; nerozjede-li se plátno, zvuk se nepřehraje. Okno téže akce
-(milník série v Deníku) na slunce čeká přes `afterSunrise()` a jeho XP s ním (`sunriseWait.ts`, test;
-`technical-guides:Gamification-UI.md`, pravidlo 4). Jiné okno z fronty nebo nově otevřený sheet má přednost (slunce do 180 ms zmizí), v úvodu appky
-nehraje vůbec. Omezený pohyb = nehybný obraz, který se jen prolne. Pravidla a časy: `dayDoneLogic.ts` (test).
+zůstává. Zvuk zazní **s prvním nakresleným obrázkem**, ne dřív; nerozjede-li se plátno, zvuk se nepřehraje. **Okna téže akce na
+slunce čekají** (trofej, nová kapitola, měsíční výzva, série v Deníku), od zavolání `celebrateDay` do jeho konce (`stage.ts`;
+`technical-guides:Gamification-UI.md`, „Okno se zařadí hned, otevře se, až je na řadě“). Pod oknem, které už je otevřené,
+nevyjde; nově otevřený sheet má přednost (slunce do 180 ms zmizí), v úvodu appky nehraje vůbec. Omezený pohyb = nehybný obraz, který se jen prolne. Pravidla a časy: `dayDoneLogic.ts` (test).
 **Hodiny východu pouští až nakreslený obrázek** (`Ready`, poslední prvek uvnitř `<Canvas>`). Plátno Skia dostává obsah
 na vlákně JS a to má po posledním odškrtnutí nejvíc práce: hodiny puštěné zvenku utekly napřed a nápis stál na stránce
 bez oblohy (Android 2026-12-24).
@@ -156,6 +157,8 @@ motion.spin += 1;                         // odškrtnutí roztočí krystal
   s jantarovou dá šedou). Přijde, **až východ slunce odplyne**; když slunce nehraje (dnes už hrálo, běží jiné
   okno), hned. `celebrateDay` proto odpoví „ano“ až ve chvíli, kdy slunce **opravdu vyjde** (zaneprázdněný
   telefon ho nakreslí později; nejdéle se čeká 1,5 s, aby zlato nikdy neuvázlo).
+  **Přinesl-li týž návyk i okno, zlato a nová úroveň počkají, až se zavře** (`windowComes` v `HeroCrystal.tsx`, test): mezi
+  sluncem a oknem je jen okamžik a zlato by začalo pod zatmavením. Světlo návyku krystal přijme i tak.
 - **Nová úroveň** (`levelUp`, 2026-12-27): pole krystal stlačí a rozžhaví, vyhodí ho vzhůru a on se jednou otočí. Platí to
   i pro úplně první úroveň (0 → 1), té si nový uživatel všimne nejvíc. Dokončí-li stejné odškrtnutí i den, **úroveň počká
   na zlato** (`goldFirst`: slunce vychází dvě vteřiny, XP jsou tu dřív) a záblesk přijde 1,1 s po něm (`AFTER_GOLD_S`),
@@ -234,8 +237,17 @@ odpovídá, zůstal nahoře mimo obrazovku (2026-12-24, `premium-design-plan.md`
   (`away`, test).
 - **Čas světla běží od chvíle, kdy je na obrazovce** (`drawn`), a dopad hlásí časovač, ne konec animace: krystal se
   o návyku dozví vždycky. Světlo, které nikdo nenakreslil (odchod ze záložky), se do 1,5 s bere jako doručené.
+  Jeho vrstvy zůstanou ještě o `LINGERS_MS` déle: na vytíženém telefonu začne nativní animace později než časovač a
+  světlo by zmizelo ve vzduchu. Na konci letu zhasne samo (test).
 - **Vrstva světel (`HabitLightLayer`) není jen pro Home:** používá ji i konec úvodu a okno splněné měsíční výzvy; tam je
-  světlo malá hvězda (`star`). Na Home zůstává jiskra, hvězda patří výzvě (test).
+  světlo malá hvězda (`star`). Na Home zůstává jiskra, hvězda patří výzvě (test). Deník jí posílá nové zápisy
+  (`technical-guides:My-Journal.md`) s `toTheEnd`: na tenký dílek svítí až do konce, do krystalu se světlo vpije dřív.
+  Tři další vlastnosti cesty (`LightWay`) Home nepoužívá: `into` = odkud světlo do pruhu vpluje (ve směru, kterým se
+  pruh plní), `turns` = v jaké barvě dopadne (zlatý bod bonusové cesty), `clock` = hodiny, na kterých visí i odpověď
+  místa, kam letí (`technical-guides:Design-System.md`, „Světlo a jeho dopad“).
+  Vlastní záře nejdřív zhasne, na okamžik zůstane jen bílá jiskra, a teprve v posledních 90 ms se rozsvítí druhá, jiskra
+  i celý ohon na stejném místě: modrá a zlatá záře přes sebe dají šedou (nahrávka 2026-12-29, test
+  `HabitLightLayer.test.tsx`).
 - **Světlo letí, jen když je krystal vidět** a pohyb není omezený. Jinak návyk prostě platí a krystal odpoví, až se
   k němu člověk vrátí.
 - Dlaždice i světlo hýbe `Animated` z React Native, ne Reanimated: s odškrtnutím přijde vykreslení a to na iOS uprostřed
@@ -495,7 +507,9 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
 - `src/components/home/__tests__/useDayFinish.test.tsx` – zlato až po východu slunce počítaném od jeho skutečného
   začátku, vrácený návyk ho zruší, den dokončený jinde neslaví.
 - `src/components/home/__tests__/HeroCrystal.test.tsx` – krystal za oknem drží podobu, změna se přehraje po něm;
-  na odškrtnutí odpoví jednou, až světlo dorazí, a zezlátne až s posledním.
+  na odškrtnutí odpoví jednou, až světlo dorazí, a zezlátne až s posledním. Okno, které teprve čeká, ho nezastaví, zlato ano.
+- `src/components/moments/__tests__/stage.test.ts`, `dayDoneSunrise.test.tsx`, `src/contexts/__tests__/modalQueueOutlet.test.tsx`
+  – kdo má obrazovku: slunce v čase `at`, vzaté zpět, okno až po něm, a že nikdo nečeká navždy.
 - `src/components/home/__tests__/useHomeEntrance.test.tsx` – kdy má Home vlastní nástup a kdy stojí hned na místě (úvod, odkaz zvenčí).
 - `src/components/home/__tests__/HabitStrip.test.tsx` – kdy se dlaždice hne a kdy ne: poslední ťuknutí, prst na pásu,
   vlastní XP, hotový den, změna odjinud, omezený pohyb, čtečka.
@@ -556,8 +570,8 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
     V Návycích přidej čtvrtý ke třem a vrať se → dlaždice jsou užší a stojí vedle sebe, žádná přes druhou.
 17. **Posuň stránku, až krystal zajede nahoru, a odškrtni** → bez světla; vrať se nahoru → krystal poskočí teď.
 18. **Nová úroveň** (chybí pár XP, odškrtni návyk) → krystal se stlačí, rozžhaví, vyletí a jednou se otočí. Dokončí-li ten
-    návyk i den → nejdřív slunce, pak krystal zezlátne a nakonec se teple rozzáří. Otevře-li novou kapitolu → nejdřív
-    její okno, po zavření Home krystal promění.
+    návyk i den → nejdřív slunce, pak krystal zezlátne a nakonec se teple rozzáří. Přinese-li i okno (nová kapitola, měsíční
+    výzva, trofej) → celé slunce, pak okno, a teprve po jeho zavření krystal zezlátne a promění se.
 19. **Restart úvodu a v kroku 4 přepni na Home** → krystal se točí a na odškrtnutí odpoví. **První spuštění** (Home ještě
     nikdo neotevřel) → krystal z úvodu dosedne přesně, ani na chvíli nejsou vidět dva.
 10. **Statistiky:** přepni 7 / 30 / Rok; ťukni na sloupec; odškrtni návyk a vrať se – dnešní sloupec vyrostl.

@@ -119,10 +119,7 @@ function HabitCardView(props: HabitCardProps) {
   const glow = useRef(new RNAnimated.Value(done ? 1 : 0)).current;
   const reducedMotion = useReducedMotion();
   useEffect(() => {
-    if (reducedMotion) {
-      glow.setValue(done ? 1 : 0);
-      return;
-    }
+    if (reducedMotion) return;
     RNAnimated.timing(glow, { toValue: done ? 1 : 0, duration: 250, useNativeDriver: true }).start();
   }, [done, glow, reducedMotion]);
 
@@ -170,7 +167,7 @@ function HabitCardView(props: HabitCardProps) {
             StyleSheet.absoluteFill,
             styles.cardGlow,
             // The habit's own colour, softly — identity, not a status colour.
-            { backgroundColor: withAlpha(color, 0.1), opacity: glow },
+            { backgroundColor: withAlpha(color, 0.1), opacity: reducedMotion ? (done ? 1 : 0) : glow },
           ]}
         />
         <Animated.View

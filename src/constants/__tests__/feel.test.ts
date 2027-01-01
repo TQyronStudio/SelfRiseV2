@@ -24,6 +24,7 @@ describe('the feel of SelfRise', () => {
       'uncheck',
       'saved',
       'bonusEntry',
+      'goalMilestone',
       'note',
     ] as const) {
       expect(FEEL[daily].sound).toBeNull();

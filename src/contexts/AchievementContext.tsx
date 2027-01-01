@@ -15,7 +15,7 @@ import { CORE_ACHIEVEMENTS } from '../constants/achievementCatalog';
 import { useModalQueue, ModalPriority } from './ModalQueueContext';
 import { postTrophyNote } from '../services/moments/noteBus';
 import { XPSourceType } from '../types/gamification';
-import { routeTrophyBatch } from '../services/moments/trophyBatch';
+import { routeTrophyBatch, trophyBatchXp } from '../services/moments/trophyBatch';
 import { chapterOfAction } from '../services/moments/momentRules';
 import { LEVEL_TIERS } from '../services/levels/levelsJourney';
 import { claimChapter } from '../services/moments/chapterShown';
@@ -374,9 +374,7 @@ export const AchievementProvider: React.FC<AchievementProviderProps> = ({ childr
     );
     if (!moment) return;
     const shown = moment.kind === 'big' ? [moment.headliner, ...moment.also] : moment.items;
-    // The number shown is what was really CREDITED (caps, a running multiplier),
-    // not the catalogue — the same XP that flies into the badge.
-    const xp = credited > 0 ? credited : shown.reduce((sum, item) => sum + item.xp, 0);
+    const xp = trophyBatchXp(credited, shown);
     // L-8: the trophies' XP opened a new chapter — ONE window, the chapter, with
     // the trophies inside (their XP flies from its button). Whoever comes first
     // claims the chapter (chapterShown): if the level-up event already showed it,

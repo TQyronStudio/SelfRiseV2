@@ -28,11 +28,14 @@ export const XpAnimationProvider: React.FC<XpAnimationProviderProps> = ({ childr
   const { enqueue: enqueueModal } = useModalQueue();
   const enqueueModalRef = useRef(enqueueModal);
   enqueueModalRef.current = enqueueModal;
+  /** The last level heard of: a month's reward jumps over several, with an event for each. */
+  const reached = useRef(0);
 
   useEffect(() => {
     const handleLevelUp = async (eventData: any) => {
       try {
         if (eventData && eventData.newLevel && eventData.levelTitle) {
+          reached.current = eventData.newLevel;
           // Suppress level-up modal during tutorial — XP and level are already saved
           // NOTE: Direct AsyncStorage check to avoid circular dependency with TutorialContext
           const tutorialCompleted = await AsyncStorage.getItem(TUTORIAL_COMPLETED_KEY);
@@ -54,10 +57,13 @@ export const XpAnimationProvider: React.FC<XpAnimationProviderProps> = ({ childr
           // first claims it, the other steps back (chapterShown).
           setTimeout(() => {
             if (!claimChapter(level)) return;
+            // The window names the level the badge comes to, not only the chapter's first one.
+            const now = reached.current;
+            const inside = now > level && tierEntered(level, now) === null;
             enqueueModalRef.current({
               type: 'level_up',
               priority: ModalPriority.LEVEL_UP,
-              props: { level, tier },
+              props: { level: inside ? now : level, tier },
             });
           }, CHAPTER_WAIT_MS);
         } else {

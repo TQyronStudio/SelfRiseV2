@@ -14,7 +14,8 @@
  *   re-renders under them (Petr 2026-11-25: "trhavé"). If the save fails, the
  *   caller reopens the sheet with the text (`mode.text`) and a calm note (7.9)
  *   — nothing typed is lost. XP is the storage's; the sheet only tells the XP
- *   layer where the sparks start (the Add button).
+ *   layer where the sparks start (the Add button). The entry's light leaves from
+ *   the same place (`onSend`, useEntryLight).
  * - Closed any other way than Cancel or a save, the words wait for the next time
  *   (entryDraft).
  * An entry holds up to 500 characters, new or edited (a new one had 200 until
@@ -88,6 +89,7 @@ export function EntryComposer({
   nextPosition,
   bottomInset,
   onClosed,
+  onSend,
   onSave,
 }: {
   mode: ComposerMode;
@@ -95,6 +97,8 @@ export function EntryComposer({
   nextPosition: number;
   bottomInset: number;
   onClosed: () => void;
+  /** A new entry leaves the sheet: its light starts `from` the Add button, as the sheet goes down. */
+  onSend?: (type: EntryType, from: { x: number; y: number }) => void;
   /** Called after the sheet has closed; the caller stores (and reopens on failure). */
   onSave: (type: EntryType, text: string) => void;
 }) {
@@ -168,10 +172,14 @@ export function EntryComposer({
             );
             return;
           }
+          // Lightly now; the firm answer comes with the entry's light, or once it is stored.
+          feel('press');
           if (isNew) {
-            saveRef.current?.measureInWindow((x, y, w, h) =>
-              registerXpOrigin({ source: 'journal' }, { x: x + w / 2, y: y + h / 2 })
-            );
+            saveRef.current?.measureInWindow((x, y, w, h) => {
+              const from = { x: x + w / 2, y: y + h / 2 };
+              registerXpOrigin({ source: 'journal' }, from);
+              onSend?.(type, from);
+            });
           }
           ended.current = true;
           // Close first (smooth, on the UI thread), store once it is gone.

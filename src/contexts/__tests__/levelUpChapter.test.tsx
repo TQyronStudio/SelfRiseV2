@@ -60,6 +60,30 @@ it('opens the chapter window when a level-up enters a new tier', async () => {
   view.unmount();
 });
 
+it('names the level the badge comes to when one reward jumps over several', async () => {
+  const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
+  const handle = listener();
+  // One event for each level, in one go (GamificationService).
+  await act(async () => {
+    for (let level = 17; level <= 23; level++) {
+      void handle({ previousLevel: level - 1, newLevel: level, levelTitle: 'Title' });
+    }
+    await jest.advanceTimersByTimeAsync(2000);
+  });
+  expect(mockEnqueue.mock.calls.map(([modal]) => modal.props)).toEqual([{ level: 23, tier: 'rare' }]);
+  // Two chapters in one go: each names a level of its own.
+  mockEnqueue.mockClear();
+  resetChapterClaims();
+  await act(async () => {
+    for (let level = 20; level <= 42; level++) {
+      void handle({ previousLevel: level - 1, newLevel: level, levelTitle: 'Title' });
+    }
+    await jest.advanceTimersByTimeAsync(2000);
+  });
+  expect(mockEnqueue.mock.calls.map(([modal]) => modal.props.level)).toEqual([21, 42]);
+  view.unmount();
+});
+
 it('lets the sparks reach the badge first (they need 1.3 to 1.6 s)', async () => {
   const view = render(<XpAnimationProvider>{null}</XpAnimationProvider>);
   const handle = listener();

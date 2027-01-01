@@ -276,7 +276,12 @@ const de: Partial<TranslationKeys> = {
     // New look (migration E5)
     list: {
       subline: 'Kleine Schritte, die bleiben.',
-      week: 'Diese Woche',
+      ofPlan: 'von {{total}}',
+      left_one: 'Heute noch {{count}}',
+      left_other: 'Heute noch {{count}}',
+      onlyLeft: 'Nur noch {{habit}}',
+      allDone: 'Alle Routinen erledigt',
+      freeDay: 'Heute ist frei',
       doneOf_one: '{{count}} von {{total}} erledigt',
       doneOf_other: '{{count}} von {{total}} erledigt',
       bonusSection: 'Bonus – heute nicht geplant',
@@ -445,19 +450,20 @@ const de: Partial<TranslationKeys> = {
     statistics: 'Statistiken',
     // Daily Progress Display
     progress: {
-      bonusAmazing: 'Jeder weitere Eintrag ist ein Bonus.',
+      bonusAmazing: 'Alles Weitere ist Bonus',
       waitsForFlame: 'Wartet auf die Flamme',
-      dailyComplete: 'Die drei für heute sind geschafft – deine Serie wächst.',
-      entriesNeeded_one: '{{count}} weiterer Eintrag erforderlich',
-      entriesNeeded_other: '{{count}} weitere Einträge erforderlich',
+      dailyComplete: 'Deine Serie wächst',
+      entriesNeeded_one: 'Heute noch {{count}}',
+      entriesNeeded_other: 'Heute noch {{count}}',
+      ofDay: '{{count}} von {{total}} heute',
     },
     // --- BONUS MILESTONE SYSTEM ---
     bonusMilestone1_title: 'Erster Bonus-Eintrag!',
-    bonusMilestone1_text: 'Fantastisch! Du hast heute deinen ersten Bonus-Eintrag geschrieben! Mach weiter so!',
+    bonusMilestone1_text: 'Ein Stern für den vierten Eintrag heute. Beim achten wartet die Flamme.',
     bonusMilestone5_title: 'Fünfter Bonus-Eintrag!',
-    bonusMilestone5_text: 'Unglaublich! Du hast heute 5 Bonus-Einträge geschrieben. Du brennst!',
+    bonusMilestone5_text: 'Eine Flamme für den achten Eintrag heute. Beim dreizehnten wartet die Krone.',
     bonusMilestone10_title: 'Zehnter Bonus-Eintrag!',
-    bonusMilestone10_text: 'Legendär! Du hast heute 10 Bonus-Einträge geschrieben. Du bist ein Tagebuch-Champion!',
+    bonusMilestone10_text: 'Eine Krone für den dreizehnten Eintrag heute. Damit hast du alle Meilensteine des Tages.',
     // Pro hlavní 'SelfRise Streak'
     streakMilestone_generic_title: 'Weiterer Meilenstein!',
     streakMilestone_generic_text: 'Herzlichen Glückwunsch zu {{days}} Tagen in Folge!',
@@ -680,7 +686,9 @@ const de: Partial<TranslationKeys> = {
       otherDate: 'Anderes Datum',
       undo: 'Rückgängig',
       logged: '{{amount}} eingetragen',
-      milestone: '{{percent}} % – Meilenstein erreicht',
+      milestone25: 'Ein Viertel ist geschafft',
+      milestone50: 'Die Hälfte ist geschafft',
+      milestone75: 'Drei Viertel sind geschafft',
       noXpLeft: 'Gespeichert. XP für dieses Ziel gibt es morgen wieder.',
     },
     deadlines: {
@@ -837,19 +845,18 @@ const de: Partial<TranslationKeys> = {
 
     // Goal Completion Modal
     completion: {
-      doneIn_one: 'erreicht in {{count}} Tag',
-      doneIn_other: 'erreicht in {{count}} Tagen',
+      doneIn_one: 'erreicht in {{count}} Tag',
+      doneIn_other: 'erreicht in {{count}} Tagen',
+      steps_one: '{{count}} Schritt, der erste am {{date}}.',
+      steps_other: '{{count}} Schritte, der erste am {{date}}.',
       noBonusYoung: 'Den Abschlussbonus gibt es, sobald ein Ziel eine Woche alt ist. Deine XP für Fortschritte bleiben dir.',
       noBonusLimit: 'Mehr als drei Abschlussboni pro Tag gibt es nicht. Dieses Ziel zählt trotzdem.',
       continue: 'Weiter',
       title: 'Ziel Erreicht!',
       statusComplete: 'Abgeschlossen',
       statusCompleted: 'Abgeschlossen',
-      message1: 'Herzlichen Glückwunsch! Du hast dein Ziel erreicht!',
-      message2: 'Fantastische Arbeit! Ziel erfolgreich abgeschlossen!',
-      message3: 'Großartig! Du hast dein Ziel erreicht!',
-      message4: 'Gut gemacht! Deine Hingabe hat sich ausgezahlt!',
-      message5: 'Ausgezeichnet! Ein weiteres Ziel erobert!',
+      message1: 'Du hast es dir vorgenommen – und geschafft.',
+      message2: 'Das kann dir niemand mehr nehmen.',
     },
   } as any,
 
@@ -1405,7 +1412,7 @@ const de: Partial<TranslationKeys> = {
   gamification: {
     chapter: {
       overline: 'Neues Kapitel',
-      line: 'Dein Kristall hat eine neue Form.\nDeine kleinen Schritte haben ihn wachsen lassen.',
+      line: 'Dein Kristall hat eine neue Form.\nDas waren deine kleinen Schritte.',
     },
     levelPanel: {
       close: 'Level-Details schließen',

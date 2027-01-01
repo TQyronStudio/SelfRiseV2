@@ -115,6 +115,19 @@ export function fractionOf(goal: PaceGoal, value = goal.currentValue): number {
   return Math.max(0, (value - start) / span);
 }
 
+/**
+ * A goal's value right after a log that is its newest entry (an older one may have a newer reading
+ * over it). One rule for the storage, the sheet's preview and the card, which shows it at the tap.
+ */
+export function valueAfter(
+  current: number,
+  type: 'add' | 'subtract' | 'set',
+  amount: number
+): number {
+  if (type === 'add') return current + amount;
+  return Math.max(0, type === 'subtract' ? current - amount : amount);
+}
+
 /** Whole percent for the eye: 100 only when the goal is reached (199 of 200 is 99 %). */
 export function percentOf(fraction: number): number {
   const percent = Math.round(fraction * 100);
@@ -240,18 +253,20 @@ export function goalSpan(goal: { kind?: string; startValue?: number; targetValue
 }
 
 /**
- * The milestone (25/50/75) to name after a log: the highest one reached, even
- * when the daily limit made its XP wait — never a lower one that happened to be
- * paid. Null when the log paid none and crossed no new one, so a waiting reward
- * is not announced again with every log.
+ * The milestone (25/50/75) to name after a log: the highest one THIS log crossed, the one the
+ * light on the bar runs to, paid or waiting for tomorrow's limit. A reward that waited is paid
+ * by a later log without words: its XP show, but that log reached no milestone. And none on the
+ * log that finishes the goal, which has a window of its own.
  */
 export function milestoneToName(
   paid: number[],
   deferred: number[],
-  previousPercent: number
+  previousPercent: number,
+  percent: number
 ): number | null {
-  if (paid.length === 0 && !deferred.some(m => previousPercent < m)) return null;
-  return Math.max(...paid, ...deferred);
+  if (percent >= 100) return null;
+  const crossed = [...paid, ...deferred].filter(m => previousPercent < m);
+  return crossed.length > 0 ? Math.max(...crossed) : null;
 }
 
 /** A measure goal's reading earns XP when it is closer to the target than the value before. */

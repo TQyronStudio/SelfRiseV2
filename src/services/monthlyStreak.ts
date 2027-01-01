@@ -70,3 +70,15 @@ export function monthReward(
   const streakBonus = Math.round(base * streakShare);
   return { base, streakShare, streakBonus, total: base + streakBonus };
 }
+
+/**
+ * What a running multiplier put on top of that reward: its own line in the window of the
+ * finished month, so that the lines still add up to the XP really credited.
+ */
+export function monthBoost(
+  total: number,
+  credited: number
+): { factor: number; extra: number } | null {
+  if (credited <= total) return null;
+  return { factor: Math.round((credited / total) * 10) / 10, extra: credited - total };
+}

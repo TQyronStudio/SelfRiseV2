@@ -7,6 +7,7 @@ import {
   stateOf,
   tierFill,
   tierOf,
+  creditedXp,
   wholeXp,
 } from '../levelsJourney';
 import type { TierId } from '@/src/design/tokens';
@@ -21,6 +22,19 @@ describe('wholeXp', () => {
     expect(wholeXp(524.5, 0.5)).toEqual({ have: 524, missing: 1 });
     expect(wholeXp(525, 0)).toEqual({ have: 525, missing: 0 });
     expect(wholeXp(-3, -1)).toEqual({ have: 0, missing: 0 });
+  });
+});
+
+describe('creditedXp', () => {
+  it('is what was really credited, in whole points', () => {
+    expect(creditedXp(15000, 7500)).toBe(15000);
+    expect(creditedXp(62.5, 25)).toBe(62);
+  });
+
+  it('is the reward by the rules when nobody knows', () => {
+    expect(creditedXp(undefined, 25)).toBe(25);
+    expect(creditedXp(0, 25)).toBe(25);
+    expect(creditedXp(NaN, 25)).toBe(25);
   });
 });
 

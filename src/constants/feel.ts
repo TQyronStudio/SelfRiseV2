@@ -69,6 +69,8 @@ export type FeelMoment =
   | 'invalid'
   /** A quiet note slides out of the level badge. */
   | 'note'
+  /** The light of the day's third entry lands: the sunrise answers in full right after it. */
+  | 'lastPiece'
   /** The day is complete (all habits, or the journal's three). */
   | 'dayDone'
   /** The streak's ice melts and the flame catches again. */
@@ -93,6 +95,8 @@ export type FeelMoment =
   | 'starUp'
   /** ⭐ 🔥 👑 — a bonus entry of the day (4th, 8th, 13th). */
   | 'bonusEntry'
+  /** The light on a goal's bar comes to the notch of 25, 50 or 75 %, whenever a log crosses it. */
+  | 'goalMilestone'
   /** A goal reached its target — its own moment, rare. */
   | 'goalDone';
 
@@ -110,6 +114,7 @@ export const FEEL: Record<FeelMoment, Feel> = {
   saved: { pattern: [{ at: 0, tap: 'success' }], sound: null },
   invalid: { pattern: [{ at: 0, tap: 'warning' }], sound: null },
   note: { pattern: [{ at: 0, tap: 'light' }], sound: null },
+  lastPiece: { pattern: [{ at: 0, tap: 'light' }], sound: null },
   // The answer at once, the success on the second note; the third blooms alone.
   dayDone: {
     pattern: [
@@ -175,6 +180,14 @@ export const FEEL: Record<FeelMoment, Feel> = {
   starUp: { pattern: [{ at: 0, tap: 'heavy' }], sound: null },
   // Daily-ish (a busy writer gets one most days): no sound.
   bonusEntry: { pattern: [{ at: 0, tap: 'success' }], sound: null },
+  // A thud and its echo. The log itself was a light tap, when it was stored.
+  goalMilestone: {
+    pattern: [
+      { at: 0, tap: 'heavy' },
+      { at: 110, tap: 'light' },
+    ],
+    sound: null,
+  },
   goalDone: {
     pattern: [
       { at: 0, tap: 'medium' },

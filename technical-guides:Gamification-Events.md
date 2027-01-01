@@ -189,14 +189,20 @@ i `monthlyProgressIntegration`).
 **Zobrazeni XP nove podoby (E7, `src/services/xpDisplay/`, zatim nezapojene – zapoji ho odznak):**
 - `xpLedger.ts` – ucetnictvi ZOBRAZENEHO XP: zobrazene + ve vzduchu + pridrzene = skutecne. Pridrzi
   se XP trofeje, dokonceni vyzvy (ne milnik: `metadata.type === 'monthly_challenge_milestone'`),
-  dokonceni cile, odmeny za serii deniku a milnikove casti ⭐🔥👑 (podil `milestoneXp` z pripsane castky);
-  uvolni se potvrzenim momentu, pojistka: bez momentu do 2 s leti ze stredu. Zaporne XP nic neposila.
+  dokonceni cile, odmeny za serii deniku a zaznamu ⭐🔥👑. Drzi se **vsechno XP te akce**, ne jen odmena: i XP zapisu,
+  ktery cil dokonci (uloziste ho oznaci `metadata.finishesGoal`), a cely hvezdny zaznam (2026-12-29; driv zaklad
+  letel hned a jiskry vyletely pod oknem, ktere se prave otviralo). Uvolni se potvrzenim momentu, pojistka: bez
+  momentu do 2 s leti ze stredu. Zaporne XP nic neposila.
+- `windowXp.ts` – cislo v okne = co z jeho tlacitka odleti (`heldFor`), tedy skutecne pripsane XP vcetne nasobice a
+  dennich stropu. Okno se zepta jednou, kdyz se otevre. Podle pravidel (konstant) jen, kdyz nic drzene neni.
 - `xpOriginRegistry.ts` – bod puvodu jiskry: obrazovka zaregistruje bod tesne PRED akci, vrstva jisker
   si ho vezme jednou podle `sourceId` (nebo podle SKUPINY zdroje `habit_*`/`journal_*`/`goal_*` do 3 s –
   denik plati zaznam jako `journal_entry`, `journal_bonus` nebo `journal_bonus_milestone` podle poradi);
-  jinak stred. Bod si bere jen cast, ktera leti hned (ne pridrzena ani zaporna). `position` v udalosti
+  jinak stred. Bod si bere jen zisk, ktery leti hned (ne pridrzeny ani zaporny). `position` v udalosti
   (vychozi 50/130) se pro jiskry nepouziva.
-- Zaporne XP v knize nejdriv rusi pridrzene XP tehoz (`source` + `sourceId`) – zruseny cil pred oknem.
+- Zaporne XP v knize nejdriv rusi pridrzene XP tehoz (`source` + `sourceId`) – zruseny cil pred oknem – a taky zisk,
+  ktery jeste nevyletel (`waiting`): zapis vraceny driv, nez se „+N XP" ukazalo.
+- `xpWait.ts` – do kdy ma obrazovka patrit svetlu: „+N XP" a jiskry do te doby pockaji (Deník, milnik cile).
 - `multiplierDisplay.ts` – znacka nasobice na odznaku (`badgeMark`, `formatFactor`).
 
 **Kdo `xpGained` poslouchá (od E7, 2026-11-24):** `XpDisplayProvider` (`src/components/xp/XpDisplay.tsx`) –

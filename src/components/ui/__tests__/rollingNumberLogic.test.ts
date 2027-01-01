@@ -1,4 +1,4 @@
-import { rollColumns, splitMargins } from '../rollingNumberLogic';
+import { canRoll, rollColumns, splitMargins } from '../rollingNumberLogic';
 
 describe('rollColumns()', () => {
   it('rolls only the digits, ordered from the right', () => {
@@ -25,6 +25,31 @@ describe('rollColumns()', () => {
         .map(c => c.keyFromRight)
         .slice(1)
     ).toEqual(before);
+  });
+});
+
+describe('canRoll()', () => {
+  it.each([
+    ['145', '170'],
+    ['+45 XP', '+95 XP'],
+    ['3/5', '4/5'],
+    ['1,250 XP', '1,285 XP'],
+    ['3 entries', '4 entries'],
+  ])('%s rolls to %s', (from, to) => {
+    expect(canRoll(from, to)).toBe(true);
+    expect(canRoll(to, from)).toBe(true);
+  });
+  it.each([
+    ['91%', '100%'],
+    ['9', '10'],
+    ['995 XP', '1,005 XP'],
+    ['1 entry', '2 entries'],
+    // As long, but not digit for digit.
+    ['9 min', '10 mi'],
+    ['+5', '−5'],
+  ])('%s does not roll to %s', (from, to) => {
+    expect(canRoll(from, to)).toBe(false);
+    expect(canRoll(to, from)).toBe(false);
   });
 });
 

@@ -9,10 +9,10 @@
  *
  * - A gain (`xpGained`) flies from where it was earned (xpOriginRegistry — the
  *   screen registered its control) or from the centre; a "+N XP" pops there first.
- * - The XP of a moment (trophy, finished goal / challenge, journal streak, the
- *   milestone part of a ⭐🔥👑 entry) is HELD and flies when its window closes
- *   (heldMoments.ts; the old windows until E10) — or after 2 s if no such window
- *   is queued (xpLedger.expireHeld).
+ * - The XP of a moment (trophy, finished goal / challenge, journal streak, a
+ *   ⭐🔥👑 entry) is HELD and flies when its window closes (heldMoments.ts; the
+ *   window asks how much, windowXp.ts) — or after 2 s if no such window is
+ *   queued (xpLedger.expireHeld).
  * - Taken-back XP flies nothing: the ring just drains.
  * - Reduced motion, a hidden badge (not a tab, onboarding, an open sheet or
  *   detail): nothing flies; flights wait for the badge, reduced motion lands at once.
@@ -50,6 +50,7 @@ import {
 } from 'react-native';
 import Animated, {
   Easing,
+  ReduceMotion,
   SharedValue,
   useAnimatedReaction,
   useAnimatedStyle,
@@ -84,18 +85,19 @@ import { ModalPriority, useModalQueue } from '@/src/contexts/ModalQueueContext';
 import { useTutorial } from '@/src/contexts/TutorialContext';
 import { useI18n } from '@/src/hooks/useI18n';
 import { fixed, fonts, radius, rarity, shadows, space, withAlpha } from '@/src/design/tokens';
-import { sunriseHoldsWindow } from '@/src/components/moments/sunriseWait';
 import { feel } from '@/src/services/feelService';
 import { GamificationService } from '@/src/services/gamificationService';
 import { getXPProgress } from '@/src/services/levelCalculation';
 import { wholeXp } from '@/src/services/levels/levelsJourney';
 import { tierEntered } from '@/src/services/moments/momentRules';
+import { badgePlays, windowOpen } from '@/src/components/moments/stage';
 import { addAppEventListener } from '@/src/utils/appEvents';
 import { contentColumn } from '@/src/utils/layout';
 import {
   displayedXP,
   expireHeld,
   Flight,
+  heldFor,
   HOLD_FALLBACK_MS,
   landFlight,
   LedgerState,
@@ -106,7 +108,9 @@ import {
 } from '@/src/services/xpDisplay/xpLedger';
 import { takeMomentOrigin, takeXpOrigin, XpOriginPoint } from '@/src/services/xpDisplay/xpOriginRegistry';
 import { pendingHoldKinds, releasedKind } from '@/src/services/xpDisplay/heldMoments';
+import { keepWindowXp } from '@/src/services/xpDisplay/windowXp';
 import { popPlacement } from '@/src/services/xpDisplay/popPlacement';
+import { xpWait } from '@/src/services/xpDisplay/xpWait';
 import { listenTrophyNotes } from '@/src/services/moments/noteBus';
 import { Arrive, HelpSheet, PressableScale, typeStyle, useOverlayCovered, RollingNumber } from '@/src/components/ui';
 import { TAB_BAR_HEIGHT } from '@/src/components/ui/TabBar';
@@ -166,6 +170,10 @@ function sparkCount(amount: number) {
   if (amount >= 50) return 6;
   return 5;
 }
+/** From the first spark's start to the last one's hit. */
+const waveMs = (amount: number) => (sparkCount(amount) - 1) * SPARK_STAGGER + SPARK_DURATION;
+/** The badge's answer to the last hit: its number rolls, the ring runs on. */
+const BADGE_SEEN_MS = 300;
 
 function ringOf(xp: number) {
   return getXPProgress(Math.max(0, xp)).xpProgress / 100;
@@ -282,7 +290,7 @@ interface MomentNotes {
   showPlainNote: (note: Omit<PlainNoteData, 'id' | 'kind'>) => void;
   noteDone: (point: XpOriginPoint | null) => void;
   current: NoteData | null;
-  /** A window of the queue is up: notes wait. */
+  /** A window of the queue is up, or waits for its turn (useWindowTurn): notes wait. */
   windowUp: boolean;
   /** The note on screen's own tap (a tap on the badge while a note is out is the note's). */
   noteTap: React.MutableRefObject<(() => void) | null>;
@@ -306,6 +314,8 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   const reducedMotion = useReducedMotion();
   const { width, height } = useWindowDimensions();
   const { queuedTypes } = useModalQueue();
+  const queued = useRef(queuedTypes);
+  queued.current = queuedTypes;
 
   const ledger = useRef<LedgerState>(syncLedger(0));
   const ready = useRef(false);
@@ -353,17 +363,31 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   const bodyY = useSharedValue(0);
   const bodyScale = useSharedValue(1);
 
+  /** The last level that had its word. */
+  const toldLevel = useRef(1);
   /** The badge shows another level; a higher one is celebrated. */
   const reachLevel = useCallback((next: number, celebrate: boolean) => {
     const before = levelNow.current;
     levelNow.current = next;
     setLevel(next);
-    if (!celebrate || next <= before) return;
+    if (!celebrate || next <= before) {
+      toldLevel.current = next;
+      return;
+    }
     setLevelUpKey(k => k + 1);
-    if (tierEntered(before, next)) return;
+    // Sparks still in the air may bring more (a month's reward, 16 → 23). One word for all of
+    // them: the last level's tag, or the window of the chapter they open.
+    if (next < levelOf(ringXp.current)) return;
+    const from = toldLevel.current;
+    toldLevel.current = next;
+    if (tierEntered(from, next)) return;
+    // That window still waits for its turn: it will name this level.
+    if (queued.current.includes('level_up') && !windowOpen.get()) return;
     setTagKey(k => k + 1);
     // Not under a sheet or the first day's screens, where nobody sees the badge.
-    if (badgeVisible.current) feel('levelUp');
+    if (!badgeVisible.current) return;
+    feel('levelUp');
+    badgePlays(TAG_IN_MS + TAG_READ_MS);
   }, []);
 
   /** Shows the ledger's displayed amount at once (no flight). */
@@ -544,7 +568,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
         // The last spark is home: ring and level follow the books exactly (a gain
         // taken back while sparks were flying is settled here, not mid-flight).
         if (launched.current.size === 0) showDirect(false);
-      }, delay + (count - 1) * SPARK_STAGGER + SPARK_DURATION + 120);
+      }, delay + waveMs(flight.amount) + 120);
     },
     [later, showDirect]
   );
@@ -562,6 +586,12 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
     }
     const measure = badge.current;
     if (!badgeVisible.current || !measure) return; // they wait for the badge
+    const wait = xpWait();
+    if (wait > 0) {
+      // A light is landing on the page: what it has lit is seen first (xpWait).
+      later(() => pumpRef.current(), wait);
+      return;
+    }
     for (const f of waiting) launched.current.add(f.id);
     measure(target => {
       const frame = frameRef.current;
@@ -626,17 +656,22 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
         metadata: event.metadata,
       };
       const origin = takeXpOrigin(gain);
-      const before = ledger.current.nextId;
-      ledger.current = receiveGain(ledger.current, gain, Date.now(), !!origin);
+      const { nextId: before, shown: shownBefore, flights } = ledger.current;
+      const waiting = new Set(flights.filter(f => !launched.current.has(f.id)).map(f => f.id));
+      ledger.current = receiveGain(ledger.current, gain, Date.now(), !!origin, waiting);
       if (event.amount < 0) {
-        // Sparks in the air carry ring values baked at launch: moving the ring now
-        // would be overwritten by them. Book the loss and settle when they land.
-        if (launched.current.size > 0) ringXp.current += event.amount;
-        else showLoss();
-        // Seen either way: "−N XP" where it was taken back and under the badge.
-        notifyLoss(event.amount, origin);
+        // XP nobody has seen come needs no "−N XP" either.
+        const lost = ledger.current.shown - shownBefore;
+        if (lost < 0) {
+          // Sparks in the air carry ring values baked at launch: moving the ring now
+          // would be overwritten by them. Book the loss and settle when they land.
+          if (launched.current.size > 0) ringXp.current += lost;
+          else showLoss();
+          // Seen either way: "−N XP" where it was taken back and under the badge.
+          notifyLoss(lost, origin);
+        }
       } else if (origin) {
-        // The part that flies now starts at the control (the held part, later, at the centre).
+        // What flies now starts at the control (held XP leaves later, from its window).
         for (const f of ledger.current.flights) {
           if (f.id >= before && f.from === 'action') origins.current.set(f.id, origin);
         }
@@ -652,28 +687,38 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   }, [pump, reconcile, showLoss, notifyLoss]);
 
   // --- Held XP: released when its window closes, or after 2 s without one ----------------
+  useEffect(
+    () => keepWindowXp((kind, sourceId) => heldFor(ledger.current, kind, sourceId), () => levelNow.current),
+    []
+  );
   const head = queuedTypes[0] ?? null;
   const lastHead = useRef(head);
   const lastLength = useRef(queuedTypes.length);
   useEffect(() => {
-    const closedSameAgain = head === lastHead.current && queuedTypes.length < lastLength.current;
-    const kind = releasedKind(lastHead.current, head, closedSameAgain);
+    const closed = lastHead.current;
+    const closedSameAgain = head === closed && queuedTypes.length < lastLength.current;
+    const kind = releasedKind(closed, head, closedSameAgain);
     lastHead.current = head;
     lastLength.current = queuedTypes.length;
     if (kind) {
       const before = ledger.current.nextId;
-      ledger.current = releaseHeld(ledger.current, kind);
       // The window said where its XP leaves from (its Continue button).
-      const point = takeMomentOrigin(kind);
-      if (point) {
+      const origin = takeMomentOrigin(kind);
+      // A new chapter without trophies has no XP: those held belong to a trophy still to be shown.
+      if (closed === 'level_up' && !origin) return;
+      ledger.current = releaseHeld(ledger.current, kind, origin?.sourceId);
+      if (origin) {
         for (const f of ledger.current.flights) {
           if (f.id >= before) {
-            origins.current.set(f.id, point);
+            origins.current.set(f.id, origin.point);
             quietOrigins.current.add(f.id);
           }
         }
       }
       pump();
+      // The window behind it comes once they are in the badge and the badge was seen.
+      const flying = ledger.current.flights.filter(f => f.id >= before && launched.current.has(f.id));
+      if (flying.length > 0) badgePlays(Math.max(...flying.map(f => waveMs(f.amount))) + BADGE_SEEN_MS);
     }
   }, [head, queuedTypes.length, pump]);
   // --- Quiet notes (E8): one at a time next to the badge, only while no window is up ---
@@ -729,9 +774,7 @@ export function XpDisplayProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const tick = setInterval(() => {
       if (ledger.current.held.length === 0) return;
-      // The streak's window waits for the day's sunrise: its XP waits with it.
-      const kinds = sunriseHoldsWindow() ? new Set([...pendingRef.current, 'streak' as const]) : pendingRef.current;
-      const next = expireHeld(ledger.current, Date.now(), kinds);
+      const next = expireHeld(ledger.current, Date.now(), pendingRef.current);
       if (next !== ledger.current) {
         ledger.current = next;
         pump();
@@ -1333,7 +1376,19 @@ export const LevelBadge = memo(function LevelBadge({
 });
 
 const TAG_IN_MS = 300;
+/** Slid out and read; until then no window comes over it. */
+const TAG_READ_MS = 1200;
 const TAG_OUT_MS = 300 + 700 + 1700;
+
+/** Reduced motion: a dissolve is no motion. `last` = the value at which it is gone again. */
+function fadesInAndOut(after: number, stays: number, last: number) {
+  const calm = { duration: 200, reduceMotion: ReduceMotion.Never };
+  return withSequence(
+    ReduceMotion.Never,
+    withDelay(after, withTiming(1, calm), ReduceMotion.Never),
+    withDelay(stays, withTiming(last, calm), ReduceMotion.Never)
+  );
+}
 
 /** "LEVEL UP · 17" slides out of the badge for a moment after a level up. */
 function LevelUpTag({
@@ -1350,30 +1405,40 @@ function LevelUpTag({
 }) {
   const { c } = useDesign();
   const { t } = useI18n();
+  const reducedMotion = useReducedMotion();
   const p = useSharedValue(0);
   const [live, setLive] = useState(false);
   useEffect(() => {
     if (!hidden) return;
-    p.value = withTiming(0, { duration: 120 });
+    p.value = withTiming(0, { duration: 120, reduceMotion: ReduceMotion.Never });
     setLive(false);
   }, [hidden, p]);
   useEffect(() => {
     if (tagKey === 0) return undefined;
-    p.value = withSequence(
-      withDelay(TAG_IN_MS, withSpring(1, { damping: 14, stiffness: 200, mass: 1 })),
-      withDelay(1700, withTiming(0, { duration: 260 }))
-    );
+    // With reduced motion a sequence jumps to its end: the tag was never seen. It dissolves there.
+    p.value = reducedMotion
+      ? fadesInAndOut(TAG_IN_MS, 1700, 0)
+      : withSequence(
+          withDelay(TAG_IN_MS, withSpring(1, { damping: 14, stiffness: 200, mass: 1 })),
+          withDelay(1700, withTiming(0, { duration: 260 }))
+        );
     const on = setTimeout(() => setLive(true), TAG_IN_MS);
     const off = setTimeout(() => setLive(false), TAG_OUT_MS);
     return () => {
       clearTimeout(on);
       clearTimeout(off);
     };
+    // The system's setting is read, not followed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tagKey, p]);
-  const style = useAnimatedStyle(() => ({
-    opacity: Math.min(1, p.value),
-    transform: [{ translateX: (1 - p.value) * -16 }, { scale: 0.9 + 0.1 * p.value }],
-  }));
+  const style = useAnimatedStyle(() =>
+    reducedMotion
+      ? { opacity: p.value }
+      : {
+          opacity: Math.min(1, p.value),
+          transform: [{ translateX: (1 - p.value) * -16 }, { scale: 0.9 + 0.1 * p.value }],
+        }
+  );
   const tappable = live && !hidden && !!onPress;
   return (
     <Animated.View
@@ -1407,23 +1472,27 @@ const POP_ROOM = 240;
 function XpPop({ amount }: { amount: number }) {
   const { c } = useDesign();
   const { t } = useI18n();
+  const reducedMotion = useReducedMotion();
   const p = useSharedValue(0);
   const positive = amount > 0;
   // 25 XP times 2.5 is a half: shown whole, like everywhere else.
   const xp = wholeXp(Math.abs(amount), 0).have;
   useEffect(() => {
-    p.value = positive
-      ? withSequence(
-          withSpring(1, { damping: 11, stiffness: 320, mass: 0.6 }),
-          withDelay(240, withTiming(2, { duration: 170, easing: Easing.out(Easing.quad) }))
-        )
-      : withSequence(withTiming(1, { duration: 180 }), withDelay(380, withTiming(2, { duration: 260 })));
+    p.value = reducedMotion
+      ? fadesInAndOut(0, 700, 2)
+      : positive
+        ? withSequence(
+            withSpring(1, { damping: 11, stiffness: 320, mass: 0.6 }),
+            withDelay(240, withTiming(2, { duration: 170, easing: Easing.out(Easing.quad) }))
+          )
+        : withSequence(withTiming(1, { duration: 180 }), withDelay(380, withTiming(2, { duration: 260 })));
     // One pop per mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const style = useAnimatedStyle(() => {
     const inP = Math.min(1, p.value);
     const outP = Math.max(0, p.value - 1);
+    if (reducedMotion) return { opacity: inP * (1 - outP) };
     return {
       opacity: inP * (1 - outP),
       transform: [

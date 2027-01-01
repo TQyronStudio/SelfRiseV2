@@ -3,11 +3,17 @@ import de from '@/src/locales/de';
 import es from '@/src/locales/es';
 import { Goal, GoalCategory, GoalStatus } from '@/src/types/goal';
 import {
+  BAR_FIRST_MS,
   composerAmount,
   deadlineLayout,
   formatGoalAmount,
   formatGoalNumber,
   groupTyped,
+  LIGHT_AFTER_MS,
+  LIGHT_MS,
+  lightEase,
+  lightPassesAt,
+  lightTarget,
   logAmountError,
   loggedAmount,
   logInput,
@@ -17,8 +23,8 @@ import {
   overviewOf,
   typeKey,
   unitFor,
-  valueAfter,
 } from '../goalsPageLogic';
+import { valueAfter } from '@/src/utils/goalCalculations';
 
 const TODAY = '2026-02-20';
 let n = 0;
@@ -255,5 +261,36 @@ describe('composerAmount', () => {
   it('knows a target of nothing only for something measured', () => {
     expect(amount({ target: 0 })).toBeNull();
     expect(amount({ measure: true, start: 8, target: 0 })).toBe('8 → 0');
+  });
+});
+
+describe('the light on the bar', () => {
+  it('runs to the last notch the log has passed, to the end when it finished the goal', () => {
+    expect(lightTarget(0.1, 0.24)).toBeNull();
+    expect(lightTarget(0.1, 0.25)).toBe(0.25);
+    expect(lightTarget(0.1, 0.8)).toBe(0.75);
+    expect(lightTarget(0.8, 0.99)).toBeNull();
+    expect(lightTarget(0.8, 1)).toBe(1);
+    expect(lightTarget(0, 1.4)).toBe(1);
+    // It stood on the notch already, was finished already, or went back.
+    expect(lightTarget(0.25, 0.4)).toBeNull();
+    expect(lightTarget(1, 1.2)).toBeNull();
+    expect(lightTarget(0.6, 0.4)).toBeNull();
+    expect(lightTarget(1, 0.9)).toBeNull();
+  });
+
+  it('comes to each notch when it is really there', () => {
+    expect(lightPassesAt(0.75, 0.75)).toBeCloseTo(LIGHT_MS);
+    for (const [at, to] of [[0.25, 0.75], [0.5, 0.75], [0.25, 1], [0.75, 1]] as const) {
+      const ms = lightPassesAt(at, to);
+      expect(ms).toBeGreaterThan(LIGHT_AFTER_MS);
+      expect(ms).toBeLessThan(LIGHT_MS);
+      expect(lightEase((ms - LIGHT_AFTER_MS) / (LIGHT_MS - LIGHT_AFTER_MS)) * to).toBeCloseTo(at);
+    }
+    expect(lightPassesAt(0.25, 1)).toBeLessThan(lightPassesAt(0.5, 1));
+  });
+
+  it('is there before the window of a finished goal opens', () => {
+    expect(LIGHT_MS).toBeLessThanOrEqual(BAR_FIRST_MS - 150);
   });
 });

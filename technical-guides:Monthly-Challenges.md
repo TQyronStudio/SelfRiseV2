@@ -392,6 +392,10 @@ ukazovalo její změnu jako změnu oblasti výzvy.
   ochranná lhůta, nezapne se a okno o něm mlčí.
 - `monthly_milestone_reached` nese `completionPercentage` po zápisu. Milníky jednoho zápisu skládá
   `foldMilestones` do jednoho oznámení; dosáhl-li zápis 100 %, oznámení není (mluví okno splnění).
+- **Milník, který přešel týž zápis, co měsíc dokončil** (malý cíl skočí z 50 % rovnou na konec), má v okně vlastní řádek:
+  `monthly_challenge_completed` nese `milestonesNow` a XP milníku má `metadata.finishesChallenge`, takže čeká na tlačítko
+  okna s odměnou (`xpLedger.holdKindOf`) a počítá se do součtu i do záznamu měsíce. Dřív jeho XP letělo pod otevírajícím se
+  oknem a nikdo neřekl, za co je. Slova `milestoneWords` (`challengeWords.ts`) jsou táž jako v oznámení.
 - `monthly_challenge_failed` nese `challenge`, `progressValues`, `starOutcome` a **před odesláním se uloží**
   (`monthRecapStore.ts`, klíč `pending_month_recap`): uzavření měsíce běží při startu appky, kdy UI ještě
   nemusí poslouchat. Vrstva momentů ho ukáže z události nebo z úložiště, co přijde dřív; z úložiště
@@ -415,8 +419,23 @@ Tři momenty:
 | Moment | Kdy | Jak |
 |---|---|---|
 | Milník 25/50/75 % | `monthly_milestone_reached` | tiché oznámení u odznaku; události do 250 ms se složí (`foldMilestones`) do jednoho se součtem XP; nadpis „<Měsíc> challenge“, text jen podíl („50 % and 75 % of the way“) – poznámka má jeden řádek, název výzvy by se usekl |
-| Výzva splněna | `monthly_challenge_completed` | okno `monthly_challenge_completion` → `ChallengeDoneWindow`: krystal měsíce (viz níže), hvězdy (`doneWindowStars`), odměna (`monthReward`), řádek 1,5× jen při `multiplierActivated`; XP je držené jako `'challenge'` a letí z tlačítka Continue |
+| Výzva splněna | `monthly_challenge_completed` | okno `monthly_challenge_completion` → `ChallengeDoneWindow`: krystal měsíce (viz níže), hvězdy (`doneWindowStars`), odměna (viz „Čísla v okně splnění“), řádek 1,5× jen při `multiplierActivated`; XP je držené jako `'challenge'` a letí z tlačítka Continue |
 | Konec měsíce bez splnění | `monthly_challenge_failed` / `pending_month_recap` | okno `monthly_challenge_failure` → `MonthRecapWindow` (viz „Month-End Challenge Closure“) |
+
+**Čísla v okně splnění (2026-12-29):** „Celkem“ je to, co se **opravdu připsalo** a odletí z tlačítka
+(`windowXp('challenge', …)`). Běží-li při splnění násobič, má v tabulce vlastní řádek („2× XP  +5 000 XP“,
+`monthBoost` v `monthlyStreak.ts`), takže řádky dají dohromady součet.
+```typescript
+// ✅ CORRECT
+const [credited] = useState(() => windowXp('challenge', reward.total + crossedXp));   // crossed = milníky téhož zápisu
+// ❌ WRONG – odměna podle pravidel jako součet: s 2× okno hlásilo 5 000 XP a připsalo se 10 000
+<AppText>{xp(monthReward(base, months).total)}</AppText>
+```
+**Proč:** pravidlo odměny o běžícím násobiči neví, `addXP` ho započítá. Totéž číslo má proto i záznam měsíce
+(`progress.xpEarned` → `challenge_history.xp_earned` → polička měsíců v Trofejích) a oznámení milníku (`xpAwarded` v
+`monthly_milestone_reached`): obojí bere výsledek `addXP` přes `creditedXp()` (`levelsJourney.ts`), pravidlo jen když ho
+nikdo neřekne. Detail výzvy dál slibuje odměnu podle pravidla – co poběží na konci měsíce, dopředu nikdo neví.
+Testy: `ChallengeDoneWindow.test.tsx`, `monthlyStreak.test.ts`.
 
 - 1,5× výzvy (`weekly_challenge`) **nemá vlastní okno násobiče** – je v `ANNOUNCED_ELSEWHERE` v `XpDisplay.tsx`.
 - Rekapitulaci hlídá množina už ukázaných `challengeId` – událost i úložiště ji neukážou dvakrát.

@@ -1,5 +1,5 @@
 /** One action → one moment, onboarding kept safe (E8 point 1). */
-import { routeTrophyBatch } from '../trophyBatch';
+import { routeTrophyBatch, trophyBatchXp } from '../trophyBatch';
 
 const t = (id: string, rarity: string, xp = 50) => ({ id, rarity: rarity as any, xp });
 
@@ -31,5 +31,19 @@ describe('routeTrophyBatch()', () => {
 
   it('nothing → nothing', () => {
     expect(routeTrophyBatch([], false)).toBeNull();
+  });
+});
+
+describe('trophyBatchXp()', () => {
+  const shown = [t('a', 'common', 50), t('b', 'rare', 100)];
+
+  it('is what was really credited, in whole points', () => {
+    expect(trophyBatchXp(300, shown)).toBe(300);
+    // 150 + a set of trophies worth 75, both × 2.5
+    expect(trophyBatchXp(562.5, shown)).toBe(562);
+  });
+
+  it('is the sum of the trophies when nothing was credited yet', () => {
+    expect(trophyBatchXp(0, shown)).toBe(150);
   });
 });

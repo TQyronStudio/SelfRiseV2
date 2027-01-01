@@ -3,7 +3,7 @@ import { BaseEntity, DateString, DayOfWeek, HabitColor, HabitIcon } from '../typ
 import { Habit, HabitCompletion, CreateHabitInput } from '../types/habit';
 import { Gratitude, CreateGratitudeInput } from '../types/gratitude';
 import { Goal, CreateGoalInput, GoalStatus } from '../types/goal';
-import { goalReached } from './goalCalculations';
+import { goalReached, valueAfter } from './goalCalculations';
 import { User, AuthProvider, UserSubscriptionStatus } from '../types/user';
 
 // UUID generation utility
@@ -200,21 +200,7 @@ export const isGoalCompleted = (goal: Goal): boolean => {
 };
 
 export const updateGoalValue = (goal: Goal, value: number, progressType: 'add' | 'subtract' | 'set'): Goal => {
-  let newValue: number;
-  
-  switch (progressType) {
-    case 'add':
-      newValue = goal.currentValue + value;
-      break;
-    case 'subtract':
-      newValue = Math.max(0, goal.currentValue - value);
-      break;
-    case 'set':
-      newValue = Math.max(0, value);
-      break;
-    default:
-      newValue = goal.currentValue;
-  }
+  const newValue = valueAfter(goal.currentValue, progressType, value);
 
   const updatedGoal = updateEntityTimestamp({
     ...goal,

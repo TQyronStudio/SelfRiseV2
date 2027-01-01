@@ -275,15 +275,15 @@ pokyn, pravidlo 12). Snímky před/po mimo repo: `~/Desktop/SelfRise/Design - pr
 - [x] R-1 směr: dnešní barvy, doladěné (2026-10-22)
 - [x] R-2 náhled: Design Lab v Nastavení (2026-10-22)
 - [x] T-Qyron: úroveň 20, později (2026-10-22)
-- [ ] R-3 pilot
-- [ ] R-4 rozsah (a / b / c)
-- [ ] R-5 pořadí vydání + marketing
-- [ ] R-6 pozdrav
-- [ ] R-7 Maestro
-- [ ] R-8 průvodce
-- [ ] R-9 úvod při spuštění ve skutečné appce
-- [ ] R-10 nový XP systém + level-up modal jen u milníků
-- [ ] R-11 dny návyku: barva = identita, stav = tvar (● ○ ★ × ━)
+- [x] R-3 pilot → rozhodnuto 2026-11-22, postaveno (E5–E6)
+- [x] R-4 rozsah (a / b / c) → rozhodnuto 2026-11-22, postaveno (E3, E5, E11)
+- [x] R-5 pořadí vydání + marketing → rozhodnuto 2026-11-22, postaveno (větev `design-v2`)
+- [x] R-6 pozdrav → rozhodnuto 2026-11-22, postaveno (E11)
+- [x] R-7 Maestro → rozhodnuto 2026-11-22, postaveno (E0)
+- [x] R-8 průvodce → rozhodnuto 2026-11-22, postaveno (E2)
+- [x] R-9 úvod při spuštění ve skutečné appce → rozhodnuto 2026-11-22, postaveno (E23)
+- [x] R-10 nový XP systém + level-up modal jen u milníků → rozhodnuto 2026-11-22, postaveno (E7, E10)
+- [x] R-11 dny návyku: barva = identita, stav = tvar (● ○ ★ × ━) → rozhodnuto 2026-11-22, postaveno (E5–E6)
 - [x] ~~R-12~~ zrušeno v kole 19 (tvar místo vyhrazených barev)
 
 ### F1 – Design Lab: testovací prostředí (2026-10-22)
@@ -540,15 +540,15 @@ analytiku ani reklamy. Texty laboratoře nejsou v překladech (vývojový nástr
       - Ověřeno dočasným testem kulis (strop 3 XP zápisů / den, milník nikdy podruhé, dokončení a jeho
         zrušení, tempo všech 5 stavů) + negativní zkouškou; 83 klíčů textů v EN i DE vykresleno bez `{…}`
 - [x] Petr 2026-10-26 k Cílům: „celkově se mi tvoje nápady líbí“ → **R-16 až R-19 schváleno**
-- [ ] Při převodu Cílů (F4): **R-16** = změna dat – nové pole počáteční hodnota + druh cíle, migrace
+- [x] *(E16, 2026-11-29)* Při převodu Cílů (F4): **R-16** = změna dat – nové pole počáteční hodnota + druh cíle, migrace
       (stávající cíle = „Hochzählen“ od 0), testy úložiště; **R-19** + R-16 = přepsat
       @technical-guides:Goals.md (výběr termínu, typy zápisu, tempo) ve stejném commitu (pravidlo 10)
-- [ ] **Pořadí v ostré appce (Petr 2026-10-31, doporučení):** 1. nový vzhled bez nové logiky, 2. části dne jako
+- [x] *(dodrženo; části dne zrušené, trofeje E29)* **Pořadí v ostré appce (Petr 2026-10-31, doporučení):** 1. nový vzhled bez nové logiky, 2. části dne jako
       vlastní krok, 3. nové trofeje jako vlastní krok. Nic z toho v jednom vydání, aby šlo poznat, co způsobilo chybu
-- [ ] **Co v laboratoři ještě chybí (soupis proti obrazovkám a oknům appky, 2026-10-31), v pořadí podle dopadu:**
+- [x] **Co v laboratoři ještě chybí (soupis proti obrazovkám a oknům appky, 2026-10-31), v pořadí podle dopadu:**
   - [x] **Onboarding** – kola 30 až 32
   - [x] **Trofeje (R-29)** – pravidlo jedné oslavy, kolo 33 (na zařízení neviděno)
-  - [ ] **Části dne (R-30)** – vyzkoušet na obrazovce Návyků
+  - [x] ~~**Části dne (R-30)** – vyzkoušet na obrazovce Návyků~~ zrušeno (Petr 2026-11-21, O-13)
   - [x] **Měsíční výzva v komplexní verzi** (Petr 2026-11-11, R-36 až R-38 schváleny; podklad:
         @technical-guides:Monthly-Challenges.md; logika a čísla výzev se nemění, jen vzhled a počet oken)
     - [x] **Kolo 36 – Detail výzvy jako jedna stránka** (na zařízení neviděno)
@@ -573,7 +573,7 @@ analytiku ani reklamy. Texty laboratoře nejsou v překladech (vývojový nástr
   - [x] **Stavy karty měsíční výzvy** (dluh L-7) – kolo 45 (na zařízení neviděno)
   - [x] **Spojení momentů** (dluh L-8) – kolo 46 (na zařízení neviděno)
   - [x] **Jak SelfRise funguje** (`how-it-works`, dluh L-3) – kolo 47 (na zařízení neviděno)
-  - [ ] **Drobnosti** (dluh L-4) – bublinky nápovědy ✅ kolo 48; chybové okno, „nenalezeno“, chyba databáze
+  - [x] *(E11–E22: systémová okna i stará trasa pryč, hlídá test)* **Drobnosti** (dluh L-4) – bublinky nápovědy ✅ kolo 48; chybové okno, „nenalezeno“, chyba databáze
         ✅ kolo 49; zbývá systémová okna `Alert.alert` a trasa `habit-stats` (potřebuje Petrovo rozhodnutí)
 - [ ] **Revize s nadhledem (2026-11-10, Petr: „se vším souhlasím“ kromě pohledu „den 1“)** – jen čtení, nic se
       neměnilo. Zdroje ověřené ten den: průvodce výkonem a přepínači Reanimatedu, changelog 4.3.0, npm
@@ -587,18 +587,18 @@ analytiku ani reklamy. Texty laboratoře nejsou v překladech (vývojový nástr
     - [x] **Vlastní podpisové ikony (R-34)** – kolo 51 (⭐ 🔥 👑 🏆 a spodní lišta) ·
           [x] **zvuk + hmatové vzory (R-35)** – kolo 50 (O-12)
   - **Na pozadí (před převodem první obrazovky):**
-    - [ ] **Jeden nativní build pro všechno najednou:** přepínač `USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS`
+    - [x] *(E0; bez 120 Hz na Androidu, viz 11.12)* **Jeden nativní build pro všechno najednou:** přepínač `USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS`
           (jde zapnout už na 4.2.1; pozor na hlášení #10444 – probliknutí průhlednosti při přechodu obrazovek),
           120 Hz na Androidu, `expo-audio`, knihovna hmatových vzorů
-    - [ ] **Přeměřit sondou a rozhodnout o poučení 46.** Laboratoř je nejednotná: na Reanimated stále běží
+    - [x] *(E0: poučení 46 zrušeno)* **Přeměřit sondou a rozhodnout o poučení 46.** Laboratoř je nejednotná: na Reanimated stále běží
           `CheckButton`, `ProgressBar`, rozzáření a poskok řádku návyku (Home i Návyky), sloupce týdne, věta
           průvodce a pohyb slunce. Podle výsledku buď sjednotit na nativní ovladač, nebo poučení 46 zrušit
     - [ ] **Měřit s ostrou zátěží:** každá převedená obrazovka s 20+ návyky na slabším Androidu (laboratoř má
           5 vymyšlených návyků, žádné ukládání, XP výpočty ani reklamu)
-    - [ ] **Odškrtnutí překreslí jen dotčenou kartu:** dnes celé Home a každá karta v Návycích (čtou společný
+    - [x] *(karty s `memo`, skryté záložky zmrazené – Z-1)* **Odškrtnutí překreslí jen dotčenou kartu:** dnes celé Home a každá karta v Návycích (čtou společný
           stav dne). Výběr podle návyku, nebo React Compiler (`experiments.reactCompiler`, v SDK 55 dostupný,
           u nás vypnutý) – ověřit, jestli jde zapnout jen pro nové obrazovky
-    - [ ] Drobnosti: `RollingNumber` má 11 textů na číslici (Home ~150–200 prvků); týdenní pruh v Návycích
+    - [x] *(týdenní pruh má jedno plátno; `RollingNumber` vědomě ponechán, E2)* Drobnosti: `RollingNumber` má 11 textů na číslici (Home ~150–200 prvků); týdenní pruh v Návycích
           má 7 kreslicích ploch místo jedné
     - [ ] **Po převodu, ne dřív:** Expo 55 → aktuální (2026-11-10 je venku 58; Reanimated 4.3 až 4.6 podle
           npm podporují i naše RN 0.83)
@@ -949,7 +949,7 @@ analytiku ani reklamy. Texty laboratoře nejsou v překladech (vývojový nástr
       pruh cíle, zářezy, lišta Zpět a odskok odznaku přešly na nativní ovladač (P46); `useLabXpAward`
       (P47); sonda `labPerf.tsx` (P48). **Na zařízení ověřeno 2026-11-10 (Petr): „v pohodě“**; Skia let jisker
       zůstal beze změny a nevadí
-- [ ] **F2:** statické přepínače Reanimatedu (`USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS` aj.) potřebují nový
+- [x] *(`package.json`, `staticFeatureFlags`)* **F2:** statické přepínače Reanimatedu (`USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS` aj.) potřebují nový
       nativní build – po kole 27 je jejich přínos menší, ale ověřit při převodu
 - [x] **Kolo 26 – „seká se úplně všechno, každý screen“** (Petr): příčina v kole 25 – `RollingNumber` četl
       `position.value` z JS (blokující volání UI vlákna u každé číslice) → nahrazeno `useRef` (P45)
@@ -974,7 +974,7 @@ analytiku ani reklamy. Texty laboratoře nejsou v překladech (vývojový nástr
 - [x] **Kolo 23 – překrytí na Cílech** (Petrův snímek): seznam aktivních cílů odplouval při rolování přes
       sekci Splněné (příčina a oprava v P39); týká se i dlouhých seznamů v Návycích a Deníku – ty teď
       při rolování jen najedou
-- [ ] **Chyba v ostré appce (mimo laboratoř), nalezeno v kole 20:** Statistiky deníku → „Aktivní dny"
+- [x] *(opraveno, hlídá `pluralFormat.test.ts`)* **Chyba v ostré appce (mimo laboratoř), nalezeno v kole 20:** Statistiky deníku → „Aktivní dny"
       ukazují **syrový text `{count, plural, one {# day} other {# days}} with entries`** v EN, DE i ES –
       klíč `journal.stats.daysWithEntries` používá zápis ICU, ale i18next nemá ICU plugin zapnutý
       (ověřeno vykreslením). Oprava = přepsat klíč na `_one`/`_other` ve 3 jazycích (rozhodnutí Petra)
@@ -982,29 +982,29 @@ analytiku ani reklamy. Texty laboratoře nejsou v překladech (vývojový nástr
       zobrazovat je jako **korálovou** (`#FF6F61` / `#FFA08C`) a **limetkovou** (`#7FB800` / `#9ED11F`);
       uložená hodnota se nemění (žádná migrace dat), mění se jen kreslení; při převodu přidat test ΔE~~
       → **zrušeno v kole 19**: stav nese tvar, uživatel si barvu nechává
-- [ ] **R-11**: změnit pravidla barev v @technical-guides:Habits.md („UI Display Rules": zelená make-up,
+- [x] *(Habits.md, E5)* **R-11**: změnit pravidla barev v @technical-guides:Habits.md („UI Display Rules": zelená make-up,
       zlatá bonus, červená vynecháno, modrá tečka) na „barva = identita, stav = tvar" – ve skutečné appce
       se to týká kalendáře návyku, týdenního/měsíčního grafu na Home i statistik
-- [ ] **Nesoulad v appce (mimo laboratoř):** nápověda „Smart Make-up System" (EN/DE…) píše, že nahrazený
+- [x] *(texty nápovědy přepsané, E22)* **Nesoulad v appce (mimo laboratoř):** nápověda „Smart Make-up System" (EN/DE…) píše, že nahrazený
       den má **zlatou** fajfku – podle @technical-guides:Habits.md i kalendáře je make-up **zelený**,
       zlatý je čistý bonus → opravit text nápovědy (rozhodnutí Petra)
-- [ ] Další gratulace ve stejném jazyce (level up, splněný cíl, měsíční výzva, série deníku,
+- [x] *(E10, E18)* Další gratulace ve stejném jazyce (level up, splněný cíl, měsíční výzva, série deníku,
       násobič XP) – po schválení trofeje
-- [ ] Zvuk při splnění celého dne (volitelný, výchozí vypnutý) – potřebuje novou nativní knihovnu
+- [x] *(E33b)* Zvuk při splnění celého dne (volitelný, výchozí vypnutý) – potřebuje novou nativní knihovnu
       (`expo-audio`) → až s novým buildem (F2); do té doby zastupuje haptika
 - [x] Ověřeno (kolo 6): `tsc` 0 chyb, lint čistý, 62 sad / 997 testů, bundle pro iOS i Android se
       sestaví. Na zařízení zatím neviděno. (`npx expo start --no-dev --minify --clear`
       + v `.env` `EXPO_PUBLIC_ENABLE_DESIGN_LAB=true`, protože bez vývojového režimu je laboratoř
       jinak skrytá); měřič FPS ukáže, jestli padá UI, nebo JS vlákno
-- [ ] Pro skutečnou appku (F2, vyžaduje nový nativní build + test R8): statické přepínače
+- [x] *(viz výše)* Pro skutečnou appku (F2, vyžaduje nový nativní build + test R8): statické přepínače
       Reanimatedu podle jeho průvodce výkonem – `USE_COMMIT_HOOK_ONLY_FOR_REACT_COMMITS`
       („nižší FPS při rolování"), `IOS_/ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` (pozor: s nimi
       `Pressable` z react-native uvnitř animovaného transformu umí „ztratit" ťuknutí → tlačítka
       z react-native-gesture-handler). Zvážit i upgrade Reanimatedu (od 4.3 je první přepínač
       výchozí). Zdroj: docs.swmansion.com/react-native-reanimated/docs/guides/performance
-- [ ] Petr: prohlédnout na telefonu (světlý i tmavý, EN i DE, snížený pohyb) → připomínky
-- [ ] Doladit podle připomínek → schválení návrhu Home
-- [ ] Další návrhy v laboratoři podle potřeby (Návyky, Deník…) před převodem na skutečné obrazovky
+- [x] Petr: prohlédnout na telefonu (světlý i tmavý, EN i DE, snížený pohyb) → připomínky
+- [x] Doladit podle připomínek → schválení návrhu Home
+- [x] Další návrhy v laboratoři podle potřeby (Návyky, Deník…) před převodem na skutečné obrazovky
 
 ### Úvod při spuštění ve skutečné appce – pravidla (návrh, schvaluje Petr; R-9)
 Laboratoř ukazuje *jak* to vypadá. Do skutečné appky jen za těchto podmínek (tak to dělají
@@ -1025,48 +1025,52 @@ Laboratoř ukazuje *jak* to vypadá. Do skutečné appky jen za těchto podmíne
 > Fáze F2–F6 níže zůstávají jako původní osnova; postupuje se podle nového plánu a **kde se liší, platí
 > nový plán** (např. F5 „převést RN `Animated` → Reanimated“ neplatí – rozhoduje brána B1; Lottie se nemaže).
 
+*Fáze F2–F5 jsou hotové jako etapy E0–E26 v @design-migration-plan.md (Petr prošel appku 2026-12-12).*
+
 ### F2 – Základ: tokeny, fonty, primitiva (bez viditelné změny; 1–2 posezení)
-- [ ] Větev `design-v2` (pokud R-5 = ano)
-- [ ] Snímky „před": hlavní obrazovky, EN/DE/ES × světlý/tmavý, iPhone SE 3 + 16 Pro Max + Pixel 7,
+- [x] Větev `design-v2` (pokud R-5 = ano)
+- [x] Snímky „před": hlavní obrazovky, EN/DE/ES × světlý/tmavý, iPhone SE 3 + 16 Pro Max + Pixel 7,
       marketingová demo data
-- [ ] Tokeny v `src/design/` (z laboratoře) vedle starých `colors`
-- [ ] Jednotná paleta barev návyků + jedna sdílená mapa (oprava „zelená = modrá")
-- [ ] Fonty v `app/_layout.tsx`, strop zvětšení písma
-- [ ] Primitiva přesunutá z laboratoře do sdílených komponent
-- [ ] Testy: kontrast WCAG AA všech dvojic, ráčna, typografie (rodina u každé varianty),
+- [x] Tokeny v `src/design/` (z laboratoře) vedle starých `colors`
+- [x] Jednotná paleta barev návyků + jedna sdílená mapa (oprava „zelená = modrá")
+- [x] Fonty v `app/_layout.tsx`, strop zvětšení písma
+- [x] Primitiva přesunutá z laboratoře do sdílených komponent
+- [x] Testy: kontrast WCAG AA všech dvojic, ráčna, typografie (rodina u každé varianty),
       negativní kontrola
-- [ ] `technical-guides:Design-System.md` + odkaz z `technical-guides.md` (po R-8)
-- [ ] Nezávislá revize + `theme-validator`
+- [x] `technical-guides:Design-System.md` + odkaz z `technical-guides.md` (po R-8)
+- [x] Nezávislá revize (`theme-validator` nahradily testy kontrastu a ráčna barev)
 
 ### F3 – Pilot na skutečné obrazovce (podle R-3; 1–2 posezení)
-- [ ] Hlavička bez sytého pruhu, spodní lišta v novém stylu, místo pro banner podle AdMob
-- [ ] Hrdina obrazovky, plynulé plnění pokroku
-- [ ] Řádek návyku: povrch, klidnější dny, akce podle R-4c
-- [ ] Odškrtnutí: pružina + haptika, **pulz z úvodu zachován**
-- [ ] Postupný náběh, prázdný a načítací stav, řazení, pauza, bonus a make-up barvy
-- [ ] Ověření: DE texty, největší písmo, snížený pohyb, tablet, Android emulátor
-- [ ] Snímky před/po + video, `theme-validator`, `design:accessibility-review`, nezávislá revize
-- [ ] **Petr: záznam na telefonu → připomínky → schválení pilotu**
+- [x] Hlavička bez sytého pruhu, spodní lišta v novém stylu, místo pro banner podle AdMob
+- [x] Hrdina obrazovky, plynulé plnění pokroku
+- [x] Řádek návyku: povrch, klidnější dny, akce podle R-4c
+- [x] Odškrtnutí: pružina + haptika, **pulz z úvodu zachován**
+- [x] Postupný náběh, prázdný a načítací stav, řazení, pauza, bonus a make-up barvy
+- [x] Ověření: DE texty, největší písmo, snížený pohyb, tablet, Android emulátor
+- [x] Snímky před/po + video, nezávislá revize (skilly `theme-validator` a `design:accessibility-review` se nespouštěly;
+  kontrast a dotykové plochy hlídají testy, čtečka obrazovky zbývá – 11.12 C)
+- [x] **Petr: záznam na telefonu → připomínky → schválení pilotu**
 
 ### F4 – Další obrazovky, vždy po jedné (každá = snímky před/po + commit)
-- [ ] Home (podle schváleného návrhu z laboratoře; grafy podle skillu `dataviz`)
-- [ ] Deník + historie + statistiky
-- [ ] Cíle + statistiky + formuláře
-- [ ] Nastavení
-- [ ] Trofeje, přehled úrovní, „Jak SelfRise funguje"
-- [ ] Oslavná okna (10 typů ve frontě, jen vzhled) + potvrzovací a chybová okna
-- [ ] Úvod (brána, uvítání, 3 obrazovky, závěr). Pozor na 5 pravidel a trychtýř.
-- [ ] Chybová obrazovka databáze, soulad splashe
+- [x] Home (podle schváleného návrhu z laboratoře; grafy podle skillu `dataviz`)
+- [x] Deník + historie + statistiky
+- [x] Cíle + statistiky + formuláře
+- [x] Nastavení
+- [x] Trofeje, přehled úrovní, „Jak SelfRise funguje"
+- [x] Oslavná okna (10 typů ve frontě, jen vzhled) + potvrzovací a chybová okna
+- [x] Úvod (brána, uvítání, 3 obrazovky, závěr). Pozor na 5 pravidel a trychtýř.
+- [x] Chybová obrazovka databáze, soulad splashe
 
 ### F5 – Úklid (jen se svolením, pravidlo 6)
-- [ ] Odstranit staré `colors`, až je nic nečte
-- [ ] Převést zbývající RN `Animated` → Reanimated v přestylovaných komponentách
-- [ ] Mrtvé pozůstatky (šablona Expo, Lottie, `SafeLinearGradient`)
-- [ ] Vlastní podpisové ikony místo emoji ⭐🔥👑 a obecné sady (R-34, od 2026-11-10 už ne „volitelně“)
-- [ ] Aktualizovat dotčené průvodce
-- [ ] Rozhodnout, jestli Design Lab zůstane (ladění dalších obrazovek, T-Qyron), nebo se smaže
+- [x] Odstranit staré `colors`, až je nic nečte – vědomě zůstávají, čte je `ThemeContext` (E26)
+- [x] ~~Převést zbývající RN `Animated` → Reanimated v přestylovaných komponentách~~ neplatí (E0)
+- [x] Mrtvé pozůstatky (šablona Expo, Lottie, `SafeLinearGradient`)
+- [x] Vlastní podpisové ikony místo emoji ⭐🔥👑 a obecné sady (R-34, od 2026-11-10 už ne „volitelně“)
+- [x] Aktualizovat dotčené průvodce
+- [x] *(smazán, E26)* Rozhodnout, jestli Design Lab zůstane (ladění dalších obrazovek, T-Qyron), nebo se smaže
 
 ### F6 – Vydání
+*Aktuální soupis: 11.12.*
 - [ ] Device test: iOS + Android, EN/DE/ES, světlý/tmavý, malý telefon, tablet, snížený pohyb,
       největší písmo
 - [ ] Nové snímky do obchodů (`app-store-screenshots`) + popis novinky
@@ -1074,9 +1078,9 @@ Laboratoř ukazuje *jak* to vypadá. Do skutečné appky jen za těchto podmíne
 - [ ] Po vydání: srovnat D1/D7 retenci a trychtýř před/po redesignem
 
 ### Hotovo, když (z původního zadání)
-- [ ] Pilotní obrazovka je plynulá, jednotná a vizuálně jasně posunutá, ve světlém i tmavém režimu
-- [ ] Nejdelší německé texty se vejdou, funguje snížený pohyb
-- [ ] Testy projdou, k pilotu jsou snímky před/po
+- [x] Pilotní obrazovka je plynulá, jednotná a vizuálně jasně posunutá, ve světlém i tmavém režimu
+- [x] Nejdelší německé texty se vejdou, funguje snížený pohyb
+- [x] Testy projdou, k pilotu jsou snímky před/po
 
 ---
 
@@ -1424,7 +1428,7 @@ nebezpečné zóny 18–21.*
 ### 11.5 Bod 4 – krystal
 
 - [x] Šest podob krystalu podle kapitol úrovní; panel úrovně, stránka úrovní, okno nové kapitoly.
-- [ ] Krystal i v dalších velkých oslavách (splněná výzva, cíl): posoudit po Petrově schválení.
+- [x] Krystal i v dalších velkých oslavách: splněná výzva ano (B2), cíl ne (nejdřív se doplní pruh, pak okno).
 
 ### 11.6 Bod 5 – trofeje
 
@@ -1566,6 +1570,8 @@ odškrtnutí a odsun. Skutečný Android ani iPad ne.
 - [x] **Sekání při odškrtávání** (Petr, video 2026-12-24): kontrola trofejí po každém XP ve frontě a se sdíleným čtením;
   jiskry jako jeden obraz; animace mimo strom obrazovky (panely s tlačítky chráněné); číslo „+N XP“ už nepřekresluje
   celou stránku. Simulátor, ostrý režim JavaScriptu: 12 rychlých odškrtnutí = 0–2 vynechané snímky, bez růstu.
+- [x] **„0/5“ dvěma písmy** (Návyky, Deník, Cíle; na Domů a v Síni trofejí opravené už 2026-12-25): celé číslo je teď jedním
+  písmem, hlídá `oneNumber.test.ts`. Nalezeno 2026-12-29.
 - [x] **Barevná čárka při odznačení bonusu**: zbytek po závorce náhrady v recyklovaném pohledu; kotva štítku už nemá
   rozměr 0 × 0. Kolečko vybledne bez odrazu a ve své barvě.
 - [ ] Nový vývojový build pro iPhone (část opravy sekání je nativní) a ověření na telefonu.
@@ -1619,9 +1625,9 @@ Vědomě ponechané: krystal na Domů pod otevřeným oknem běží dál (zastav
 přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého krystalu a úvod končí na Návycích (řeší B1).
 
 **B. Zvednutí (čeká na Petrovo slovo)**
-- [ ] B1 Krystal tam, kam patří: zrodí se na konci úvodu a čeká na Domů (dnes úvod končí na Návycích); rozzáří se a roztočí při nové
+- [x] B1 Krystal tam, kam patří: zrodí se na konci úvodu a čeká na Domů (dnes úvod končí na Návycích); rozzáří se a roztočí při nové
   úrovni; stránka úrovní otevře na živém krystalu a budoucí kapitoly nebudou šedá mlha.
-  **Hotovo 2026-12-27, NENÍ commitnuté** (Petr 2026-12-25: „s maximálním úsilím pustit do B1“). Celá sada testů, `tsc` i lint
+  **Hotovo 2026-12-27, commitnuté 2026-12-28 (`8feadf8`)** (Petr 2026-12-25: „s maximálním úsilím pustit do B1“). Celá sada testů, `tsc` i lint
   prošly, první nezávislá revize našla 9 věcí a všech 9 je opravených.
   - [x] Závěr úvodu: krystal se zrodí, z návyku, cíle, vděčnosti a trofejí do něj vletí světla, vzplane a po posledním
     tlačítku přeletí na své místo na Domů (`EndingCrystal`, `useFarewell`, `crystalHandover`).
@@ -1752,12 +1758,12 @@ přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého kryst
       tlačítko je do zavření klávesnice o kousek vedle. Z JavaScriptu to nejde, chce to nativní odsazení (window insets).
     - [ ] Android: jednou ze tří startů vývojového buildu hlásilo SQLite „shared object that was already released“
       (`getAverageGratitudesPerDay`, chyba zachycená, vrátí se 0). Emulátor má starý build z 22. 11.; ověřit v novém.
-- [ ] **B2 Krystal měsíce – Petr schválil 2026-12-28** podle `docs/proposals/b2-mesicni-krystal.jpg`: místo plochého zlatého
+- [x] **B2 Krystal měsíce – Petr schválil 2026-12-28** podle `docs/proposals/b2-mesicni-krystal.jpg`: místo plochého zlatého
   kruhu vlastní fialový krystal, tvar podle hvězd výzvy, hvězdy do něj jedna po druhé vletí a rozsvítí ho. „Your months“
   v Síni trofejí, nedokončené měsíce bez světla. Zlatá zůstává jen hotovému dni. S tím i cíl: nejdřív se doplní pruh,
   pak přijde okno.
-  **Stav 2026-12-29: HOTOVO, kritik 9 / 10 = TOP 5 %, NECOMMITNUTÉ** (251 souborů testů, 4 029 testů, 49 schválných rozbití
-  chyceno). Čeká na Petrovo slovo ke commitu.
+  **Stav 2026-12-29: HOTOVO, kritik 9 / 10 = TOP 5 %, commitnuté (`b08d2a8`)** (251 souborů testů, 4 029 testů, 49 schválných rozbití
+  chyceno). Čeká Petrova zkouška na telefonu.
   - [x] 1 Ametystová barva živého krystalu (stejný krystal, jiné světlo), pojistka testem (`crystalHue.ts`, vlastnost `hue`).
   - [x] 2 Malé obrázky krystalů měsíce: pět tvarů podle hvězd, rozsvícené i bez světla (světlý a tmavý režim),
     `assets/crystal/month-*.png` ze skriptu `stills.mjs` (režim `month`).
@@ -1805,7 +1811,7 @@ přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého kryst
     3★; široký vějíř 5. tvaru je nejvyšší cena), police začíná nejnovějším měsícem, pod nadpisem okna je jen název výzvy.
 - [x] ~~B3 Psaní do deníku jako čistá stránka~~ – **Petr 2026-12-28: necháme to, co máme teď.** Nestaví se.
 - [x] **B4 Trofej se naklání pod prstem a leskne se – Petr schválil 2026-12-28**, styl zůstává. Až po B2.
-  **Stav 2026-12-29: HOTOVO, kritik 9 / 10 = TOP 5 %, NECOMMITNUTÉ** (čeká na Petrovo slovo). Oddělené od B2: to je staged.
+  **Stav 2026-12-29: HOTOVO, kritik 9 / 10 = TOP 5 %, commitnuté (`49891ea`).**
   Skutečný telefon ani Android nikdo nezkoušel.
   - [x] 1 Mapa plošek prstenu ze stejného skriptu jako prsten (`render-crystal.py`; prsteny zůstaly bajt po bajtu stejné).
   - [x] 2 Světlo jen jako rozdíl proti klidu: v klidu je medaile přesně dnešní (`medalShine.ts`, test ho kreslí).
@@ -1821,15 +1827,86 @@ přijít těsně před zvukem kapitoly; stránka úrovní odjede od svého kryst
     - Plná sada: pružiny náklonu neměly hmotnost (knihovna doplní 4), medaile za prstem zaostávala.
   - Nalezeno cestou: odkloněná půlka zajížděla za vlastní stín (iOS); mezi slovy názvu trofeje byla úzká mezera.
   - Nápad na později: světlo podle náklonu telefonu (gyroskop) – potřebuje novou knihovnu a build.
-- [ ] **Červené křížky v kalendáři návyku → šedé kroužky:** rozhodne se až na konec nad ukázkou „teď a potom“. Petrova obava:
+- [x] **Červené křížky v kalendáři návyku → šedé kroužky (NE, zůstávají červené):** rozhodne se až na konec nad ukázkou „teď a potom“. Petrova obava:
   nebude to splývat? Ukázka na to musí odpovědět (světlý i tmavý režim, měsíc s mnoha vynechanými dny).
   - [x] Ukázka hotová 2026-12-29 (skutečné obrazovky, 18 vynechaných dnů): prázdný kroužek opravdu **splývá** s dny, které
     teprve přijdou. Doporučení: šedý křížek na šedém poli (`c.textMuted` místo `c.missed` v `dayLook.ts` a v malém týdnu
     `HabitCard.tsx`).
-  - [ ] Petrovo rozhodnutí: A nechat červené / B prázdné kroužky / C šedé křížky.
-- Další nápady kritiků, zatím bez pořadí: jeden list na den v Deníku, vzpomínka „před měsícem“, zamčené vzácné trofeje jako
-  nerozsvícený krystal, památka na každý dokončený měsíc; v kalendáři návyku prázdné šedé kroužky místo červených křížků
-  (27 křížků v měsíci vyčítá, appka má být klidná – rozhodne Petr).
+  - [x] Petr 2026-12-29: **zůstávají červené.** U šedých by nebylo vidět, že uživatel den vynechal, vypadalo by to jako by nic.
+    (A šedý křížek na šedém poli se plete se značkou pauzy.) Znovu nenavrhovat.
+- Další nápady kritiků: přesunuté do 11.12 A (památka na dokončený měsíc je hotová jako police v B2, křížky rozhodnuté).
+
+### 11.12 Co opravdu zbývá (soupis 2026-12-29)
+
+**Schválená stavba je hotová celá:** kapitola 11 a etapy E0–E26, E29, E31–E33. Petr zrušil části dne, čistou stránku psaní (B3)
+a šedé křížky.
+
+**A. Návrhy z prohlídky 2026-12-25, které se tehdy do plánu nezapsaly a Petr je neviděl.** Velké čtyři (B1–B4) předložené
+byly, tyhle menší ne. Ověřeno v kódu 2026-12-29, že v appce nebyly. Pořadí = doporučení. **N1–N4 Petr schválil
+2026-12-29 („Postav to“) a jsou postavené; N5–N10 na jeho slovo čekají.**
+- [x] N1 **Návyky: týden a dnešek v jedné kartě**, „Today“ jen jednou. Dnešek je v řádku týdne velký kruh z dílků, za každý
+  plánovaný návyk jeden v jeho barvě; vedle jedna věta. Pravidla: @technical-guides:Habits.md
+- [x] N2 **Okno splněného cíle:** uzavře se v něm kruh cíle a XP se napočítá. Pravidla: @technical-guides:Goals.md
+- [x] N3 **Deník:** po uložení vletí světlo zápisu do svého dílku ze tří, od čtvrtého na bod bonusové cesty; dílek
+  i číslo dne se změní přesně s dopadem. Pravidla: @technical-guides:My-Journal.md
+- [x] N4 **Cíl na 25 / 50 / 75 %:** světlo přejede po pruhu k zářezu, k tomu znatelnější vibrace. Navíc **každý zápis
+  u cíle odpoví hned při ťuknutí** (číslo, pruh, světlo); uložení a XP jdou za ním. Pravidla: @technical-guides:Goals.md
+
+  **Nezávislý kritik** (světlý i tmavý režim, malý a velký telefon, němčina, velké písmo; TOP 5 % = 9 / 10): N1 9,2 · N2 9,1 ·
+  N3 9,0 · N4 8,9 s jedinou výhradou, že spodní okraj karty cíle skočil. Okraj teď jede s kartami pod ním (změřeno v záznamu:
+  mezera 42 ± 1 px po celou dobu); s touhle opravou dal kritik N4 předem 9,1.
+
+  **Chyby, které se při tom našly a jsou opravené** (většina byla v appce už dřív):
+  - Okna hlásila XP podle pravidel, ne podle toho, co se připsalo: s násobičem 2× jen polovinu, u splněného měsíce také.
+    Teď je číslo v okně přesně to, co po „Pokračovat“ odletí. Rozpis měsíce má řádek násobiče i milníku.
+  - Východ slunce utnulo okno, které přišlo ze stejného ťuknutí (poslední návyk dne dokončil i měsíc). Okna na slunce čekají.
+  - Dvě okna za sebou: druhé se otevřelo přes letící XP toho prvního. Počká, až jsou v odznaku. Skok přes víc úrovní má
+    jedno oznámení místo několika a okno kapitoly jmenuje úroveň, na které člověk opravdu je (hlásilo 21, odznak 23).
+  - Štítek LEVEL UP zakrylo další okno dřív, než šel přečíst; s omezeným pohybem nebyl (ani „−N XP“) vidět nikdy. Kapitola
+    bez trofejí pustila XP trofeje, jejíž okno teprve přijde. Klávesnice mohla stát přes tlačítko pozdějšího okna.
+  - S omezeným pohybem bliklo číslo cíle 6 → 5 → 6 i s pruhem a fajfka návyku přišla o chvilku později než zbytek karty.
+    Teď se všechno změní v jednom snímku; stejně opravené úvodní kroky a všechna rolující čísla.
+  - Deník: bonusová cesta ležela přes čáru pod sebou; texty ⭐ 🔥 👑 říkají, co se stalo a co je další; v němčině stejně vysoké
+    dlaždice. Po zápisu, jehož světlo dopadlo, zůstane stránka stát (dřív odjela dolů k zápisu).
+  - Cíl bez bonusu v okně XP vůbec nejmenoval. „Vzít zpět“ platí celou slíbenou dobu.
+
+  Dvě kola nezávislé kontroly kódu; pořadí oken navíc prošlo 360 náhodnými sledy událostí a natočením v simulátoru, i s omezeným
+  pohybem. Na skutečném telefonu N1–N4 zatím nikdo nezkoušel (oddíl C).
+
+  *Známé a vzácné, bylo to i před N1–N4 (součty XP jsou vždy správně):*
+  - [ ] Dokončí-li návyk měsíc a jeho vlastních 25 XP zrovna přejde přes úroveň, zazní a vyjede štítek LEVEL UP pod otevřeným
+    oknem měsíce. Oprava: počkat se štítkem, až se okno zavře (`reachLevel`).
+  - [ ] Dvě trofeje z jednoho ťuknutí, jedna s oknem a druhá jen s tichým oznámením: okno řekne +200, odletí 300 a oznámení
+    pak nepošle nic. Oprava: pouštět XP podle čísla trofeje, ne všechna najednou (`releaseHeld`).
+
+  *Nápady, nic rozbitého:* tichá oznámení (běžná trofej, série 14 / 21 / 50 dní) se se zvukem vysunou i během východu slunce;
+  mohla by počkat jako okna. A „+25 XP“ za samotné ťuknutí letí přes právě otevírané okno trofeje nebo měsíce z téhož
+  ťuknutí; i na ně by okno mohlo počkat.
+- [ ] N5 Návyky: barva návyku se při odškrtnutí jednou rozlije od prstu přes kartu (dnes karta jen zesvětlá).
+- [ ] N6 Domů, statistika: sloupce při prvním zobrazení vyrostou, dnešní povyroste s odškrtnutím.
+- [ ] N7 Domů: plamen série slabě osvítí svou kartu (protějšek ledu na zamrzlé).
+- [ ] N8 Domů: nápověda „Slide along the arc…“ zmizí, až si ji člověk vyzkouší; „One small step a day“ pod nadpisem
+  a „Pick one small step“ v kartě říkají ráno na jedné obrazovce totéž.
+- [ ] N9 Deník: jeden list na den místo hromádky karet; tichá vzpomínka „před měsícem jsi napsal…“ *(v plánu od 2026-12-25)*.
+- [ ] N10 Síň trofejí: zamčené epické a legendární jako nerozsvícený krystal *(v plánu od 2026-12-25)*.
+- Později, chce novou knihovnu: světlo na trofeji podle náklonu telefonu.
+- Deník (6,5) a Návyky (7) měly 2026-12-25 z hlavních záložek nejmíň. N1 a N3 mířily právě sem; celé stránky od té doby nikdo
+  znovu nehodnotil.
+
+**B. Potřebuje nový nativní build (na Petrovo slovo):**
+- [ ] Vývojový build pro iPhone: nativní část opravy sekání (11.10).
+- [ ] Reanimated: znovu poslat přepsané hodnoty (11.11, B1). Klávesnice na Androidu 11+ (tamtéž).
+- [ ] Android: hlášení SQLite „already released“ a obdoba opravy sekání; 120 Hz nejdřív změřit na skutečném telefonu.
+
+**C. Zkoušky na skutečných zařízeních (simulátor je neumí):**
+- [ ] Petrův iPhone: B1, B2, B4, N1–N4, pás návyků, zvuky a vibrace, plynulost, zahřívání, baterie.
+- [ ] Skutečný Android a vydávací build: zvuky, opona, záře krystalu, náklon trofeje, rychlost s 20+ návyky.
+- [ ] iPad; čtečka obrazovky poslechem.
+
+**D. Vydání 7.1.0:**
+- [ ] Snímky do obchodů a text novinky (EN, DE, ES), kontrola deklarací soukromí, test pádu na iPhonu (`projectplan.md`).
+- [ ] Sloučit `design-v2` do hlavní větve, buildy, odeslání; pak předat marketingu a srovnat D1 / D7.
+- Až po vydání: povýšení Expa (E30).
 
 ---
 

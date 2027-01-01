@@ -215,6 +215,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.semibold,
   },
   tile: {
+    // As high as the other one: a German hint is a line longer than its neighbour's.
+    flexGrow: 1,
     padding: space.lg,
   },
   locked: {
