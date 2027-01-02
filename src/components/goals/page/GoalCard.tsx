@@ -94,23 +94,23 @@ export function deadlineText(
 // Pace chip — kind words, a shape for each state
 // ---------------------------------------------------------------------------
 
-export function PaceChip({ pace }: { pace: Pace }) {
+export function PaceChip({ pace, fit = false }: { pace: Pace; fit?: boolean }) {
   const { t } = useI18n();
   switch (pace.state) {
     case 'ahead':
       return (
-        <Chip tone="success" icon="trending-up" label={t('goals.pace.ahead', { count: pace.days })} />
+        <Chip fit={fit} tone="success" icon="trending-up" label={t('goals.pace.ahead', { count: pace.days })} />
       );
     case 'behind':
       return (
-        <Chip tone="flame" icon="time-outline" label={t('goals.pace.behind', { count: -pace.days })} />
+        <Chip fit={fit} tone="flame" icon="time-outline" label={t('goals.pace.behind', { count: -pace.days })} />
       );
     case 'overdue':
-      return <Chip tone="flame" icon="flag-outline" label={t('goals.pace.overdue')} />;
+      return <Chip fit={fit} tone="flame" icon="flag-outline" label={t('goals.pace.overdue')} />;
     case 'onPace':
-      return <Chip tone="primary" icon="checkmark-circle" label={t('goals.pace.onPace')} />;
+      return <Chip fit={fit} tone="primary" icon="checkmark-circle" label={t('goals.pace.onPace')} />;
     case 'done':
-      return <Chip tone="reward" icon="trophy" label={t('goals.completion.statusCompleted')} />;
+      return <Chip fit={fit} tone="reward" icon="trophy" label={t('goals.completion.statusCompleted')} />;
     default:
       return null;
   }

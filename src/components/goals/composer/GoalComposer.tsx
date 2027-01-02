@@ -38,7 +38,7 @@ import { goalLook } from '@/src/constants/goalLook';
 import { useGoalTemplates } from '@/src/constants/goalTemplates';
 import { CreateGoalInput, Goal, GoalCategory, GoalKind, UpdateGoalInput } from '@/src/types/goal';
 import { DateString } from '@/src/types/common';
-import { daysBetween, parseDate } from '@/src/utils/date';
+import { daysBetween, monthHeading, parseDate } from '@/src/utils/date';
 import { fractionOf, goalDate } from '@/src/utils/goalCalculations';
 import { contentColumn } from '@/src/utils/layout';
 import {
@@ -793,10 +793,7 @@ function DeadlineCalendar({
       return { year: d.getFullYear(), month: d.getMonth() };
     });
   };
-  const title = new Date(month.year, month.month, 1).toLocaleDateString(locale, {
-    month: 'long',
-    year: 'numeric',
-  });
+  const title = monthHeading(new Date(month.year, month.month, 1), locale);
 
   return (
     <Surface style={styles.calendar}>
@@ -1009,7 +1006,7 @@ const styles = StyleSheet.create({
   },
   calendar: { marginTop: space.md, padding: space.md },
   calHead: { flexDirection: 'row', alignItems: 'center' },
-  calTitle: { flex: 1, textAlign: 'center', textTransform: 'capitalize' },
+  calTitle: { flex: 1, textAlign: 'center' },
   calStep: {
     width: 36,
     height: 36,

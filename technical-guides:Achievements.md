@@ -330,7 +330,7 @@ spodní list). Pravidla: `src/services/achievements/trophyRoom.ts`, data: `useTr
   se s každým písmenem svezla zpátky. `automaticallyAdjustKeyboardInsets` sem nepatří. Počet nálezů stojí hned **vedle
   nadpisu**: na konci jeho řádku je v tu chvíli křížek stránky. Psaní začne po ťuknutí kamkoli do políčka (`FieldBox`).
 - **„Kdy“:** dnes / včera / 2–6 dní / týdny (7–34 dní) / starší = datum (`whenUnlocked`).
-- **Blíží se** = zamčené s průběhem > 0, nikdy tajná; bez nich sekce není. Popis na **2 řádky** (jeden
+- **Blíží se** = zamčené s průběhem > 0, nikdy tajná; bez nich sekce není. Popis až na **3 řádky** (na malém telefonu je němčina potřebuje; jeden
   řádek usekl i krátké podmínky).
 - **Věrnostní cesta:** číslo = `LoyaltyService.getLoyaltyData().totalActiveDays`; dosažená zastávka = odemčená trofej.
 - **Obnova:** při návratu na obrazovku a po `achievementUnlocked`; otevřený list drží id, takže ukáže čerstvý stav.

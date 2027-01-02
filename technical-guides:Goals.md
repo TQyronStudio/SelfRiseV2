@@ -499,6 +499,8 @@ Dny napřed / pozadu = o kolik dní té přímky je pokrok před (za) dnešním 
 | `overdue` | termín uplynul, cíl nesplněný | teplý čip „Termín uplynul“, **nic dál nepočítá** (číslo rostoucí každý den jen kárá); nové datum přes „⋯ → Upravit cíl“ |
 | `ahead` / `onPace` / `behind` | ±`PACE_TOLERANCE_DAYS` (3) kolem přímky | „o N dní napřed“ / „v plánu“ / „o N dní pozadu“ (teplá barva, ne červená) |
 
+Čip tempa v detailu má `fit` a „i“ vedle něj zůstává v kartě i na malém telefonu („20 días de adelanto“ ho vytlačilo ven).
+
 ✅ CORRECT: kartu, přehled i detail krmí `paceOf` / `fractionOf`.
 ❌ WRONG: vlastní výpočet tempa v obrazovce, nebo převzetí `getGoalStats().estimatedCompletionDate`
 (průměr na **den se zápisem**, datum přes `toISOString` = UTC).

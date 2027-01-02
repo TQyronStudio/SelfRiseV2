@@ -1958,6 +1958,23 @@ K rozhodnutí Petra:
   zápisu. Výzva zůstává
 - Kritik znovu chtěl vysvětlit barvu krystalu – **nevysvětlovat**, Petr rozhodl (11.13). Záloha deníku odložená.
 
+### 11.15 Závěrečné projití celé appky (2027-01-02)
+Na požádání Petra: všechny záložky, detaily, formuláře, historie a statistiky, trofeje, úrovně, pravidla a nastavení; velký iPhone
+anglicky a německy, světle i tmavě, malý iPhone SE německy a španělsky. K tomu nezávislá revize posledního commitu (žádná vážná chyba).
+
+Nalezeno a opraveno:
+- [x] Řádek cíle: zpráva o milníku se na malém telefonu usekla; kroužek „Vrátit“ mizel skokem
+- [x] Historie deníku: po napsání zápisu seděla nápověda „Hledat“ nízko (iPhone recykluje políčka)
+- [x] „Enero De 2027“ → „Enero de 2027“ v historii deníku i v kalendáři cíle
+- [x] List na psaní sliboval +20 XP, i když běžel násobič a přišlo +40
+- [x] Španělský popisek v detailu návyku se lámal uprostřed slova („Cumplimien|to“)
+- [x] Detail cíle španělsky: „i“ vedle čipu tempa vyčnívalo z karty
+- [x] Nápověda v poli názvu nového cíle byla useknutá → kratší otázka
+- [x] Statistika návyků: „Nejlepší den: po“ i u týdne s nulou splněných → „–“
+- [x] Trofeje německy: jedno jméno místnosti (Trophäenhalle); popis „Blíží se“ se na malém telefonu vejde celý
+
+Nejde ověřit v simulátoru, jen na Petrově telefonu: plynulost, zvuky, haptika. Android v tomhle projití nebyl.
+
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)
 
 **ÚKOL:** Posunout vizuální kvalitu a pocit z appky SelfRise na „premium" úroveň. Žádné změny

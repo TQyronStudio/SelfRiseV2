@@ -135,18 +135,17 @@ export function GoalRow({ onLogReading }: GoalRowProps) {
           <View style={{ opacity: note ? 0 : 1 }}>
             <IconBadge icon={look.icon} color={color} size={BADGE} />
           </View>
-          {note && (
-            <View style={StyleSheet.absoluteFill}>
-              <UndoRing key={note.key} note={note} color={color} />
-            </View>
-          )}
+          {/* The layer stays: gone with the ring, it would take the ring's own leaving with it. */}
+          <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+            {note && <UndoRing key={note.key} note={note} color={color} />}
+          </View>
         </View>
         {/* Another goal is another bar: it must not run from the one before. */}
         <View key={goal.id} style={styles.middle}>
           <View style={styles.words}>
             {news ? (
               <Arrive key={news} style={styles.flex} duration={220}>
-                <AppText variant="label" numberOfLines={1}>
+                <AppText variant="label" numberOfLines={1} fit>
                   {news}
                 </AppText>
               </Arrive>

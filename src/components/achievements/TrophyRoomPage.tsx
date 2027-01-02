@@ -302,9 +302,10 @@ export function TrophyRoomPage({
                   <AppText variant="bodyStrong" numberOfLines={1}>
                     {nameOf(x)}
                   </AppText>
-                  {/* Two lines: the description says what to do (trophy audit
-                      2026-12-13), cut after one line it hid exactly that. */}
-                  <AppText variant="caption" tone="muted" numberOfLines={2}>
+                  {/* Up to three lines: the description says what to do (trophy audit
+                      2026-12-13), cut after one line it hid exactly that; on a small
+                      phone the German one needs the third. */}
+                  <AppText variant="caption" tone="muted" numberOfLines={3}>
                     {t(x.achievement.descriptionKey)}
                   </AppText>
                   <ProgressBar

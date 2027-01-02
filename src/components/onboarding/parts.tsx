@@ -33,7 +33,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { PressableScale, typeStyle, useFieldReveal, useKeyboardLift } from '@/src/components/ui';
+import { PressableScale, fieldType, typeStyle, useFieldReveal, useKeyboardLift } from '@/src/components/ui';
 import { DOWN_SLOWER } from '@/src/components/ui/keyboardPlace';
 import { TOUCH_TRAVEL } from '@/src/components/ui/touchTravel';
 import { fonts, radius, space } from '@/src/design/tokens';
@@ -346,9 +346,8 @@ export function SkyInput({
       maxFontSizeMultiplier={1.4}
       {...props}
       style={[
-        typeStyle('bodyStrong', '#FFFFFF'),
-        // With a line height of its own iOS sets a single line too low in its field.
-        !props.multiline && styles.oneLine,
+        // A single line with the line height of our text stands too low on iOS: fieldType.
+        (props.multiline ? typeStyle : fieldType)('bodyStrong', '#FFFFFF'),
         styles.input,
         props.style,
       ]}
@@ -789,9 +788,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     columnGap: space.md,
-  },
-  oneLine: {
-    lineHeight: undefined,
   },
   input: {
     minHeight: 48,

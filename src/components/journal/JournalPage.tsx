@@ -473,6 +473,7 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
           <EntryComposer
             mode={composer}
             nextPosition={count + 1}
+            factor={factor}
             bottomInset={bottomInset}
             onClosed={() => setComposer(null)}
             onSend={(type, from) => send(count + 1, typeLook(c, type).fill, from)}

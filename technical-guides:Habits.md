@@ -452,6 +452,9 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
   kroužek v barvě návyku, pauza ⏸ – každý stav má symbol, nikdy jen barvu. Čárkovaný oblouček spojí den
   nahrazení se zachráněným dnem; překrývající se páry jdou na druhou stranu řádku.
 - Ťuk na den řekne slovy, co se stalo (`habits.dayStatus.*`); čtečka čte totéž u každého dne.
+- **Název měsíce** píše všude `monthHeading(month, locale)` (`src/utils/date.ts`, test): velké jen první písmeno, „Enero de
+  2027“. ❌ `textTransform: 'capitalize'` zvětší každé slovo („Enero De 2027“); test ho v appce zakazuje. Popisky tří čísel
+  nad kalendářem mají `wordFit` („Cumplimien|to“ se na malém telefonu lámalo uprostřed slova).
 - **Série v detailu se počítá v NAPLÁNOVANÝCH dnech** (`planStreaks`, rozhodnuto 2026-11-24): splněný nebo
   zachráněný plánovaný den +1, vynechaný ji ukončí; dny mimo plán, pauza a dnešek, dokud běží, ji
   nepřeruší. Úspěšnost = `keptRate` za 30 dní (zachráněný = splněný; bez plánu „–“, nikdy vymyšlených 100 %).

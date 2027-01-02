@@ -5,7 +5,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { palettes } from '@/src/design/tokens';
+import { palettes, type } from '@/src/design/tokens';
 import { fieldColors, fieldType, typeStyle } from '../primitives';
 
 jest.unmock('react-native');
@@ -55,13 +55,33 @@ it('has a keyboard as light or as dark as the page', () => {
   expect(where(alone)).toEqual([]);
 });
 
-it('leaves a single line no line height of its own', () => {
-  expect(typeStyle('body', '#000').lineHeight).toBeGreaterThan(0);
-  expect(fieldType('body', '#000')).toEqual({
-    ...typeStyle('body', '#000'),
-    lineHeight: undefined,
-  });
-  // The intro's field is of both kinds and sees to it itself.
+/** What a font file says of its line: ascender and descender (hhea) over the units of an em. */
+const lineOf = (file: string) => {
+  const font = fs.readFileSync(path.join(ROOT, 'assets/fonts', `${file}.ttf`));
+  const table = (tag: string) => {
+    for (let at = 12; ; at += 16)
+      if (font.toString('latin1', at, at + 4) === tag)
+        return font.readUInt32BE(at + 8);
+  };
+  const hhea = table('hhea');
+  const em = font.readUInt16BE(table('head') + 18);
+  return (font.readInt16BE(hhea + 4) - font.readInt16BE(hhea + 6)) / em;
+};
+
+it('gives a single line the line height of its font, which overwrites a used field', () => {
+  // iOS reuses native fields: with no line height said, the one of a journal entry stayed in.
+  for (const variant of ['body', 'bodyStrong', 'title'] as const) {
+    const { fontFamily, fontSize } = type[variant];
+    const { lineHeight, ...rest } = fieldType(variant, '#000');
+    expect(lineHeight).toBeCloseTo(fontSize * lineOf(fontFamily), 2);
+    expect(lineHeight).toBeLessThan(
+      Number(typeStyle(variant, '#000').lineHeight)
+    );
+    expect({ ...typeStyle(variant, '#000'), ...rest }).toEqual(
+      typeStyle(variant, '#000')
+    );
+  }
+  // The intro's field is of both kinds: it picks one of the two itself.
   const low = found.filter(
     ({ tag }) => !/\bmultiline\b/.test(tag) && tag.includes('typeStyle(')
   );

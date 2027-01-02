@@ -721,7 +721,7 @@ const de: Partial<TranslationKeys> = {
       targetValue: 'Zielwert',
       category: 'Kategorie',
       placeholders: {
-        title: 'Gib deinen Zieltitel ein...',
+        title: 'Was ist dein Ziel?',
         description: 'Beschreibe dein Ziel genauer...',
       },
       errors: {
@@ -1355,7 +1355,7 @@ const de: Partial<TranslationKeys> = {
     },
     trophy_collector_master: {
       name: 'Trophäen-Meister',
-      description: 'Schalte 30 Trophäen frei – dein Trophäenraum ist legendär'
+      description: 'Schalte 30 Trophäen frei – deine Trophäenhalle ist legendär'
     },
     ultimate_selfrise_legend: {
       name: 'Ultimative SelfRise-Legende',

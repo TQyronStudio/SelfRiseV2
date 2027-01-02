@@ -87,6 +87,7 @@ function usePrompts(type: EntryType) {
 export function EntryComposer({
   mode,
   nextPosition,
+  factor = 1,
   bottomInset,
   onClosed,
   onSend,
@@ -95,6 +96,8 @@ export function EntryComposer({
   mode: ComposerMode;
   /** For a new entry: the place it will take today (sets what it earns). */
   nextPosition: number;
+  /** The running XP multiplier: the sheet promises what the tile under it did, and what is paid. */
+  factor?: number;
   bottomInset: number;
   onClosed: () => void;
   /** A new entry leaves the sheet: its light starts `from` the Add button, as the sheet goes down. */
@@ -128,7 +131,8 @@ export function EntryComposer({
   const saveRef = useRef<View>(null);
   const look = typeLook(c, type);
   const bonus = isNew && nextPosition > JOURNAL_DAILY_GOAL;
-  const xp = journalPositionXp(nextPosition);
+  // Half a point is cut off, as in the note of the same gain.
+  const xp = Math.floor(journalPositionXp(nextPosition) * factor);
   const milestone = journalMilestoneAt(nextPosition);
 
   const shake = useSharedValue(0);

@@ -447,6 +447,15 @@ export const formatDateForDisplay = (dateString: DateString, format: 'short' | '
   }
 };
 
+/**
+ * A month as the heading of its calendar: "January 2027", "Enero de 2027". Only the first letter is
+ * a capital: the text style that capitalizes raises every word and wrote "Enero De 2027".
+ */
+export const monthHeading = (month: Date, locale: string): string => {
+  const name = month.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+};
+
 // Data availability utilities
 export const findEarliestDate = (dates: DateString[]): DateString | null => {
   if (dates.length === 0) return null;

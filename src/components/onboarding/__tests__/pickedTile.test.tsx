@@ -52,6 +52,7 @@ jest.mock('@/src/components/ui', () => {
   return {
     PressableScale: Pressable,
     typeStyle: () => ({}),
+    fieldType: () => ({}),
     useKeyboardLift: () => ({ lift: { value: 0 } }),
     ...jest.requireActual('@/src/components/ui/useFieldReveal'),
   };

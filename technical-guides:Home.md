@@ -386,7 +386,7 @@ Od 11.6b **jeden nízký pruh** ikon s popiskem, bez kroužků: hlavní řada na
   dostupná data a nejvýš posledních 365 dní (`yearWindow`).
 - **Počty dne beze změny proti starým grafům** (`countDay`, Smart Bonus Conversion). Míra = všechna
   splnění vč. bonusů / plán. **Z dneška se do míry počítá jen to, co je splněné** (`daySoFar`, test): nedokončené ráno
-  jinak srazilo 92 % na 83 %. Výjimka je úplně první den, a nejlepší den týdne z rozdělaného dneška nevzejde. Dnešní sloupec se pohne hned po odškrtnutí.
+  jinak srazilo 92 % na 83 %. Výjimka je úplně první den, a nejlepší den týdne z rozdělaného dneška nevzejde. Nebylo-li splněno nic, je nejlepší den „–“ (`bestWeekday` → `null`; „Nejlepší den: po“ stálo vedle „0 z 27“). Dnešní sloupec se pohne hned po odškrtnutí.
 - **Největší písmo (E27):** nadpis a přepínač období na jednom řádku, dokud se vejdou; jinak přepínač
   pod nadpisem (`fitsSideBySide`). Tři čísla pod grafem ve sloupcích, dokud se každý popisek a hodnota
   vejde na řádek třetiny; jinak seznam „popisek vlevo, hodnota vpravo“ (`fitsColumns`). Pravidla:
@@ -463,7 +463,9 @@ aktivního cíle se nekreslí a nenechá mezeru.
 - **Zápis je `useGoalActions`**, pruh `GoalTrack`, tlačítko `QuickButton`, splněný cíl drží `useFinishing`. ❌ Vlastní
   zápis na Home: rozešel by se strop XP, milníky i okno „Cíl splněn“.
 - Zápisem se na stránce nic neposune: „Vrátit“ stojí 5 s místo ikony, milník a „XP zase zítra“ místo názvu
-  (`home.goalRowNoXp`; věta ze záložky Cíle se do řádku nevejde). Řádek slov má pevnou výšku názvu.
+  (`home.goalRowNoXp`; věta ze záložky Cíle se do řádku nevejde). Řádek slov má pevnou výšku názvu; zpráva v něm má
+  `fit` (španělský milník se na malém telefonu usekl).
+- Vrstva kolem „Vrátit“ zůstává připojená i bez něj. ❌ Odpojit ji s ním: odchod kroužku se pak nepřehraje a zmizí skokem.
 - Cíl typu měření nemá „+1“, otevře list pro zápis hodnoty (`GoalLogSheet`), a ten kreslí `HomePage`, ne řádek.
 - Testy `GoalRow.test.tsx`, `goalRowLogic.test.ts`.
 

@@ -9,7 +9,11 @@ import { ComposerMode, EntryComposer } from '../EntryComposer';
 import { draftOf, dropDraft } from '../entryDraft';
 
 jest.unmock('react-native');
-jest.mock('@/src/hooks/useI18n', () => ({ useI18n: () => ({ t: (key: string) => key }) }));
+jest.mock('@/src/hooks/useI18n', () => ({ useI18n: () => ({
+    t: (key: string, values?: { xp?: number }) =>
+      values?.xp === undefined ? key : `${key} ${values.xp}`,
+  }),
+}));
 jest.mock('@/src/contexts/ThemeContext', () => ({
   useDesign: () => ({ c: new Proxy({}, { get: () => '#000000' }), mode: 'light' }),
 }));
@@ -68,11 +72,12 @@ const EDIT: ComposerMode = { kind: 'edit', id: 'e1', type: 'gratitude', text: 'A
 const onSave = jest.fn();
 const onSend = jest.fn();
 const onClosed = jest.fn();
-const open = (mode: ComposerMode) => {
+const open = (mode: ComposerMode, factor?: number) => {
   const screen = render(
     <EntryComposer
       mode={mode}
       nextPosition={1}
+      {...(factor === undefined ? null : { factor })}
       bottomInset={0}
       onClosed={onClosed}
       onSend={onSend}
@@ -97,6 +102,14 @@ it('a tap beside the sheet keeps the words; the next sheet opens with them', () 
   first.unmount(); // the page takes the sheet away once it has closed
 
   expect(open(NEW).field.props.value).toBe('A long thought');
+});
+
+it('promises what a running multiplier pays, as the tile that opened it does', () => {
+  const promise = 'achievements.card.xpReward';
+  const plain = open(NEW);
+  expect(plain.getByText(`${promise} 20`)).toBeTruthy();
+  plain.unmount();
+  expect(open(NEW, 2).getByText(`${promise} 40`)).toBeTruthy();
 });
 
 it('Cancel throws them away', () => {

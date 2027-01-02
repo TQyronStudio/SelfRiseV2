@@ -30,6 +30,7 @@ import { Gratitude } from '@/src/types/gratitude';
 import {
   addDays,
   formatDateToString,
+  monthHeading,
   parseDate,
   subtractDays,
 } from '@/src/utils/date';
@@ -389,7 +390,7 @@ function MonthHeader({
   const { t } = useI18n();
   const base = parseDate(today);
   const month = new Date(base.getFullYear(), base.getMonth() + offset, 1);
-  const title = month.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  const title = monthHeading(month, locale);
   return (
     <View style={styles.monthHead}>
       <StepButton
@@ -400,7 +401,7 @@ function MonthHeader({
       />
       <View style={styles.monthTitle}>
         {/* One line: beside "Today" the longer months took two, and the calendar jumped. */}
-        <AppText variant="title" fit style={styles.capitalize}>
+        <AppText variant="title" fit>
           {title}
         </AppText>
       </View>
@@ -682,9 +683,6 @@ const styles = StyleSheet.create({
   },
   title: {
     marginTop: space.sm,
-  },
-  capitalize: {
-    textTransform: 'capitalize',
   },
   search: {
     flexDirection: 'row',

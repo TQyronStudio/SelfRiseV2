@@ -424,8 +424,11 @@ Další čtyři věci, na které to narazilo:
 - `fieldColors(c)` na **každém** poli. Dává kurzor a jeho úchyty (Android by je nakreslil do vlastní tyrkysové) a světlou
   nebo tmavou klávesnici podle appky (`keyboardAppearance`; iPhone by se řídil telefonem a pod světlým formulářem stála
   tmavá). Úvod je noční v obou režimech → `keyboardAppearance="dark"`.
-- **Jednořádkové pole má `fieldType(…)`, ne `typeStyle(…)`**: s vlastní výškou řádku posadí iPhone slova o 3 body níž,
-  než je střed políčka. Víceřádkové pole zůstává na `typeStyle`.
+- **Jednořádkové pole má `fieldType(…)`, ne `typeStyle(…)`**: s naší výškou řádku posadí iPhone slova o 3 body níž,
+  než je střed políčka. Víceřádkové pole zůstává na `typeStyle`. `fieldType` dává na iPhonu **přirozenou** výšku řádku
+  písma (`NATURAL_LINE`: Figtree 1,2, Fraunces 1,233; test ji čte přímo ze souborů písem), na Androidu žádnou.
+  ❌ Nechat ji na iPhonu prázdnou (do 2027-01-02): iPhone políčka recykluje, a když hledání v historii dostalo to, do
+  kterého se předtím psal zápis, zůstala mu jeho výška řádku a nápověda „Hledat“ seděla o 3–4 body níž.
 
 **Panel s polem bere klávesnici s sebou.** `BottomSheet` to dělá sám; vlastní panel (úprava cíle a návyku) musí v `dismiss`
 zavolat `Keyboard.dismiss()` **před** odjezdem, jinak klávesnice stojí nad stránkou, dokud se panel neodpojí
@@ -490,6 +493,7 @@ nevejde, rozložení se přizpůsobí – jako u špičkových aplikací ve velk
 | Úzký sloupec s jedním slovem (stat v Cílech, nadpisek výzvy, dlaždice Deníku) | `AppText wordFit` – text se zmenší přesně o tolik, aby se jeho nejdelší slovo vešlo (nejvýš na 0,6) |
 | Řádek, kde se nevejdou kousky vedle sebe | změří se a přeskládají: 4 rychlé akce → 2 × 2, přepínač období pod nadpis, tři čísla pod grafem → seznam „popisek vlevo, hodnota vpravo“ (`technical-guides:Home.md`) |
 | Jednořádková lišta (spodní lišta, dlaždice režimu) | `fit` (+ u lišty `maxScale`) |
+| Čip vedle něčeho, co nesmí odjet (tempo cíle + „i“) | `Chip fit` – popisek se zmenší na jeden řádek, soused zůstane v kartě |
 
 Pravidla v `src/components/ui/wordFitLogic.ts` (čisté funkce, test), měří `TextProbe`. Čtyři
 pasti Androidu, kvůli kterým to tak je:

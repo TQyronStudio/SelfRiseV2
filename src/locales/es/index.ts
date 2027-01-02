@@ -721,7 +721,7 @@ const es: Partial<TranslationKeys> = {
       targetValue: 'Valor objetivo',
       category: 'Categoría',
       placeholders: {
-        title: 'Introduce el título de tu meta...',
+        title: '¿Cuál es tu meta?',
         description: 'Describe tu meta con más detalle...',
       },
       errors: {

@@ -158,12 +158,23 @@ export function typeStyle(
   };
 }
 
+/** The line height the font files carry themselves, per point of size (ascender + descender). */
+const NATURAL_LINE = { figtree: 1.2, fraunces: 1.233 };
+
 /**
- * The type of a text field with ONE line: with a line height of its own iOS sets the words 3
- * points too low in their box. A field of many lines takes typeStyle.
+ * The type of a text field with ONE line: with the line height of our text iOS sets the words 3
+ * points too low in their box. Leaving it out is not enough there: iOS reuses the native fields,
+ * and one that held many lines before (a journal entry) keeps its line height — the hint of the
+ * search field stood low after every entry written. So iOS gets the font's own line height,
+ * which moves nothing and overwrites what was left. A field of many lines takes typeStyle.
  */
 export function fieldType(variant: TypeVariant, color: string): TextStyle {
-  return { ...typeStyle(variant, color), lineHeight: undefined };
+  const { fontFamily, fontSize } = type[variant];
+  const natural = fontFamily.startsWith('Fraunces') ? NATURAL_LINE.fraunces : NATURAL_LINE.figtree;
+  return {
+    ...typeStyle(variant, color),
+    lineHeight: Platform.OS === 'ios' ? fontSize * natural : undefined,
+  };
 }
 
 interface AppTextProps {
@@ -1421,25 +1432,29 @@ export function Chip({
   icon,
   label,
   tone,
+  fit,
   children,
 }: {
   icon?: React.ComponentProps<typeof Ionicons>['name'];
   label?: string;
   tone: ChipTone;
+  /** Beside something else in a narrow row: the label shrinks a little, its neighbour stays in. */
+  fit?: boolean;
   /** Custom content instead of `label` (e.g. a counting number). */
   children?: ReactNode;
 }) {
   const { c } = useDesign();
   const { bg, fg } = chipColors(c, tone);
   return (
-    <View style={[styles.chip, { backgroundColor: bg }]}>
+    <View style={[styles.chip, { backgroundColor: bg }, fit && styles.chipFit]}>
       {icon && (
         <Ionicons name={icon} size={14} color={fg} style={{ marginRight: 6 }} />
       )}
       {children ?? (
         <Text
           maxFontSizeMultiplier={1.4}
-          style={[typeStyle('caption', fg), { fontFamily: fonts.semibold }]}
+          {...(fit ? { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.75 } : null)}
+          style={[typeStyle('caption', fg), { fontFamily: fonts.semibold }, fit && styles.chipFit]}
         >
           {label}
         </Text>
@@ -1548,4 +1563,5 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
   },
+  chipFit: { flexShrink: 1 },
 });

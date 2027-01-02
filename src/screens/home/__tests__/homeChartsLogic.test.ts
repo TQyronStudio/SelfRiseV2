@@ -125,6 +125,15 @@ describe('habit statistics: active days and the best weekday', () => {
     ).toBe(3);
     expect(bestWeekday([{ ...day(0, 0), weekday: 2 }])).toBeNull();
   });
+
+  it('praises no weekday of a period with nothing done', () => {
+    expect(
+      bestWeekday([
+        { ...day(5, 0), weekday: 0 },
+        { ...day(4, 0), weekday: 1 },
+      ])
+    ).toBeNull();
+  });
 });
 
 // ---------------------------------------------------------------------------

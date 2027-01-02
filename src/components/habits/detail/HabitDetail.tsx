@@ -47,6 +47,7 @@ import { Habit } from '@/src/types/habit';
 import { DateString } from '@/src/types/common';
 import {
   getDateRange,
+  monthHeading,
   parseDate,
   subtractDays,
 } from '@/src/utils/date';
@@ -298,10 +299,7 @@ function HabitDetailBody({
             onPress={() => changeMonth(-1)}
           />
           <AppText variant="titleSm" fit style={styles.monthTitle}>
-            {monthStart.toLocaleDateString(locale, {
-              month: 'long',
-              year: 'numeric',
-            })}
+            {monthHeading(monthStart, locale)}
           </AppText>
           <MonthButton
             icon="chevron-forward"
@@ -421,7 +419,8 @@ function StatTile({
           {/* A third of the page: "100%" in the big size reached over the edge. */}
           <RollingNumber text={value} variant="numberMd" delay={250} />
         </View>
-        <AppText variant="caption" tone="muted" numberOfLines={2}>
+        {/* "Cumplimiento" is wider than a third of a small phone: it broke between letters. */}
+        <AppText variant="caption" tone="muted" numberOfLines={2} wordFit>
           {label}
         </AppText>
       </View>

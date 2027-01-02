@@ -208,7 +208,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
                   : `${t('goals.detailsCard.target')}: ${withUnit(goal.targetValue)}`}
               </AppText>
               <View style={styles.paceRow}>
-                <PaceChip pace={told} />
+                <PaceChip pace={told} fit />
                 {told.state !== 'none' && (
                   <View style={styles.paceHelp}>
                     <HelpLink topic="pace" bottomInset={bottomInset} />
@@ -726,8 +726,10 @@ const styles = StyleSheet.create({
   heroText: { flex: 1, marginLeft: space.lg },
   valueRow: { flexDirection: 'row', alignItems: 'flex-end' },
   valueUnit: { marginLeft: 6, marginBottom: 6 },
-  paceRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: space.sm },
-  paceHelp: { marginLeft: space.md },
+  paceRow: { flexDirection: 'row', alignItems: 'center', marginTop: space.sm },
+  // Its touch area reaches 13 points past the mark on both sides: on a small phone, beside the longer
+  // Spanish words, the mark stood outside the card.
+  paceHelp: { marginLeft: -space.xs, marginRight: -13 },
   facts: { marginTop: space.md, gap: space.sm, paddingHorizontal: space.xs },
   fact: { flexDirection: 'row', alignItems: 'center' },
   factText: { marginLeft: space.sm, flex: 1 },

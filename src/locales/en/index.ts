@@ -720,7 +720,7 @@ const en: TranslationKeys = {
       targetValue: 'Target value',
       category: 'Category',
       placeholders: {
-        title: 'Enter your goal title...',
+        title: 'What’s your goal?',
         description: 'Describe your goal in more detail...',
       },
       errors: {

@@ -119,13 +119,14 @@ export function activeDays(days: DayStat[]): number {
 
 /**
  * The weekday (0 = Monday … 6 = Sunday) with the best rate over the days given,
- * or null when no weekday had anything planned. Ties go to the earlier weekday.
+ * or null when nothing planned was done: after an empty week "Best day: Mon" stood there
+ * next to "0 of 27". Ties go to the earlier weekday.
  */
 export function bestWeekday(
   days: (DayStat & { weekday: number })[]
 ): number | null {
   let best: number | null = null;
-  let bestRate = -1;
+  let bestRate = 0;
   for (let weekday = 0; weekday < 7; weekday++) {
     const rate = totalsOf(days.filter(d => d.weekday === weekday)).rate;
     if (rate !== null && rate > bestRate) {
