@@ -409,14 +409,10 @@ export const skyGold: Record<
 // Rewards: rarity and level tiers
 // ---------------------------------------------------------------------------
 
-/**
- * The month's crystal (a finished monthly challenge): violet, neither the ice of the level nor
- * the gold of the finished day. `glow` is the light of its small picture; the live one has its
- * own palette (src/components/crystal/crystalHue.ts).
- */
-export const amethyst: { text: Record<DesignMode, string>; glow: string } = {
-  text: { light: '#6A3BE0', dark: '#C9A8FF' },
-  glow: '#9C5CF4',
+/** The stars of a month's stone: on a white card the gold of `reward` is too pale to be counted. */
+export const starInk: Record<DesignMode, string> = {
+  light: '#B87A00',
+  dark: '#F4B63F',
 };
 
 /**

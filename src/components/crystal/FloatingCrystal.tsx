@@ -30,7 +30,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { Canvas, createPicture, Picture, SkPicture } from '@shopify/react-native-skia';
+import { Canvas, createPicture, LinearGradient, Picture, Rect, SkPicture, vec } from '@shopify/react-native-skia';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import type { CrystalStage } from '@/src/services/levels/crystalStage';
 import { CrystalStill } from '@/src/components/ui/Crystal';
@@ -47,6 +47,8 @@ import {
   isLively,
   letGo,
   levelUp,
+  light as lighten,
+  push,
   setDay,
   setStill,
   settle,
@@ -72,6 +74,8 @@ const QUALITY = [2.4, 1.8, 1.3];
 const EXACT = 2.6;
 /** The height of the still that stands there when the crystal cannot be drawn. */
 const STILL_SIZE = 112;
+/** The light fades away over this much (points) before the edge of what is seen. */
+const EDGE = 48;
 /** Seconds the entrance takes: the crystal grows out of its root, shard by shard. */
 const GROW_S = 1.15;
 /** The dissolve of reduced motion: the old picture leaves first (blue over amber is grey). */
@@ -106,7 +110,7 @@ export interface FloatingCrystalProps {
   day: number;
   /** Counts what was done: a higher number sends a wave of light through the crystal. */
   done: number;
-  /** Its own colour: ice for the level, amethyst for a month. Does not change while it is here. */
+  /** What it is made of: ice for the level, a stone for a month. Does not change while it is here. */
   hue?: CrystalHue;
   /** The user's level: a higher number (in the same chapter) flares the crystal up and turns it once. null = not known (yet). */
   level?: number | null;
@@ -124,6 +128,10 @@ export interface FloatingCrystalProps {
   entrance: SharedValue<number>;
   /** The ground it hovers over, when it is not the mode's own (the intro's night sky). */
   ground?: 'light' | 'dark' | undefined;
+  /** It grows by what arrives in it, up to this share (0–1); without it, it grows by itself. Set once and for all. */
+  growTo?: number | undefined;
+  /** The width it is seen in, when its stage is wider: its light fades before the edges instead of being cut off. */
+  within?: number | undefined;
   /** Two crystals that are one (crystalHandover.ts): this one leads the turn, or follows it. */
   twin?: 'leads' | 'follows' | undefined;
   /** Something covers it: hold still (a window has a crystal of its own). */
@@ -150,6 +158,8 @@ export const FloatingCrystal = memo(function FloatingCrystal({
   twin,
   running,
   entrance,
+  growTo,
+  within,
   paused = false,
   onPress,
 }: FloatingCrystalProps) {
@@ -165,6 +175,11 @@ export const FloatingCrystal = memo(function FloatingCrystal({
   const picture = useSharedValue<SkPicture>(useMemo(() => createPicture(() => {}), []));
   const lightNow = useSharedValue(light ? 1 : 0);
   const fade = useSharedValue(1);
+  const fed = growTo !== undefined;
+  const grows = useSharedValue(growTo ?? 1);
+  useEffect(() => {
+    grows.value = growTo ?? 1;
+  }, [growTo, grows]);
   const first = useRef({ stage, size, day, gold, unlit, still }).current;
 
   const runtime = useCallback((): Runtime => {
@@ -215,7 +230,8 @@ export const FloatingCrystal = memo(function FloatingCrystal({
         const passed = Math.min(0.05, r.waited);
         r.waited = 0;
         r.dirty = false;
-        if (m.grown < 1) m.grown = Math.min(1, m.grown + passed / GROW_S);
+        if (fed) push(m, grows.value, passed);
+        else if (m.grown < 1) m.grown = Math.min(1, m.grown + passed / GROW_S);
         if (twin === 'follows') {
           // Standing still there is nothing to take over: it is simply what it should be. A
           // light borrowed from the other one would stay in it, no motion would change it.
@@ -230,7 +246,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
         scheduleOnRN(setFailed, true);
       }
     },
-    [kit, runtime, entrance, k, density, picture, lightNow, twin]
+    [kit, runtime, entrance, k, density, picture, lightNow, twin, fed, grows]
   );
   const loop = useFrameCallback(onFrame, false);
   // Drawn once beforehand on another thread, so the first frame does not stop the screen.
@@ -353,14 +369,16 @@ export const FloatingCrystal = memo(function FloatingCrystal({
         'worklet';
         if (raised) levelUp(m, finished ? AFTER_GOLD_S : 0, grand);
       };
-      if (motion.grown < 1) {
+      // What arrives in a growing crystal is an event of its own: it answers.
+      if (motion.grown < 1 && !fed) {
         arrange(motion, { stage, size, day, gold, unlit });
         flare(motion);
         return;
       }
       show(m => {
         'worklet';
-        setDay(m, day);
+        if (fed) lighten(m, day);
+        else setDay(m, day);
         if (opened) unfinish(m);
         setUnlit(m, unlit);
         if (looking && finished) gild(m);
@@ -369,7 +387,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
         flare(m);
       });
     });
-  }, [day, done, gold, unlit, stage, size, level, grand, browse, still, show, runtime]);
+  }, [day, done, gold, unlit, stage, size, level, grand, browse, still, show, runtime, fed]);
 
   // --- The finger --------------------------------------------------------------------
   const gesture = useMemo(() => {
@@ -416,6 +434,7 @@ export const FloatingCrystal = memo(function FloatingCrystal({
   }
   const width = VIEW.width * k;
   const height = VIEW.height * k;
+  const beyond = within === undefined ? 0 : (width - within) / 2;
   // The touch area stays clear of the arc's markers (their inner corner is 28 pt off the arc).
   const reach = Math.max(40, arcRadius * 0.42);
   const touchTop = (STAGE_ARC_Y - STAGE_ARC_RADIUS * 0.69 - VIEW.y) * k;
@@ -438,6 +457,16 @@ export const FloatingCrystal = memo(function FloatingCrystal({
       <Animated.View style={[StyleSheet.absoluteFill, fadeStyle]} pointerEvents="none">
         <Canvas style={{ width, height }} colorSpace="srgb" pointerEvents="none">
           <Picture picture={picture} />
+          {beyond > 0 && (
+            <Rect x={0} y={0} width={width} height={height} blendMode="dstIn">
+              <LinearGradient
+                start={vec(beyond, 0)}
+                end={vec(width - beyond, 0)}
+                colors={['transparent', 'black', 'black', 'transparent']}
+                positions={[0, EDGE / within!, 1 - EDGE / within!, 1]}
+              />
+            </Rect>
+          )}
         </Canvas>
       </Animated.View>
       <GestureDetector gesture={gesture}>

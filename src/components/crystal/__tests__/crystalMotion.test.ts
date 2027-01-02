@@ -4,6 +4,8 @@
  * belongs to the finished day only.
  */
 import {
+  light,
+  push,
   arrange,
   BREATH_S,
   changeStage,
@@ -532,5 +534,44 @@ describe('reduced motion', () => {
     expect(isLively(m)).toBe(false);
     setStill(m, false);
     expect(m.spin).toBeCloseTo(SPIN, 9);
+  });
+});
+
+describe('a crystal that grows by what arrives in it', () => {
+  const seed = () =>
+    createMotion({ stage: 2, size: 1, day: 0.1, gold: false, still: false, grown: 0 });
+  const after = (m: ReturnType<typeof seed>, goal: number, seconds: number) => {
+    for (let t = 0; t < seconds; t += 1 / 60) push(m, goal, 1 / 60);
+    return m.grown;
+  };
+
+  it('grows only as far as it was given, and waits there', () => {
+    const m = seed();
+    expect(after(m, 0.2, 1)).toBeCloseTo(0.2, 6);
+    expect(after(m, 0.2, 3)).toBeCloseTo(0.2, 6);
+  });
+
+  it('is whole soon after the last one, whatever the number of stars', () => {
+    const m = seed();
+    after(m, 0.2, 1);
+    // One star has to push it all out before the flare (MONTH_PACE.rest).
+    expect(after(m, 1, 0.3)).toBeLessThan(1);
+    expect(after(m, 1, 0.35)).toBe(1);
+  });
+
+  it('shines at once when something arrives, and draws its light in within a breath', () => {
+    const m = seed();
+    light(m, 0.9);
+    expect(m.day).toBe(0.9);
+    light(m, 0.2);
+    expect(m.day).toBe(0.9);
+    for (let t = 0; t < 0.46; t += 1 / 60) step(m, 1 / 60);
+    expect(m.day).toBeLessThan(0.25);
+  });
+
+  it('never goes back', () => {
+    const m = seed();
+    after(m, 0.6, 2);
+    expect(after(m, 0.3, 1)).toBeCloseTo(0.6, 6);
   });
 });

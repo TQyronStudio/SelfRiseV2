@@ -123,6 +123,8 @@ export interface CrystalMotion {
   still: boolean;
   /** Light inside: the day's share, eased towards its goal. */
   day: number;
+  /** How fast its light follows, a share of the way per second. */
+  dayEase: number;
   goal: number;
   gold: boolean;
   front: number;
@@ -205,6 +207,11 @@ function smooth(a: number, b: number, x: number): number {
   return k * k * (3 - 2 * k);
 }
 
+/** Its light follows the day without haste… */
+const DAY_EASE = 3.2;
+/** …in a crystal that is being born it has to be drawn in within a breath. */
+const BIRTH_EASE = 7;
+
 /** Half of the crystal's width by chapter: the dust starts under it. */
 const HALF_WIDTH = [25, 29, 34, 35, 47, 48];
 
@@ -228,6 +235,7 @@ export function createMotion(start: {
     held: false,
     still: start.still,
     day: start.day,
+    dayEase: DAY_EASE,
     goal: start.day,
     gold: start.gold,
     front: start.gold ? 1 : 0,
@@ -371,6 +379,27 @@ export function levelUp(m: CrystalMotion, wait: number, grand = false): void {
   };
 }
 
+/** Pushed out by what made it: it springs towards `goal`, never slower than this (shares a second). */
+const PUSH = 6;
+const PUSH_LEAST = 0.6;
+
+/** The light of a crystal being born: what arrives lights it at once, a breath draws it in. */
+export function light(m: CrystalMotion, day: number): void {
+  'worklet';
+  m.dayEase = BIRTH_EASE;
+  m.goal = clamp01(day);
+  if (m.goal > m.day) m.day = m.goal;
+}
+
+/** One more piece of a crystal that grows from outside, by what arrives in it (`growTo`). */
+export function push(m: CrystalMotion, goal: number, dt: number): void {
+  'worklet';
+  const left = clamp01(goal) - m.grown;
+  if (left <= 0) return;
+  const way = Math.max(left * (1 - Math.exp(-PUSH * dt)), PUSH_LEAST * dt);
+  m.grown += Math.min(left, way);
+}
+
 /**
  * The page is still being put together (the habits and the XP arrive a moment after the
  * screen): the crystal is simply so, nothing "happened". Once it has started to grow, the
@@ -510,7 +539,7 @@ export function step(m: CrystalMotion, dt: number): CrystalPose {
   'worklet';
   m.time += dt;
   m.phase = m.still ? 2.2 : (m.phase + (dt * 2 * Math.PI) / BREATH_S) % (2 * Math.PI);
-  m.day += (m.goal - m.day) * Math.min(1, dt * 3.2);
+  m.day += (m.goal - m.day) * Math.min(1, dt * m.dayEase);
   if (Math.abs(m.goal - m.day) < 0.0005) m.day = m.goal;
   m.size += (m.sizeGoal - m.size) * Math.min(1, dt * 2.4);
   m.unlit += (m.unlitGoal - m.unlit) * Math.min(1, dt * UNLIT_EASE);

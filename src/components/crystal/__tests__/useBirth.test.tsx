@@ -185,6 +185,34 @@ it('has grown before it flares up, however fast the user goes on', () => {
   expect(result.current.flared).toBe(true);
 });
 
+it('a user who does not wait even for its beginning is not sent the lights after all', () => {
+  const { result, pass, begin } = open();
+  act(() => result.current.hurry());
+  begin();
+  for (let ms = 0; ms < 2600; ms += 50) {
+    pass(50);
+    expect(result.current.lights.flights()).toHaveLength(0);
+    expect(result.current.share).toBe(1);
+  }
+  expect(result.current.born).toBe(true);
+});
+
+it('a light measured while the user goes on does not leave any more', () => {
+  const { result, pass, begin } = open();
+  let measured = () => {};
+  result.current.from('gratitude')({
+    measureInWindow: (done: (...box: number[]) => void) => {
+      measured = () => done(20, 500, 32, 32);
+    },
+  } as never);
+  begin();
+  pass(1410);
+  act(() => result.current.hurry());
+  act(() => measured());
+  expect(result.current.lights.flights()).toHaveLength(0);
+  expect(result.current.share).toBe(1);
+});
+
 it('with reduced motion is simply there', () => {
   mockStill = true;
   const { result, pass, begin } = open();

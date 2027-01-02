@@ -1,5 +1,5 @@
 # The sound family of SelfRise (premium-design-plan.md 11.4) — see assets/sounds/README.md.
-# One instrument, a warm glass marimba in a small bright room, seven gestures in
+# One instrument, a warm glass marimba in a small bright room, eight gestures in
 # C major pentatonic (C D E G A), so any two sounds may overlap.
 #
 #   python3 scripts/synth-sounds.py            writes assets/sounds/*.m4a and prints the measurements
@@ -107,6 +107,14 @@ SOUNDS = {
         ('C5', 0, 0.8, -0.15, dict(ring=1.2)), ('G4', 0, 0.4, 0.0, dict(ring=1.2)),
         ('E5', 120, 0.65, 0.25, dict(ring=1.2)), ('G5', 120, 0.55, -0.25, dict(ring=1.2)),
         ('C6', 120, 0.22, 0.1, {}),
+    ]),
+    # A month's stone is born, once a month: a run up, a deep chord on the flash, and glints as the sparks fly.
+    'birth': (3.2, 0.52, -17, [
+        ('C5', 0, 0.42, -0.35, {}), ('G5', 120, 0.48, 0.25, {}), ('C6', 240, 0.54, -0.15, {}),
+        ('C4', 360, 0.62, 0.0, dict(ring=1.7)), ('G4', 360, 0.42, -0.2, dict(ring=1.6)),
+        ('C5', 360, 0.60, 0.1, dict(ring=1.6)), ('E6', 360, 0.62, 0.3, dict(ring=1.6)),
+        ('G6', 360, 0.30, -0.35, dict(ring=1.6)), ('C7', 690, 0.13, 0.45, dict(ring=1.9)),
+        ('G6', 880, 0.12, -0.45, dict(ring=1.9)), ('E7', 1120, 0.07, 0.2, dict(ring=2.0)),
     ]),
     # Sunrise: three bowed notes that rise into each other.
     'dayDone': (1.9, 0.50, -20, [

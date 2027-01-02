@@ -39,8 +39,10 @@ jest.mock('@/src/components/moments/MomentWindows', () => ({
   MultiplierWindow: 'MultiplierWindow',
   StreakWindow: 'StreakWindow',
 }));
-jest.mock('@/src/components/challenges/ChallengeMoments', () => ({
+jest.mock('@/src/components/challenges/ChallengeDoneWindow', () => ({
   ChallengeDoneWindow: 'ChallengeDoneWindow',
+}));
+jest.mock('@/src/components/challenges/ChallengeMoments', () => ({
   MonthRecapWindow: 'MonthRecapWindow',
 }));
 jest.mock('@/src/components/gamification/MultiplierActivationModal', () => ({

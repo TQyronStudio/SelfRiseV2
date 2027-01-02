@@ -110,6 +110,7 @@ const SOURCES: Record<SoundId, number> = {
   celebrate: require('../../assets/sounds/celebrate.m4a'),
   chapter: require('../../assets/sounds/chapter.m4a'),
   complete: require('../../assets/sounds/complete.m4a'),
+  birth: require('../../assets/sounds/birth.m4a'),
   boost: require('../../assets/sounds/boost.m4a'),
   dayDone: require('../../assets/sounds/dayDone.m4a'),
   levelUp: require('../../assets/sounds/levelUp.m4a'),

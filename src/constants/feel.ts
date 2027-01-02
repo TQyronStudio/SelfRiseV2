@@ -29,6 +29,7 @@ export type SoundId =
   | 'celebrate'
   | 'chapter'
   | 'complete'
+  | 'birth'
   | 'boost'
   | 'dayDone'
   | 'levelUp'
@@ -43,6 +44,7 @@ export const SOUND_ONSETS_MS: Record<SoundId, readonly number[]> = {
   celebrate: [0, 140],
   chapter: [0, 110, 220],
   complete: [0, 120],
+  birth: [0, 120, 240, 360],
   dayDone: [0, 230, 420],
   levelUp: [0, 80, 160],
   check: [0],
@@ -154,12 +156,15 @@ export const FEEL: Record<FeelMoment, Feel> = {
     ],
     sound: 'chapter',
   },
+  // Once a month: the run up, and the heaviest one on the flash of the newborn stone.
   challengeDone: {
     pattern: [
-      { at: 0, tap: 'medium' },
-      { at: 120, tap: 'success' },
+      { at: 0, tap: 'light' },
+      { at: 120, tap: 'light' },
+      { at: 240, tap: 'medium' },
+      { at: 360, tap: 'heavy' },
     ],
-    sound: 'complete',
+    sound: 'birth',
   },
   multiplierOn: {
     pattern: [

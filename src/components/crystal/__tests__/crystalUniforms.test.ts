@@ -147,6 +147,8 @@ describe('the numbers for the shaders', () => {
       uG: [...last(p.g0), ...last(p.g1), ...last(p.g2), ...p.gold.glow],
       uBox: box,
       uRoot: root,
+      uK: [...p.kinds],
+      uX: [...p.effect],
     };
   }
 

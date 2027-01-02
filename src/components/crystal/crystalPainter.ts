@@ -31,14 +31,19 @@ import {
   type SkSurface,
 } from '@shopify/react-native-skia';
 import {
-  CRYSTAL_CHAPTERS,
   CRYSTAL_FLASH,
   CRYSTAL_SKSL,
   CRYSTAL_TABLE_CELLS,
   type CrystalChapter,
   type CrystalPalette,
 } from './crystalData';
-import { CRYSTAL_PALETTES, type CrystalHue } from './crystalHue';
+import {
+  crystalChapters,
+  type CrystalHue,
+  crystalPalettes,
+  stoneColours,
+  stoneOf,
+} from './crystalHue';
 import {
   CrystalPose,
   moteAt,
@@ -102,13 +107,18 @@ function crystalEffects(): CrystalEffects | null {
   return effects;
 }
 
-let tables: readonly SkImage[] | null | undefined;
+const tables = new Map<string, readonly SkImage[] | null>();
 
 /** Each chapter's walls and faces as a small picture the shader reads. null = one cannot be made. */
-function chapterTables(): readonly SkImage[] | null {
-  if (tables !== undefined) return tables;
+function chapterTables(
+  cut: string,
+  chapters: readonly CrystalChapter[]
+): readonly SkImage[] | null {
+  const known = tables.get(cut);
+  if (known !== undefined) return known;
+  let all: readonly SkImage[] | null;
   try {
-    const made = CRYSTAL_CHAPTERS.map(ch =>
+    const made = chapters.map(ch =>
       Skia.Image.MakeImage(
         {
           width: CRYSTAL_TABLE_CELLS,
@@ -120,11 +130,12 @@ function chapterTables(): readonly SkImage[] | null {
         CRYSTAL_TABLE_CELLS * 8
       )
     );
-    tables = made.every((image): image is SkImage => image !== null) ? made : null;
+    all = made.every((image): image is SkImage => image !== null) ? made : null;
   } catch {
-    tables = null;
+    all = null;
   }
-  return tables;
+  tables.set(cut, all);
+  return all;
 }
 
 interface Layer {
@@ -180,36 +191,32 @@ export interface CrystalKit {
   unpremultiplied: boolean;
 }
 
-/** From the middle out. */
-const VEILS: Record<CrystalHue, CrystalKit['veil']> = {
-  ice: [
-    [24, 92, 232],
-    [34, 108, 240],
-    [52, 126, 246],
-    [70, 142, 250],
-    [90, 160, 255],
-  ],
-  amethyst: [
-    [128, 52, 226],
-    [140, 70, 236],
-    [156, 92, 244],
-    [172, 114, 250],
-    [188, 136, 255],
-  ],
-};
+/** From the middle out; a stone has its own (stoneColours.ts). */
+const ICE_VEIL: CrystalKit['veil'] = [
+  [24, 92, 232],
+  [34, 108, 240],
+  [52, 126, 246],
+  [70, 142, 250],
+  [90, 160, 255],
+];
 
 /** null = this phone cannot draw the crystal: the caller shows its still picture. */
-export function makeKit(unpremultiplied: boolean, hue: CrystalHue = 'ice'): CrystalKit | null {
+export function makeKit(
+  unpremultiplied: boolean,
+  hue: CrystalHue = 'ice'
+): CrystalKit | null {
   const fx = crystalEffects();
-  const images = fx && chapterTables();
-  if (!fx || !images) return null;
+  if (!fx) return null;
+  const stone = hue === 'ice' ? null : stoneOf(hue);
+  const chapters = crystalChapters(hue);
+  const images = chapterTables(stone ?? 'ice', chapters);
+  if (!images) return null;
   return {
     effects: fx,
-    chapters: CRYSTAL_CHAPTERS,
+    chapters,
     tables: images,
-    dark: CRYSTAL_PALETTES[hue].dark,
-    light: CRYSTAL_PALETTES[hue].light,
-    veil: VEILS[hue],
+    ...crystalPalettes(hue),
+    veil: stone ? stoneColours(stone).veil : ICE_VEIL,
     flash: CRYSTAL_FLASH,
     unpremultiplied,
   };

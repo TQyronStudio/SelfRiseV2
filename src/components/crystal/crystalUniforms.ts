@@ -7,7 +7,7 @@ import type { CrystalChapter, CrystalPalette } from './crystalData';
 import { type CrystalPose, GROUND, STAGE_CX } from './crystalMotion';
 
 /** Numbers of the main and the glow shader, and of the last one that puts it all together. */
-export const SHAPE_UNIFORMS = 364;
+export const SHAPE_UNIFORMS = 412;
 export const COMPOSE_UNIFORMS = 43;
 /** Where `uPx` sits: the only number that differs between the crystal and its glow. */
 export const UNIFORM_PX = 49;
@@ -218,6 +218,9 @@ export function shapeUniforms(
       bottom = Math.max(bottom, sy + rad);
     }
   }
+  k = roots + MAX_SHARDS * 4;
+  for (let i = 0; i < 45; i++) u[k++] = p.kinds[i]!;
+  for (let i = 0; i < 3; i++) u[k++] = p.effect[i]!;
   bounds.left = Math.max(0, Math.floor(left));
   bounds.top = Math.max(0, Math.floor(top));
   bounds.right = Math.min(400, Math.ceil(right));

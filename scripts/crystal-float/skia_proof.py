@@ -53,7 +53,7 @@ def variant(emit):
 uniform mat3 uM;uniform mat3 uM2;uniform mat3 uT;uniform mat3 uT2;
 uniform float uDay;uniform float uLight;uniform float uPhase;uniform float uTop;uniform float uBot;uniform float uWave;uniform float uWaveA;uniform float uClose;uniform float uWarm;uniform float uS;uniform float uGoldY;uniform float uGoldA;uniform float uGlint;uniform float uPx;uniform float uN;
 uniform vec2 uC;uniform vec3 uI;uniform vec3 uJ;uniform vec3 uSun;uniform vec3 uFA[2];uniform vec3 uB[10];uniform vec3 uG[6];
-uniform vec4 uBox[31];uniform vec4 uRoot[31];
+uniform vec4 uBox[31];uniform vec4 uRoot[31];uniform vec3 uK[15];uniform vec3 uX;
 {const}
 {h}
 // everything about the face that was hit; the same names as the vertex shader used to pass on
@@ -70,13 +70,16 @@ vec4 main(vec2 xy){{
  float z1=1e5,z2=1e5,c1=0.,c2=0.;vec4 h1=vec4(0.),h2=vec4(0.);vec3 q1=vec3(0.),q2=vec3(0.),n1=vec3(0.,0.,1.),n2=vec3(0.,0.,1.);vec2 g1=vec2(0.),g2=vec2(0.);
  for(int j=0;j<31;j++){{ if(float(j)>=uN)break;vec4 b=uBox[j];vec2 q=xy-b.xy;if(dot(q,q)>b.z)continue;
   vec4 R=uRoot[j];float ring=b.w>=32.?1.:0.,cnt=b.w-ring*32.,row=float(j)*3.+.5;vec3 o=ring>.5?oB:oA,r=ring>.5?rB:rA;o=R.xyz+(o-R.xyz)/R.w;
-  float tn=-1e5,ts=-1e5,tf=1e5,f=0.;vec3 a=vec3(0.),s=vec3(0.),e=vec3(0.);bool miss=false;
+  float tn=-1e5,ts=-1e5,tf=1e5,f=0.;vec3 a=vec3(0.),s=vec3(0.),e=vec3(0.);float aw=0.,ew=0.;bool miss=false;
   for(int i=0;i<17;i++){{ if(float(i)>=cnt)break;vec4 w=uPl.eval(vec2(float(i)+.5,row));float d=dot(w.xyz,r),h=w.w-dot(w.xyz,o);
    if(abs(d)<1e-5){{if(h<0.){{miss=true;break;}}continue;}}float t=h/d;
-   if(d<0.){{if(t>tn){{ts=tn;s=a;tn=t;a=w.xyz;f=float(i);}}else if(t>ts){{ts=t;s=w.xyz;}}}}else if(t<tf){{tf=t;e=w.xyz;}}}}
+   if(d<0.){{if(t>tn){{ts=tn;s=a;tn=t;a=w.xyz;aw=w.w;f=float(i);}}else if(t>ts){{ts=t;s=w.xyz;}}}}else if(t<tf){{tf=t;e=w.xyz;ew=w.w;}}}}
   if(miss)continue;
   mat3 MM=ring>.5?uM2:uM;vec3 A=MM*a,E=MM*e,S=MM*s;vec2 ga=A.xy/A.z,ge=E.xy/E.z,gs=S.xy/max(S.z,1e-4);
   float out1=(tf-tn)/max(length(ge-ga),1e-4)*R.w,cov=clamp(out1/uPx+.5,0.,1.);if(cov<=0.)continue;     // distance to the outline, in model units
+  // just outside: the nearest point of that edge has to lie on the shard, or the edge ended long ago (lone dots beside the tips)
+  if(tf<tn){{vec2 k=ge-ga;vec3 v=vec3(k*(tn-tf)/max(dot(k,k),1e-8),0.),u=o+(ring>.5?uT2*v:uT*v);bool af=abs(A.z)>abs(E.z);vec3 m=af?a:e;u+=r*((af?aw:ew)-dot(m,u))/dot(m,r);
+   for(int i=0;i<17;i++){{ if(float(i)>=cnt)break;vec4 w=uPl.eval(vec2(float(i)+.5,row));if(dot(w.xyz,u)-w.w>.5*uPx){{miss=true;break;}}}}if(miss)continue;}}
   float in1=ts<-9e4?1e3:(tn-ts)/max(length(gs-ga),1e-4)*R.w;float z=tn*R.w+dot(R.xyz,r)*(1.-R.w);
   vec4 H=vec4(float(j),f,min(out1,in1),ring);vec3 Q=o+r*tn;
   if(z<z1){{z2=z1;c2=c1;h2=h1;q2=q1;n2=n1;g2=g1;z1=z;c1=cov;h1=H;q1=Q;n1=a;g1=ga;}}else if(z<z2){{z2=z;c2=cov;h2=H;q2=Q;n2=a;g2=ga;}}}}
@@ -177,7 +180,7 @@ window.drawSk=function(s){
  const light=s.mode==='light'?1:0,Y=STY[s.style][s.mode],X=Y.gold,day=s.day,gy=s.goldY??LOW,tip=GROUND-s.gap,fA=at(Y.fa,day),GA=lin(X.fa),g=GEO[s.st],S=SCALE[s.st],Rr=REACH[s.st],T=TAB[s.st];
  const M=rot(s.ang,TILT+(s.sway||0)),M2=rot(-s.ang*.55,TILT),cy=tip+g.bot*S,box=[],root=[],gr=s.grow??1;
  for(let k=0;k<31;k++){const I=T.info[k];if(!I){box.push(0,0,-1,0);root.push(0,0,0,1);continue}const a=Math.max(0,Math.min(1,gr*1.9-I.q*.9))-1,sc=gr>=1?1:Math.max(0,1+2.3*a*a*a+1.3*a*a),c=I.c.map((x,i)=>I.o[i]+(x-I.o[i])*sc),v=mul(I.ring?M2:M,c);box.push(CX+v[0]*S,cy-v[1]*S,sc<=.001?-1:Math.pow(I.rad*sc*S+1.5,2),I.n+(I.ring?32:0));root.push(...I.o,sc||1)}
- const um=px=>new Float32Array([...M,...M2,...tr(M),...tr(M2),day,light,s.phase,g.top,g.bot,s.wave||0,s.waveA||0,s.close,Y.warm,S,gy,s.goldA||0,s.glint??1,px,T.info.length,CX,cy,ramp(Y.pow,Math.pow(day,light?.62:.95))+(s.boost||0),ramp(Y.reach,Math.pow(day,light?.70:.9))*Rr,ramp(Y.amb,day),X.pow+(s.boost||0),X.reach,X.amb,...sunAt(day),...[mixv(fA,at(Y.fb,day),.55),mixv(GA,lin(X.fb),.35)].flat().map(x=>x*(light?.5:.9)),...[...Y.b,...X.b].flatMap(lin),...at(Y.g0,day),...at(Y.g1,day),...at(Y.g2,day),...X.g.flatMap(lin),...box,...root]);
+ const um=px=>new Float32Array([...M,...M2,...tr(M),...tr(M2),day,light,s.phase,g.top,g.bot,s.wave||0,s.waveA||0,s.close,Y.warm,S,gy,s.goldA||0,s.glint??1,px,T.info.length,CX,cy,ramp(Y.pow,Math.pow(day,light?.62:.95))+(s.boost||0),ramp(Y.reach,Math.pow(day,light?.70:.9))*Rr,ramp(Y.amb,day),X.pow+(s.boost||0),X.reach,X.amb,...sunAt(day),...[mixv(fA,at(Y.fb,day),.55),mixv(GA,lin(X.fb),.35)].flat().map(x=>x*(light?.5:.9)),...[...Y.b,...X.b].flatMap(lin),...at(Y.g0,day),...at(Y.g1,day),...at(Y.g2,day),...X.g.flatMap(lin),...box,...root,...(Y.k||[...Y.b,...ACCENTS[s.mode]]).flatMap(lin),...(Y.x||[0,0,0])]);
  const pass=(sf,fx,u,ch,scale,w,h2)=>{const c=sf.getCanvas(),p=new CK.Paint(),sh=fx.makeShaderWithChildren(u,ch);p.setShader(sh);p.setBlendMode(CK.BlendMode.Src);c.save();c.clear(CK.TRANSPARENT);c.scale(scale,scale);c.drawRect(CK.LTRBRect(0,0,w,h2),p);c.restore();p.delete();sh.delete()};
  const junk=[],im=(sf,f)=>{const i=sf.makeImageSnapshot(),x=i.makeShaderOptions(CK.TileMode.Clamp,CK.TileMode.Clamp,f||CK.FilterMode.Linear,CK.MipmapMode.None);junk.push(i,x);return x};
  pass(sMain,FX.main,um(1/(S*SC)),[T.sh],SC,W,H);if(window.PART==1){surf.flush();return}

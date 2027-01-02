@@ -316,7 +316,7 @@ Petrova volba a nemění se: přidává se jen pohyb a světlo.
 ### Síň trofejí (E19)
 
 Obrazovka `/achievements` = `TrophyRoomPage` (`src/components/achievements/`). Shora: počet a vzácnosti,
-Nedávné, **police „Your months“** (krystaly měsíčních výzev, `technical-guides:Monthly-Challenges.md` → „Krystal měsíce“),
+Nedávné, **police „Your months“** (kameny měsíčních výzev, „See all“ vede do místnosti `/months`; `technical-guides:Monthly-Challenges.md` → „Kámen měsíce“),
 Blíží se, Sbírky, Věrnostní cesta, zeď všech trofejí s hledáním a filtry, list trofeje (`TrophySheet`,
 spodní list). Pravidla: `src/services/achievements/trophyRoom.ts`, data: `useTrophyRoom`.
 - **Zpět tahem jen od levého kraje** (`BACK_FROM_EDGE` v `app/_layout.tsx`, test): v listu měsíce se krystal otáčí prstem

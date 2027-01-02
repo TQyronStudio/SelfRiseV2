@@ -24,6 +24,7 @@ export default function AchievementsScreen() {
         topInset={insets.top}
         bottomInset={BANNER_ROOM + insets.bottom}
         onClose={() => router.back()}
+        onOpenMonths={() => router.push('/months')}
       />
       <View
         style={[

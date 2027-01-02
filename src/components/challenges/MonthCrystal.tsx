@@ -1,10 +1,10 @@
 /**
- * The crystal of a finished month, in the window "Challenge complete" (Monthly-Challenges.md,
- * "Momenty výzvy"). It grows without its light; the stars of the challenge send theirs into it
+ * The crystal of a finished month, in the scene of its birth (ChallengeDoneWindow.tsx). At
+ * first only a glowing seed; the stars of the challenge fly into it
  * one by one, with the last one it flares up and turns, and only then does the new star come.
  *
- * Its shape says how hard the month was (monthStage), its violet that this is neither a level
- * nor a finished day. The clock of it all is useBirth; Home's own crystal rests meanwhile.
+ * The month gives the stone, its stars how rich it is (crystalHue.ts): neither the ice of a level
+ * nor the gold of a finished day. The clock of it all is useBirth; Home's own crystal rests meanwhile.
  */
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -13,9 +13,10 @@ import {
   useReducedMotion,
   useSharedValue,
 } from 'react-native-reanimated';
-import { monthStage } from '@/src/components/crystal/crystalHue';
+import { monthStage, monthStone } from '@/src/components/crystal/crystalHue';
 import {
   CRYSTAL_MIDDLE,
+  GROUND,
   STAGE_ARC_RADIUS,
   STAGE_ARC_Y,
 } from '@/src/components/crystal/crystalMotion';
@@ -28,18 +29,31 @@ import {
 
 /** The part of the stage the crystal, its poles and the ground take: from here, this tall. */
 const FROM = 98;
+/** …and where its middle is in it. */
+export const MONTH_CRYSTAL_MIDDLE = CRYSTAL_MIDDLE - FROM;
+/** The ground it hovers over, from its middle down. */
+export const MONTH_CRYSTAL_GROUND = GROUND - CRYSTAL_MIDDLE;
 export const MONTH_CRYSTAL_TALL = 160;
-/** Smaller than this it would be an icon again; larger, its light would reach out of the card. */
+/** Over its reward: smaller than this it would be an icon again; larger, it would push the rest down. */
 const SMALLEST = 0.62;
 const LARGEST = 1.35;
 /** On its own sheet. */
 const KEPT = 1.2;
-/** The window springs in first. */
-const GROW_AFTER_MS = 180;
+/** It gets dark first. */
+const GROW_AFTER_MS = 350;
 /** From the start of its growth: the stars wait for the crystal, then follow one another. */
-export const MONTH_PACE: BirthPace = { first: 850, next: 210, rest: 260 };
-/** Its light after the first star, and after the last one. */
-const FIRST_LIGHT = 0.25;
+export const MONTH_PACE: BirthPace = { first: 950, next: 420, rest: 640 };
+/**
+ * What stands there before the first star: a small glowing seed. Every star pushes out its own
+ * shards and the last one the rest: the shards come out faster than this number grows, so
+ * with equal steps to 1 the last stars of a hard month would add nothing.
+ */
+const SEED = 0.05;
+const STARS_GROW = 0.5;
+/** Its light: the seed's, what the stars add, drawn in right before the flash, and after it. */
+const SEED_LIGHT = 0.1;
+const STARS_LIGHT = 0.42;
+const BREATH_LIGHT = 0.2;
 const SHINING = 0.9;
 
 /** The size that leaves `rest` (everything else in the window) its place. */
@@ -74,16 +88,19 @@ export function useMonthBirth({
       id: starId(i + 1),
       color,
     })),
-    middle: (CRYSTAL_MIDDLE - FROM) * scale,
+    middle: MONTH_CRYSTAL_MIDDLE * scale,
     pace: MONTH_PACE,
     ready,
     moment: 'challengeDone',
+    touch: (landed, of) =>
+      landed === of ? 'check' : landed * 2 > of ? 'press' : 'tap',
   });
 }
 
 /** The crystal on its stage: what the window and the month's sheet have in common. */
 function Stage({
   stageRef,
+  month,
   stars,
   scale,
   unlit,
@@ -91,9 +108,10 @@ function Stage({
   entrance,
   done = 0,
   flared = false,
-  measured = true,
+  growTo,
 }: {
   stageRef?: React.Ref<View>;
+  month: string;
   stars: number;
   scale: number;
   unlit: boolean;
@@ -101,7 +119,7 @@ function Stage({
   entrance: SharedValue<number>;
   done?: number;
   flared?: boolean;
-  measured?: boolean;
+  growTo?: number;
 }) {
   const [width, setWidth] = useState(0);
   const running = useSharedValue(1);
@@ -113,9 +131,9 @@ function Stage({
       onLayout={e => setWidth(e.nativeEvent.layout.width)}
       pointerEvents="box-none"
     >
-      {measured && width > 0 && (
+      {width > 0 && (
         <FloatingCrystal
-          hue="amethyst"
+          hue={monthStone(month).hue}
           arcRadius={STAGE_ARC_RADIUS * scale}
           cx={width / 2}
           cy={(STAGE_ARC_Y - FROM) * scale}
@@ -129,6 +147,8 @@ function Stage({
           gold={false}
           running={running}
           entrance={entrance}
+          growTo={growTo}
+          within={width}
         />
       )}
     </View>
@@ -138,46 +158,58 @@ function Stage({
 /** In the window: born from the stars of the challenge. */
 export function MonthCrystal({
   birth,
+  month,
   stars,
   scale,
-  measured,
 }: {
   birth: Birth;
+  /** Any day of it, or 'YYYY-MM': the stone. */
+  month: string;
   /** The stars of the challenge: the shape. */
   stars: number;
   scale: number;
-  /** The window knows its own height: only then the crystal's size is final. */
-  measured: boolean;
 }) {
   const still = useReducedMotion();
-  const lit = still || birth.landed > 0 || birth.flared;
-  const share = still || birth.flared ? 1 : birth.share;
+  const whole = still || birth.born;
+  const grown =
+    whole || birth.flared || birth.share === 1
+      ? 1
+      : SEED + STARS_GROW * birth.share;
+  const light = whole
+    ? SHINING
+    : birth.flared
+      ? BREATH_LIGHT
+      : SEED_LIGHT + STARS_LIGHT * birth.share;
   return (
     <Stage
       stageRef={birth.stageRef}
+      month={month}
       stars={stars}
       scale={scale}
-      measured={measured}
-      unlit={!lit}
-      day={lit ? FIRST_LIGHT + (SHINING - FIRST_LIGHT) * share : 0}
+      unlit={false}
+      day={light}
       done={birth.landed}
       flared={birth.flared}
       entrance={birth.entrance}
+      growTo={grown}
     />
   );
 }
 
 /** On its own sheet in the Trophy Room: it grows there again, and turns under the finger. */
 export function KeptMonthCrystal({
+  month,
   stars,
   unlit,
 }: {
+  month: string;
   stars: number;
   unlit: boolean;
 }) {
   const entrance = useSharedValue(1);
   return (
     <Stage
+      month={month}
       stars={stars}
       scale={KEPT}
       unlit={unlit}

@@ -169,7 +169,7 @@ export function useMomentWindow(
     opacity: Math.min(1, p.value * 1.4),
     transform: [{ translateY: (1 - p.value) * 60 }, { scale: 0.9 + 0.1 * p.value }],
   }));
-  return { close, buttonRef, scrimStyle, cardStyle };
+  return { close, buttonRef, scrimStyle, cardStyle, shown: p };
 }
 
 /** The room a window may take: the same air above and below, clear of the clock and the home bar. */
@@ -181,6 +181,8 @@ export function useFrameRoom(): { edge: number; room: number } {
 }
 /** Of that room, what the frame itself takes: its padding, its border and the button. */
 const BUTTON_HEIGHT = 52;
+/** The button with its own air above. */
+export const BUTTON_TAKES = BUTTON_HEIGHT + space.xl;
 const FADE = 28;
 export const FRAME_TAKES = 2 + space.xxxl + space.xl + BUTTON_HEIGHT + space.xxl;
 

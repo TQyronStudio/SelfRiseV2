@@ -8,9 +8,17 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { useDesign } from '@/src/contexts/ThemeContext';
-import { amethyst, radius, withAlpha } from '@/src/design/tokens';
+import { radius, withAlpha } from '@/src/design/tokens';
 import { crystalGrowth, CrystalStage, crystalStage } from '@/src/services/levels/crystalStage';
-import { CrystalHue, monthStage } from '@/src/components/crystal/crystalHue';
+import {
+  CrystalHue,
+  monthStage,
+  monthStone,
+  starsOf,
+  stoneColours,
+  stoneOf,
+} from '@/src/components/crystal/crystalHue';
+import { STONE_PICTURES } from './stonePictures';
 
 const STILLS = [
   require('../../../assets/crystal/stage-1.png'),
@@ -43,38 +51,11 @@ const UNLIT_STILLS = {
     require('../../../assets/crystal/stage-6-unlit-light.png'),
   ],
 } as const;
-/** The months' crystals, by the stars of the challenge (monthStage says which shape it is). */
-const MONTHS = [
-  require('../../../assets/crystal/month-1.png'),
-  require('../../../assets/crystal/month-2.png'),
-  require('../../../assets/crystal/month-3.png'),
-  require('../../../assets/crystal/month-4.png'),
-  require('../../../assets/crystal/month-5.png'),
-] as const;
-const UNLIT_MONTHS = {
-  dark: [
-    require('../../../assets/crystal/month-1-unlit-dark.png'),
-    require('../../../assets/crystal/month-2-unlit-dark.png'),
-    require('../../../assets/crystal/month-3-unlit-dark.png'),
-    require('../../../assets/crystal/month-4-unlit-dark.png'),
-    require('../../../assets/crystal/month-5-unlit-dark.png'),
-  ],
-  light: [
-    require('../../../assets/crystal/month-1-unlit-light.png'),
-    require('../../../assets/crystal/month-2-unlit-light.png'),
-    require('../../../assets/crystal/month-3-unlit-light.png'),
-    require('../../../assets/crystal/month-4-unlit-light.png'),
-    require('../../../assets/crystal/month-5-unlit-light.png'),
-  ],
-} as const;
 /** One picture (the unlit ones are half of it), and the crystal in the middle (stills.mjs prints the numbers). */
 const PICTURE = { width: 512, height: 384 };
 const CRYSTAL_HEIGHT = 377;
 /** Of the last chapter without the small shards that circle around it. */
 const CRYSTAL_WIDTH = [152, 210, 293, 196, 409, 340] as const;
-
-/** Which month's picture has this shape. */
-const MONTH_OF = [1, 2, 3, 4, 5].map(monthStage);
 
 const RINGS: Record<'epic' | 'legendary', number> = {
   epic: require('../../../assets/crystal/ring-epic.png'),
@@ -91,6 +72,8 @@ export function CrystalStill({
   grown = 1,
   unlit = false,
   hue = 'ice',
+  mirrored = false,
+  flash,
 }: {
   stage: CrystalStage;
   size: number;
@@ -98,28 +81,32 @@ export function CrystalStill({
   /** Without its light: a chapter still ahead, a month that was not finished. */
   unlit?: boolean;
   hue?: CrystalHue;
+  mirrored?: boolean;
+  /** Only its shape, in this colour: the light that passes over it. */
+  flash?: string;
 }) {
   const { c, mode } = useDesign();
-  const month = hue === 'ice' ? -1 : MONTH_OF.indexOf(stage);
+  const stone = hue === 'ice' ? null : stoneOf(hue);
   // Months stand in a row and are all as tall: fitted by its width, the richest looked the smallest.
-  const fits = month < 0 ? size / CRYSTAL_WIDTH[stage] : Infinity;
+  const fits = stone ? Infinity : size / CRYSTAL_WIDTH[stage];
   const scale = Math.min(size / CRYSTAL_HEIGHT, fits) * grown;
   const width = PICTURE.width * scale;
   const height = PICTURE.height * scale;
-  const picture =
-    month < 0
-      ? (unlit ? UNLIT_STILLS[mode] : STILLS)[stage]
-      : (unlit ? UNLIT_MONTHS[mode] : MONTHS)[month];
+  const picture = stone
+    ? STONE_PICTURES[stone]()[hue === stone ? 'usual' : 'other'][
+        unlit ? mode : 'lit'
+      ][starsOf(stage) - 1]
+    : (unlit ? UNLIT_STILLS[mode] : STILLS)[stage];
   return (
     <>
-      {!unlit && (
+      {!unlit && !flash && (
         <View
           style={[
             styles.glow,
             {
               left: size / 2 - 1,
               top: size / 2 - 1,
-              boxShadow: `0px 0px ${size * 0.42}px ${size * 0.17}px ${withAlpha(hue === 'ice' ? c.primary : amethyst.glow, mode === 'dark' ? 0.34 : 0.2)}`,
+              boxShadow: `0px 0px ${size * 0.42}px ${size * 0.17}px ${withAlpha(stone ? stoneColours(stone).glow[mode] : c.primary, stone || mode === 'dark' ? 0.34 : 0.2)}`,
             },
           ]}
         />
@@ -127,9 +114,13 @@ export function CrystalStill({
       <Image
         source={picture}
         fadeDuration={0}
+        {...(flash ? { tintColor: flash } : null)}
         accessible={false}
         accessibilityIgnoresInvertColors
-        style={{ position: 'absolute', width, height, left: (size - width) / 2, top: (size - height) / 2 }}
+        style={[
+          { position: 'absolute', width, height, left: (size - width) / 2, top: (size - height) / 2 },
+          mirrored && styles.mirrored,
+        ]}
       />
     </>
   );
@@ -147,11 +138,31 @@ export function LevelCrystal({ level, size, unlit = false }: { level: number; si
   );
 }
 
-/** The crystal of a month, by the stars of its challenge; `unlit` = not finished (yet). */
-export function MonthStill({ stars, size, unlit = false }: { stars: number; size: number; unlit?: boolean }) {
+/** The stone of a month ('YYYY-MM'), as rich as its challenge had stars; `unlit` = not finished (yet). */
+export function MonthStill({
+  month,
+  stars,
+  size,
+  unlit = false,
+  flash,
+}: {
+  month: string;
+  stars: number;
+  size: number;
+  unlit?: boolean;
+  flash?: string;
+}) {
+  const { hue, mirrored } = monthStone(month);
   return (
     <View pointerEvents="none" accessible={false} style={{ width: size, height: size }}>
-      <CrystalStill stage={monthStage(stars)} size={size} unlit={unlit} hue="amethyst" />
+      <CrystalStill
+        stage={monthStage(stars)}
+        size={size}
+        unlit={unlit}
+        hue={hue}
+        mirrored={mirrored}
+        {...(flash ? { flash } : null)}
+      />
     </View>
   );
 }
@@ -187,4 +198,5 @@ export function CrystalRing({
 
 const styles = StyleSheet.create({
   glow: { position: 'absolute', width: 2, height: 2, borderRadius: radius.pill },
+  mirrored: { transform: [{ scaleX: -1 }] },
 });

@@ -424,7 +424,7 @@ Tři momenty:
 | Moment | Kdy | Jak |
 |---|---|---|
 | Milník 25/50/75 % | `monthly_milestone_reached` | tiché oznámení u odznaku; události do 250 ms se složí (`foldMilestones`) do jednoho se součtem XP; nadpis „<Měsíc> challenge“, text jen podíl („50 % and 75 % of the way“) – poznámka má jeden řádek, název výzvy by se usekl |
-| Výzva splněna | `monthly_challenge_completed` | okno `monthly_challenge_completion` → `ChallengeDoneWindow`: krystal měsíce (viz níže), hvězdy (`doneWindowStars`), odměna (viz „Čísla v okně splnění“), řádek 1,5× jen při `multiplierActivated`; XP je držené jako `'challenge'` a letí z tlačítka Continue |
+| Výzva splněna | `monthly_challenge_completed` | scéna `monthly_challenge_completion` → `ChallengeDoneWindow`: zrod kamene měsíce a gratulace (viz níže), hvězdy (`doneWindowStars`), odměna (viz „Čísla v okně splnění“), řádek 1,5× jen při `multiplierActivated`; XP je držené jako `'challenge'` a letí z tlačítka Continue |
 | Konec měsíce bez splnění | `monthly_challenge_failed` / `pending_month_recap` | okno `monthly_challenge_failure` → `MonthRecapWindow` (viz „Month-End Challenge Closure“) |
 
 **Čísla v okně splnění (2026-12-29):** „Celkem“ je to, co se **opravdu připsalo** a odletí z tlačítka
@@ -462,42 +462,89 @@ Testy: `ChallengeDoneWindow.test.tsx`, `monthlyStreak.test.ts`.
 Na zařízení: osm ladicích řádků (milník, dva milníky, splnění s 1,5×, totéž s 1★ a s 5★, třetí zahřívací, měsíc 75 %,
 měsíc 40 %).
 
-### 💜 **Krystal měsíce (premium 11.11 B2, 2026-12-28)**
+### 💎 **Kámen měsíce a jeho zrod (premium 11.16, 2027-01-02)**
 
-Každá splněná výzva má vlastní krystal. Do té doby stál v okně plochý zlatý kruh s pohárem a po zavření po měsíci
-práce nezbylo nic.
+Každá splněná výzva má vlastní kámen. Do prosince 2026 to byl pokaždé tentýž fialový krystal; po třech letech by jich
+bylo 36 stejných a nebylo je kde vidět.
 
 ```typescript
-// ✅ CORRECT – tvar podle hvězd výzvy, fialové světlo, rozsvítí ho až její hvězdy
-const birth = useMonthBirth({ stars: challenge.starLevel, color, scale });
-<MonthCrystal birth={birth} stars={challenge.starLevel} … />
-<MonthStill stars={challenge.starLevel} size={72} unlit={item.state !== 'done'} />   // police v Síni trofejí
-// ❌ WRONG – zlatý krystal (zlato patří hotovému dni), krystal úrovně (modrý), tvar podle hvězd PO splnění
+// ✅ CORRECT – kámen dává MĚSÍC, bohatost HVĚZDY výzvy; zlato patří hotovému dni, led úrovni
+const { name, hue, mirrored } = monthStone(challenge.startDate);     // crystalHue.ts
+<MonthStill month={item.month} stars={item.challenge.starLevel} size={72} unlit={item.state !== 'done'} />
+<MonthCrystal birth={birth} month={challenge.startDate} stars={challenge.starLevel} scale={scale} />
+// ❌ WRONG – kámen vybraný náhodně, podle hvězd PO splnění, nebo jeho barvy napsané v komponentě
 ```
 
-**Proč:** barva říká, čeho krystal je: modrý = úroveň, zlatý = hotový den, fialový = měsíc. Tvar říká, jak těžký měsíc byl.
+**Proč:** kámen musí jít poznat i za rok: únor je vždycky ametyst. Hvězdy říkají, jak těžký měsíc byl. Obojí jde
+spočítat z měsíce a výzvy, takže se nikam neukládá a staré měsíce dostaly své kameny samy.
 
-- **Tvar** (`monthStage`, `crystalHue.ts`): 1–5★ = kapitoly 1, 2, 3, 6 a 5. Čtvrtá se vynechává: je štíhlá a vypadala
-  chudší než třetí. Nejvyšší cena je široký vějíř páté; šestá má víc kousků, ale méně krystalu. Každá hvězda musí být na
-  první pohled bohatší než ta před ní.
-- **Pořadí v okně** (`MonthCrystal.tsx`, `useBirth`): krystal vyroste **bez světla** → hvězdy výzvy do něj jedna po druhé
-  vletí a s každou se rozsvítí o kus → s poslední vzplane, otočí se a zazní `challengeDone` → teprve pak přibude nová
-  hvězda (`STAR_AFTER_FLASH`) a **s ní** věta o nové úrovni; dřív by prozradila, co přijde. Letí hvězdy **výzvy**, ne
-  hvězdy po splnění.
-- **Nikdo nečeká:** tlačítko platí od začátku; kdo odejde dřív, tomu už nic nezazní (`leave`, i Android zpět).
-- **Omezený pohyb:** krystal rovnou stojí rozsvícený, nic neletí.
-- **Velikost** se počítá z místa, které v okně zbývá (`monthCrystalScale`, 0,62–1,35): na velkém telefonu je krystal
-  velký přes půl karty, na malém ustoupí on, ne slova. Co se nevejde ani tak, posouvá se nad tlačítkem (rám oken, `technical-guides:Design-System.md`).
-- **Police „Your months“** v Síni trofejí (`monthShelf.ts`, `MonthShelf.tsx`): jeden krystal za měsíc, nejnovější vlevo.
-  `done` svítí, `running` (běžící měsíc) a `unfinished` jsou bez světla a **bez výčitky** („You made it 74% of the way.“).
-  Běžící měsíc má jméno ve fialové a věta pod policí říká, že se rozsvítí splněním jeho výzvy – jinak vypadal stejně jako
-  nesplněný. Ťuknutí otevře list měsíce s živým krystalem.
-- Data dává `MonthlyChallengeService.getMonths` → `SQLiteChallengeStorage.getMonths`. Měsíc se dvěma výzvami (před D-9)
-  ukáže tu splněnou; minulý měsíc, který se teprve uzavírá, neříká nic.
-- V detailu splněné výzvy krystal není: odměnu ukázalo okno a trvalé místo má v Síni trofejí.
+- **Kameny** leden–prosinec: granát, ametyst, akvamarín, diamant, smaragd, měsíční kámen, rubín, peridot, safír, opál,
+  topaz, tyrkys. Barvy a jejich světlo `stoneColours.ts`, výbrus `crystal/stones/<kámen>.ts` (každý vlastní soubor,
+  načte se až při prvním zobrazení), malé obrázky `assets/crystal/months/` přes `ui/stonePictures.ts`. **Všechno je
+  generované** ze `scripts/crystal-float/months/` (README tam), ručně se needituje.
+- **Hvězdy → tvar** (`monthStage`): 1–5★ = kapitoly 1, 2, 3, 6 a 5. Každá hvězda musí být na první pohled bohatší.
+- **Rok → podoba:** lichý rok ukazuje kámen s prohozenými druhy střepů (`-other`), každé dva roky se obrázek překlopí.
+  Tentýž obrázek se vrátí až po čtyřech letech.
+- **Jméno kamene** je v `achievements.room.stones`; uvnitř věty `inSentence()` (malé písmeno kromě němčiny).
 
-**Testování:** `MonthCrystal.test.tsx` (pořadí, hvězdy, odchod), `monthShelf.test.ts`, `crystalHue.test.ts` (tvary a barva),
-řádky 1★ a 5★ v Nastavení.
+#### 🎇 **Zrod kamene (`ChallengeDoneWindow.tsx`)**
+
+Splněná výzva = scéna přes celou obrazovku, jednou za měsíc (Petr 2027-01-02: „velkolepá animace … krásný zrod krystalu
+a gratulace“). Dřív to byla karta, kde tabulka XP i tlačítko stály od první vteřiny a gratulace chyběla.
+
+```typescript
+// ✅ CORRECT – jeden krystal po celou dobu, jen se posune nahoru; scéna má barvy tmavého režimu i ve světlém
+<DarkScene>…<MonthCrystal scale={big} …/>…</DarkScene>
+// ❌ WRONG – velký krystal vyměnit za malý (střih), tabulka a tlačítko před vzplanutím, jméno kamene před vzplanutím
+```
+
+**Proč:** nejdřív kámen, pak gratulace, pak odměna. Co stojí na obrazovce dřív, to chvíli prozradí nebo rozmělní.
+
+| Co | Kdy |
+|---|---|
+| setmí se, uprostřed jen malý žhnoucí zárodek, pod ním hvězdy výzvy | 0 s (`GROW_AFTER_MS`, `SEED`) |
+| hvězdy do něj vlétají jedna po druhé, **každá vytlačí další kusy krystalu** a přidá světlo; vibrace sílí | `MONTH_PACE`, `STARS_GROW` (`MonthCrystal.tsx`) |
+| nádech: světlo i barva okolo se stáhnou, kámen klesne | `CHARGE_S` před vzplanutím, `BREATH_LIGHT` |
+| vzplanutí: kámen, prstenec přes obrazovku, druhý po zemi, jiskry, otočka, `challengeDone` (zvuk `birth`, poslední tón a nejtěžší náraz na vzplanutí) | `birth.born` |
+| chvíle jen pro kámen, potom gratulace a „Tvůj <kámen> …“ | `CONGRATS_AFTER`, `NAME_AFTER` |
+| kámen vyjede nahoru, pod něj jedno po druhém výzva, hvězdy, XP (součet se natočí) a tlačítko; nová hvězda až potom | `REWARD_AFTER`, `NEXT_MS`, `STAR_AFTER` |
+
+- **Růst po hvězdách** (`growTo` u `FloatingCrystal`): krystal neroste sám podle hodin, ale kolik dostal. Kusy vylézají
+  rychleji, než to číslo roste (při 0,6 jsou venku všechny), proto čtvrtá hvězda z pěti musí zůstat pod 0,5 – jinak by
+  poslední hvězdy těžkého měsíce nic nepřidaly. Takový krystal se rozsvítí hned a světlo stáhne během nádechu (`light`
+  v `crystalMotion.ts`); krystal na Home se rozsvěcí dál pomalu.
+- **Před vzplanutím musí být tma.** Kdyby kámen zářil už od hvězd, nebylo by z čeho vzplanout.
+- **Velikost na scéně podle hvězd** (`SCENE_SCALE`): 1★ je nejmenší tvar, proto se ukazuje největší.
+- **Zahřívací výzva** má vlastní větu (`warmUpDone`); ta z detailu („nezvýší tvou úroveň“) by pod gratulací výhru brala zpět.
+
+- **Nikdo nečeká:** ťuknutí kamkoli rozsvítí všechny hvězdy naráz (`birth.hurry`, platí i v první třetině vteřiny, kdy
+  ještě nic nezačalo), další přinese odměnu. Android zpět zavře rovnou a nic už nezazní (`birth.leave`). Tlačítko jde
+  stisknout, až když je vidět: Android mačká i to, co je průhledné.
+- **Omezený pohyb:** hotová obrazovka hned, se zvukem; žádný prstenec ani jiskry.
+- **Světlo za kamenem** (`StoneLight.tsx`) je jedno plátno a jeden obrázek; kde co je, počítá `stoneBurst.ts` čistě z času
+  od vzplanutí. **Barvy a tvary se vyrábějí jednou**, ve snímku se jen posouvají – nové objekty v každém snímku by zůstaly
+  v paměti (viz `crystalPainter.ts`).
+- **Velikost** kamene nad odměnou se počítá z místa, které zbývá (`monthCrystalScale`, 0,62–1,35): na malém telefonu
+  ustoupí kámen, ne slova. Co se nevejde ani tak (velké písmo), posouvá se nad tlačítkem a barva za kamenem jede s ním.
+  Gratulace se na scéně zvětšují jen tak, aby se slovo vešlo na šířku obrazovky.
+
+#### 🏛️ **Police a místnost „Your months“**
+
+- **Police** v Síni trofejí (`MonthShelf.tsx`): posledních 6 měsíců, nejnovější vlevo. `done` svítí, `running` (štítek
+  „Now“) a `unfinished` jsou bez světla a **bez výčitky** („You made it 74% of the way.“). „See all“ vede do místnosti.
+- **Místnost** (`/months`, `MonthsPage.tsx`): karta na rok, nejnovější rok nahoře, v něm leden první (`monthYears`).
+  Běžící řádek doplňují malé bledé kameny, které teprve přijdou. Měsíce před první výzvou tam nejsou: nikdo je nezmeškal.
+- **Příchod kamene** (`monthArrival.ts`, `MonthArrival.tsx`): při první návštěvě po splněném měsíci je jeho místo ještě
+  tmavé, stránka k němu dojede, rozsvítí se a jeho barva oběhne roční kartu. Jednou: poslední ukázaný měsíc si pamatuje
+  telefon (`@months_last_arrived`). S omezeným pohybem prostě svítí.
+- Ťuknutí otevře list měsíce s živým kamenem.
+- Data: `MonthlyChallengeService.getMonths` → `SQLiteChallengeStorage.getMonths` – **bez limitu**, místnost ukazuje všechny
+  roky. Měsíc se dvěma výzvami (před D-9) ukáže tu splněnou; minulý měsíc, který se teprve uzavírá, neříká nic.
+- V detailu splněné výzvy kámen není: odměnu ukázala scéna a trvalé místo má v místnosti.
+
+**Testování:** `crystalHue.test.ts` (kámen, barvy, výbrus a obrázky všech dvanácti), `MonthCrystal.test.tsx` (pořadí,
+odchod), `ChallengeDoneWindow.test.tsx` (součet, gratulace, ťuknutí), `stoneBurst.test.ts`, `monthShelf.test.ts` (roky,
+příchod), `sqliteChallengeStorage.months.test.ts`, řádky 1★ a 5★ v Nastavení.
 
 **Nebezpečné zóny:**
 - Detail se vykresluje v kořeni obrazovky Home **před bannerem**; původ animace = `measureInWindow` karty

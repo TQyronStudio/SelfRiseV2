@@ -39,6 +39,11 @@ export function monthTitle(date: string, locale: string): string {
   return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 }
 
+/** The stone's name inside a sentence: only German writes it large there. */
+export function inSentence(name: string, locale: string): string {
+  return locale.startsWith('de') ? name : name.toLocaleLowerCase(locale);
+}
+
 /** "50% and 75% of the way" — the milestones one step has crossed. */
 export function milestoneWords(t: TFunction, percents: readonly number[]): string {
   const [a, b, c] = percents;

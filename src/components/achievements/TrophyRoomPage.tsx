@@ -109,10 +109,13 @@ export function TrophyRoomPage({
   topInset,
   bottomInset,
   onClose,
+  onOpenMonths,
 }: {
   topInset: number;
   bottomInset: number;
   onClose: () => void;
+  /** The room with all the months. */
+  onOpenMonths: () => void;
 }) {
   const { c } = useDesign();
   const { t } = useI18n();
@@ -279,7 +282,10 @@ export function TrophyRoomPage({
       {/* Your months — once there has been a challenge */}
       {months.length > 0 && (
         <>
-          <Heading text={t(`${R}.months`)} />
+          <Heading
+            text={t(`${R}.months`)}
+            action={{ label: t(`${R}.monthsAll`), onPress: onOpenMonths }}
+          />
           <MonthShelf months={months} onOpen={setMonth} />
         </>
       )}
@@ -556,7 +562,36 @@ export function TrophyRoomPage({
 }
 
 /** `beside` = right after the text: at the end of its row the close button stands while they search. */
-function Heading({ text, beside }: { text: string; beside?: string }) {
+function Heading({
+  text,
+  beside,
+  action,
+}: {
+  text: string;
+  beside?: string;
+  /** Leads to the rest of what stands below. */
+  action?: { label: string; onPress: () => void };
+}) {
+  const { c } = useDesign();
+  if (action)
+    return (
+      <View style={styles.heading}>
+        <View accessible accessibilityRole="header" style={{ flex: 1 }}>
+          <AppText variant="title">{text}</AppText>
+        </View>
+        <PressableScale
+          onPress={action.onPress}
+          hitSlop={{ left: space.md, right: space.xl }}
+          accessibilityLabel={`${action.label}. ${text}`}
+          style={styles.headingAction}
+        >
+          <AppText variant="label" tone="primary" style={{ fontFamily: fonts.semibold }}>
+            {action.label}
+          </AppText>
+          <Ionicons name="chevron-forward" size={15} color={c.primary} />
+        </PressableScale>
+      </View>
+    );
   return (
     <View style={styles.heading} accessibilityRole="header">
       <AppText variant="title" style={{ flexShrink: 1 }}>
@@ -876,6 +911,14 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
     marginTop: space.xxl,
     marginBottom: space.md,
+  },
+  // As tall as a finger, no taller row than the other headings have.
+  headingAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: 48,
+    marginVertical: -12,
+    paddingLeft: space.md,
   },
   hero: {
     marginTop: space.xl,

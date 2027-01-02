@@ -1975,20 +1975,95 @@ Nalezeno a opraveno:
 
 Nejde ověřit v simulátoru, jen na Petrově telefonu: plynulost, zvuky, haptika. Android v tomhle projití nebyl.
 
-### 11.16 Kámen pro každý měsíc a místnost „Your months“ (ukázka 2027-01-02) – první novinka PO 7.1.0
+### 11.16 Kámen pro každý měsíc a místnost „Your months“ (ukázka 2027-01-02) – staví se hned, do 7.1.0
 
 **Proč:** police je jeden pás do strany (po 3 letech 36 krystalů, vidět je nejvýš posledních 60 výzev) a tvarů je jen 5,
 takže kdo drží 5★, dostává pořád stejný krystal. Ukázka, podklady a návod: `scripts/crystal-float/months/`.
 
 - [x] Popisek z jiného roku je „Dec 2026“ („Dec 26“ vypadalo jako den). Věta vysvětlující tvary se nepřidává (Petr).
-- [ ] **Kámen podle měsíce:** barva i vlastní výbrus; hvězdy dál určují, jak bohatý krystal je. Únor = dnešní ametyst.
-- [ ] Živý krystal (okno splněné výzvy, list měsíce) i malé obrázky; světlý i tmavý vzhled, nerozsvícené stavy, záře v barvě
+- [x] **Kámen podle měsíce:** barva i vlastní výbrus; hvězdy dál určují, jak bohatý krystal je. Únor = dnešní ametyst.
+- [x] Živý krystal (okno splněné výzvy, list měsíce) i malé obrázky; světlý i tmavý vzhled, nerozsvícené stavy, záře v barvě
       kamene. Diamantu a opálu obrys na světlém, tečky u tenkých hrotů pryč, granát a rubín víc od sebe.
-- [ ] Obrázky jako WebP (změřeno: PNG by přidalo asi 6 MB, WebP 1,6 MB; data tvarů asi 0,7 MB).
-- [ ] **Místnost:** v Síni trofejí posledních 6 měsíců a „všechny“; uvnitř roky pod sebou, mřížka 12 míst, „11 of 12“. Měsíce
+- [x] Obrázky jako WebP (změřeno: PNG by přidalo asi 6 MB, WebP 1,6 MB; data tvarů asi 0,7 MB).
+- [x] **Místnost:** v Síni trofejí posledních 6 měsíců a „všechny“; uvnitř roky pod sebou, mřížka 12 míst, „11 of 12“. Měsíce
       před instalací se nepočítají jako nesplněné. Načítat všechny výzvy, ne posledních 60.
-- [ ] Pravidlo barev v `technical-guides:Monthly-Challenges.md` přepsat (dnes fialová = měsíc).
+- [x] Pravidlo barev v `technical-guides:Monthly-Challenges.md` přepsat (dnes fialová = měsíc).
 - [ ] Krystal roku (skládá se ze splněných měsíců): jen nápad, nejdřív samostatná ukázka.
+
+**Petr 2027-01-02:** postavit hned (ještě před vydáním). Pořadí: plán → náhled → nezávislý kritik a ladění → Petrovo
+schválení náhledu → celá stavba → finální výsledek. Cíl: TOP 5 %, laťka je krystal na Home.
+
+**Fáze 1 – náhled (bez zásahu do appky)**
+- [x] 1.1 Kameny: diamant a opál čitelné na světlém, granát × rubín od sebe, tečky u tenkých hrotů pryč, každý kámen má
+      povahu (ne jen odstín); všech 5 hvězd u všech 12, rozsvícené i nerozsvícené, tmavě i světle
+- [x] 1.2 Místnost „Your months“, police v Síni trofejí (posledních 6 + „všechny“), list měsíce; malý i velký telefon
+- [x] 1.3 Živý pohyb: krystal se točí a rozsvěcí ve své barvě
+- [x] 1.4 Kritik (nezávislý, zápis výhrad do 11.17), úpravy, znovu kritik, dokud nebude aspoň 9 / 10
+- [x] 1.5 **Petr schválil náhled 2027-01-02** – bez toho se do appky nesahá
+
+**Fáze 2 – stavba**
+- [x] 2.1 Tvary a barvy z `scripts/crystal-float/` do dat appky; společný kód pro úroveň, den i měsíc, Home beze změny
+- [x] 2.2 Obrázky (WebP), změřit přírůstek velikosti
+- [x] 2.3 Živý krystal: okno splněné výzvy, list měsíce; omezený pohyb; přehřátí programů předem
+- [x] 2.4 Police a místnost: EN/DE/ES, čtečka, velké písmo, tablet, prázdný a první měsíc, všechny uložené výzvy
+- [x] 2.5 Testy (každý s ověřením rozbitím), průvodci `Monthly-Challenges`, `Achievements`, `Home`
+- [x] 2.6 **Velkolepý zrod kamene a gratulace při splnění výzvy (Petr 2027-01-02: „velkolepou animaci … aby měl
+      uživatel krásný zrod krystalu a gratulace“).** Dosud: zrod uvnitř malé karty, tabulka XP a tlačítko od první
+      vteřiny, gratulace nikde. Nově scéna přes celou obrazovku, jednou za měsíc:
+  1. **Setmí se** – celá obrazovka tmavá (v obou režimech, jako u velké trofeje), žádná karta, žádné tlačítko.
+  2. **Roste ve tmě** – velký kámen uprostřed, bez světla; pod ním v oblouku hvězdy výzvy.
+  3. **Hvězdy ho rozsvěcují** – jedna po druhé, s každou víc barvy kamene v okolí, ťuknutí v ruce.
+  4. **Nádech** – okolí potemní, kámen klesne a zhoustne (to už umí `CHARGE_S`).
+  5. **Vzplanutí** – prstenec barvy kamene přes celou obrazovku, jiskry v jeho odstínech, otočka, zvuk a náraz.
+  6. **Gratulace** – „Congratulations!“, pod tím měsíc a jméno kamene; chvíle klidu jen pro ně.
+  7. **Odměna** – kámen vyjede výš, pod něj přijde výzva, hvězdy, XP a tlačítko.
+  - Ťuknutí kdekoliv scénu dokončí hned (nikdo nečeká); omezený pohyb = rovnou hotová scéna se zvukem.
+  - Jeden krystal, který se jen posune – žádné střihy mezi dvěma; prstenec a jiskry bez překreslování stránky.
+  - Kámen se jmenuje až po vzplanutí (jméno by ho prozradilo).
+  - **Postaveno a vyladěno** (kritik 7,9 → 8,6 → **9,0, „TOP 5 %: ano“**): zárodek a růst po hvězdách, tma před
+    vzplanutím, vlastní zvuk `birth` (3,2 s) a sílící vibrace, druhý prstenec po zemi, odměna jedno po druhém.
+
+**Fáze 3 – dokončení**
+- [x] 3.1 Simulátor iPhone SE + Pro Max, Android emulátor, světle i tmavě, EN/DE/ES
+- [x] 3.2 Kritik nad hotovou appkou, opravy; nezávislá kontrola kódu (9 nálezů, všechny opravené); všechny testy
+  - Ověřeno: iPhone SE (EN, největší písmo, omezený pohyb, předčasné ťuknutí, 1★ a 5★; ES 5★), Pro Max (DE), Android (EN, Zpět)
+  - **Neověřeno:** tablet. Na skutečném iPhonu to zkusil Petr (2027-01-02: vypadá dobře a funkčně); skutečný Android ne
+- [x] 3.3 Předloženo Petrovi: viděl animaci na webu i na iPhonu („vypadá dobře a funkčně“), commitnuto na jeho slovo 2027-01-02
+
+**Co teď funguje a nesmí se pokazit:** krystal úrovně a zlatý krystal na Home (pixel od pixelu stejné), okno splněné výzvy
+(pořadí hvězdy → světlo → zvuk), police a listy uložených měsíců, zahřívání programů při startu.
+
+### 11.17 Kameny a místnost: posudky kritika (2027-01-02)
+
+**První posudek: 8,1 / 10** (kameny 8, místnost 8,5, police 7,5, list 8,5, okno 8, světlý vzhled 7,5). Obava „dlouhý nudný
+pás“ vyřešená (3 roky = asi 3 obrazovky). Safír, ametyst, opál a diamant na 5★ výborné. Opravit v náhledu:
+
+- [x] K1 Zelené a modrozelené kameny na 1–2★ vypadají jako kaktus (tupý sloup, dvě zvednuté ruce, stopka)
+- [x] K2 Obíhající střípky 4★ na malých obrázcích přesahují k sousedům
+- [x] K3 Hvězdy na bílé mají kontrast 1,8 : 1; zhasnuté taky málo
+- [x] K4 Běžící měsíc pozná jen barva názvu (lednová červená = chyba); čtečce chybí kámen, hvězdy a stav
+- [x] K5 Granát: oranžové části ho kalí, zhasnutý vypadá jako čokoláda
+- [x] K6 Měsíční kámen vypadá jako sádra, modré kusy jako cizí; na světlém se plete s diamantem
+- [x] K7 Tyrkys 4★ vypadá jako list
+- [x] K8 Stejný měsíc a stejné hvězdy za rok = stejný obrázek → proměnit podle roku (pozor na velikost)
+- [x] K9 „Full year“ zlatě (zlatá = hotový den) → neutrálně
+- [x] K10 Okno prozradí kámen dřív, než se rozsvítí; „Challenge complete“ a „January, done“ říká totéž
+- [x] K11 Dotykové plochy „See all“ a Zpět na 44
+- [x] K12 Drobnosti: věta u běžícího měsíce, záře opálu v obou vzhledech, zhasnutá semínka na světlém
+- [x] K13 **Kámen dorazí:** při první návštěvě místnosti po splnění je místo ještě tmavé, pak se rozsvítí a barva přejede
+      po sousedech; jednou, s jednou haptikou, při omezeném pohybu rovnou svítí
+
+**Druhý posudek: 8,8 / 10** (list a okno 9,1, místnost 9). Opraveno: natočení 1–2★ podle kamene, střípky na malém obrázku
+4★ úplně pryč (obíhají jen u živého), štítek čtečky u budoucích měsíců, vlna při příchodu kamene jde za krystaly a soused
+se rozsvítí ve chvíli, kdy kolem něj projde, 5★ mění po letech odstín velkých předních kusů, měsíční kámen na světlém.
+
+**Třetí posudek: 9,0 / 10**, „dosahuje TOP 5 % a může se ukázat Petrovi“. Dodělané drobnosti: akvamarín 2★, vlna
+nerozsvěcí vzdálené a nesplněné měsíce. Do stavby: diamant 5★ se po letech liší jen málo; živý měsíční kámen má na
+světlém z některých úhlů tmavší plošky; plynulost jde posoudit až na telefonu.
+
+Řešení, které přejde do appky: 1–2★ tupých kamenů mají vlastní sestavu z jednoho kořene; malý obrázek 4★ je bez
+obíhajících střípků; podoba se mění podle roku (druhá strana s prohozenými odstíny, zrcadlení) a opakuje se až po
+čtyřech letech. Obrázků je 2× víc: lit 120 + nerozsvícené 240; velikost změřit ve fázi 2.2.
 
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)
 

@@ -92,6 +92,9 @@ jest.mock('react-native-gesture-handler', () => {
 jest.mock('@shopify/react-native-skia', () => ({
   Canvas: 'Canvas',
   Picture: 'Picture',
+  Rect: 'Rect',
+  LinearGradient: 'LinearGradient',
+  vec: (x: number, y: number) => ({ x, y }),
   createPicture: () => ({}),
 }));
 

@@ -71,7 +71,7 @@ export interface SQLiteChallengeStorageInterface {
   archiveChallenge(challenge: MonthlyChallenge): Promise<void>;
   getChallengeHistory(limit?: number): Promise<MonthlyChallenge[]>;
   getMonthResults(limit?: number): Promise<{ month: string; status: string }[]>;
-  getMonths(limit?: number): Promise<StoredMonth[]>;
+  getMonths(): Promise<StoredMonth[]>;
 }
 
 // ========================================
@@ -585,14 +585,12 @@ class SQLiteChallengeStorage implements SQLiteChallengeStorageInterface {
    * (src/services/monthShelf.ts). The share and the XP are in the history row; one written
    * before the month ended (still 'active' there) says nothing about the end.
    */
-  async getMonths(limit: number = 60): Promise<StoredMonth[]> {
+  async getMonths(): Promise<StoredMonth[]> {
     const rows = await this.db.getAllAsync<any>(
       `SELECT c.*, h.final_status, h.completion_rate, h.xp_earned
        FROM monthly_challenges c
        LEFT JOIN challenge_history h ON h.id = 'history_' || c.id
-       ORDER BY c.month DESC, c.created_at DESC
-       LIMIT ?`,
-      [limit]
+       ORDER BY c.month DESC, c.created_at DESC`
     );
     return rows.map(row => {
       const told = row.final_status === row.status && row.status !== 'active';

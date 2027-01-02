@@ -6,8 +6,7 @@
  *   node scripts/crystal-float/stills.mjs OUT_DIR dark 1 2   another place or look, only some chapters
  *   node scripts/crystal-float/stills.mjs assets/crystal unlit 2 3 4 5 6
  *       -> stage-N-unlit-dark.png, stage-N-unlit-light.png: a chapter still ahead, for each mode (half the size)
- *   node scripts/crystal-float/stills.mjs assets/crystal month 1 2 3 4 5
- *       -> month-N.png and month-N-unlit-dark.png, -light.png: the crystal of a month by the challenge's stars
+ *   The stones of the months: months/stills.mjs, drawn by the same `draw`.
  *
  * Drawn by the app's own code (crystalData.ts, crystalUniforms.ts) with canvaskit-wasm from
  * node_modules, so they are the same crystal as the live one. Needs Node 24 (reads TypeScript).
@@ -27,36 +26,32 @@ registerHooks({
     next(/^\.\.?\//.test(what) && !/\.\w+$/.test(what) && ctx.parentURL?.endsWith('.ts') ? `${what}.ts` : what, ctx),
 });
 const app = name => import(path.join(ROOT, 'src/components/crystal', name));
-const { CRYSTAL_CHAPTERS, CRYSTAL_SKSL, CRYSTAL_TABLE_CELLS } = await app('crystalData.ts');
-const { CRYSTAL_PALETTES, monthStage } = await app('crystalHue.ts');
+const { CRYSTAL_CHAPTERS, CRYSTAL_PALETTE, CRYSTAL_SKSL, CRYSTAL_TABLE_CELLS } = await app('crystalData.ts');
 const { SHAPE_UNIFORMS, dayColours, shapeUniforms, unlitMatrix } = await app('crystalUniforms.ts');
 const { createMotion, step, STAGE_HEIGHT, STAGE_WIDTH } = await app('crystalMotion.ts');
 
 /** The side each crystal looks best from (radians), and the light inside. */
-const ANGLES = [2.3, 1.6, 1.6, 3.0, 2.3, 1.6];
+export const ANGLES = [2.3, 1.6, 1.6, 3.0, 2.3, 1.6];
 const DAY = 0.62;
-/** A finished month shines as a finished day does. */
-const MONTH_DAY = 0.9;
 /** The picture in pixels: 128 pt tall at three pixels a point, as wide as the widest crystal. */
 const TALL = 384;
 const WIDE = 512;
 /** Without its light: the app's own colour matrix, so the small ones match the large live one. */
-const UNLIT = { dark: unlitMatrix(false, 1), light: unlitMatrix(true, 1) };
+export const UNLIT = { dark: unlitMatrix(false, 1), light: unlitMatrix(true, 1) };
 
 const bin = path.join(ROOT, 'node_modules/canvaskit-wasm/bin/full');
 const CK = await createRequire(import.meta.url)(path.join(bin, 'canvaskit.js'))({ locateFile: f => path.join(bin, f) });
 const effect = CK.RuntimeEffect.Make(CRYSTAL_SKSL.main, e => console.error(e));
 
 /** The pictures of one chapter: as it is, or through each of the colour matrices. */
-function draw(stage, mode, tall, matrices = { '': null }, hue = 'ice', day = DAY) {
-  const wide = (WIDE * tall) / TALL;
-  const ch = CRYSTAL_CHAPTERS[stage];
+export function draw({ stage, mode = 'dark', tall, matrices = { '': null }, ch = CRYSTAL_CHAPTERS[stage], palettes = CRYSTAL_PALETTE, angle = ANGLES[stage], day = DAY, format = CK.ImageFormat.PNG, quality = 100 }) {
+  const wide = Math.round((WIDE * tall) / TALL);
   const light = mode === 'light';
   const scale = (tall / ((ch.top - ch.bot) * ch.scale)) * 0.985;
   const motion = createMotion({ stage, size: 1, day, gold: false, still: true, grown: 1 });
-  motion.angle = ANGLES[stage];
+  motion.angle = angle;
   const pose = { ...step(motion, 0), glint: 1 };
-  const palette = CRYSTAL_PALETTES[hue][mode];
+  const palette = palettes[mode];
   const u = new Array(SHAPE_UNIFORMS).fill(0);
   const box = {};
   shapeUniforms(u, pose, ch, 1, 1, palette, dayColours(palette, day, light), light, 1 / scale, box);
@@ -95,25 +90,25 @@ function draw(stage, mode, tall, matrices = { '': null }, hue = 'ice', day = DAY
     if (matrix) how.setColorFilter(CK.ColorFilter.MakeMatrix(matrix));
     out.getCanvas().drawImage(all, Math.round((wide - l - r) / 2), Math.round((tall - t - b) / 2), how);
     out.flush();
-    return { name, png: Buffer.from(out.makeImageSnapshot().encodeToBytes(CK.ImageFormat.PNG, 100)) };
+    return { name, file: Buffer.from(out.makeImageSnapshot().encodeToBytes(format, quality)) };
   });
   return { pictures, width: r - l, height: b - t };
 }
 
-const [dir = path.join(ROOT, 'assets/crystal'), mode = 'dark', ...only] = process.argv.slice(2);
-fs.mkdirSync(dir, { recursive: true });
-for (const n of only.length ? only.map(Number) : CRYSTAL_CHAPTERS.map((_, i) => i + 1)) {
-  const kinds =
-    mode === 'month'
-      ? [
-          draw(monthStage(n), 'dark', TALL, undefined, 'amethyst', MONTH_DAY),
-          draw(monthStage(n), 'dark', TALL / 2, UNLIT, 'amethyst'),
-        ]
-      : [mode === 'unlit' ? draw(n - 1, 'dark', TALL / 2, UNLIT) : draw(n - 1, mode, TALL)];
-  for (const { pictures, width, height } of kinds)
-    for (const { name, png } of pictures) {
-      const file = `${mode === 'month' ? 'month' : 'stage'}-${n}${name && `-unlit-${name}`}.png`;
-      fs.writeFileSync(path.join(dir, file), png);
-      console.log(`${file}: ${width} x ${height} px, ${Math.round(png.length / 1024)} kB`);
+export const WEBP = CK.ImageFormat.WEBP;
+
+function main([dir = path.join(ROOT, 'assets/crystal'), mode = 'dark', ...only]) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const n of only.length ? only.map(Number) : CRYSTAL_CHAPTERS.map((_, i) => i + 1)) {
+    const { pictures, width, height } =
+      mode === 'unlit'
+        ? draw({ stage: n - 1, tall: TALL / 2, matrices: UNLIT })
+        : draw({ stage: n - 1, mode, tall: TALL });
+    for (const { name, file } of pictures) {
+      const to = `stage-${n}${name && `-unlit-${name}`}.png`;
+      fs.writeFileSync(path.join(dir, to), file);
+      console.log(`${to}: ${width} x ${height} px, ${Math.round(file.length / 1024)} kB`);
     }
+  }
 }
+if (process.argv[1] === fileURLToPath(import.meta.url)) main(process.argv.slice(2));

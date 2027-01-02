@@ -2,6 +2,9 @@
 const TUNE={INNER:.58,EDGE:.10,GAZ:.024,GEL:.12};
 // how far the light gets inside the ice, by chapter: the wide ones need more
 const REACH=[1,1.04,1.15,1.10,1.50,1.45];
+// The second and the third kind of shards (violet, rose): the same in both styles. The deep ones are the ice itself.
+const ACCENTS={dark:['#1E185C','#4A3CB8','#7E6CF0','#BAAEFF','#F0ECFF','#381258','#8436B0','#C464E2','#ECA8FA','#FFE8FF'],
+ light:['#2C1E7A','#4E3EBC','#7464E0','#A496F6','#E0DAFF','#621C76','#9E42B8','#CE70DE','#ECAAF4','#FFE6FF']};
 // Two worlds that never mix: ice while the day is open, gold once it is done.
 const STY=[
  {name:'Ledová záře',

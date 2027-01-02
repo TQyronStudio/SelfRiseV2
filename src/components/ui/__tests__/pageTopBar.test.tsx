@@ -90,6 +90,29 @@ it('stands under the button, not over it', () => {
   );
 });
 
+it('closes on the right, and on a page inside another leads back on the left', () => {
+  const at = (back: boolean) => {
+    const tree = render(
+      <PageTopBar
+        onClose={() => undefined}
+        label="Close"
+        topInset={59}
+        back={back}
+      />
+    );
+    const row = tree.UNSAFE_getAllByType(View).find(view => {
+      const style = StyleSheet.flatten(view.props.style);
+      return style?.top === 59 && style.justifyContent !== undefined;
+    })!;
+    return [
+      StyleSheet.flatten(row.props.style).justifyContent,
+      tree.UNSAFE_getByType('Ionicons' as never).props.name,
+    ];
+  };
+  expect(at(false)).toEqual(['flex-end', 'close']);
+  expect(at(true)).toEqual(['flex-start', 'chevron-back']);
+});
+
 it('is the only one: no route draws a strip over its page', () => {
   const routes = join(__dirname, '../../../../app');
   for (const file of readdirSync(routes).filter(name =>

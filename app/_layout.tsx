@@ -131,6 +131,7 @@ function LayoutContent() {
             <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="achievements" options={{ headerShown: false, presentation: 'card', ...BACK_FROM_EDGE }} />
+          <Stack.Screen name="months" options={{ headerShown: false, presentation: 'card', ...BACK_FROM_EDGE }} />
           <Stack.Screen name="journal-history" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="journal-stats" options={{ headerShown: false, presentation: 'card' }} />
           <Stack.Screen name="goal-stats" options={{ headerShown: false, presentation: 'card' }} />

@@ -69,6 +69,7 @@ export function useBirth({
   pace,
   ready,
   moment,
+  touch,
 }: {
   things: readonly { id: string; color: string }[];
   /** Where the lights go: the crystal's middle, from the top of its stage (stageRef). */
@@ -78,6 +79,8 @@ export function useBirth({
   ready: boolean;
   /** The sound and touch of the flash; null = none (the user has gone on meanwhile). */
   moment: FeelMoment | null;
+  /** The touch of a light that lands: how many have, of all. */
+  touch?: (landed: number, of: number) => FeelMoment;
 }): Birth {
   const still = useReducedMotion();
   const { height } = useWindowDimensions();
@@ -101,10 +104,12 @@ export function useBirth({
     return ref;
   }, []);
   const entrance = useSharedValue(0);
-  const latest = useRef({ things, middle, moment });
-  latest.current = { things, middle, moment };
+  const latest = useRef({ things, middle, moment, touch });
+  latest.current = { things, middle, moment, touch };
   const calmed = useRef(false);
   const silent = useRef(false);
+  /** The user did not wait: whatever would still leave, or is just being measured, is there already. */
+  const hurried = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const began = useRef(0);
 
@@ -124,7 +129,7 @@ export function useBirth({
           to: { x: number; y: number };
         } | null
       ) => {
-        if (way) lights.launch(id, { ...way, color });
+        if (way && !hurried.current) lights.launch(id, { ...way, color });
         setSent(before => (before.includes(id) ? before : [...before, id]));
       };
       const view = views.current.get(id);
@@ -157,7 +162,9 @@ export function useBirth({
 
   const landed = sent.filter(id => !waiting.has(id)).length;
   useEffect(() => {
-    if (landed > 0 && !still && !silent.current) feel('tap');
+    const { touch: how, things: all } = latest.current;
+    if (landed > 0 && !still && !silent.current)
+      feel(how?.(landed, all.length) ?? 'tap');
   }, [landed, still]);
   const all = ready && landed >= things.length;
   useEffect(() => {
@@ -193,6 +200,7 @@ export function useBirth({
   }, [flared, still]);
 
   const hurry = useCallback(() => {
+    hurried.current = true;
     timers.current.forEach(clearTimeout);
     setSent(latest.current.things.map(thing => thing.id));
     lights.clear();

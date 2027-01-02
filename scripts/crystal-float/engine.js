@@ -43,7 +43,7 @@ function Crystal(cv,GEO,dpr){
   const tip=GROUND-s.gap,fA=at(Y.fa,day),GA=lin(X.fa);
   const U={uM:rot(s.ang,TILT+(s.sway||0)),uM2:rot(-s.ang*.55,TILT),uDay:day,uLight:light,uPhase:s.phase,uTime:s.time,uWave:s.wave||0,uWaveA:s.waveA||0,uClose:s.close,uWarm:Y.warm,uGoldY:gy,uGoldA:s.goldA||0,uGlint:s.glint??1,
    uSun:sunAt(day),uFA:[mixv(fA,at(Y.fb,day),.55),mixv(GA,lin(X.fb),.35)].map(c=>c.map(x=>x*(light?.5:.9))),
-   uB:[...Y.b,...X.b].map(lin),uG:[at(Y.g0,day),at(Y.g1,day),at(Y.g2,day),...X.g.map(lin)]};
+   uB:[...Y.b,...X.b].map(lin),uK:(Y.k||[...Y.b,...ACCENTS[s.mode]]).map(lin),uX:Y.x||[0,0,0],uG:[at(Y.g0,day),at(Y.g1,day),at(Y.g2,day),...X.g.map(lin)]};
   const own=l=>{const g=GEO[l.st],S=SCALE[l.st],R=REACH[l.st];return{uS:S,uC:[CX,tip+g.bot*S],uTop:g.top,uBot:g.bot,uGrow:l.grow,uPx:1/(S*dpr),uI:[ramp(Y.pow,Math.pow(day,light?.62:.95))+(s.boost||0),ramp(Y.reach,Math.pow(day,light?.70:.9))*R,ramp(Y.amb,day)],uJ:[X.pow+(s.boost||0),X.reach,X.amb]}};
   const geo=(p,to,w,h)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,to);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(p.p);set(p,U);for(const l of list){if(l.grow<=0)continue;set(p,own(l));bind(p,[['uPl',VAO[l.st].t]]);gl.bindVertexArray(VAO[l.st].v);gl.drawArrays(gl.TRIANGLES,0,VAO[l.st].n)}};
   gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);

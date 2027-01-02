@@ -117,6 +117,19 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   );
 };
 
+/**
+ * A scene that is always dark, whatever the mode (the birth of a month's stone): everything
+ * inside reads the dark mode's tokens.
+ */
+export function DarkScene({ children }: { children: ReactNode }) {
+  const theme = useContext(ThemeContext);
+  const dark = useMemo<ThemeContextType>(
+    () => ({ ...theme, colors: darkColors, design: designThemes.dark, isDark: true }),
+    [theme]
+  );
+  return <ThemeContext.Provider value={dark}>{children}</ThemeContext.Provider>;
+}
+
 // Custom hook to use theme context
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);

@@ -96,3 +96,14 @@ test('a month closed by an old version says nothing it does not know', async () 
     { status: 'completed', reached: null, xp: null },
   ]);
 });
+
+test('keeps every month there ever was: the room shows all the years', async () => {
+  const all = Array.from(
+    { length: 72 },
+    (_, i) =>
+      `${2021 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`
+  );
+  for (const month of all) await stored(month);
+  const months = await sqliteChallengeStorage.getMonths();
+  expect(months.map(({ month }) => month)).toEqual(all.reverse());
+});

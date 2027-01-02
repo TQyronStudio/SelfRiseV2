@@ -59,3 +59,46 @@ export function monthShelf(
     a.month < b.month ? 1 : a.month > b.month ? -1 : 0
   );
 }
+
+/** A year of the room "Your months": its months in order, and those right after them. */
+export interface MonthYear {
+  year: number;
+  months: ShelfMonth[];
+  /** 'YYYY-MM' still to come, only as many as fill the last row that has begun. */
+  ahead: string[];
+  /** Stones that shine. */
+  lit: number;
+}
+
+/**
+ * The room "Your months": the newest year first, in it January first. Months before the first
+ * challenge are simply not there: nobody missed them.
+ */
+export function monthYears(
+  months: readonly ShelfMonth[],
+  thisMonth: string,
+  columns: number
+): MonthYear[] {
+  const years = new Map<number, ShelfMonth[]>();
+  for (const item of months) {
+    const year = Number(item.month.slice(0, 4));
+    years.set(year, [item, ...(years.get(year) ?? [])]);
+  }
+  return [...years].map(([year, own]) => {
+    const ahead: string[] = [];
+    const last = Number(own[own.length - 1]?.month.slice(5, 7));
+    if (year === Number(thisMonth.slice(0, 4)))
+      for (
+        let m = last + 1;
+        m <= 12 && (own.length + ahead.length) % columns;
+        m++
+      )
+        ahead.push(`${year}-${String(m).padStart(2, '0')}`);
+    return {
+      year,
+      months: own,
+      ahead,
+      lit: own.filter(item => item.state === 'done').length,
+    };
+  });
+}

@@ -9,7 +9,7 @@ import * as path from 'path';
 const LAYOUT = fs.readFileSync(path.join(process.cwd(), 'app/_layout.tsx'), 'utf8');
 
 /** The pushed pages with a crystal under the finger. */
-const TURNING = ['achievements', 'levels-overview'];
+const TURNING = ['achievements', 'months', 'levels-overview'];
 
 /** The pages of the list whose "back" would still start anywhere. */
 const backFromAnywhere = (layout: string) =>

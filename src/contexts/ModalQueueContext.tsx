@@ -34,7 +34,8 @@ import {
   StreakWindow,
 } from '../components/moments/MomentWindows';
 import { goalCompletionXP } from '../constants/gamification';
-import { ChallengeDoneWindow, MonthRecapWindow } from '../components/challenges/ChallengeMoments';
+import { ChallengeDoneWindow } from '../components/challenges/ChallengeDoneWindow';
+import { MonthRecapWindow } from '../components/challenges/ChallengeMoments';
 import { MultiplierActivationModal } from '../components/gamification/MultiplierActivationModal';
 
 // ========================================

@@ -5,7 +5,9 @@ centroid in vec3 vQ,vR,vP,vN,vF,vD;centroid in vec4 vE;in vec4 vS;centroid in fl
 uniform mat3 uM,uM2;
 uniform float uDay,uLight,uPhase,uTime,uTop,uBot,uWave,uWaveA,uClose,uWarm,uS,uGoldY,uGoldA,uGlint,uPx;
 uniform vec3 uI,uJ;                 // ice, gold: power, reach, ambient
-uniform vec3 uSun,uFA[2];uniform vec3 uB[10],uG[6];uniform sampler2D uPl;
+uniform vec3 uSun,uFA[2];uniform vec3 uB[10],uG[6];
+uniform vec3 uK[15],uX;                // the deep, the second and the third kind of shards; what the stone does with light: play of colour, fire, sheen
+uniform sampler2D uPl;
 out vec4 o;
 vec3 L(vec3 c){return pow(c,vec3(2.2));}
 #define C(r,g,b) L(vec3(r,g,b)/255.)
@@ -15,9 +17,10 @@ float kd;                           // kind of the shard: 0 ice, 1 deep ice, 2 v
 vec3 body(float t){
  if(au>.5&&kd>1.5&&kd<2.5)return uLight>.5?rmp(t,C(150.,52.,84.),C(214.,92.,120.),C(246.,146.,158.),C(255.,200.,200.),C(255.,242.,240.)):rmp(t,C(98.,28.,62.),C(184.,68.,106.),C(244.,130.,146.),C(255.,190.,188.),C(255.,238.,234.));   // rose gold
  if(au>.5)return rmp(kd>.5&&kd<1.5?t*.93-.02:t,uB[5],uB[6],uB[7],uB[8],uB[9]);
- if(kd>2.5)return uLight>.5?rmp(t,C(98.,28.,118.),C(158.,66.,184.),C(206.,112.,222.),C(236.,170.,244.),C(255.,230.,255.)):rmp(t,C(56.,18.,88.),C(132.,54.,176.),C(196.,100.,226.),C(236.,168.,250.),C(255.,232.,255.));
- if(kd>1.5)return uLight>.5?rmp(t,C(44.,30.,122.),C(78.,62.,188.),C(116.,100.,224.),C(164.,150.,246.),C(224.,218.,255.)):rmp(t,C(30.,24.,92.),C(74.,60.,184.),C(126.,108.,240.),C(186.,174.,255.),C(240.,236.,255.));
- return rmp(kd>.5?t*.94-.03:t,uB[0],uB[1],uB[2],uB[3],uB[4]);}
+ if(kd>2.5)return rmp(t,uK[10],uK[11],uK[12],uK[13],uK[14]);
+ if(kd>1.5)return rmp(t,uK[5],uK[6],uK[7],uK[8],uK[9]);
+ if(kd>.5)return rmp(t*.94-.03,uK[0],uK[1],uK[2],uK[3],uK[4]);
+ return rmp(t,uB[0],uB[1],uB[2],uB[3],uB[4]);}
 // the light by its strength: coloured where it is faint, white where it is hot
 vec3 glow(float x){vec3 a=au>.5?uG[3]:uG[0],b=au>.5?uG[4]:uG[1],c=au>.5?uG[5]:uG[2];return x<.45?mix(a,b,x/.45):mix(b,c,min(1.,(x-.45)/.55));}
 // A face lit from inside: faint light keeps the deep colour of the ice itself, then the colour of the lamp, then white
@@ -86,6 +89,11 @@ void main(){
  if(kd>1.5)lit=mix(lit,body(clamp(.42+I*.45+(tone-.45)*.7,0.,1.))*1.08,.72);
  col=mix(col,lit,k)+body(.36)*I*.32*(1.-k)*(1.-max(w0,au))+ul*under*1.1;
  col+=(body(.70)*(fr-.04)+body(.45)*.022)*outer*(uLight>.5?.5:.85);col=mix(col,body(min(1.,tone*J.z+.34)),smoothstep(.92,1.40,outer)*.42*(1.-k));
+ // what only some stones do: a hue that wanders over the face as the crystal turns
+ if(au<.5&&uX.x+uX.y+uX.z>0.){float hue=dot(N,vec3(1.1,.8,.5))*1.3+vD.y*1.7+dot(vP.xy-vF.xy,vec2(.6,.8))*.030;vec3 sp=.5+.5*cos(6.2832*(hue+vec3(0.,.33,.67)));sp*=sp;
+  float pat=smoothstep(.30,.90,.5+.5*cos(6.2832*(hue*.7+vD.z*2.+inner*.6)));col=mix(col,col*.45+sp*.62,uX.x*pat);
+  float fire=smoothstep(.34,.60,inner)*(1.-smoothstep(.80,1.15,inner))*big;col=mix(col,mix(sp,vec3(1.),.12),uX.y*fire*smoothstep(.15,.55,vD.x));
+  vec2 sq=N.xy*.75+rel.xy/H*.9-vec2(.22,.16);col=mix(col,col*.38+C(104.,158.,255.)*.80,uX.z*.9*exp(-dot(sq,sq)*7.));}
  // edges carry the light
  float w=max(fwidth(vE.x),.02);float edge=1.-smoothstep(EDGE,EDGE+w*1.1,vE.x);float s=clamp(d*1.15+.18+(vD.z-.5)*.7,0.,1.);
  float lead=clamp(I*1.1+.55*s*s+.5*smoothstep(.7,1.,vE.w)*s,0.,1.);vec3 rim=mix(body(.58),mix(body(.86),glow(min(1.,I+.35)),clamp(I*1.6,0.,1.)),lead)*(.60+.65*lead);

@@ -78,6 +78,7 @@ export function PageTopBar({
   topInset,
   raised = false,
   ground = 'canvas',
+  back = false,
 }: {
   onClose: () => void;
   /** What a screen reader says for the close button. */
@@ -89,6 +90,8 @@ export function PageTopBar({
   raised?: boolean;
   /** What the page stands on. */
   ground?: 'canvas' | 'surface';
+  /** A page inside another one: an arrow on the left leads back to it. */
+  back?: boolean;
 }) {
   const { c } = useDesign();
   return (
@@ -97,7 +100,7 @@ export function PageTopBar({
         <View style={{ height: topInset, backgroundColor: c[ground] }} />
         <EdgeMelt ground={c[ground]} />
       </View>
-      <View pointerEvents="box-none" style={[contentColumn, styles.topBar, { top: topInset }]}>
+      <View pointerEvents="box-none" style={[contentColumn, styles.topBar, back && styles.backBar, { top: topInset }]}>
         <PressableScale
           onPress={onClose}
           feel={raised ? null : 'tap'}
@@ -113,7 +116,7 @@ export function PageTopBar({
             },
           ]}
         >
-          <Ionicons name="close" size={20} color={c.text} />
+          <Ionicons name={back ? 'chevron-back' : 'close'} size={20} color={c.text} />
         </PressableScale>
       </View>
     </>
@@ -381,6 +384,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
+  backBar: { justifyContent: 'flex-start' },
   roundButton: {
     width: 40,
     height: 40,

@@ -1,3 +1,4 @@
+import type { StoneName } from '@/src/components/crystal/crystalHue';
 // TypeScript definitions for i18n
 export interface TranslationKeys {
   // Navigation
@@ -716,8 +717,9 @@ export interface TranslationKeys {
       milestoneNote: string;
       milestonesTwo: string;
       milestonesThree: string;
-      completeOverline: string;
-      monthDone: string;
+      congratulations: string;
+      yourStone: string;
+      warmUpDone: string;
       total: string;
       warmUpStepDown_one: string;
       warmUpStepDown_other: string;
@@ -828,6 +830,14 @@ export interface TranslationKeys {
       monthDone: string;
       monthRunning: string;
       monthUnfinished: string;
+      monthsSubline: string;
+      monthsAll: string;
+      monthNow: string;
+      monthAhead: string;
+      stoneCount_one: string;
+      stoneCount_other: string;
+      fullYear: string;
+      stones: Record<StoneName, string>;
       comingUp: string;
       collections: string;
       collectionCount: string;
@@ -983,6 +993,7 @@ export interface TranslationKeys {
     error: string;
     ok: string;
     close: string;
+    back: string;
     startFresh: string;
     tryAgain?: string;
     dates?: {
