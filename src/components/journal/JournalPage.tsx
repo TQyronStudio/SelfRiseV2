@@ -45,7 +45,8 @@ import { Gratitude } from '@/src/types/gratitude';
 import { parseDate } from '@/src/utils/date';
 import { useToday } from '@/src/hooks/useToday';
 import { contentColumn } from '@/src/utils/layout';
-import { dayCountWords } from '@/src/screens/journal/journalDayLogic';
+import { bonusesOpen, dayCountWords } from '@/src/screens/journal/journalDayLogic';
+import { useMultiplierState } from '@/src/components/xp/useMultiplierState';
 import { blockingDebtDays } from '@/src/screens/journal/journalWritingGate';
 import { JOURNAL_DAILY_GOAL, journalMilestoneAt } from '@/src/utils/journalXp';
 import {
@@ -125,6 +126,13 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
     [state.gratitudes, today]
   );
   const count = entries.length;
+  const bonuses = bonusesOpen({
+    longest: streak?.longestStreak ?? 0,
+    badges: (streak?.starCount ?? 0) + (streak?.flameCount ?? 0) + (streak?.crownCount ?? 0),
+    count,
+  });
+  const { status: multiplier } = useMultiplierState();
+  const factor = multiplier?.kind === 'running' ? multiplier.factor : 1;
   // Writing waits while the streak is frozen — and while the flame catches.
   const locked = flame.state === 'ice' || flame.state === 'warming';
 
@@ -391,6 +399,8 @@ function JournalContent({ bottomInset, openWrite, onAdded }: JournalPageProps) {
                         key={type}
                         type={type}
                         nextPosition={count + 1}
+                        factor={factor}
+                        bonuses={bonuses}
                         locked={locked}
                         onPress={() => startWriting(type)}
                       />

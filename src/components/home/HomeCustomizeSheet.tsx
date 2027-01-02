@@ -39,6 +39,7 @@ import {
 const NAME_KEYS: Record<string, string> = {
   quickActions: 'home.customization.componentNames.quickActions',
   todayHabits: 'home.todayHabits',
+  goal: 'home.goalRow',
   journalStreak: 'home.customization.componentNames.journalStreak',
   monthlyChallenges: 'home.customization.componentNames.monthlyChallenges',
   habitStats: 'home.stats.title',

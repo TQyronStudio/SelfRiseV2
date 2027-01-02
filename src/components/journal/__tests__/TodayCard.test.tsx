@@ -87,7 +87,12 @@ const way = {
   to: { x: 40, y: 250 },
   color: '#1463D8',
 };
-const card = (entryLights: EntryLights, count: number, streak = 9) => (
+const card = (
+  entryLights: EntryLights,
+  count: number,
+  streak = 9,
+  badges = 1
+) => (
   <TodayCard
     count={count}
     entryLights={entryLights}
@@ -98,9 +103,9 @@ const card = (entryLights: EntryLights, count: number, streak = 9) => (
     flame="fire"
     onWarmed={() => {}}
     frozen={false}
-    stars={1}
-    flames={1}
-    crowns={1}
+    stars={badges}
+    flames={badges}
+    crowns={badges}
     onOpenStats={() => {}}
     rest={{} as never}
     bottomInset={0}
@@ -245,6 +250,34 @@ describe('the third entry', () => {
     await pass(ROAD_COMES_MS - STREAK_COMES_MS);
     // It opens; it does not push the page down in one frame.
     expect(road(view)).toBe('the road opens');
+  });
+
+  it('on the first evening done is done: no road, no badges', async () => {
+    const lights = createEntryLights();
+    const view = render(card(lights, 2, 0, 0));
+    send(lights, 3);
+    view.rerender(card(lights, 3, 1, 0));
+    await pass(FLIGHT_MS + ROAD_COMES_MS);
+    expect(today(view)).toMatchObject({ text: '3' });
+    expect(road(view)).toBeNull();
+    expect(view.queryByText('journal.stats.milestoneBadges')).toBeNull();
+    // Somebody writes on by themselves: now it is there, with its star.
+    view.rerender(card(lights, 4, 1, 1));
+    await pass(ROAD_COMES_MS);
+    expect(road(view)).toBe('the road opens');
+    expect(view.getByText('journal.stats.milestoneBadges')).toBeTruthy();
+  });
+
+  it('the third day in a row brings the badges with the road, not under the sun', async () => {
+    const lights = createEntryLights();
+    const view = render(card(lights, 2, 2, 0));
+    send(lights, 3);
+    view.rerender(card(lights, 3, 3, 0));
+    await pass(FLIGHT_MS);
+    expect(view.queryByText('journal.stats.milestoneBadges')).toBeNull();
+    await pass(ROAD_COMES_MS);
+    expect(road(view)).toBe('the road opens');
+    expect(view.getByText('journal.stats.milestoneBadges')).toBeTruthy();
   });
 
   it('a day finished before the page came has it all from the start', () => {

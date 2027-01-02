@@ -22,7 +22,7 @@ import {
   MotivationalQuote,
 } from '@/src/data/motivationalQuotes';
 import { fonts, Palette, radius, space, withAlpha } from '@/src/design/tokens';
-import { journalMilestoneAt, journalPositionXp } from '@/src/utils/journalXp';
+import { JOURNAL_DAILY_GOAL, journalMilestoneAt, journalPositionXp } from '@/src/utils/journalXp';
 import {
   AppText,
   IconBadge,
@@ -37,18 +37,26 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export function WriteTile({
   type,
   nextPosition,
+  factor,
+  bonuses,
   locked,
   onPress,
 }: {
   type: EntryType;
   nextPosition: number;
+  /** The running XP multiplier (1 = none): "+20" that pays 50 read as a mistake. */
+  factor: number;
+  /** The first days say nothing of what is over the daily three (bonusesOpen). */
+  bonuses: boolean;
   locked: boolean;
   onPress: () => void;
 }) {
   const { c } = useDesign();
   const { t } = useI18n();
   const look = typeLook(c, type);
-  const xp = journalPositionXp(nextPosition);
+  const shown = bonuses || nextPosition <= JOURNAL_DAILY_GOAL;
+  // Half a point is cut off, as in the note of the same gain.
+  const xp = shown ? Math.floor(journalPositionXp(nextPosition) * factor) : 0;
   const kind = journalMilestoneAt(nextPosition);
   return (
     <PressableScale

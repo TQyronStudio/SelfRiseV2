@@ -52,7 +52,7 @@ import {
   RollingNumber,
   Surface,
 } from '@/src/components/ui';
-import { formatGoalAmount, formatGoalNumber, unitFor, unitGoesFirst } from '@/src/screens/goals/goalsPageLogic';
+import { comesWhole, formatGoalAmount, formatGoalNumber, unitFor, unitGoesFirst } from '@/src/screens/goals/goalsPageLogic';
 import {
   axisLabels,
   chartDomain,
@@ -139,7 +139,7 @@ export function GoalDetailPage({ goalId, topInset, bottomInset, onClose }: GoalD
   if (told.daysLeft !== null) facts.push({ icon: 'calendar-outline', text: t('goals.pace.daysLeft', { count: told.daysLeft }) });
   if (told.neededPerWeek !== null)
     facts.push({ icon: 'flag-outline', text: t('goals.detail.neededPerWeek', { amount: withUnit(told.neededPerWeek) }) });
-  if (told.state !== 'done')
+  if (told.state !== 'done' && told.yourPerWeek !== null)
     facts.push({ icon: 'speedometer-outline', text: t('goals.detail.yourPerWeek', { amount: withUnit(told.yourPerWeek) }) });
   if (told.projected) facts.push({ icon: 'flag', text: t('goals.detail.finish', { date: short(told.projected) }) });
 
@@ -702,7 +702,7 @@ function Milestones({ goal, entries, color }: { goal: Goal; entries: GoalProgres
                 ? t('goals.detail.reached', {
                     date: parseDate(row.reachedOn!).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
                   })
-                : formatGoalAmount(row.at, unit, locale)}
+                : formatGoalAmount(comesWhole(unit) ? Math.ceil(row.at) : row.at, unit, locale)}
             </AppText>
             <AppText variant="caption" tone={reached ? 'reward' : 'faint'} style={styles.semibold}>
               {row.percent === 100 ? finishLabel : t('achievements.card.xpReward', { xp: xpOf(row.percent) })}

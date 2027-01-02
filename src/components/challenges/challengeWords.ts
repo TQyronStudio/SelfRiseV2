@@ -72,6 +72,14 @@ export function useChallengeWords(challenge: MonthlyChallenge) {
         const requirement = challenge.requirements[index];
         return requirement ? withoutBeginnerLabel(getRequirementDescription(challenge, requirement)) : '';
       },
+      /** The card's one sentence: what counts, without the count of characters. */
+      onCard: () => {
+        const first = challenge.requirements[0];
+        if (!first) return getChallengeDescription(challenge);
+        return first.trackingKey === 'quality_journal_entries'
+          ? t('monthlyChallenge.card.fullEntries')
+          : withoutBeginnerLabel(getRequirementDescription(challenge, first)) || getChallengeDescription(challenge);
+      },
       area: t(`monthlyChallenge.categories.${challenge.category}`),
       starName: (stars: number) =>
         t(`monthlyChallenge.starLevels.${STAR_NAMES[Math.min(5, Math.max(1, stars)) - 1]}`),

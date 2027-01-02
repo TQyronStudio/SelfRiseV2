@@ -124,7 +124,10 @@ import { XpTodayChip } from '@/src/components/xp/XpTodayChip';
 import { useDayFinish } from './useDayFinish';
 import { useHomeEntrance } from './useHomeEntrance';
 import { TOP_ROW_HEIGHT, TOP_ROW_OFFSET } from '@/src/components/ui/TopRow';
+import { GoalLogSheet } from '@/src/components/goals/page/GoalLogSheet';
+import type { Goal } from '@/src/types/goal';
 import { ForYouCard } from './ForYouCard';
+import { GoalRow } from './GoalRow';
 import { HabitLightLayer } from './HabitLightLayer';
 import { createHabitLights, type Point } from './habitLights';
 import { SKY_HEIGHT, skyAt, skyColours } from './homeSky';
@@ -154,6 +157,7 @@ const ARC_MAX = 360;
 const OWN_SECTIONS = new Set([
   'quickActions',
   'todayHabits',
+  'goal',
   'journalStreak',
   'habitStats',
   'insights',
@@ -453,7 +457,14 @@ function HomeContent({
   // "Start fresh" asks first; the sheet covers the page, so it lives here.
   const [freshConfirm, setFreshConfirm] = useState<(() => void) | null>(null);
 
+  // So does the sheet of a measure goal's reading.
+  const [reading, setReading] = useState<{
+    goal: Goal;
+    save: React.ComponentProps<typeof GoalLogSheet>['onSave'];
+  } | null>(null);
+
   const renderOwn = (id: string) => {
+    if (id === 'goal') return <GoalRow onLogReading={(goal, save) => setReading({ goal, save })} />;
     if (id === 'quickActions') return <QuickActions />;
     if (id === 'journalStreak')
       return (
@@ -691,6 +702,14 @@ function HomeContent({
         <HomeCustomizeSheet
           bottomInset={bottomInset}
           onClosed={onCustomizeClosed}
+        />
+      )}
+      {reading && (
+        <GoalLogSheet
+          goal={reading.goal}
+          bottomInset={bottomInset}
+          onClosed={() => setReading(null)}
+          onSave={reading.save}
         />
       )}
       {freshConfirm && (

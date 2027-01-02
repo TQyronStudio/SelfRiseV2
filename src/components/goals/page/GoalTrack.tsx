@@ -241,7 +241,10 @@ function Notch({
   return (
     <View pointerEvents="none" style={[styles.notch, { left: `${percent}%` }]}>
       {light && <Bloom clock={light.clock} at={light.at} color={color} />}
+      {/* A new view when its light is gone: the native driver would leave the old one lit
+          on iOS after a log is taken back (2027-01-01). */}
       <Animated.View
+        key={light ? 'light' : 'still'}
         style={[StyleSheet.absoluteFill, { transform: [{ scale }] }]}
       >
         <View

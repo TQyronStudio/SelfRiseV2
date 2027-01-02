@@ -29,12 +29,13 @@ export interface HomeScreenPreferences {
  */
 export const defaultHomeComponents: HomeScreenComponent[] = [
   { id: 'todayHabits', name: "Today's Habits", visible: true, order: 1, configurable: true },
-  { id: 'quickActions', name: 'Quick Actions', visible: true, order: 2, configurable: true },
-  { id: 'journalStreak', name: 'Journal Streak', visible: true, order: 3, configurable: true },
-  { id: 'monthlyChallenges', name: 'Monthly Challenge', visible: true, order: 4, configurable: true },
-  { id: 'habitStats', name: 'Habit Statistics', visible: true, order: 5, configurable: true },
-  { id: 'insights', name: 'Insights', visible: true, order: 6, configurable: true },
-  { id: 'recommendations', name: 'For You', visible: true, order: 7, configurable: true },
+  { id: 'goal', name: 'Goal', visible: true, order: 2, configurable: true },
+  { id: 'quickActions', name: 'Quick Actions', visible: true, order: 3, configurable: true },
+  { id: 'journalStreak', name: 'Journal Streak', visible: true, order: 4, configurable: true },
+  { id: 'monthlyChallenges', name: 'Monthly Challenge', visible: true, order: 5, configurable: true },
+  { id: 'habitStats', name: 'Habit Statistics', visible: true, order: 6, configurable: true },
+  { id: 'insights', name: 'Insights', visible: true, order: 7, configurable: true },
+  { id: 'recommendations', name: 'For You', visible: true, order: 8, configurable: true },
 ];
 
 export const defaultHomePreferences: HomeScreenPreferences = {
@@ -48,3 +49,9 @@ export const defaultHomePreferences: HomeScreenPreferences = {
     spacing: 'default',
   },
 };
+
+/**
+ * Hidden on the Home of somebody who meets the app today: the chart of habits has one bar
+ * for days, and the goal's row has come in its place (2027-01-01). "Customize Home" shows it.
+ */
+export const HIDDEN_FOR_NEWCOMERS: readonly string[] = ['habitStats'];

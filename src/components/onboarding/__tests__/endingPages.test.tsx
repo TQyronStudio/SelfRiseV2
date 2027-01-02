@@ -327,6 +327,24 @@ it.each([
   }
 );
 
+it('says over the question that "How it all works" comes right after it', async () => {
+  await open();
+  said.mockClear();
+  await press('QuietLink');
+  await pass(200);
+  expect(screen.getByText('notifications.priming.thenPage')).toBeTruthy();
+  expect(said).toHaveBeenCalledWith(
+    'notifications.priming.thenPage notifications.priming.title'
+  );
+});
+
+it('does not promise that page to who goes Home', async () => {
+  await open();
+  await press('SkyButton');
+  await pass(200);
+  expect(screen.queryByText('notifications.priming.thenPage')).toBeNull();
+});
+
 it('goes straight to "How it all works" where the reminders are on', async () => {
   mockRemindersOn = true;
   await open();

@@ -76,6 +76,9 @@ jest.mock('@/src/hooks/useJournalFlame', () => ({
 jest.mock('@/src/hooks/useStreakWarmUp', () => ({
   useStreakWarmUp: () => ({ progress: null }),
 }));
+jest.mock('@/src/components/xp/useMultiplierState', () => ({
+  useMultiplierState: () => ({ status: null }),
+}));
 jest.mock('@/src/hooks/useToday', () => ({ useToday: () => '2026-12-29' }));
 jest.mock('@/src/screens/journal/journalWritingGate', () => ({
   blockingDebtDays: async () => 0,

@@ -360,7 +360,7 @@ Od 11.6b **jeden nízký pruh** ikon s popiskem, bez kroužků: hlavní řada na
   zbývající reklamy), vločka za každý zmeškaný den (zaplacený = slunce), „Zahřát (x/y)“ a tiché
   „Začít znovu“ s potvrzením (`ConfirmSheet` kreslí stránka, aby překryl celou plochu). Psaní je
   v tu chvíli skryté – Deník zamrzlé sérii záznamy nebere.
-- Jinak: tři tečky dnešních záznamů (denní cíl 3 = pravidlo série v úložišti), ⭐🔥👑 a „Napsat
+- Jinak: tři tečky dnešních záznamů (denní cíl 3 = pravidlo série v úložišti), ⭐🔥👑 (první dny ne: `bonusesOpen`) a „Napsat
   záznam“ (`/(tabs)/journal?quickAction=addGratitude`). Série 0 → čip „Začni dnes“, ne „aktivní“.
 - **Věta pod tečkami** (`entriesTodayText`, `src/screens/home/journalCardText.ts`): do cíle „2 of 3
   entries today“, nad cíl „3 of 3 + 10 bonus“ (`home.journalCard.entriesTodayBonus_*`, `count` = počet
@@ -409,7 +409,8 @@ karta zmizí:
 podle priority, texty z klíčů enginu). **Jedno doporučení naráz**, „Další návrh“ jde dokola.
 Tlačítko **udělá akci** (`actionRoute`): nový návyk / cíl otevře tvorbu, deník otevře psaní (pochvala
 u „zkus pochvalu“), ostatní otevře záložku. Konkrétní návyk / cíl otevřít zatím nejde (není trasa).
-Bez doporučení karta zmizí.
+Bez doporučení karta zmizí. **„Set a new goal“ jen tomu, kdo nemá žádný aktivní cíl** (2027-01-01; dřív při méně než dvou,
+takže ho Home radil i člověku, který si cíl právě založil; test `recommendationEngine.newGoal.test.ts`).
 
 ### Chybový pruh (`ProblemNote`, vrstva 2b)
 `src/components/ui/ProblemNote.tsx`: `ProblemNoteProvider` kolem navigátoru, `<ProblemNoteLayer />`
@@ -424,9 +425,9 @@ Návyků) je pryč a test `src/design/__tests__/noSystemAlerts.test.ts` hlídá,
 systémový `Alert` (import ani volání).
 
 ### Sekce a jejich pořadí (E11e)
-Sedm sekcí pod hrdinou (`defaultHomeComponents` v `src/types/homeCustomization.ts`): **dnešní návyky,
-rychlé akce** (v tomhle pořadí od 11.6b), série deníku, výzva měsíce, statistiky návyků, Přehledy, Pro tebe. Hrdina je pevně
-nahoře a v přizpůsobení není (R-4b). Stránka sama kreslí `quickActions`, `todayHabits`,
+Osm sekcí pod hrdinou (`defaultHomeComponents` v `src/types/homeCustomization.ts`): **dnešní návyky,
+cíl, rychlé akce** (v tomhle pořadí od 11.6b a 11.14), série deníku, výzva měsíce, statistiky návyků, Přehledy, Pro tebe. Hrdina je pevně
+nahoře a v přizpůsobení není (R-4b). Stránka sama kreslí `quickActions`, `todayHabits`, `goal`,
 `journalStreak`, `habitStats`; ostatní dodá `renderSection` z `index.tsx`.
 
 **Uložené rozložení = jedno pravidlo** `mergeHomeComponents` (`src/utils/homeComponents.ts`, test
@@ -435,7 +436,7 @@ nahoře a v přizpůsobení není (R-4b). Stránka sama kreslí `quickActions`, 
   zmizí; `habitPerformance` + `habitTrends` → `insights`, vidět, když byla vidět aspoň jedna;
 - viditelnost je vždy uživatelova; **pořadí jen když uživatel řadil** (`hasCustomOrder`), jinak
   aktuální výchozí; sekce, kterou nikdy neumístil, jde na konec – dnešní návyky těsně **před** rychlé akce
-  (`STANDS_BEFORE`). Kdo si Home sám přeskládal, má tedy dál své pořadí; nové dostane přes „Obnovit výchozí“;
+  (`STANDS_BEFORE`) a cíl hned **za** dnešní návyky (`STANDS_AFTER`). Kdo si Home sám přeskládal, má tedy dál své pořadí; nové dostane přes „Obnovit výchozí“;
 - rozložení uložené už v novém tvaru (s `todayHabits`, `insights`) projde beze změny – skrytá sekce
   zůstane skrytá (test „the trap“).
 
@@ -444,6 +445,27 @@ nahoře a v přizpůsobení není (R-4b). Stránka sama kreslí `quickActions`, 
 přesně jako nadpis své karty (E11/4). Při přetažení se posílají **všechna** id, i skrytá – chybějící
 by se vrátilo jako nová viditelná sekce. Neuložená změna = přepínač zůstane a pruh `ProblemNote`
 „Změna Home se neuložila“ (akce kontextu vracejí `true`/`false`); „Obnovit výchozí“ se neptá.
+
+**Nový člověk nemá graf návyků** (`HIDDEN_FOR_NEWCOMERS`, 2027-01-01): první dny má jeden sloupec, místo
+něj stojí řádek cíle. Pozná se při prvním načtení Home, když není uložené rozložení a úvod ještě nezačal
+(`introAhead`), a hned se **uloží**: po úvodu už by se to poznat nedalo. ✅ Kdo appku má a nikdy nic
+neukládal, graf si nechá. ❌ Dát `habitStats` výchozí `visible: false` – graf by s aktualizací zmizel všem.
+Úvod puštěný znovu z Nastavení nového člověka nedělá (`RESTARTED`). „Obnovit výchozí“ graf ukáže každému.
+Test `src/services/__tests__/homePreferences.newcomer.test.ts`.
+
+### Řádek cíle (2027-01-01)
+Jeden nízký řádek hned pod návyky (`src/components/home/GoalRow.tsx`): ikona, název, `1/6`, pruh, „+1“. Bez
+aktivního cíle se nekreslí a nenechá mezeru.
+- **Který cíl** (`goalRowLogic.ts`): nejbližší termín, který ještě neprošel; bez termínů ten, na který se
+  nejdéle nesáhlo (poslední zápis, jinak založení; ne `updatedAt`, to mění i přerovnání).
+- **Vybírá se na den** a znovu při změně cílů nebo termínů (`choiceKey`). ❌ Vybírat po každém zápisu: cíl, na
+  který se právě kleplo, by odjel zpod prstu i s „Vrátit“.
+- **Zápis je `useGoalActions`**, pruh `GoalTrack`, tlačítko `QuickButton`, splněný cíl drží `useFinishing`. ❌ Vlastní
+  zápis na Home: rozešel by se strop XP, milníky i okno „Cíl splněn“.
+- Zápisem se na stránce nic neposune: „Vrátit“ stojí 5 s místo ikony, milník a „XP zase zítra“ místo názvu
+  (`home.goalRowNoXp`; věta ze záložky Cíle se do řádku nevejde). Řádek slov má pevnou výšku názvu.
+- Cíl typu měření nemá „+1“, otevře list pro zápis hodnoty (`GoalLogSheet`), a ten kreslí `HomePage`, ne řádek.
+- Testy `GoalRow.test.tsx`, `goalRowLogic.test.ts`.
 
 ### Odškrtnutí
 `handleHabitToggle` v `index.tsx`: jeden zápis na návyk naráz (druhé ťuknutí během ukládání se

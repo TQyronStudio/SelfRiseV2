@@ -257,6 +257,8 @@ export function OnboardingEnding({
   const [turning, setTurning] = useState(false);
   /** Where the answer leads: to Home, or to the page somebody wanted to read. */
   const reads = useRef(false);
+  /** The same for the picture: the question says that the page comes right after it. */
+  const [pageNext, setPageNext] = useState(false);
   const page = useRef(new RNAnimated.Value(1)).current;
   const fadePage = (toValue: number, duration: number) =>
     RNAnimated.timing(page, { toValue, duration, useNativeDriver: true });
@@ -264,6 +266,7 @@ export function OnboardingEnding({
   const goOn = (toRead: boolean) => {
     if (turning || busy || facts === null) return;
     reads.current = toRead;
+    setPageNext(toRead);
     birth.hurry();
     if (facts.remindersOn) {
       void finish(null);
@@ -277,7 +280,9 @@ export function OnboardingEnding({
     askedAt.current = Date.now();
     fadePage(1, TURN_MS).start();
     AccessibilityInfo.announceForAccessibility(
-      t('notifications.priming.title')
+      pageNext
+        ? `${t('notifications.priming.thenPage')} ${t('notifications.priming.title')}`
+        : t('notifications.priming.title')
     );
     // Once, when the question appears.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -359,6 +364,18 @@ export function OnboardingEnding({
               onTooLong={questionTooLong}
             >
               <StepIn>
+                {pageNext && (
+                  <Text
+                    maxFontSizeMultiplier={1.3}
+                    style={[
+                      typeStyle('body', WHITE_MUTED),
+                      skyStyles.center,
+                      { marginBottom: space.md },
+                    ]}
+                  >
+                    {t('notifications.priming.thenPage')}
+                  </Text>
+                )}
                 <Text
                   accessibilityRole="header"
                   maxFontSizeMultiplier={1.3}

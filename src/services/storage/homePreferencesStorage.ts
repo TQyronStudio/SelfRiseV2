@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { HomeScreenPreferences, defaultHomePreferences } from '../../types/homeCustomization';
+import { HIDDEN_FOR_NEWCOMERS, HomeScreenPreferences, defaultHomePreferences } from '../../types/homeCustomization';
 import { mergeHomeComponents } from '../../utils/homeComponents';
+import { TUTORIAL_STORAGE_KEYS } from '../../constants/tutorialStorageKeys';
+import { introAhead } from '../startup/consentTiming';
 
 class HomePreferencesStorage {
   private readonly STORAGE_KEY = '@home_preferences';
@@ -23,6 +25,21 @@ class HomePreferencesStorage {
           ...preferences,
           components: mergedComponents,
         };
+      }
+      // The very first launch: written down, or after the intro nobody would know any more
+      // who is new. Everybody else without a stored layout keeps Home as it is.
+      // Nor is the one new who plays the intro again from Settings.
+      const again = (await AsyncStorage.getItem(TUTORIAL_STORAGE_KEYS.RESTARTED)) === 'true';
+      if (!again && (await introAhead())) {
+        const calm = {
+          ...defaultHomePreferences,
+          components: defaultHomePreferences.components.map(component => ({
+            ...component,
+            visible: component.visible && !HIDDEN_FOR_NEWCOMERS.includes(component.id),
+          })),
+        };
+        await this.savePreferences(calm);
+        return calm;
       }
       return defaultHomePreferences;
     } catch (error) {

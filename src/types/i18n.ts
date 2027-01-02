@@ -135,6 +135,8 @@ export interface TranslationKeys {
       };
     };
     // Home Customization
+    goalRow: string;
+    goalRowNoXp: string;
     customization: {
       hint: string;
       title: string;
@@ -696,6 +698,7 @@ export interface TranslationKeys {
     title: string;
 
     card: {
+      fullEntries: string;
       overline: string;
       count: string;
       day: string;
@@ -1101,6 +1104,7 @@ export interface TranslationKeys {
     // First-launch pre-permission ("priming") screen, shown as the last step of the
     // onboarding gate before the OS prompt.
     priming: {
+      thenPage: string;
       title: string;
       message: string;
       /** Instead of the message when the two times are shown under it. */

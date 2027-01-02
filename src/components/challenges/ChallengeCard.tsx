@@ -98,7 +98,7 @@ export function ChallengeCard({ challenge, progress, waited, onOpen }: Challenge
             {words.title}
           </AppText>
           <AppText variant="body" tone="muted" numberOfLines={2} style={{ marginTop: space.xs }}>
-            {(first && words.requirement(0)) || words.description}
+            {words.onCard()}
           </AppText>
           <ProgressBar
             progress={share}

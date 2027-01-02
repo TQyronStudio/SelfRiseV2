@@ -184,6 +184,9 @@ const es: Partial<TranslationKeys> = {
       },
     },
     // Home Customization
+    // One goal as a row under today's habits
+    goalRow: 'Tu meta',
+    goalRowNoXp: 'Mañana vuelves a ganar XP',
     customization: {
       hint: 'Arrastra para cambiar el orden. Tu día siempre queda arriba.',
       title: 'Personalizar inicio',
@@ -279,7 +282,7 @@ const es: Partial<TranslationKeys> = {
       ofPlan: 'de {{total}}',
       left_one: 'Hoy te falta {{count}}',
       left_other: 'Hoy te faltan {{count}}',
-      onlyLeft: 'Solo falta {{habit}}',
+      onlyLeft: 'Falta uno: {{habit}}',
       allDone: 'Todos los hábitos completados',
       freeDay: 'Hoy es día libre',
       doneOf_one: '{{count}} de {{total}} completado',
@@ -867,6 +870,8 @@ const es: Partial<TranslationKeys> = {
 
     // The Home card (E17, new look) — the card's states before its challenge (L-7)
     card: {
+      // The journal's "33+ characters" in words people count in; the detail has the exact rule.
+      fullEntries: 'Escribe entradas de unas 7 palabras o más (cuentan las 3 primeras del día)',
       overline: 'Reto de {{month}}',
       count: '{{done}} de {{target}}',
       day: 'Día {{day}} de {{days}}',
@@ -1878,6 +1883,8 @@ const es: Partial<TranslationKeys> = {
   notifications: {
     priming: {
       title: '¿Te lo recordamos?',
+      // Over the question, for who went on to "How it all works".
+      thenPage: 'Solo una pregunta rápida y te enseñamos cómo funciona todo.',
       message: 'Una vez por la tarde y otra por la noche. Puedes cambiarlo o quitarlo cuando quieras en Ajustes.',
       change: 'Puedes cambiarlo o quitarlo cuando quieras en Ajustes.',
       afternoon: 'Tarde',

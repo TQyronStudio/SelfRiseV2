@@ -10,6 +10,24 @@ export const ROAD_FIRST = JOURNAL_DAILY_GOAL + 1;
 export const ROAD_LAST = 13;
 
 /**
+ * Whether the bonuses over the daily three (the road, ⭐ 🔥 👑, their hints) are shown yet.
+ * The first days belong to the three alone: on the first evening "Today's three are done"
+ * was followed at once by a road of ten more (2027-01-01). They open once the streak has
+ * held as many days as a day has entries — or sooner, when somebody writes a fourth.
+ */
+export function bonusesOpen(journal: {
+  longest: number;
+  badges: number;
+  count: number;
+}): boolean {
+  return (
+    journal.longest >= JOURNAL_DAILY_GOAL ||
+    journal.badges > 0 ||
+    journal.count >= ROAD_FIRST
+  );
+}
+
+/**
  * Did this change complete the day (R-13: the third entry, celebrated in place)?
  * Only ONE new entry taking the count from below three to three — never on the
  * first render, never when the entries load after launch (0 → 5), never on a

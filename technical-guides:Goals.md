@@ -267,6 +267,8 @@ zápis přes milník: pevně až se světlem (`goalMilestone`, oddíl níže). D
   // ❌ WRONG – zpoždění hlídá JavaScript a ten zrovna ukládá zápis: zářez odpoví o 150 ms pozdě
   Animated.timing(pop, { toValue: 1, delay: LIGHT_MS, useNativeDriver: true });
   ```
+  Když světlo zmizí, zářez je **nový pohled** (`key` v `Notch`, 2027-01-01): na iOS si pohled nechá poslední hodnotu
+  z nativní animace a po „Vrátit“ by zůstal svítit. Test `GoalTrack.test.tsx`.
   - Kam a jak dlouho: `lightTarget`, `lightPassesAt`, `LIGHT_MS` v `goalsPageLogic.ts` (testy); kreslí `GoalTrack.tsx` (test).
   - Těžší dotek i věta přijdou se světlem (`cardMoves`, `lightMs` v `GoalLogNote` = kolik z cesty ještě zbývá, když se
     zápis uloží). „Zpět“, novější milník, neuložený zápis i odchod dotek odvolají.
@@ -435,6 +437,11 @@ Jedna stránka, tři otázky: **Kde jsem?** (kruh `Ring`, hodnota, „Cíl: 100 
 termín, tečkovaný dojezd v tvém tempu, čára cíle, posun prstem čte bod) → **Co se stalo?** (milníky
 25/50/75/100 % s dnem dosažení a odměnou, historie zápisů).
 
+**Tempo až po týdnu (2027-01-01, `PACE_KNOWN_AFTER_DAYS` = 7):** do té doby je `yourPerWeek` i `projected` `null` – žádný řádek
+„za týden“, „v tomhle tempu“ ani tečkovaná čára. Jedna kniha první den hlásila „7 books a week, Jan 6“. Kolik je potřeba za týden
+a náskok proti plánu se říká hned. **Milníky věcí, které jsou celé** (`comesWhole`: knihy, lekce, recepty…), se píší nahoru na
+celé číslo („2 books“, ne „1.5 books“); kdy se milník splní a zaplatí, se nemění.
+
 🚨 **Jedno pravidlo, žádná kopie:**
 ✅ CORRECT: průběh hodnoty = `goalSeries` – přehrává zápisy jako úložiště (`recalculateGoalValue`):
 podle data, v rámci dne podle vzniku; přičíst / odečíst (ne pod 0) / nastavit. Tempo = `paceOf`.
@@ -444,6 +451,7 @@ podle data, v rámci dne podle vzniku; přičíst / odečíst (ne pod 0) / nasta
 - **Zápis, úprava, smazání** používají stejné listy a pravidla jako záložka Cíle: `GoalLogSheet`,
   `GoalComposer` a hook **`useGoalActions`** (fronta zápisů, okno dokončení podle stavu před/po,
   potvrzení se „↺“, uložení, smazání zápisu přes úložiště – přesné vrácení XP). Detail nic nekopíruje.
+  Stejný hook má i řádek cíle na Home (`GoalRow.tsx`, pravidla v `technical-guides:Home.md`, „Řádek cíle“).
 - **XP u zápisu v historii** = `xpAwarded` (skutečné XP od 2026-11-25); starší zápisy bez údaje číslo
   nemají – nikdy odhad. Odměny milníků = `XP_REWARDS.GOALS`, 100 % = `goalCompletionXP(targetValue)`.
 - Den dosažení milníku = první bod průběhu, který ho dosáhl (data výplaty v `goal_milestones` čtecí

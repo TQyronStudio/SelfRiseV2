@@ -93,6 +93,15 @@ export function unitFor(number: string, unit: string): string {
   return (number === '1' && ONE_OF[u]) || u;
 }
 
+/** Time can be had by halves; the other things of ONE_OF come whole. */
+const BY_HALVES = new Set(['hours', 'minutes', 'Stunden', 'Minuten', 'horas', 'minutos']);
+
+/** Whether the unit is a thing counted whole (books, lessons): nobody reads to "1.5 books". */
+export function comesWhole(unit: string): boolean {
+  const u = unit.trim();
+  return Object.prototype.hasOwnProperty.call(ONE_OF, u) && !BY_HALVES.has(u);
+}
+
 /** A goal's amount with its unit: "$5,000", "5.000 $", "12 books", "1 book", "12". */
 export function formatGoalAmount(value: number, unit: string, locale: string): string {
   const number = formatGoalNumber(value, locale);

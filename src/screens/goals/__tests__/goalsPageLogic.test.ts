@@ -3,6 +3,7 @@ import de from '@/src/locales/de';
 import es from '@/src/locales/es';
 import { Goal, GoalCategory, GoalStatus } from '@/src/types/goal';
 import {
+  comesWhole,
   BAR_FIRST_MS,
   composerAmount,
   deadlineLayout,
@@ -292,5 +293,14 @@ describe('the light on the bar', () => {
 
   it('is there before the window of a finished goal opens', () => {
     expect(LIGHT_MS).toBeLessThanOrEqual(BAR_FIRST_MS - 150);
+  });
+});
+
+describe('comesWhole', () => {
+  it('books and lessons come whole, in every language', () => {
+    expect(['books', 'Bücher', 'libros', ' lessons '].map(comesWhole)).toEqual([true, true, true, true]);
+  });
+  it('kilos, money, time and a word of their own may have halves', () => {
+    expect(['kg', '$', 'hours', 'Stunden', 'minutos', 'pages', '', 'toString'].map(comesWhole)).not.toContain(true);
   });
 });

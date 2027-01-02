@@ -585,6 +585,12 @@ Journal celebrations represent immediate user actions and MUST have highest prio
 Statistiky – jen tam, P35) → nadpis → karta **Dnes** (`TodayCard`: počet / 3, tři dílky, plamen a série,
 bonusová cesta ⭐ 4 · 🔥 8 · 👑 13, nejdelší série, ⭐🔥👑 → statistiky) → dvě **dlaždice zápisu** (co další
 záznam přinese) → **citát dne (vždy nad dnešními záznamy)** → dnešní záznamy 1..N s „⋯“ (upravit / smazat).
+- **První dny patří jen třem zápisům (2027-01-01, `bonusesOpen` v `journalDayLogic.ts`):** bonusová cesta, řádek ⭐🔥👑
+  (i na kartě série na Home) a slib bonusu na dlaždicích se ukážou, až má nejdelší série 3 dny, člověk má aspoň jeden odznak
+  nebo sám napíše čtvrtý zápis. ✅ Třetí den se rozevřou s cestou až po slunci (`useHeld`). ❌ Hned první večer: kritik po
+  „Today’s three are done“ uviděl cestu o dalších deseti zápisech. Bonusy se **platí** beze změny, jen se neukazují.
+- **Dlaždice slibuje, co opravdu přijde:** XP na ní je vynásobené běžícím násobičem (`factor`), půlka bodu se zahodí jako
+  v oznámení. „+20“ a pak „+50 XP“ vypadalo jako chyba.
 - **Karta zápisu je klidná (premium 11.7, 2026-12-23):** vede text patkovým písmem (varianta `entry`, stejná
   i v poli pro psaní), nad ním jen barevná ikona typu, čas (ve výsledcích hledání i datum) a „⋯“. Čas píše `useClock()`
   podle hodin telefonu (16:00 / 4:00 PM), ne podle jazyka. Číslo pořadí,

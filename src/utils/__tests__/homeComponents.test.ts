@@ -75,6 +75,7 @@ describe('mergeHomeComponents: stored layouts of the old Home (E11e)', () => {
   test('no custom order (everyone today): the new default order, gone sections dropped', () => {
     expect(shown(mergeHomeComponents(defaultHomeComponents, old(), false))).toEqual([
       'todayHabits',
+      'goal',
       'quickActions',
       'journalStreak',
       'monthlyChallenges',
@@ -98,6 +99,7 @@ describe('mergeHomeComponents: stored layouts of the old Home (E11e)', () => {
       'insights',
       'monthlyChallenges',
       'todayHabits',
+      'goal',
       'quickActions',
       'journalStreak',
       'habitStats',
@@ -126,8 +128,20 @@ describe('mergeHomeComponents: stored layouts of the old Home (E11e)', () => {
       c.id === 'quickActions' ? { ...c, order: 1 } : c.id === 'todayHabits' ? { ...c, order: 2 } : c
     );
     const first = (custom: boolean) => shown(mergeHomeComponents(defaultHomeComponents, saved, custom)).slice(0, 2);
-    expect(first(false)).toEqual(['todayHabits', 'quickActions']);
+    expect(first(false)).toEqual(['todayHabits', 'goal']);
     expect(first(true)).toEqual(['quickActions', 'todayHabits']);
+  });
+
+  // 2027-01-01: the goal's row belongs under the habits, wherever somebody has put them.
+  test('the new row of the goal comes right after today’s habits in a custom order', () => {
+    const saved = ['quickActions', 'journalStreak', 'todayHabits', 'habitStats'].map((id, i) => comp(id, i + 1));
+    expect(shown(mergeHomeComponents(defaultHomeComponents, saved, true)).slice(0, 5)).toEqual([
+      'quickActions',
+      'journalStreak',
+      'todayHabits',
+      'goal',
+      'habitStats',
+    ]);
   });
 
   test('every section of the app is there exactly once', () => {

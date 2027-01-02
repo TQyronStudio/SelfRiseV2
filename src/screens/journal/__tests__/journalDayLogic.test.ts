@@ -1,4 +1,5 @@
 import {
+  bonusesOpen,
   completedTheDay,
   dayStatusKey,
   nextMilestone,
@@ -39,5 +40,19 @@ describe('the status line', () => {
     expect(dayStatusKey(1)).toEqual({ key: 'journal.progress.entriesNeeded', count: 2 });
     expect(dayStatusKey(3)).toEqual({ key: 'journal.progress.dailyComplete' });
     expect(dayStatusKey(5)).toEqual({ key: 'journal.progress.bonusAmazing' });
+  });
+});
+
+describe('the bonuses keep quiet in the first days', () => {
+  const first = { longest: 1, badges: 0, count: 3 };
+  it('closed on the first evenings, however complete the day is', () => {
+    expect(bonusesOpen({ longest: 0, badges: 0, count: 0 })).toBe(false);
+    expect(bonusesOpen(first)).toBe(false);
+    expect(bonusesOpen({ ...first, longest: 2 })).toBe(false);
+  });
+  it('open after three days in a row, with a fourth entry, or with a badge already won', () => {
+    expect(bonusesOpen({ ...first, longest: 3 })).toBe(true);
+    expect(bonusesOpen({ ...first, count: 4 })).toBe(true);
+    expect(bonusesOpen({ ...first, count: 0, badges: 1 })).toBe(true);
   });
 });

@@ -145,6 +145,21 @@ it('taken back, the light is gone and the notch stays dark', () => {
   expect(lit(view)).toEqual([1, 0, 0]);
 });
 
+// Seen on the simulator (2027-01-01): the same view keeps what the native driver gave it last.
+it('taken back once lit, the notch is a new view: the old one would stay lit', () => {
+  const faces = (view: View) =>
+    views(view).filter(
+      n => styleOf(n).borderWidth === 2 && styleOf(n).opacity !== undefined
+    );
+  const view = open(0.4);
+  show(view, 0.55);
+  pass(LIGHT_MS * 2);
+  const wasLit = faces(view)[1];
+  show(view, 0.4);
+  expect(faces(view)[1]).not.toBe(wasLit);
+  expect(lit(view)).toEqual([1, 0, 0]);
+});
+
 describe('with reduced motion', () => {
   beforeEach(() => {
     mockReducedMotion = true;

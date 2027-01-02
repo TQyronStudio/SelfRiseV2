@@ -383,9 +383,9 @@ export class RecommendationEngine {
       }
     }
 
-    // Suggest new goals if user has few active goals
-    const activeGoals = goals.filter(g => g.status === GoalStatus.ACTIVE);
-    if (activeGoals.length < 2) {
+    // Only without an active goal: "Set a new goal" beside the goal just made read as
+    // if the app did not know about it (2027-01-01).
+    if (!goals.some(g => g.status === GoalStatus.ACTIVE)) {
       recommendations.push({
         type: 'new_goal',
         titleKey: 'home.recommendationCards.goals.setNewGoal.title',

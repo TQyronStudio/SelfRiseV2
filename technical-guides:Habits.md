@@ -407,7 +407,7 @@ návyku (uživatel si může vybrat i žlutou a červenou – R-11):
   - Při mnoha návycích se dílky zužují a konce řežou rovně (`pieceGap`). Prázdný dílek je tmavší než jiné dráhy
     (12 % barvy textu): dá se spočítat. Návyk odškrtnutý zpátky uprostřed posune ty za ním o místo – jejich barva přejde,
     neskočí (`useTint`). Den bez plánu: tichý prázdný kruh s lístkem, ne „0 z 0“; minulý den bez plánu nemá podíl vůbec.
-  - Pod kroužky jeden řádek: kolik zbývá → „Zbývá jen Ranní běh“ (poslední z několika, `onlyLeft`, jeden řádek) → všechno
+  - Pod kroužky jeden řádek: kolik zbývá → „One left: Morning run“ (poslední z několika, `onlyLeft`, jeden řádek; „Only Read 10 pages left“ se četlo jako počet stran) → všechno
     hotové / volný den, vpravo „+N XP“. Slova `habits.list.*` (test `habitsListCopy.test.ts`).
   - Všechny kroužky jsou v **jednom** plátně, drží se spodního okraje: písmena nad nimi rostou s písmem telefonu.
   - Čtečka čte každý den celou větou (`weekDayWords`): „pondělí 23. listopadu, 75 %“, „Dnes, 2 z 5 splněno“, den bez plánu

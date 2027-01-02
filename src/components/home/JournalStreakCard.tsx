@@ -39,6 +39,7 @@ import {
   StreakFlame,
   Surface,
 } from '@/src/components/ui';
+import { bonusesOpen } from '@/src/screens/journal/journalDayLogic';
 
 /** Entries a day that keep the streak (the storage's rule: at least three). */
 const DAILY_ENTRY_GOAL = 3;
@@ -81,6 +82,17 @@ export function JournalStreakCard({
   );
 
   const current = streak?.currentStreak ?? 0;
+  const badges = {
+    star: streak?.starCount ?? 0,
+    flame: streak?.flameCount ?? 0,
+    crown: streak?.crownCount ?? 0,
+  };
+  // Three zeros beside three unknown pictures: in the first days there are none.
+  const bonuses = bonusesOpen({
+    longest: streak?.longestStreak ?? 0,
+    badges: badges.star + badges.flame + badges.crown,
+    count: todayCount,
+  });
   // The rescue stays while the flame catches: the suns and "Warm-up complete"
   // are what the warming confirms.
   const rescuing = flame.state === 'ice' || flame.state === 'warming';
@@ -208,11 +220,13 @@ export function JournalStreakCard({
                   {entriesTodayText(t, todayCount, DAILY_ENTRY_GOAL)}
                 </AppText>
               </View>
-              <View style={styles.badges}>
-                <Badge icon="star" count={streak?.starCount ?? 0} />
-                <Badge icon="flame" count={streak?.flameCount ?? 0} />
-                <Badge icon="crown" count={streak?.crownCount ?? 0} />
-              </View>
+              {bonuses && (
+                <View style={styles.badges}>
+                  <Badge icon="star" count={badges.star} />
+                  <Badge icon="flame" count={badges.flame} />
+                  <Badge icon="crown" count={badges.crown} />
+                </View>
+              )}
             </View>
             <PressableScale
               onPress={onWrite}

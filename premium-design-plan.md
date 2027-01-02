@@ -1937,6 +1937,27 @@ vysvětlení zlatého krystalu (**krásný grafický bonus, nevysvětlovat**).
 
 ---
 
+### 11.14 Druhý kritik prvního spuštění (2027-01-01 večer)
+
+Nový kritik, stejné zadání, čistá instalace, o minulém testu nevěděl: **8 / 10** (minule 7). První minuta 9 (4), důvěra 6 (4),
+návyky 9 (8), cíle 7 (9), vzhled 9 (9), úvod 8, Home 6, deník 8, odměny 7. Opravy níž jsou hotové s testy, necommitnuté.
+
+Jasné opravy (ověřené na snímcích nebo v kódu):
+- [x] „For you“ radí „Set a new goal“, i když cíl existuje (`recommendationEngine` ho nabízí při méně než 2 aktivních cílech)
+- [x] Tempo cíle hned první den: „7 books a week so far / At this pace: Jan 6“ → ukázat až po několika dnech
+- [x] Karta výzvy na Home: „Write entries of 33+ characters…“ → věta z detailu „Write entries with a real thought behind them“
+- [x] „How it all works“ na konci úvodu: nad otázkou na připomínky věta, že stránka přijde hned po ní
+- [x] „Only Read 10 pages left“ se čte jako počet stran
+- [x] Deník slibuje +20 XP, s násobičem přijde +50
+- [x] Půlka knihy jako milník (1.5, 4.5 books)
+
+K rozhodnutí Petra:
+- [x] Cíl na Home (dnes tam není vůbec a v „Customize Home“ nejde zapnout) → jeden nízký řádek pod návyky; noví lidé za něj nemají graf návyků (Petr 2027-01-01)
+- [x] Nalezeno cestou: zářez na pruhu cíle zůstal po „Vrátit“ svítit (i v záložce Cíle) → opraveno; ověřeno v simulátoru, čistá instalace i světlý vzhled
+- [x] Klidnější první večer (Petr: „rozhodně klidnější“): bonusová cesta, ⭐🔥👑 a sliby bonusu až po 3 dnech v řadě nebo čtvrtém
+  zápisu. Výzva zůstává
+- Kritik znovu chtěl vysvětlit barvu krystalu – **nevysvětlovat**, Petr rozhodl (11.13). Záloha deníku odložená.
+
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)
 
 **ÚKOL:** Posunout vizuální kvalitu a pocit z appky SelfRise na „premium" úroveň. Žádné změny

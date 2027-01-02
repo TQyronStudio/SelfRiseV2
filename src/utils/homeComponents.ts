@@ -26,6 +26,13 @@ const STANDS_BEFORE: Readonly<Record<string, string>> = {
   todayHabits: 'quickActions',
 };
 
+/**
+ * The same, right after another one: the goal's row under today's habits (2027-01-01).
+ */
+const STANDS_AFTER: Readonly<Record<string, string>> = {
+  goal: 'todayHabits',
+};
+
 const own = (map: object, key: string) =>
   Object.prototype.hasOwnProperty.call(map, key);
 
@@ -43,7 +50,7 @@ const own = (map: object, key: string) =>
  *   they get the current default order, so an app update can rearrange Home for
  *   everyone who never touched it. With it, sections they never placed go to
  *   the end in default order — except one that STANDS_BEFORE another (today's
- *   habits right before the quick actions).
+ *   habits right before the quick actions) or STANDS_AFTER it (the goal).
  *
  * Before 2026-10-04 the order was always taken from defaults, so a saved custom
  * order was silently thrown away on the next load.
@@ -87,9 +94,13 @@ export function mergeHomeComponents(
   const byDefault = [...defaults].sort((a, b) => a.order - b.order);
   for (const component of byDefault) {
     if (order.includes(component.id)) continue;
-    const at = own(STANDS_BEFORE, component.id)
+    const before = own(STANDS_BEFORE, component.id)
       ? order.indexOf(STANDS_BEFORE[component.id]!)
       : -1;
+    const after = own(STANDS_AFTER, component.id)
+      ? order.indexOf(STANDS_AFTER[component.id]!)
+      : -1;
+    const at = after >= 0 ? after + 1 : before;
     if (at >= 0) order.splice(at, 0, component.id);
     else order.push(component.id);
   }

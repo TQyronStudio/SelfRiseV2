@@ -134,6 +134,12 @@ export function percentOf(fraction: number): number {
   return fraction < 1 ? Math.min(99, percent) : percent;
 }
 
+/**
+ * "A week so far" needs a week: one book on the first day read as "7 books a week, done
+ * on Jan 6" (2027-01-01). Until then neither the speed nor the finish is told.
+ */
+export const PACE_KNOWN_AFTER_DAYS = 7;
+
 export type PaceState = 'ahead' | 'onPace' | 'behind' | 'overdue' | 'none' | 'done';
 
 export interface Pace {
@@ -146,9 +152,9 @@ export interface Pace {
   daysLeft: number | null;
   /** Units a week still needed to land on the deadline. */
   neededPerWeek: number | null;
-  /** Units a week so far. */
-  yourPerWeek: number;
-  /** When the goal lands at the pace so far; null when done or with no progress. */
+  /** Units a week so far; null in the goal's first week (PACE_KNOWN_AFTER_DAYS). */
+  yourPerWeek: number | null;
+  /** When the goal lands at the pace so far; null when done, with no progress or in the first week. */
   projected: DateString | null;
 }
 
@@ -171,7 +177,8 @@ export function paceOf(goal: PaceGoal, today: DateString): Pace {
   const doneAmount = Math.min(1, fraction) * span;
   const perDay = doneAmount / elapsed;
   const remaining = Math.max(0, span - doneAmount);
-  const yourPerWeek = perDay * 7;
+  const known = elapsed >= PACE_KNOWN_AFTER_DAYS;
+  const yourPerWeek = known ? perDay * 7 : null;
   const quiet = { days: 0, expected: null, daysLeft: null, neededPerWeek: null };
 
   if (goal.status === GoalStatus.COMPLETED || fraction >= 1) {
@@ -181,7 +188,7 @@ export function paceOf(goal: PaceGoal, today: DateString): Pace {
   // a tiny pace overflowed the date into "NaN-NaN-NaN") — then there is none.
   const daysToFinish = perDay > 0 ? Math.ceil(remaining / perDay) : Infinity;
   const projected =
-    daysToFinish <= MAX_PROJECTION_DAYS
+    known && daysToFinish <= MAX_PROJECTION_DAYS
       ? (addDays(today, daysToFinish) as DateString)
       : null;
   const deadline = goalDate(goal.targetDate);

@@ -177,6 +177,9 @@ const en: TranslationKeys = {
       },
     },
     // Home Customization
+    // One goal as a row under today's habits
+    goalRow: 'Your goal',
+    goalRowNoXp: 'XP is back tomorrow',
     customization: {
       hint: 'Drag to change the order. Your day always stays on top.',
       title: 'Customize Home',
@@ -269,7 +272,7 @@ const en: TranslationKeys = {
       ofPlan: 'of {{total}}',
       left_one: '{{count}} to go today',
       left_other: '{{count}} to go today',
-      onlyLeft: 'Only {{habit}} left',
+      onlyLeft: 'One left: {{habit}}',
       allDone: 'Every habit kept',
       freeDay: 'A free day',
       doneOf_one: '{{count}} of {{total}} done',
@@ -883,6 +886,8 @@ const en: TranslationKeys = {
 
     // The Home card (E17, new look) — the card's states before its challenge (L-7)
     card: {
+      // The journal's "33+ characters" in words people count in; the detail has the exact rule.
+      fullEntries: 'Write entries of about 7 words or more (the first 3 a day count)',
       overline: '{{month}} challenge',
       count: '{{done}} of {{target}}',
       day: 'Day {{day}} of {{days}}',
@@ -1931,6 +1936,8 @@ const en: TranslationKeys = {
   notifications: {
     priming: {
       title: 'Shall we remind you?',
+      // Over the question, for who went on to "How it all works".
+      thenPage: 'One quick question, then how it all works.',
       message: 'Once in the afternoon, once in the evening. Change or stop it anytime in Settings.',
       change: 'Change or stop it anytime in Settings.',
       afternoon: 'Afternoon',

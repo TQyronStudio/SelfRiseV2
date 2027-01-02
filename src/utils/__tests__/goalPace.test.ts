@@ -105,6 +105,25 @@ describe('paceOf', () => {
   });
 });
 
+describe('the first week tells no pace', () => {
+  const first = goal({ currentValue: 1, targetValue: 6, targetDate: undefined, startDate: '2026-02-20' });
+  it('one book on the first day is not "7 books a week, done on Thursday"', () => {
+    const p = paceOf(first, '2026-02-20');
+    expect([p.yourPerWeek, p.projected]).toEqual([null, null]);
+    expect(paceOf(first, '2026-02-26').projected).toBeNull();
+  });
+  it('from the seventh day it does', () => {
+    const p = paceOf(first, '2026-02-27');
+    expect(p.yourPerWeek).toBeCloseTo(1);
+    expect(p.projected).toBe('2026-04-03');
+  });
+  it('the days ahead of a plan and what is needed are told at once', () => {
+    const p = paceOf({ ...first, targetDate: '2026-08-20' }, '2026-02-20');
+    expect(p.state).toBe('ahead');
+    expect(p.neededPerWeek).toBeGreaterThan(0);
+  });
+});
+
 describe('projected finish', () => {
   it('none when it lies beyond ten years (a huge target, a tiny pace) — never an invalid date', () => {
     const p = paceOf(goal({ targetValue: 1e12, currentValue: 1, targetDate: undefined }), TODAY);

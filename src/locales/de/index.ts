@@ -184,6 +184,9 @@ const de: Partial<TranslationKeys> = {
       },
     },
     // Home Customization
+    // One goal as a row under today's habits
+    goalRow: 'Dein Ziel',
+    goalRowNoXp: 'XP gibt es morgen wieder',
     customization: {
       hint: 'Ziehen, um die Reihenfolge zu ändern. Dein Tag bleibt immer oben.',
       title: 'Startseite anpassen',
@@ -279,7 +282,7 @@ const de: Partial<TranslationKeys> = {
       ofPlan: 'von {{total}}',
       left_one: 'Heute noch {{count}}',
       left_other: 'Heute noch {{count}}',
-      onlyLeft: 'Nur noch {{habit}}',
+      onlyLeft: 'Noch offen: {{habit}}',
       allDone: 'Alle Routinen erledigt',
       freeDay: 'Heute ist frei',
       doneOf_one: '{{count}} von {{total}} erledigt',
@@ -867,6 +870,8 @@ const de: Partial<TranslationKeys> = {
 
     // The Home card (E17, new look) — the card's states before its challenge (L-7)
     card: {
+      // The journal's "33+ characters" in words people count in; the detail has the exact rule.
+      fullEntries: 'Schreibe Einträge ab etwa 6 Wörtern (die ersten 3 am Tag zählen)',
       overline: '{{month}}-Herausforderung',
       count: '{{done}} von {{target}}',
       day: 'Tag {{day}} von {{days}}',
@@ -1879,6 +1884,8 @@ const de: Partial<TranslationKeys> = {
   notifications: {
     priming: {
       title: 'Sollen wir dich erinnern?',
+      // Over the question, for who went on to "How it all works".
+      thenPage: 'Nur eine kurze Frage, dann zeigen wir dir, wie alles funktioniert.',
       message: 'Einmal am Nachmittag, einmal am Abend. In den Einstellungen jederzeit änderbar.',
       change: 'In den Einstellungen jederzeit änderbar.',
       afternoon: 'Nachmittag',

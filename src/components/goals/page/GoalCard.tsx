@@ -310,7 +310,8 @@ function GoalCardView({ goal, today, fresh, finishing, actions, note }: GoalCard
 
 export const GoalCard = memo(GoalCardView);
 
-function QuickButton({
+/** A one-tap amount — also on Home (GoalRow). */
+export function QuickButton({
   label,
   icon,
   color,

@@ -38,6 +38,7 @@ import {
   dayCountWords,
   dayStatusKey,
   nextMilestone,
+  bonusesOpen,
   ROAD_FIRST,
   ROAD_LAST,
   roadProgress,
@@ -137,6 +138,11 @@ export function TodayCard({
   const glowStyle = useAnimatedStyle(() => ({ opacity: glow.value }));
   const days = useHeld(streak, streakWaits);
   const best = useHeld(longest, streakWaits);
+  // They come with the road, after the sunrise, never in the frame the light lands in.
+  const bonuses = useHeld(
+    bonusesOpen({ longest, badges: stars + flames + crowns, count }),
+    streakWaits || roadWaits
+  );
   // What comes while the card is on screen opens; what was there before it just stands.
   const [here, setHere] = useState(false);
   useEffect(() => setHere(true), []);
@@ -292,7 +298,7 @@ export function TodayCard({
         ))}
       </View>
 
-      {complete && !roadWaits && (
+      {complete && bonuses && !roadWaits && (
         <Unfold still={!here}>
           <BonusRoad count={count} spots={spots} clock={clock} coming={coming?.place ?? null} />
         </Unfold>
@@ -302,30 +308,34 @@ export function TodayCard({
         {`${t('journal.longestStreak')} · ${best}`}
       </AppText>
 
-      <Divider style={styles.divider} />
-      <PressableScale
-        onPress={onOpenStats}
-        pressScale={0.98}
-        accessibilityLabel={`${t('journal.stats.milestoneBadges')}: ${t('journal.iconNames.star')} ${stars}, ${t('journal.iconNames.flame')} ${flames}, ${t('journal.iconNames.crown')} ${crowns}`}
-        style={styles.badges}
-      >
-        <AppText variant="caption" tone="muted" style={styles.flex}>
-          {t('journal.stats.milestoneBadges')}
-        </AppText>
-        {(
-          [
-            ['star', stars],
-            ['flame', flames],
-            ['crown', crowns],
-          ] as const
-        ).map(([kind, n]) => (
-          <View key={kind} style={styles.badge}>
-            <SignatureIcon name={kind} size={18} />
-            <RollingNumber text={`${n}`} variant="caption" style={styles.badgeCount} />
-          </View>
-        ))}
-        <Ionicons name="chevron-forward" size={16} color={c.textFaint} />
-      </PressableScale>
+      {bonuses && (
+        <>
+          <Divider style={styles.divider} />
+          <PressableScale
+            onPress={onOpenStats}
+            pressScale={0.98}
+            accessibilityLabel={`${t('journal.stats.milestoneBadges')}: ${t('journal.iconNames.star')} ${stars}, ${t('journal.iconNames.flame')} ${flames}, ${t('journal.iconNames.crown')} ${crowns}`}
+            style={styles.badges}
+          >
+            <AppText variant="caption" tone="muted" style={styles.flex}>
+              {t('journal.stats.milestoneBadges')}
+            </AppText>
+            {(
+              [
+                ['star', stars],
+                ['flame', flames],
+                ['crown', crowns],
+              ] as const
+            ).map(([kind, n]) => (
+              <View key={kind} style={styles.badge}>
+                <SignatureIcon name={kind} size={18} />
+                <RollingNumber text={`${n}`} variant="caption" style={styles.badgeCount} />
+              </View>
+            ))}
+            <Ionicons name="chevron-forward" size={16} color={c.textFaint} />
+          </PressableScale>
+        </>
+      )}
     </Surface>
   );
 }

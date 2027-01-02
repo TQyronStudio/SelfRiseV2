@@ -389,7 +389,8 @@ onboardingEndingCopy({ ending, habitName, remindersOn })
 ```
 
 „How it all works →" (tichý odkaz) vede **přes tutéž otázku na připomínky** (kdo je má zapnuté, jde rovnou). Dřív ji
-přeskočil, a kdo byl zvědavý, o připomínkách se už nikdy nedozvěděl (2027-01-01). Po odpovědi úvod **nejdřív skončí**
+přeskočil, a kdo byl zvědavý, o připomínkách se už nikdy nedozvěděl (2027-01-01). Nad otázkou pak stojí
+`notifications.priming.thenPage` („One quick question, then how it all works.“) – bez ní si člověk myslel, že ťukl vedle. Po odpovědi úvod **nejdřív skončí**
 (`finishOnboarding(odpověď)`, `introLeaving`, bez přeletu krystalu) a pak se otevře `/how-it-works` **nad Home** — jinak
 by závěr visel za čtenářem. Během přeletu odkaz nereaguje. **Odpověď na „chtěl bych delší tutoriál" je tahle stránka,
 ne delší úvod** (@technical-guides:Help-Tooltips.md).

@@ -324,9 +324,10 @@ setChallenge(null); setLoading(true);
 **Proč:** `MonthlyChallengeSection` načítá znovu po každé události; kdyby se karta při tom vyprázdnila,
 Home by poskočil při každém splněném návyku.
 
-**Karta říká, CO se počítá (2027-01-01):** pod názvem stojí požadavek (`words.requirement(0)`, „Days with progress on a
+**Karta říká, CO se počítá (2027-01-01):** pod názvem stojí požadavek (`words.onCard()`, „Days with progress on a
 goal“), ne obecný popis – „0 of 11“ bez něj nedávalo smysl. Popis zůstává v detailu. Warm-up na kartě nemá hvězdy:
-žádnou nedává a jedna z pěti vypadala jako špatné hodnocení.
+žádnou nedává a jedna z pěti vypadala jako špatné hodnocení. Výzva na delší zápisy říká na kartě „about 7 words or more“
+(`monthlyChallenge.card.fullEntries`); přesných „33+ characters“ je jen v detailu. Změní-li se hranice znaků, přepiš i tuhle větu.
 
 **Karta (Home):** měsíc v nadpisku, hvězdy, název (zahřívací s předponou), popis na 2 řádky, pruh
 (`challengeShare`), „46 of 62“ / Done a „Day 6 of 31“ (`challengeDay`). Stavy bez výzvy drží tvar
