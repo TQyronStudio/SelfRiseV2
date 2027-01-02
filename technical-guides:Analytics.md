@@ -168,11 +168,22 @@ Soubor pravdy: `src/services/analytics/firstDayEvents.ts` (`FIRST_DAY_EVENTS`).
 | Událost | Kdy | Parametry | Odkud |
 |---|---|---|---|
 | `ad_banner_failed` | banner se nenačetl (**všichni uživatelé**) | `code`: kód z AdMob SDK (`no-fill`, `network-error`, `invalid-request`, … / `unknown`), `attempt`: 1–3 (kolikátý pokus od posledního úspěchu), `will_retry`: 0/1 | `useBannerRetry` (`src/components/ads/`) |
+| `offline_days` | první den, kdy je telefon zase online (**všichni uživatelé**) | `days`: kolik dní používání před tím proběhlo bez připojení (1–365) | `offlineDays.ts` (`app/_layout.tsx`) |
 
 - Není ve whitelistu `firstDayEvents.ts` — s trychtýřem nesouvisí. Hodnoty nejsou
   od uživatele: `getBannerErrorCode()` pustí jen krátký kód `[a-z0-9-]`, jinak `unknown`.
-- „Reklama nepřišla vůbec" = počet `will_retry = 0`; podíl `code` ukáže, jestli
-  chybí inventář (`no-fill`), nebo síť.
+- „Reklama nepřišla v první půlminutě" = počet `will_retry = 0` (banner to pak zkouší dál, ale už se to neposílá); podíl
+  `code` ukáže, jestli chybí inventář (`no-fill`), nebo síť. **Android bez sítě hlásí `internal-error`.** V obchodě
+  událost poprvé pošle 7.1.0: 7.0.2 je sestavená 2026-10-21, událost přibyla až 2026-10-29. Starší čísla tedy nejsou.
+- **`offline_days` (2027-01-02)** odpovídá na „používají lidé appku bez internetu?“. Kdo je offline, nemůže nic poslat, proto
+  dny počítá telefon a jedno číslo odejde, až je spojení. ❌ Poslat událost každý offline den a spolehnout se na frontu
+  Firebase. Kdo se nepřipojí nikdy, není vidět.
+  - Den = den, kdy se appka otevřela. Offline je, když ten den neprošel žádný dotaz; pozdější úspěšný ho vezme zpátky.
+  - Dotaz = prázdná odpověď 204 od `www.gstatic.com/generate_204`, při startu a návratu do appky, po souhlasových oknech. Jakmile
+    je den online, už se neptá (většina lidí jeden dotaz denně). Přihlašovací stránka hotelové wi-fi není internet.
+  - Hodnotu parametru ukážou přehledy, jen když má v GA4 vlastní dimenzi (Správce → Vlastní definice, rozsah Událost); starší
+    data se nedoplní. Založené 2027-01-02: „Dny offline“ = `days`, „Chyba banneru“ = `code`. ❌ Přejmenovat tyhle parametry v kódu.
+  - ❌ Poznávat offline podle chyby reklamy: na Androidu vypadá jako `internal-error` a stejně i blokování reklam.
 - Posílá se přes stejný líný most (pravidlo 5), vypálit a zapomenout (pravidlo 2).
 - Pravidla opakování: @technical-guides:AdMob.md → *Banner retry*.
 
@@ -322,6 +333,8 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/services/analyti
 - `src/hooks/__tests__/useFirebaseAnalytics.session.test.ts` — vývojová relace sběr
   vypne a nic neodešle; ostrá ho zapíná při každém startu a posílá dál
 - `firstDayAnalytics.test.ts` navíc: ve vývojové relaci se nic neposílá **ani nezapisuje**
+- `src/services/analytics/__tests__/offlineDays.test.ts` — počítání dní, jedno odeslání po návratu online, druhý pokus,
+  přihlašovací stránka wi-fi, dva dotazy naráz, vývojová relace
 - `src/components/ads/__tests__/useBannerRetry.test.ts` — `ad_banner_failed`
   (kód, pokus, `will_retry`) a pravidla opakování banneru
 

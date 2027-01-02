@@ -1975,6 +1975,21 @@ Nalezeno a opraveno:
 
 Nejde ověřit v simulátoru, jen na Petrově telefonu: plynulost, zvuky, haptika. Android v tomhle projití nebyl.
 
+### 11.16 Kámen pro každý měsíc a místnost „Your months“ (ukázka 2027-01-02) – první novinka PO 7.1.0
+
+**Proč:** police je jeden pás do strany (po 3 letech 36 krystalů, vidět je nejvýš posledních 60 výzev) a tvarů je jen 5,
+takže kdo drží 5★, dostává pořád stejný krystal. Ukázka, podklady a návod: `scripts/crystal-float/months/`.
+
+- [x] Popisek z jiného roku je „Dec 2026“ („Dec 26“ vypadalo jako den). Věta vysvětlující tvary se nepřidává (Petr).
+- [ ] **Kámen podle měsíce:** barva i vlastní výbrus; hvězdy dál určují, jak bohatý krystal je. Únor = dnešní ametyst.
+- [ ] Živý krystal (okno splněné výzvy, list měsíce) i malé obrázky; světlý i tmavý vzhled, nerozsvícené stavy, záře v barvě
+      kamene. Diamantu a opálu obrys na světlém, tečky u tenkých hrotů pryč, granát a rubín víc od sebe.
+- [ ] Obrázky jako WebP (změřeno: PNG by přidalo asi 6 MB, WebP 1,6 MB; data tvarů asi 0,7 MB).
+- [ ] **Místnost:** v Síni trofejí posledních 6 měsíců a „všechny“; uvnitř roky pod sebou, mřížka 12 míst, „11 of 12“. Měsíce
+      před instalací se nepočítají jako nesplněné. Načítat všechny výzvy, ne posledních 60.
+- [ ] Pravidlo barev v `technical-guides:Monthly-Challenges.md` přepsat (dnes fialová = měsíc).
+- [ ] Krystal roku (skládá se ze splněných měsíců): jen nápad, nejdřív samostatná ukázka.
+
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)
 
 **ÚKOL:** Posunout vizuální kvalitu a pocit z appky SelfRise na „premium" úroveň. Žádné změny

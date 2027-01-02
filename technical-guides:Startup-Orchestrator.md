@@ -73,6 +73,7 @@ Stejný princip jako `tutorialAchievementGate` (120 s).
 // ✅ CORRECT (app/_layout.tsx) — bezpodmínečně PO sekvenci
 await runStartupSequence();
 await initAnalyticsAfterConsent();   // vždy
+watchOfflineDays();                  // vždy, před reklamami (bez sítě jejich start trvá až půl minuty)
 await finalizeAdsAndDiagnostics();   // vždy
 
 // ❌ WRONG: gatovat je přes shouldRun() consent kroku

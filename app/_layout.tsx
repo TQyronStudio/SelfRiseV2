@@ -43,6 +43,7 @@ import {
   applyDevelopmentSessionPolicy,
 } from '../src/hooks/useFirebaseAnalytics';
 import { finalizeAdsAndDiagnostics } from '../src/services/adConsentService';
+import { watchOfflineDays } from '../src/services/analytics/offlineDays';
 
 // SQLite Database
 import { initializeDatabase } from '../src/services/database/init'; // ENABLED: Development build ready
@@ -96,6 +97,7 @@ function LayoutContent() {
   // while a native modal is still up.
   useEffect(() => {
     let cancelled = false;
+    let stopOfflineDays: (() => void) | undefined;
     (async () => {
       // Development sessions: switch Analytics off right away, before the (possibly
       // long) first-launch windows — fire-and-forget, never delays the sequence.
@@ -104,10 +106,15 @@ function LayoutContent() {
       if (cancelled) return;
       // Unconditional — must run even when no consent form was shown (non-EEA users).
       await initAnalyticsAfterConsent();
+      if (cancelled) return;
+      // Days of use without a connection: counted on the phone, sent as one number once back
+      // online. Before the ads: without a network their start may take half a minute.
+      stopOfflineDays = watchOfflineDays();
       await finalizeAdsAndDiagnostics();
     })();
     return () => {
       cancelled = true;
+      stopOfflineDays?.();
     };
   }, []);
 

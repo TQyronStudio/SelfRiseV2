@@ -16,7 +16,7 @@ import { useAdsAllowed } from '@/src/services/adsAllowed';
  * AdBanner Component
  *
  * Displays Google AdMob banner ads with theme support and error handling.
- * A failed load is retried (no fill / network only) — see useBannerRetry.
+ * A failed load is retried, later and later but never given up for good — see useBannerRetry.
  * Optimized for minimal spacing to preserve screen real estate.
  *
  * @param adUnitId - AdMob Ad Unit ID (optional - uses test ID by platform)
@@ -53,6 +53,10 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   const allowed = useAdsAllowed();
   const retry = useBannerRetry(isFocused);
   const [isMarketingDemoMode, setIsMarketingDemoMode] = useState<boolean | null>(null);
+  // The strip opens with the ad, not before it: a resting banner asks again every few
+  // minutes, and without a signal an empty strip would blink over the page each time. The ad
+  // itself keeps its size inside (Google lets a banner load before it is on the screen).
+  const [hasAd, setHasAd] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -86,25 +90,33 @@ export const AdBanner: React.FC<AdBannerProps> = ({
   );
 
   const handleAdLoaded = () => {
+    setHasAd(true);
     retry.onLoaded();
     console.log('✅ AdMob banner loaded successfully');
   };
 
   const handleAdFailedToLoad = (error: Error) => {
     console.warn('AdMob banner failed to load:', error.message);
+    setHasAd(false);
     retry.onFailed(error);
   };
 
   // Hide ads during tutorial, in marketing demo mode, while a sheet or composer is open
   // (its buttons would sit right above the ad — bannerGate), and while waiting for a
-  // retry / after giving up (no empty space). None before the user's answer about the data
+  // retry or resting after failed ones (no empty space). None before the user's answer about the data
   // is known (adsAllowed).
   if (heldOff || !allowed || !retry.shouldRender || tutorialState.isActive || isMarketingDemoMode !== false) {
     return null;
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.backgroundSecondary }]}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.backgroundSecondary },
+        !hasAd && styles.closed,
+      ]}
+    >
       <View style={styles.bannerWrapper}>
         <BannerAd
           key={retry.adKey}
@@ -128,6 +140,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     // Minimal padding - preserves screen space
     paddingVertical: 4,
+  },
+  closed: {
+    height: 0,
+    paddingVertical: 0,
+    overflow: 'hidden',
   },
   bannerWrapper: {
     alignItems: 'center',

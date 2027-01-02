@@ -30,13 +30,13 @@ const GEM = 72;
 
 const dayOne = (month: string): string => `${month}-01`;
 
-/** "Dec", and "Dec 25" for a month of another year. */
+/** "Dec", and "Dec 2026" for a month of another year ("Dec 26" reads as a day). */
 function shortMonth(month: string, thisYear: number, locale: string): string {
   const name = new Date(`${dayOne(month)}T00:00:00`).toLocaleDateString(
     locale,
     Number(month.slice(0, 4)) === thisYear
       ? { month: 'short' }
-      : { month: 'short', year: '2-digit' }
+      : { month: 'short', year: 'numeric' }
   );
   return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
 }

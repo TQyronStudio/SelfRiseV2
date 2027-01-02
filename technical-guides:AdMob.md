@@ -2,7 +2,7 @@
 
 **SelfRise V2 - Advertising System Documentation**
 
-*Last Updated: 2026-10-29*
+*Last Updated: 2027-01-02*
 
 ---
 
@@ -74,8 +74,8 @@ SelfRise V2 integrates Google AdMob for monetization through:
 
 | Platform | App ID | Bundle/Package ID | Status |
 |----------|--------|-------------------|--------|
-| **iOS** | `ca-app-pub-2983534520735805~8056003193` | `com.turage.SelfRiseV2` | ✅ Active |
-| **Android** | `ca-app-pub-2983534520735805~5721661502` | `com.turage.SelfRiseV2` | ✅ Active |
+| **iOS** | `ca-app-pub-2983534520735805~8056003193` | `com.petrturek.selfrise` | ✅ Active |
+| **Android** | `ca-app-pub-2983534520735805~5721661502` | `com.petrturek.selfrise` | ✅ Active |
 
 ### Test IDs (For Development)
 
@@ -85,6 +85,9 @@ SelfRise V2 integrates Google AdMob for monetization through:
 | **Android** | `ca-app-pub-3940256099942544~3347511713` |
 
 **Configuration Location**: `app.json` → `expo.plugins`
+
+The bundle/package ID changed on 2026-01-17 (it was `com.turage.SelfRiseV2`), five days after the ad units were made. In the
+AdMob console both apps must be linked to the store listing of `com.petrturek.selfrise`.
 
 ---
 
@@ -378,19 +381,30 @@ const bannerAdUnitId = adUnitId || (Platform.OS === 'ios' ? BANNER_AD_UNIT_IDS.i
 ```
 
 Also hides itself (`return null`) during the tutorial, in marketing demo mode, and while a failed
-load waits for a retry or has given up — see the component for the full guard.
+load waits for a retry or rests — see the component for the full guard. Until an ad has come the strip has no height
+(`styles.closed`; the ad loads inside it), so a retry without a signal does not blink an empty strip over the page.
 
-### Banner retry (since 2026-10-29)
+### Banner retry (since 2026-10-29, resting since 2027-01-02)
 
 Logic: `src/components/ads/useBannerRetry.ts` (tests: `src/components/ads/__tests__/useBannerRetry.test.ts`).
 
 | Failure | What happens |
 |---|---|
-| `no-fill` or `network-error`, 1st | hidden, new load after **10 s** |
-| `no-fill` or `network-error`, 2nd | hidden, new load after another **20 s** |
-| 3rd failure, or any other code | hidden for good (until the screen unmounts) |
+| an error that can pass, 1st | hidden, new load after **10 s** |
+| an error that can pass, 2nd | hidden, new load after another **20 s** |
+| an error that can pass, 3rd and every later one | **rests**: new load when the user comes back to the app or the screen, and every **5 min** while they stay |
+| any other code | hidden for good (until the screen unmounts) |
 | successful load | retry budget starts over (a later refresh failure gets 2 retries again) |
 
+- **Can pass** = `no-fill`, `mediation-no-fill`, `network-error`, `timeout`, `internal-error`, `server-error`.
+- ❌ **Giving up for good after the 3rd failure** (until 2027-01-02): a tab never unmounts, so half a minute without a signal
+  meant no ad on that tab until the app was killed.
+- 🚨 **Android names the BANNER's codes differently**: `googleMobileAds/error-code-no-fill` (`errorCodeToMap`; only full-screen
+  ads have the plain names), and **without a network it reports `error-code-internal-error`**, not a network error (seen on the
+  emulator in airplane mode, 2027-01-02). `getBannerErrorCode()` strips the prefix. Until then no Android banner was ever
+  retried: the first failure was the last. A test with made-up codes does not catch this — use the names the library sends.
+- **Coming back asks at once, but at least 1 min after the last failure of any banner** (shared by all screens): walking
+  through five tabs without a signal is not five requests. A loaded ad clears it.
 - **Codes are strings, not numbers.** The library reports `googleMobileAds/no-fill`,
   `googleMobileAds/network-error`, … — the SDK's numeric codes differ per platform (no fill = 3
   on Android, 1 on iOS), so never compare numbers.
@@ -399,7 +413,8 @@ Logic: `src/components/ads/useBannerRetry.ts` (tests: `src/components/ads/__test
 - **Timers stop when the screen loses focus** (`useIsFocused`), not only on unmount: tab screens
   stay mounted when the user switches tabs. On return the pending retry is scheduled again with
   its full delay. Unmount cancels it too.
-- **Every failure is logged** to Firebase as `ad_banner_failed { code, attempt, will_retry }` —
+- **The first three failures in a row are logged** to Firebase as `ad_banner_failed { code, attempt, will_retry }`
+  (a resting banner's later ones are not: a day without a signal would queue an event every five minutes) —
   see @technical-guides:Analytics.md. "No ad came at all" = events with `will_retry = 0`.
 
 ### AdService (Rewarded Ads, actual implementation)

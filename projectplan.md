@@ -12,6 +12,23 @@
 
 ## 🎯 AKTUÁLNÍ ÚKOLY
 
+### 💶 Nulový příjem z reklam (od 2027-01-02)
+
+**Proč**: Google Play ukazuje pár aktivních uživatelů, AdMob nula. Petr se ptal, jestli nejsou offline. Zámek na internet **ne**.
+Technická pravidla: @technical-guides:AdMob.md · @technical-guides:Analytics.md
+
+- [x] Banner se na Androidu po prvním neúspěchu vzdal (jiná jména chyb, než jsme čekali), na iPhonu po třetím → teď odpočívá
+      a zkouší to dál; ověřeno na Android emulátoru v letadlovém režimu
+- [x] Měření dnů používání bez připojení (`offline_days`)
+- [x] Android appka je v AdMobu schválená (Petr 2027-01-02) → je i propojená s obchodem, tohle příčina není
+- [x] Čísla za 3. 12. 2026 – 1. 1. 2027 (Cowork): Android 21 aktivních bez emulátorů, AdMob 309 požadavků, 131 zobrazení,
+      **1,36 Kč** (nula to není). Verze 7.0.1: 27 požadavků, všechny s reklamou, 19 zobrazení od 7 z 18 lidí → hlavně málo používání
+- [x] Vydané verze 7.0.1 i 7.0.2 (sestavená 2026-10-21) banner schovají po PRVNÍM neúspěchu na **obou** platformách až do restartu;
+      opakování z 2026-10-29 v obchodě nikdy nebylo, `ad_banner_failed` taky ne → nula v Analytics je správně, začne se 7.1.0
+- [x] Vlastní dimenze v GA4 založené 2027-01-02: „Dny offline“ (`days`), „Chyba banneru“ (`code`); průzkum „Offline dny“
+- [ ] **Petr:** čí jsou telefony `M2101K6G`, `Pixel 11` a `iPhone16,1` (skoro všechna zobrazení)? Naše → testovací zařízení v AdMobu
+- [ ] Podle čísel (pár týdnů po vydání): hodně `offline_days` → klidná připomínka po 7 dnech bez připojení, nikdy zámek
+
 ### 🩺 Týdenní kontrola Firebase 2026-10-31 — čistá data a ověření Crashlytics (součást 7.0.2)
 
 **Proč**: do analytiky se míchají vývojová data (dev launcher, emulátor, vlastní testy úvodu)
