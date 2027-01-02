@@ -9,20 +9,19 @@
  * - 7 and 30 days as bars: the plan stands behind as a quiet column, what was
  *   done fills it, bonuses sit on top in gold; a missed day is a column left
  *   unfilled — no red;
- * - the year as a calendar of shades (one Skia canvas);
- * - a tap on a day says its numbers under the chart.
+ * - the year as twelve months, a column each (YearMonths.tsx); offered from 31 days of data;
+ * - a tap on a day or a month says its numbers under the chart.
  *
  * The numbers: each day is counted exactly as the old charts did (countDay in
  * homeChartsLogic.ts — Smart Bonus Conversion, make-ups, covered days); the rate
  * is the app's formula (all completions incl. bonuses / planned). Today's bar
  * follows a check at once (it is built from the live completions). The year is
- * counted only when it is chosen (365 days × habits), and is the last 365 days
- * at most — the old view took the whole history (data map E11).
+ * counted only when it is chosen (a year of days × habits): this month and the
+ * eleven before it at most.
  * Hidden until there is a planned day in the last 30 days (decision E11/2c).
  */
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Canvas, RoundedRect } from '@shopify/react-native-skia';
 import { useDesign } from '@/src/contexts/ThemeContext';
 import { useHabitsData } from '@/src/hooks/useHabitsData';
 import { useI18n } from '@/src/hooks/useI18n';
@@ -41,13 +40,13 @@ import {
   countDay,
   daySoFar,
   DayStat,
-  heatLevel,
   lastDays,
   totalsOf,
 } from '@/src/screens/home/homeChartsLogic';
 import { AppText, Divider, Surface, TextProbe, typeStyle } from '@/src/components/ui';
 import { fitsColumns, fitsSideBySide } from '@/src/components/ui/wordFitLogic';
-import { yearWindow } from './yearlyOverviewLogic';
+import { bestMonth, yearIsOpen, yearMonths, yearWindow } from './yearlyOverviewLogic';
+import { YearMonths } from './YearMonths';
 import { formatPercent } from '@/src/utils/percent';
 
 type Period = 'week' | 'month' | 'year';
@@ -58,7 +57,6 @@ const PLOT_HEIGHT = 104;
 const BAR_RADIUS = 4;
 /** Surface showing between a bar's stacked parts. */
 const PART_GAP = 2;
-const HEAT_GAP = 2;
 
 type Day = DayStat & { weekday: number; date: DateString };
 
@@ -86,7 +84,7 @@ export function HabitStatsCard() {
   const colors = chart[mode];
   const locale = t('common.locale');
   const today = useToday();
-  const [period, setPeriod] = useState<Period>('week');
+  const [chosenPeriod, setPeriod] = useState<Period>('week');
   // Title and period switch share a line while both fit; with the largest system
   // text the switch moves under the title (measured — see fitsSideBySide).
   const [headerWidth, setHeaderWidth] = useState(0);
@@ -104,9 +102,11 @@ export function HabitStatsCard() {
   // 60 days cover the week and the month, each with the period before it.
   const recentDates = useMemo(() => lastDays(today, 2 * LENGTH.month), [today]);
   const recent = useDays(recentDates);
-  // The year only when it is chosen: the data range, at most its last 365
-  // days (yearWindow). The range is rebuilt each render — keyed by its ends.
+  // The year only when it is chosen: twelve months at most (yearWindow).
+  // The range is rebuilt each render — keyed by its ends.
   const range = getDataDateRange();
+  const yearOpen = yearIsOpen(range);
+  const period = chosenPeriod === 'year' && !yearOpen ? 'month' : chosenPeriod;
   const rangeKey = `${range[0] ?? ''}|${range.length}`;
   const yearDates = useMemo(
     () => (period === 'year' ? yearWindow(range) : null),
@@ -126,6 +126,7 @@ export function HabitStatsCard() {
     ? days.map(d => (d.date === today ? daySoFar(d) : d))
     : days;
   const totals = totalsOf(counted);
+  const months = period === 'year' ? yearMonths(days) : [];
   // Against the period before — only when that one lies wholly in the data.
   const previous =
     period === 'year'
@@ -148,11 +149,21 @@ export function HabitStatsCard() {
       : t('home.stats.periodDays', { count: LENGTH[p] });
 
   const headline = (() => {
-    if (period === 'year')
-      return t('home.stats.activeDays', {
-        active: activeDays(days),
-        count: days.length,
-      });
+    if (period === 'year') {
+      const strongest = bestMonth(months);
+      const since = range[0] ?? today;
+      return strongest
+        ? t('home.stats.bestMonth', {
+            month: parseDate(`${strongest.month}-01`).toLocaleDateString(locale, { month: 'long' }),
+          })
+        : t('home.stats.since', {
+            date: parseDate(since).toLocaleDateString(locale, {
+              day: 'numeric',
+              month: 'long',
+              ...(since.slice(0, 4) === today.slice(0, 4) ? null : { year: 'numeric' }),
+            }),
+          });
+    }
     if (!change)
       return t('home.stats.ofPlanned', {
         done: totals.done + totals.bonus,
@@ -183,13 +194,15 @@ export function HabitStatsCard() {
     setPicked(null);
   };
 
+  // In the year the months say done + bonus; their sum must be this number.
+  const completed = t('home.stats.ofPlanned', {
+    done: period === 'year' ? totals.done + totals.bonus : totals.done,
+    planned: totals.scheduled,
+  });
   const summary = `${t('home.stats.title')}, ${periodLabel(period)}: ${formatPercent(
     totals.rate ?? 0,
     locale
-  )}. ${t('home.stats.completed')} ${t('home.stats.ofPlanned', {
-    done: totals.done,
-    planned: totals.scheduled,
-  })}. ${t('home.stats.bonusCount', { count: totals.bonus })}.`;
+  )}. ${t('home.stats.completed')} ${completed}. ${t('home.stats.bonusCount', { count: totals.bonus })}.`;
 
   return (
     <Surface style={styles.card}>
@@ -210,7 +223,7 @@ export function HabitStatsCard() {
           style={[styles.switch, { backgroundColor: c.surfaceRaised }]}
           onLayout={e => setSwitchWidth(e.nativeEvent.layout.width)}
         >
-          {PERIODS.map(option => {
+          {PERIODS.filter(option => option !== 'year' || yearOpen).map(option => {
             const active = option === period;
             return (
               <Pressable
@@ -239,7 +252,13 @@ export function HabitStatsCard() {
       </View>
 
       {/* The headline: the number, and what it means. */}
-      <View style={styles.headline}>
+      <View
+        style={styles.headline}
+        {...(period === 'year' && {
+          accessible: true,
+          accessibilityLabel: `${summary} ${headline}.`,
+        })}
+      >
         <AppText variant="number">{formatPercent(totals.rate ?? 0, locale)}</AppText>
         <AppText
           variant="label"
@@ -251,9 +270,10 @@ export function HabitStatsCard() {
         </AppText>
       </View>
 
-      <View accessible accessibilityLabel={summary}>
+      {/* The days are one picture to a screen reader; the months of a year are buttons. */}
+      <View {...(period !== 'year' && { accessible: true, accessibilityLabel: summary })}>
         {period === 'year' ? (
-          <YearHeat days={days} ramp={colors.ramp} locale={locale} />
+          <YearMonths months={months} plotHeight={PLOT_HEIGHT} />
         ) : (
           <Bars
             days={days}
@@ -271,24 +291,8 @@ export function HabitStatsCard() {
         )}
       </View>
 
-      {/* Two series → a legend; the names wear text colours, the swatch the series. */}
-      {period === 'year' ? (
-        <View style={styles.legend}>
-          <AppText variant="caption" tone="muted">
-            {t('home.stats.less')}
-          </AppText>
-          <View style={[styles.swatch, { backgroundColor: c.track }]} />
-          {colors.ramp.map(color => (
-            <View
-              key={color}
-              style={[styles.swatch, { backgroundColor: color }]}
-            />
-          ))}
-          <AppText variant="caption" tone="muted">
-            {t('home.stats.more')}
-          </AppText>
-        </View>
-      ) : (
+      {/* Two series → a legend; the names wear text colours, the swatch the series. The year has one. */}
+      {period !== 'year' && (
         <View style={styles.legend}>
           <Key color={colors.done} label={t('home.stats.completed')} />
           {totals.bonus > 0 && <Key color={colors.bonus} label={t('habits.bonus')} />}
@@ -301,16 +305,15 @@ export function HabitStatsCard() {
         items={[
           {
             label: t('home.stats.completed'),
-            value: t('home.stats.ofPlanned', {
-              done: totals.done,
-              planned: totals.scheduled,
-            }),
+            value: completed,
           },
           { label: t('habits.bonus'), value: `${totals.bonus}` },
-          {
-            label: t('home.habitStats.bestDay'),
-            value: best === null ? '–' : weekdayName(best, 'short'),
-          },
+          period === 'year'
+            ? { label: t('home.stats.activeDays'), value: `${activeDays(days)}` }
+            : {
+                label: t('home.habitStats.bestDay'),
+                value: best === null ? '–' : weekdayName(best, 'short'),
+              },
         ]}
       />
     </Surface>
@@ -453,98 +456,6 @@ function Bars({
                 }`}
           </AppText>
         </View>
-      )}
-    </View>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// The year — a calendar of shades, one canvas
-// ---------------------------------------------------------------------------
-
-function YearHeat({
-  days,
-  ramp,
-  locale,
-}: {
-  days: Day[];
-  ramp: readonly string[];
-  locale: string;
-}) {
-  const { c } = useDesign();
-  const [width, setWidth] = useState(0);
-
-  // Columns are weeks (Monday on top); the first column starts mid-week.
-  const lead = days[0]?.weekday ?? 0;
-  const columns = Math.max(1, Math.ceil((lead + days.length) / 7));
-  // A short year (new user) does not stretch into giant squares.
-  const cell =
-    width > 0
-      ? Math.min(
-          14,
-          Math.floor((width - (columns - 1) * HEAT_GAP) / columns)
-        )
-      : 0;
-  const step = cell + HEAT_GAP;
-  const height = cell * 7 + HEAT_GAP * 6;
-
-  // A month's name sits over the column in which its first day falls.
-  const months = useMemo(() => {
-    const labels: { column: number; name: string }[] = [];
-    days.forEach((d, i) => {
-      const date = parseDate(d.date);
-      if (date.getDate() !== 1) return;
-      const column = Math.floor((lead + i) / 7);
-      const previous = labels[labels.length - 1];
-      // Skip a label that would run into the one before it.
-      if (previous && column - previous.column < 4) return;
-      labels.push({
-        column,
-        name: date.toLocaleDateString(locale, { month: 'short' }),
-      });
-    });
-    return labels;
-  }, [days, lead, locale]);
-
-  return (
-    <View onLayout={e => setWidth(e.nativeEvent.layout.width)}>
-      <View style={styles.months}>
-        {cell > 0 &&
-          months.map(m => (
-            <Text
-              key={`${m.column}-${m.name}`}
-              maxFontSizeMultiplier={1.1}
-              numberOfLines={1}
-              style={[
-                typeStyle('caption', c.textFaint),
-                styles.month,
-                { left: m.column * step },
-              ]}
-            >
-              {m.name}
-            </Text>
-          ))}
-      </View>
-      {cell > 0 && (
-        <Canvas style={{ width, height }} pointerEvents="none">
-          {days.map((d, i) => {
-            const slot = lead + i;
-            const level = heatLevel(d);
-            return (
-              <RoundedRect
-                key={d.date}
-                x={Math.floor(slot / 7) * step}
-                y={(slot % 7) * step}
-                width={cell}
-                height={cell}
-                r={Math.min(2, cell / 3)}
-                color={level > 0 ? ramp[level - 1]! : c.track}
-                // A rest day is fainter than a planned day left empty.
-                opacity={level === -1 ? 0.45 : 1}
-              />
-            );
-          })}
-        </Canvas>
       )}
     </View>
   );
@@ -719,13 +630,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.sm,
-  },
-  months: {
-    height: 18,
-  },
-  month: {
-    position: 'absolute',
-    top: 0,
   },
   legend: {
     flexDirection: 'row',

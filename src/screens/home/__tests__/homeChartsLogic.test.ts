@@ -7,7 +7,6 @@ import {
   countDay,
   daySoFar,
   HabitOnDate,
-  heatLevel,
   lastDays,
   totalsOf,
 } from '../homeChartsLogic';
@@ -77,27 +76,6 @@ describe('habit statistics: against the period before', () => {
   it('does not compare with a period that had nothing planned', () => {
     expect(compareRates(82, null)).toBeNull();
     expect(compareRates(null, 78)).toBeNull();
-  });
-});
-
-describe('habit statistics: a day in the year view', () => {
-  it('shades by the share of the plan that was done', () => {
-    expect(heatLevel(day(4, 0))).toBe(0);
-    expect(heatLevel(day(4, 1))).toBe(1);
-    expect(heatLevel(day(4, 2))).toBe(2);
-    expect(heatLevel(day(4, 3))).toBe(3);
-    expect(heatLevel(day(4, 4))).toBe(4);
-  });
-
-  it('counts a bonus towards the day and never goes past the top shade', () => {
-    expect(heatLevel(day(4, 3, 1))).toBe(4);
-    expect(heatLevel(day(4, 4, 3))).toBe(4);
-  });
-
-  it('draws a rest day empty, not as a missed day', () => {
-    expect(heatLevel(day(0, 0))).toBe(-1);
-    // …unless the user did something anyway.
-    expect(heatLevel(day(0, 0, 1))).toBe(4);
   });
 });
 

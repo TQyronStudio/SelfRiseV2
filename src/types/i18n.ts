@@ -48,10 +48,10 @@ export interface TranslationKeys {
       bonusCount_one: string;
       bonusCount_other: string;
       restDay: string;
-      activeDays_one: string;
-      activeDays_other: string;
-      less: string;
-      more: string;
+      bestMonth: string;
+      since: string;
+      monthSoFar: string;
+      activeDays: string;
     };
     journalCard: {
       frozen: string;

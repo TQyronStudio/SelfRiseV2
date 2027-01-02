@@ -693,11 +693,11 @@ Jedna karta se třemi obdobími (7 dní / 30 dní / Rok) nahradila `HabitStatsDa
 (`WeeklyHabitChart`, `Monthly30DayChart`, `YearlyHabitOverview` – smazané). Podrobně v `technical-guides:Home.md`.
 - **Počítání dne se nezměnilo:** `countDay` v `src/screens/home/homeChartsLogic.ts` je pravidlo starého
   týdenního grafu přenesené beze změny (Smart Bonus Conversion: náhrada = splněno, bonus navíc, krytý den
-  zůstává v plánu). **Jeden třídič pro 7, 30 i 365 dní** – starý rok třídil náhrady jinak.
+  zůstává v plánu). **Jeden třídič pro 7 dní, 30 dní i rok** – starý rok třídil náhrady jinak.
 - **Míra** = všechna splnění vč. bonusů / naplánované; z dneška jen splněná část (`daySoFar`) (jednotný vzorec; smí být nad 100 %).
 - **Srovnání s obdobím předtím** jen když předchozí období celé leží v datech uživatele (`comparable`) –
   jinak by nový uživatel četl „o 8 bodů lépe“ ze srovnání měsíce s jedním dnem.
-- **Rok** = dostupná data, nejvýš posledních 365 dní (`yearWindow`); počítá se až po přepnutí na Rok.
+- **Rok** = tento měsíc a jedenáct před ním (`yearWindow`), sloupec na měsíc; počítá se až po přepnutí, nabízí se od 31 dní dat.
 
 ### Domovské přehledy návyků — čistá pravidla (opraveno 2026-11-24, karta Přehledy od E11e)
 Karty `HabitTrendAnalysis` a `HabitPerformanceIndicators` nahradila v E11e jedna karta **Přehledy**
@@ -707,7 +707,7 @@ Karty `HabitTrendAnalysis` a `HabitPerformanceIndicators` nahradila v E11e jedna
   s dvěma předchozími, práh ±10 bodů. Dřív bral jako „nedávné" dva NEJSTARŠÍ týdny → zlepšení hlásil
   jako zhoršení. Týden bez čeho hodnotit (`null`) se do průměru **nepočítá**. Přehledy ukážou trend
   **jen při růstu** (rozhodnutí E11/5).
-- **Rok** (`yearlyOverviewLogic.ts`, `HabitStatsCard`): dostupná data, ale **nejvýš posledních 365 dní**.
+- **Rok** (`yearlyOverviewLogic.ts`, `YearMonths.tsx`): **dvanáct kalendářních měsíců**, podrobně `technical-guides:Home.md`.
 - Starý **týdenní průměr** karty Performance (`habitPerformanceLogic.ts`) zanikl s kartou (E11e).
 
 ---

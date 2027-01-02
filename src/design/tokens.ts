@@ -357,9 +357,8 @@ export const sun: Record<DesignMode, Record<Daypart, string>> = {
 /**
  * The chart palette (Home's habit statistics, E11d; from the Design Lab, kolo 41).
  * Validated with the dataviz skill's palette script: done + bonus as a
- * categorical pair, the year's shades as an ordinal ramp — each against its own
- * surface. Not the UI gold: that one fails as a fill on white. On a dark surface
- * "more" is the lighter end of the ramp.
+ * categorical pair, each against its own surface. Not the UI gold: that one fails
+ * as a fill on white.
  */
 export const chart: Record<
   DesignMode,
@@ -368,20 +367,17 @@ export const chart: Record<
     bonus: string;
     /** Self-praise in the journal's entry types (E13). */
     selfPraise: string;
-    ramp: readonly [string, string, string, string];
   }
 > = {
   light: {
     done: '#0A62D8',
     bonus: '#B97F0E',
     selfPraise: '#1E9E5A',
-    ramp: ['#86AFEF', '#5A92EA', '#2E76E2', '#0A55C2'],
   },
   dark: {
     done: '#3F86F0',
     bonus: '#BE8A1A',
     selfPraise: '#22A062',
-    ramp: ['#2F5FAF', '#3F7BDD', '#6EA3F5', '#A9CCFF'],
   },
 };
 

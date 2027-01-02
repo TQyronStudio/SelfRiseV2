@@ -97,21 +97,6 @@ export function comparable(
   return !!previousStart && !!dataStart && previousStart >= dataStart;
 }
 
-/**
- * A day's shade in the year view: -1 = nothing was planned (a rest day, drawn
- * empty), 0 = planned and nothing done, 1–4 = how much of the plan was done.
- */
-export function heatLevel(day: DayStat): -1 | 0 | 1 | 2 | 3 | 4 {
-  const made = day.done + day.bonus;
-  if (day.scheduled <= 0) return made > 0 ? 4 : -1;
-  if (made <= 0) return 0;
-  const share = made / day.scheduled;
-  if (share >= 1) return 4;
-  if (share > 0.5) return 3;
-  if (share > 0.25) return 2;
-  return 1;
-}
-
 /** Days on which at least one habit was done. */
 export function activeDays(days: DayStat[]): number {
   return days.filter(d => d.done + d.bonus > 0).length;

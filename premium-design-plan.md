@@ -2065,6 +2065,18 @@ světlém z některých úhlů tmavší plošky; plynulost jde posoudit až na t
 obíhajících střípků; podoba se mění podle roku (druhá strana s prohozenými odstíny, zrcadlení) a opakuje se až po
 čtyřech letech. Obrázků je 2× víc: lit 120 + nerozsvícené 240; velikost změřit ve fázi 2.2.
 
+### 11.18 Karta „Your habits“: rok jako dvanáct měsíců (Petr 2027-01-02)
+
+Petr: rok je chaotický a nepřehledný. Kritik dal kalendáři odstínů 3 / 10. Petr schválil návrh z webu: „postav měsíční
+sloupce a Year novým uživatelům schovej“. Pravidla: @technical-guides:Home.md → „Statistiky návyků“.
+
+- [x] Pravidla měsíců (`yearlyOverviewLogic.ts`), kreslení (`YearMonths.tsx`), texty EN/DE/ES, testy ověřené rozbitím
+- [x] Rok se nabízí od 31 dní dat
+- [x] Starý kalendář odstínů, jeho stupně barev a texty pryč; průvodci Home a Habits doplnění
+- [x] Kontrola: simulátor iPhone SE (ES, tmavě, největší písmo), prohlížeč (EN/DE/ES, světle i tmavě, 320 bodů). Kritik
+      8,5: první ráno měsíce, čtečka, součty s bonusy, rok u „Od…“ – všechno opravené s testy
+- [x] Petr: „tohle se mi líbí“, commitnuto na jeho slovo 2027-01-02
+
 ## Příloha A – původní zadání (vzkaz z jiného chatu Claude, 2026-10-22)
 
 **ÚKOL:** Posunout vizuální kvalitu a pocit z appky SelfRise na „premium" úroveň. Žádné změny

@@ -377,13 +377,28 @@ Od 11.6b **jeden nízký pruh** ikon s popiskem, bez kroužků: hlavní řada na
 `src/components/home/HabitStatsCard.tsx`, čísla z `src/screens/home/homeChartsLogic.ts` (test).
 - **Jedna karta, tři období** s přepínačem. Nahoře míra období a **jedna věta, co znamená** – o kolik
   bodů lépe než období předtím; slabší období se jen laskavě pojmenuje („klidnější než minulý týden“),
-  **bez čísla** – „o 27 bodů méně“ zní jako výtka (2026-12-23); u roku „N z M dní aktivních“.
+  **bez čísla** – „o 27 bodů méně“ zní jako výtka (2026-12-23); u roku „Nejlepší měsíc: listopad“.
 - **Srovnání jen poctivé:** předchozí období musí celé ležet v datech uživatele (`comparable`), jinak
   věta řekne jen „X z Y“. Bez toho by nový uživatel četl „o 8 bodů lépe“ ze srovnání měsíce s jedním dnem.
 - **7 a 30 dní = sloupce:** plán stojí vzadu jako tichý sloupec, splněné ho plní, bonus sedí nahoře
   zlatě; vynechaný den je nevyplněný sloupec – **žádná červená**. Ťuknutí na den ukáže jeho čísla pod grafem.
-- **Rok = kalendář odstínů** na jednom plátně Skia; počítá se až po přepnutí (365 dní × návyky), jen
-  dostupná data a nejvýš posledních 365 dní (`yearWindow`).
+- **Rok = dvanáct měsíců, jeden sloupec na měsíc** (Petr 2027-01-02; `YearMonths.tsx`, pravidla `yearlyOverviewLogic.ts`,
+  test). Do té doby kalendář 365 odstínů: na telefonu zbyly na den 4 body, šum bez odpovědi a bez ťuknutí. Dny zůstávají
+  v „30 dnech“ – **do roku se nevracejí** (kritik zamítl i proužek dnů, malé kalendáře a křivku).
+  - Okno = tento kalendářní měsíc a jedenáct před ním (`yearWindow`); počítá se až po přepnutí. Kdo je tu kratší dobu,
+    začíná prvním sloupcem a měsíce po tomto jsou jen slabá písmena (nejdou ťuknout, žádné nulové sloupce).
+  - **Výška = podíl z plánu**, ne počet: plná výška je všechno naplánované, modrá je míra i s bonusy (nejvýš plná).
+    Jedna barva, proto bez zlaté a bez legendy; bonus je číslo dole.
+  - **Běžící měsíc roste se svými dny** (`monthColumn`): obrys je celý měsíc, výplň jen uplynulá část. Jako plný sloupec
+    stál 2. ledna nejvýš z celého roku, i když splněné byly dva dny.
+  - **Nejlepší měsíc jen z celých měsíců** a jen jsou-li aspoň dva (`bestMonth`); jinak nahoře stojí „Od 21. října“.
+  - Ťuknutí na měsíc (i na mezeru a písmeno) řekne pod grafem jeho počet a míru; třetí číslo dole jsou aktivní dny.
+  - **Prvního v měsíci platí celý plán dneška**, od druhého dne jen jeho splněná část (`yearMonths`, `daySoFar`). Bez toho
+    první ráno hlásilo „Nic v plánu“ a po jednom návyku ze čtyř 100 %. Dokud není splněno nic, procenta chybí (žádné „0 %“).
+  - **„Splněno“ v roce počítá i bonusy**, stejně jako měsíce – součet měsíců musí dát totéž číslo.
+  - **Čtečka:** měsíce jsou tlačítka se jménem, počtem a mírou, budoucí jsou skryté; souhrn čte řádek s velkým číslem. Obal
+    grafu proto v roce nesmí být `accessible` (iOS by měsíce spolkl do jednoho prvku).
+  - **Volba Rok se nabízí od 31 dní dat** (`yearIsOpen`): dřív by ukázala totéž co 30 dní.
 - **Počty dne beze změny proti starým grafům** (`countDay`, Smart Bonus Conversion). Míra = všechna
   splnění vč. bonusů / plán. **Z dneška se do míry počítá jen to, co je splněné** (`daySoFar`, test): nedokončené ráno
   jinak srazilo 92 % na 83 %. Výjimka je úplně první den, a nejlepší den týdne z rozdělaného dneška nevzejde. Nebylo-li splněno nic, je nejlepší den „–“ (`bestWeekday` → `null`; „Nejlepší den: po“ stálo vedle „0 z 27“). Dnešní sloupec se pohne hned po odškrtnutí.
@@ -489,7 +504,7 @@ ignoruje – úložiště čte a pak píše, dva zápisy naráz by mohly dát XP
 9. **Platba bez `refreshStats`** → Home a Deník ukážou jiný stav dluhu.
 10. **Okno místo pruhu u chyby záchrany** → rozhodnutí E11/6: potvrzením je plamen, chyba je pruh.
 11. **Vlastní počítání dne ve statistikách** → čísla se rozejdou s kalendářem návyku (vždy `countDay`).
-12. **Rok počítaný při každém vykreslení** → 365 dní × návyky při každém odškrtnutí; jen po přepnutí.
+12. **Rok počítaný při každém vykreslení** → rok dní × návyky při každém odškrtnutí; jen po přepnutí.
 13. **Druhý filtr rozložení vedle `mergeHomeComponents`** → dvě pravidla se rozejdou; vždy jen to jedno.
 14. **Přetažení, které pošle jen viditelné sekce** → skryté se vrátí jako nové a viditelné.
 15. **Řádek Přehledů bez faktu** (např. „zlepšení“ při poklesu, „nejslabší“ návyk na 100 %) → laskavost a pravda jdou první.
@@ -545,6 +560,7 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
 - `src/hooks/__tests__/useStreakWarmUp.test.tsx` – reklama = den, obnova po platbě, tichá oprava, pruhy.
 - `src/hooks/__tests__/useJournalFlame.test.ts` – led / zahřátí jednou / oheň.
 - `src/screens/home/__tests__/homeChartsLogic.test.ts` – míra, srovnání, počítání dne, poctivé srovnání.
+- `src/components/home/__tests__/yearlyOverviewLogic.test.ts`, `HabitStatsCard.test.tsx` – rok: okno, nejlepší měsíc, výška sloupce, kdy se Rok nabízí, ťuknutí na měsíc.
 - `src/screens/home/__tests__/homeInsightsLogic.test.ts` – trend jen při růstu, nejsilnější, stojí za pohled.
 - `src/utils/__tests__/homeComponents.test.ts` – převod rozložení (starý `homeLayoutLogic` i jeho test smazal E26).
 - `src/design/__tests__/ratchet.test.ts` – nové soubory Home jen s tokeny.
@@ -598,7 +614,7 @@ PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH" npx jest src/screens/home src
     výzva, trofej) → celé slunce, pak okno, a teprve po jeho zavření krystal zezlátne a promění se.
 19. **Restart úvodu a v kroku 4 přepni na Home** → krystal se točí a na odškrtnutí odpoví. **První spuštění** (Home ještě
     nikdo neotevřel) → krystal z úvodu dosedne přesně, ani na chvíli nejsou vidět dva.
-10. **Statistiky:** přepni 7 / 30 / Rok; ťukni na sloupec; odškrtni návyk a vrať se – dnešní sloupec vyrostl.
+10. **Statistiky:** přepni 7 / 30 / Rok; ťukni na sloupec; odškrtni návyk a vrať se – dnešní sloupec vyrostl. Rok: ťukni na měsíc; účet mladší než 31 dní volbu Rok nemá.
     Nový uživatel (pár dní dat) → žádné „o X bodů lépe“, jen „X z Y“.
 
 ---

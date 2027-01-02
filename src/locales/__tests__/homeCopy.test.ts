@@ -23,7 +23,7 @@ const KEYS = [
   'ui.retrying',
 ].map(k => k.replace(/_(one|other|zero)$/, ''));
 const UNIQUE = [...new Set(KEYS)];
-const PARAMS = { count: 3, xp: 25, level: 4, done: 2, total: 5, days: 7, name: 'Read', percent: 12, day: 'Tue', habit: 'Read', index: 1, rate: 80, planned: 4, active: 5, goal: 3 };
+const PARAMS = { count: 3, xp: 25, level: 4, done: 2, total: 5, days: 7, name: 'Read', percent: 12, day: 'Tue', habit: 'Read', index: 1, rate: 80, planned: 4, active: 5, goal: 3, month: 'May', date: '21 May' };
 
 describe.each(LANGS)('Home texts in %s', lang => {
   const t = fixed(lang);
